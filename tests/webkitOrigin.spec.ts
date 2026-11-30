@@ -23,3 +23,26 @@ test('WebKit production shell, Turkish OCR and answer survive origin outage',asy
 test('WebKit transfers actual files across three profiles while origin is unreachable',async()=>{
  await check('scripts/device-transfer.mjs','(origin unavailable)',[],{TRANSFER_MODE:'origin-outage'});
 });
+
+test('short landscape WebKit keeps the question visible above the optical controls',async({baseURL})=>{
+ const {webkit,devices}=await import('playwright');
+ const browser=await webkit.launch();
+ try{
+  const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:844,height:290},screen:{width:844,height:390}});
+  await page.goto(baseURL!);
+  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+  await page.getByRole('heading',{name:'4 soru bulundu',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Soruları hazırla',exact:true}).click();
+  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
+  const optical=page.getByRole('radiogroup',{name:'Optik cevap'});
+  await expect(optical).toBeVisible();
+  const visible=await page.locator('.questionScroll').evaluate(scroll=>{
+   const r=scroll.getBoundingClientRect(),im=scroll.querySelector('img')!.getBoundingClientRect();
+   return Math.min(r.bottom,im.bottom)-Math.max(r.top,im.top);
+  });
+  expect(visible).toBeGreaterThan(80);
+  await expect(page.getByRole('button',{name:'Koçuma sor',exact:true})).toBeVisible();
+  await page.getByRole('radio',{name:'A',exact:true}).click();
+  await expect(page.getByRole('radio',{name:'A',exact:true})).toHaveAttribute('aria-checked','true');
+ }finally{await browser.close()}
+});

@@ -275,3 +275,18 @@ header{padding-top:max(13px,env(safe-area-inset-top,0px));padding-left:max(16px,
 @media(pointer:coarse){
  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px}
 }
+
+.landscape-coach-ask{display:none}
+/* Safari's top bar and tab bar leave little height in landscape on iPhone.
+   Put the heading and tools on one row and start directly with the question. */
+@media(orientation:landscape) and (pointer:coarse) and (min-width:620px) and (max-height:420px){
+ .exam-main .questionScroll>.coach-ask{display:none}
+ .exam-main .landscape-coach-ask{display:inline-flex}
+ .exam-main:has(.exam-tools):not(:has(.exam-preferences,details,[role=alert])){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;
+ }
+ .exam-main .topline{grid-row:1;grid-column:1}
+ .exam-main .exam-tools{grid-row:1;grid-column:2}
+ .exam-main .questionScroll{grid-row:2;grid-column:1/-1}
+ .exam-main .optical{grid-row:3;grid-column:1/-1}
+}

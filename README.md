@@ -82,6 +82,6 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 Dosya okuma: `fileRead.ts` Blob API ve FileReader geri dönüşü, yerel dosya yeniden seçme bildirimi; dosya seçici okuma tamamlanana kadar sıfırlanmaz.
 
 
-Paket 14 son kabul: ÖSYM kitapçıklarının son soru kırpmasından basılı altbilgi ayrılır. Çentikli yatay görünümde içerik/alt menü yan güvenli alanı kullanır; dokunmatik giriş alanları 16 px'tir. Koç notu ve durumunun bekleyen yazımı, aynı sekmede yenileme sırasında güncel IndexedDB kaydıyla çakışmıyorsa kurtarılır; veri/aktarım şemaları değişmez.
+Paket 14 son kabul: ÖSYM kitapçıklarının son soru kırpmasından basılı altbilgi ayrılır. Çentikli yatay görünümde içerik/alt menü yan güvenli alanı kullanır; Safari’nin kısa yatay görünümünde başlık ile deneme araçları aynı satırda kalır. Dokunmatik giriş alanları 16 px'tir. Koç notu ve durumunun bekleyen yazımı, aynı sekmede yenileme sırasında güncel IndexedDB kaydıyla çakışmıyorsa kurtarılır; veri/aktarım şemaları değişmez.
 
 `scripts/origin-outage.mjs`, üretim kaynağına bağlantıyı keserek önbellekten yeniden açılışı, yerel tarama PDF'si ve Türkçe OCR ile kayıt kalıcılığını sınar. `scripts/webkit-control.mjs`, Playwright emülasyonunun yerel dosya ve navigasyon davranışını uygulamadan bağımsız karşılaştırır. Komutlar ve fiziksel kabul durumu [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) dosyasındadır.
