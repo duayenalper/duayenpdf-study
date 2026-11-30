@@ -1,3 +1,4 @@
+import {previewRevision} from './revision';
 import {emptyPrograms,mergePrograms,validProgramData,type ProgramData} from './program';
 import type {Attempt} from './storage';
 
@@ -40,6 +41,11 @@ export function parseBackup(text:string):PersonalBackup{
 export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:4,...data,programs:data.programs??emptyPrograms()}}
 
 export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
+ // Avoid mixing attempts/completions from a different program with the same identity.
+ for(const p of incoming.programs?.received??[]){
+  const revision=previewRevision(local.programs?.received.find(x=>x.id===p.id),p);
+  if(revision.status==='conflict')throw Error('Yedek program çakışması: '+revision.reason);
+ }
  const existing=new Set(local.attempts.map(a=>a.id));
  const added=incoming.attempts.filter(a=>!existing.has(a.id));
  // Local records win collisions, including differing copies of the same attempt.

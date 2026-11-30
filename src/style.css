@@ -215,3 +215,9 @@ details[open]>summary:before{transform:rotate(90deg)}
 .report-metrics b{display:block;font-size:1.2rem}
 .report-task{border-top:1px solid #dce5e0;padding:6px 0}
 .report-task p{margin:4px 0}
+
+.revision-preview{border:1px solid #dce5e0;border-radius:12px;padding:12px;margin:12px 0}
+.revision-counts{display:flex;flex-wrap:wrap;gap:6px}
+.revision-counts span{padding:6px 9px;border-radius:8px;background:#edf3ef;font-size:.85rem}
+.revision-preview ul{padding-left:20px}
+.revision-preview li{margin:8px 0;overflow-wrap:anywhere}

@@ -1,3 +1,4 @@
+import {previewRevision} from './revision';
 import {validReport,mergeReports,type StudentReport} from './report';
 import type {Bank,Attempt} from './storage';
 
@@ -33,12 +34,16 @@ export function validProgramData(d:any):d is ProgramData{
 export function receive(d:ProgramData,p:Program):ProgramData{
  if(!validProgram(p))throw Error('Geçersiz program.');
  const previous=d.received.find(x=>x.id===p.id);
- return {...d,activeId:p.id,received:previous&&previous.version>=p.version?d.received:[...d.received.filter(x=>x.id!==p.id),p]};
+ const revision=previewRevision(previous,p);
+ if(revision.status==='conflict')throw Error(revision.reason);
+ if(revision.status==='older'||revision.status==='duplicate')return d;
+ return {...d,activeId:p.id,received:[...d.received.filter(x=>x.id!==p.id),p]};
 }
 export function mergePrograms(local:ProgramData,incoming:ProgramData):ProgramData{
  let result={...local,drafts:[...local.drafts,...incoming.drafts.filter(p=>!local.drafts.some(x=>x.id===p.id))]};
- for(const p of incoming.received)result=receive(result,p);
- return {...result,reports:mergeReports(local.reports??[],incoming.reports??[]),activeId:local.activeId??incoming.activeId??result.activeId,completions:[...local.completions,...incoming.completions.filter(c=>!local.completions.some(x=>x.programId===c.programId&&x.taskId===c.taskId))]};
+ const conflicted=new Set<string>();
+ for(const p of incoming.received){const revision=previewRevision(result.received.find(x=>x.id===p.id),p);if(revision.status==='conflict')conflicted.add(p.id);else result=receive(result,p);}
+ return {...result,reports:mergeReports(local.reports??[],incoming.reports??[]),activeId:local.activeId??(result.received.some(p=>p.id===incoming.activeId)?incoming.activeId:result.activeId),completions:[...local.completions,...incoming.completions.filter(c=>!conflicted.has(c.programId)&&!local.completions.some(x=>x.programId===c.programId&&x.taskId===c.taskId))]};
 }
 export function taskProgress(p:Program,t:Task,attempts:Attempt[],completions:Completion[]){
  const linked=attempts.filter(a=>a.programId===p.id&&a.taskId===t.id);

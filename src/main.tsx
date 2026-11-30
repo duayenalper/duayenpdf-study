@@ -126,7 +126,7 @@ function App(){
   const material=p.materials.find(b=>b.id===t.bankId);if(!material)return;
   const questions=material.questions.filter(q=>t.questionIds?.includes(q.id));
   if(!questions.length)return;
-  const existing=all.current.find(a=>a.programId===p.id&&a.taskId===t.id&&!a.finished&&a.bank.questions.length===questions.length&&questions.every(q=>a.bank.questions.some(x=>x.id===q.id)));
+  const existing=all.current.find(a=>a.programId===p.id&&a.taskId===t.id&&!a.finished&&a.bank.questions.length===questions.length&&questions.every(q=>a.bank.questions.some(x=>x.id===q.id&&x.answer===q.answer&&JSON.stringify(x.labels)===JSON.stringify(q.labels)&&JSON.stringify(x.images)===JSON.stringify(q.images))));
   if(existing)resume(existing);else start({...material,title:t.title,questions},{programId:p.id,taskId:t.id,end:null,feedback:'end'});
  }
  async function addMaterial(b:Bank){

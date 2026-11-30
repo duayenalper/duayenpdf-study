@@ -18,7 +18,7 @@ export async function decodeProgram(file:Blob):Promise<Program>{
 }
 export async function shareProgram(p:Program){
  const blob=await encodeProgram(p);
- const name=p.title.replace(/[^\p{L}\p{N} _-]/gu,'_')+'.duayenplan';
+ const name=p.title.replace(/[^\p{L}\p{N} _-]/gu,'_')+ '-v'+p.version+'.duayenplan';
  const file=new File([blob],name,{type:'application/zip'});
  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:p.title});return}catch(e){if(e instanceof DOMException&&e.name==='AbortError')return}}
  download(blob,name);
