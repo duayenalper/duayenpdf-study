@@ -12,6 +12,12 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 07 | A03 aralıklı tekrar | Tamamlandı | 01, 02 |
 | 08 | A08 koçuma sor, A11 konu bazında zorlanma | Tamamlandı | 03, 04 |
 | 09 | P09 konuya göre hoca/video önerileri | Tamamlandı | 03, 08 |
+| 10 | Yedekleme ve veri kaybı sorunları | Tamamlandı | 02, 03, 08, 09 |
+| 11 | Günlük etkinlik ve rapor tutarlılığı | Bekliyor | 04, 10 |
+| 12 | IndexedDB ve materyal depolama optimizasyonu | Bekliyor | 10, 11 |
+| 13 | Öğrenci ve koç arayüzlerini düzenleme | Bekliyor | 10, 11 |
+| 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Bekliyor | 12, 13 |
+| 15 | İlk kararlı ürün sürümü | Bekliyor | 14 |
 
 ## Kabul ölçütleri — Paket 04
 - Öğrenci seçili programın tarih aralığındaki etkinlik, farklı soru sayısı, doğru/yanlış/boş/anahtarsız cevap, süre, görev ilerlemesi ve video/genel tamamlanmalarını önizleyip paylaşır.
@@ -45,5 +51,16 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 ## Paket 09 doğrulama
 Üretim derlemesi, güvenli YouTube bağlantısı ve konu eşleştirmesi, çevrimdışı mobil kütüphane/koç videosu kopyalama/düzenleme, kişisel görev oluşturma/tekrar engeli, tamamlanma ve bağımsız program, yedek geri yükleme, PDF/öğrenme regresyonları başarılı. Video içeriklerinin canlı erişimi veya niteliği otomatik doğrulanmaz.
 
+## Stabilizasyon kabul ölçütleri
+- **10:** Boş cevap anahtarı içeren eski/yeni kişisel yedekler açılmalı; dışa aktarım doğrulanmalı. İki eski sekmede bağımsız program ve denemeler saklanmalı; aynı kayıt çakışması açıkça bildirilmeli; geri yükleme en güncel cihaz verisiyle atomik olmalı.
+- **11:** Önceki günün cevap istatistikleri sonradan değişmemeli; haftalık dönem ve güncel görev durumları ayrılmalı.
+- **12:** Soru görselleri tekrar saklanmadan kullanılmalı; büyük PDF işleme ve etkinlik yazımları ölçülmeli, mevcut veriler korunmalı.
+- **13:** Ana öğrenci akışları kısa navigasyonda erişilebilir; koç/öğrenci iş akışları ayrılmalı.
+- **14:** Fiziksel iPhone/Safari ve farklı gerçek soru bankalarıyla kabul, depolama ve paylaşım sınamaları.
+- **15:** Kritik bulgular kapanmış, test ve yayın doğrulanmış kararlı ürün sürümü.
+
+## Paket 10 doğrulama
+Eski boş cevap anahtarı yedeğinin açılması, uygulamadan alınan yeni yedeğin bağımsız profilde geri yüklenmesi, iki sekmede bağımsız program/deneme saklama ve tutarlı dışa aktarım, aynı kayıt çakışması ve eski sekmeden atomik geri yükleme test edildi. Altı PDF/OCR/optik/öğrenme/tasarım regresyon betiği ve üretim derlemesi başarılı. Safari/fiziksel telefon ve eski sürümü açık tutan sekmeler ayrı doğrulanmalıdır.
+
 ## Durum
-Tanımlanan dokuz paket tamamlandı. Yeni geliştirme kapsamı kullanıcı tarafından belirlendiğinde yol haritasına eklenir.
+İlk dokuz özellik paketi ve stabilizasyonun ilk paketi tamamlandı. Sıradaki paket 11, günlük etkinlik ve rapor tutarlılığıdır.

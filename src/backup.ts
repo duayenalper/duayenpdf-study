@@ -18,7 +18,7 @@ const goal=(v:unknown)=>v===null||(num(v)&&Number.isInteger(v)&&v>=1&&v<=10000);
 function validAttempt(v:unknown):v is Attempt{
  if(!object(v)||!str(v.id)||!object(v.bank)||!str(v.bank.id)||!str(v.bank.title)||!Array.isArray(v.bank.questions)||!v.bank.questions.length)return false;
  const questions=v.bank.questions;
- if(!questions.every(q=>object(q)&&str(q.id)&&str(q.section)&&num(q.number)&&Array.isArray(q.labels)&&q.labels.length>0&&q.labels.every(str)&&Array.isArray(q.images)&&q.images.length>0&&q.images.every((i:unknown)=>str(i)&&i.startsWith('data:image/'))&&(q.answer===undefined||str(q.answer)&&q.labels.includes(q.answer))))return false;
+ if(!questions.every(q=>object(q)&&str(q.id)&&str(q.section)&&num(q.number)&&Array.isArray(q.labels)&&q.labels.length>0&&q.labels.every(str)&&Array.isArray(q.images)&&q.images.length>0&&q.images.every((i:unknown)=>str(i)&&i.startsWith('data:image/'))&&(q.answer===undefined||q.answer===''||str(q.answer)&&q.labels.includes(q.answer))))return false;
  const ids=new Set(questions.map(q=>q.id));
  if(ids.size!==questions.length||!num(v.index)||!Number.isInteger(v.index)||v.index>=questions.length||!num(v.start)||!(v.end===null||num(v.end))||!(v.finished===undefined||num(v.finished)))return false;
  if(!map(v.answers,str)||!map(v.flags,strings)||!map(v.times,num)||!map(v.ink,s=>Array.isArray(s)&&s.every(x=>object(x)&&num(x.part)&&Array.isArray(x.points)&&x.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n))))))return false;
@@ -33,6 +33,9 @@ function validAttempt(v:unknown):v is Attempt{
  return [v.answers,v.flags,v.times,v.ink,v.checked,v.activity].every(m=>!m||Object.keys(m).every(id=>ids.has(id)));
 }
 
+export function normalizeAttempts(attempts:Attempt[]):Attempt[]{
+ return attempts.map(a=>a.bank.questions.some(q=>q.answer==='')?{...a,bank:{...a.bank,questions:a.bank.questions.map(q=>q.answer===''?{...q,answer:undefined}:q)}}:a);
+}
 export function parseBackup(text:string):PersonalBackup{
  const v:unknown=JSON.parse(text);
  if(!object(v)||!((v.version===2&&v.kind===undefined)||((v.version===3||v.version===4)&&v.kind==='duayen-personal-backup'))||!Array.isArray(v.attempts)||!v.attempts.every(validAttempt)||new Set(v.attempts.map(a=>a.id)).size!==v.attempts.length||
@@ -41,10 +44,10 @@ export function parseBackup(text:string):PersonalBackup{
   const refs=new Map(v.attempts.map(a=>[a.id,new Set(a.bank.questions.map(q=>q.id))]));
   if(!(v.coachQuestions as CoachQuestion[]).every(x=>refs.get(x.attemptId)?.has(x.questionId)))throw Error('Kişisel yedekte koç sorusu referansı eksik.');
  }
- return {kind:'duayen-personal-backup',version:4,attempts:v.attempts,archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===2?null:v.dailyGoal as number|null,programs:v.version===4?v.programs as ProgramData:emptyPrograms(),coachQuestions:v.version===4?(v.coachQuestions as CoachQuestion[]|undefined)??[]:[]};
+ return {kind:'duayen-personal-backup',version:4,attempts:normalizeAttempts(v.attempts),archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===2?null:v.dailyGoal as number|null,programs:v.version===4?v.programs as ProgramData:emptyPrograms(),coachQuestions:v.version===4?(v.coachQuestions as CoachQuestion[]|undefined)??[]:[]};
 }
 
-export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:4,...data,programs:data.programs??emptyPrograms(),coachQuestions:data.coachQuestions??[]}}
+export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:4,...data,attempts:normalizeAttempts(data.attempts),programs:data.programs??emptyPrograms(),coachQuestions:data.coachQuestions??[]}}
 
 export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
  // Avoid mixing attempts/completions from a different program with the same identity.

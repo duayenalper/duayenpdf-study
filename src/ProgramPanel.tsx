@@ -6,8 +6,9 @@ import {previewRevision} from './revision';
 import {type ProgramData,type Program,type Task,taskProgress,receive,validProgram,youtube} from './program';
 import {decodeProgram,shareProgram} from './programPack';
 import {type Attempt,type Bank,uid} from './storage';
-type Props={data:ProgramData;change:(d:ProgramData)=>Promise<void>;attempts:Attempt[];day:string;launch:(p:Program,t:Task)=>void;prepare:(id:string)=>void;error:(s:string)=>void;selected:string;select:(id:string)=>void};
-export function ProgramPanel({data,change,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
+type Props={data:ProgramData;change:(d:ProgramData,base?:ProgramData)=>Promise<void>;attempts:Attempt[];day:string;launch:(p:Program,t:Task)=>void;prepare:(id:string)=>void;error:(s:string)=>void;selected:string;select:(id:string)=>void};
+export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
+ const change=(next:ProgramData)=>commit(next,data);
  const [preview,setPreview]=useState(false),[incoming,setIncoming]=useState<Program|null>(null),[period,setPeriod]=useState('today');
  const [busy,setBusy]=useState(false),[ranges,setRanges]=useState<Record<string,string>>({});
  const p=data.drafts.find(p=>p.id===selected);
