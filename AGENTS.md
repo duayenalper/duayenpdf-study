@@ -15,3 +15,6 @@
 
 ## Paket 14 doğrulama
 Gerçek kitapçık ve büyük PDF, bağımsız cihaz profili, WebKit otomasyonu ve fiziksel iPhone kabulü ayrı kanıtlanır. [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) kontrol listesi tamamlanmadan 14 kapatılmaz ve 15 başlatılmaz.
+
+
+Paket 14 çevrimdışı kabulünde üretim kaynağına bağlantıyı kesen WebKit testi ile `setOffline(true)` emülasyon tanısını ayrı tut. Uygulamasız WebKit kontrolü, emülasyondaki Blob/FileReader ve yeniden yüklemeyi uygulamadan ayırır; hiçbir masaüstü koşucusu veya iOS Simulator, fiziksel uçak modu ya da AirDrop kanıtı değildir. Gerçek kitapçıkları ve telifli kırpma örneklerini depoya kaydetme.

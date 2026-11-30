@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {buildTopicStats,topicFor,markQuestion,editCoachQuestion,mergeCoachQuestions,validCoachQuestions} from '../src/insights';
+import {recoverCoachChanges} from '../src/coachRecovery';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 import type {Attempt,Question} from '../src/storage';
 const q=(id:string,answer?:string,objective='Fonksiyon'):Question=>({id,section:'Matematik',number:1,labels:['A','B'],images:['data:image/png;base64,AA=='],answer,objective});
@@ -35,4 +36,17 @@ test('offline coach question mark, note, resolve, reopen and independent topic s
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');await page.getByRole('button',{name:'Tekrar aç',exact:true}).click();await page.getByRole('button',{name:'Bekleyen (1)'}).click();
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');
  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Koçuma sor listesini indir'}).click();expect((await dl).suggestedFilename()).toBe('kocuma-sor.txt');
+});
+
+
+test('an interrupted coach note replays only over its own saved history',()=>{
+ const marked=markQuestion([],first,first.bank.questions[0],topicFor(first,first.bank.questions[0]),4)[0];
+ const typed={...marked,note:'ilk',updatedAt:5};
+ const latest={...typed,note:'son',updatedAt:6};
+ const entries=[{token:'a',before:marked,after:typed},{token:'b',before:typed,after:latest}];
+ expect(recoverCoachChanges([marked],entries,()=>true)).toEqual({items:[latest],conflicts:0});
+ expect(recoverCoachChanges([typed],entries,()=>true)).toEqual({items:[latest],conflicts:0});
+ const other={...marked,note:'başka sekme',updatedAt:7};
+ expect(recoverCoachChanges([other],entries,()=>true)).toEqual({items:[other],conflicts:1});
+ expect(recoverCoachChanges([], [{token:'new',after:marked}],()=>false)).toEqual({items:[],conflicts:1});
 });

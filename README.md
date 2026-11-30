@@ -29,7 +29,7 @@ kişisel yedek JSON olarak indirilir. Paket öğrenci verisi içermez.
 ## Örnekler
 public/examples altında özgün metin ve tarama PDF'leri bulunur.
 `python scripts/fixtures.py` ile tekrar üretilebilir.
-`npm test` üretim önizlemesini gerçek Chromium ile test eder.
+`npx playwright install chromium webkit` sonrasında `npm test`, üretim önizlemesini Chromium ile ve kaynak bağlantısı kesintisini WebKit ile test eder.
 
 Doğrudan Chromium kabul akışı: önizleme sunucusu açıkken
 `CHROMIUM_PATH=/usr/bin/chromium npm run test:smoke`.
@@ -80,3 +80,8 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 - `scripts/device-transfer.mjs`, `scripts/pdf-acceptance.mjs`: bağımsız profiller, gerçek PDF, büyük PDF. Ayrıntılı ölçümler ve fiziksel iPhone kontrol listesi: [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md).
 
 Dosya okuma: `fileRead.ts` Blob API ve FileReader geri dönüşü, yerel dosya yeniden seçme bildirimi; dosya seçici okuma tamamlanana kadar sıfırlanmaz.
+
+
+Paket 14 son kabul: ÖSYM kitapçıklarının son soru kırpmasından basılı altbilgi ayrılır. Çentikli yatay görünümde içerik/alt menü yan güvenli alanı kullanır; dokunmatik giriş alanları 16 px'tir. Koç notu ve durumunun bekleyen yazımı, aynı sekmede yenileme sırasında güncel IndexedDB kaydıyla çakışmıyorsa kurtarılır; veri/aktarım şemaları değişmez.
+
+`scripts/origin-outage.mjs`, üretim kaynağına bağlantıyı keserek önbellekten yeniden açılışı, yerel tarama PDF'si ve Türkçe OCR ile kayıt kalıcılığını sınar. `scripts/webkit-control.mjs`, Playwright emülasyonunun yerel dosya ve navigasyon davranışını uygulamadan bağımsız karşılaştırır. Komutlar ve fiziksel kabul durumu [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) dosyasındadır.

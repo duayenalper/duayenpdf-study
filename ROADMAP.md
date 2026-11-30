@@ -16,7 +16,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 11 | Günlük etkinlik ve rapor tutarlılığı | Tamamlandı | 04, 10 |
 | 12 | IndexedDB ve materyal depolama optimizasyonu | Tamamlandı | 10, 11 |
 | 13 | Öğrenci ve koç arayüzlerini düzenleme | Tamamlandı | 10, 11 |
-| 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Kısmi — fiziksel kabul bekliyor | 12, 13 |
+| 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Kısmi — otomatik ve simülatör kanıtı var; fiziksel kabul açık | 12, 13 |
 | 15 | İlk kararlı ürün sürümü | Bekliyor | 14 |
 
 ## Kabul ölçütleri — Paket 04
@@ -76,3 +76,6 @@ Gerçek v1→v2 geçişi, materyal/görsel tekilleştirme, eski sekme engeli, ay
 
 ## Paket 14 doğrulama
 Gerçek TYT/AYT kitapçıklarında yönerge ve iç numaralama ayıklaması, ders kapsamlı sütun anahtarı, büyük sayfa tuval sınırı, işlem ilerlemesi ve iOS paylaşım hazırlığı geliştirildi. TYT’de 3 ortak kök 6 soruya eklendi; 125/166 soru ve tüm anahtar önerileri bağımsız Poppler çıktısıyla eşleşti; 100 sayfa/400 soru hazırlığı ve üç bağımsız Chromium profilinde aktarım başarılı. WebKit otomasyonu CI akışında; Linux çevrimdışı modunda yerel dosya okuma ve yeniden yükleme hatası görüldüğü için dosya aktarımı ve çevrimdışı tanı ayrı sınanır; çevrimdışı kabul açık. Fiziksel cihaz kabulü ve görsel kırpma örneklemesi açık; [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md).
+
+
+Son kabul turu: bağlantısı kesilen üretim kaynağıyla WebKit çevrimdışı soğuk açılış, tarama OCR, IndexedDB ve ayrı profillerde dosya aktarımı otomatik sınanır. Eski emülasyon tanısı korunur. ÖSYM kitapçık altbilgisi ve ani yenilemede kaybolabilen koç notu düzeltildi. Fiziksel iPhone, cihazlar arası AirDrop ve donanım bellek sınırı doğrulanmadan 14 tamamlanmaz; 15 bekler.

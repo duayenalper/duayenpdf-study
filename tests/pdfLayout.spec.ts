@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {questionStarts,columnKeys,type PositionedText} from '../src/pdfLayout';
+import {questionStarts,questionPageBottom,columnKeys,type PositionedText} from '../src/pdfLayout';
 import {extractKeys,matchKeys,pageTest} from '../src/answerKey';
 const item=(text:string,x:number,y:number):PositionedText=>({text,x,y});
 test('printed instructions and indented internal numbering do not inflate question count',()=>{
@@ -28,4 +28,16 @@ test('explicit shared stem is copied to each linked question but not counted as 
  expect(groups.map(g=>g.length)).toEqual([2,2]);
  expect(groups.map(g=>g[0].number)).toEqual([2,3]);
  expect(groups[1][1]).toMatchObject({shared:true,number:3,page:0});
+});
+
+
+test('only explicit ÖSYM booklet footers shorten the last crop',()=>{
+ const header=item('2024-TYT/TEM',.08,.07);
+ const footer=item('Diğer sayfaya geçiniz.',.76,.90);
+ const question=item('18. Özgün soru',.08,.60);
+ const starts=questionStarts([question]);
+ expect(questionPageBottom([header,question,footer],starts)).toBeCloseTo(.876);
+ expect(questionPageBottom([question,footer],starts)).toBe(.97);
+ expect(questionPageBottom([header,question,{...footer,y:.75}],starts)).toBe(.97);
+ expect(questionPageBottom([header,question,footer],[{...starts[0],y:.87}])).toBe(.97);
 });

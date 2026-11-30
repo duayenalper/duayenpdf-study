@@ -261,3 +261,17 @@ details[open]>summary:before{transform:rotate(90deg)}
 .transition-sheet{max-height:85vh;max-height:85dvh}
 header{padding-top:max(13px,env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px),calc((100vw - 1120px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100vw - 1120px)/2))}
 .exam-main{padding-top:max(5px,env(safe-area-inset-top,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+/* Keep workspace content and fixed controls away from landscape side cutouts. */
+@media(orientation:landscape) and (pointer:coarse){
+ main:not(.exam-main){
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+ }
+}
+.workspace-nav{
+ padding-left:max(8px,env(safe-area-inset-left,0px),calc((100vw - 720px)/2));
+ padding-right:max(8px,env(safe-area-inset-right,0px),calc((100vw - 720px)/2));
+}
+@media(pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px}
+}

@@ -4,17 +4,19 @@ import JSZip from 'jszip';
 import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {previewOrigin,previewUrl,waitForAppCache} from './test-origin.mjs';
 const engine=process.env.BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch();
 const profile=engine==='webkit'?devices['iPhone 13']:{viewport:{width:390,height:844},isMobile:true,hasTouch:true};
 const transferDir=await mkdtemp(join(tmpdir(),'duayen-transfer-'));
-const url='http://127.0.0.1:3000/duayenpdf-study/';
+const origin=process.env.TRANSFER_MODE==='origin-outage'?await previewOrigin():null;
+const url=(origin?.url??previewUrl.origin)+'/duayenpdf-study/';
 async function device(){
  const context=await browser.newContext({...profile,acceptDownloads:true});
  const page=await context.newPage();page.setDefaultTimeout(60000);
  await page.addInitScript(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false})});
  await page.goto(url);await page.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
- await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+ const cache=await waitForAppCache(page);assert(cache.root&&cache.script&&cache.worker);
  return {context,page};
 }
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
@@ -26,7 +28,10 @@ try{
  const coach=await device(),student=await device(),restored=await device();
  const c=coach.page,s=student.page,r=restored.page;
  const profiles=[coach,student,restored];
- if(engine==='webkit'){
+ if(origin){
+  origin.setAvailable(false);
+  await assert.rejects(fetch(url+'uncached-origin-proof'));
+ }else if(engine==='webkit'){
   // Linux WebKit offline emulation failed at both local File I/O and reload.
   // Keep actual transport test strict and network-local; independently record
   // the unresolved offline browser emulation test in webkit-offline.mjs.
@@ -40,11 +45,35 @@ try{
  await button(c,'Programı paylaş').click();await button(c,'Hazır programı paylaş').waitFor();
  assert.equal(await c.evaluate(()=>window.__shared),undefined);
  await button(c,'Hazır programı paylaş').click();await c.waitForFunction(()=>window.__shared?.size>0);
+ let unwantedDownload=false;
+ const capture=()=>{unwantedDownload=true};
+ c.on('download',capture);
+ await c.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{window.__shareCancelled=true;throw new DOMException('Cancelled','AbortError')}}));
+ await button(c,'Hazır programı paylaş').click();
+ await c.waitForFunction(()=>window.__shareCancelled);
+ await button(c,'Hazır programı paylaş').waitFor();
+ c.off('download',capture);
+ assert.equal(unwantedDownload,false,'an explicit share cancellation must not download');
  const plan=await download(c,'Hazır programı indir');assert(plan.name.endsWith('.duayenplan'));assert((await JSZip.loadAsync(plan.buffer)).file('manifest.json'));
  await button(s,'Program sekmesi').click();await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);
  await button(s,'Programı yükle').click().catch(async e=>{console.error('Import screen:',await s.locator('main').innerText());throw e});await button(s,'Tamamladım').click();
  await s.getByText('1/1 görev tamamlandı').waitFor();
  await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);await button(s,'Programı yükle').click();
+ await s.getByText('1/1 görev tamamlandı').waitFor();
+ const previousArchive=await JSZip.loadAsync(plan.buffer);
+ const previousManifest=JSON.parse(await previousArchive.file('manifest.json').async('string'));
+ assert(previousManifest.program.version>1);
+ previousManifest.program.version--;
+ previousArchive.file('manifest.json',JSON.stringify(previousManifest));
+ const oldPath=join(transferDir,'old.duayenplan');
+ await writeFile(oldPath,await previousArchive.generateAsync({type:'nodebuffer'}));
+ await s.getByLabel('Koçumun programını yükle').setInputFiles(oldPath);
+ await button(s,'Programı yükle').click();
+ await s.getByText('1/1 görev tamamlandı').waitFor();
+ const invalidPath=join(transferDir,'invalid.duayenplan');
+ await writeFile(invalidPath,'not a valid Duayen plan');
+ await s.getByLabel('Koçumun programını yükle').setInputFiles(invalidPath);
+ await s.getByRole('alert').waitFor();
  await s.getByText('1/1 görev tamamlandı').waitFor();
  await s.getByLabel('Öğrenci adı veya rumuzu').fill('Öğrenci B');
  await button(s,'Rapor oluştur').click();const report=await download(s,'Raporu indir');
@@ -61,11 +90,11 @@ try{
  await r.getByText('1 deneme eklendi, 0 mevcut deneme korundu.').waitFor();
  await button(r,'Bugün sekmesi').click();await r.locator('input[accept=".zip"]').setInputFiles(zip.path);
  await button(r,'Deneme başlat').waitFor();
- if(engine==='webkit'){
+ if(engine==='webkit'||origin){
   await button(r,'← Ana ekran').click();
   for(const {page} of profiles){await page.reload();await page.getByRole('navigation').waitFor()}
   await r.getByRole('button',{name:/Devam et →/}).waitFor();
   await c.getByRole('heading',{name:'Kayıtlı raporlar (1)'}).waitFor();
-  console.log('PASS webkit independent profiles, actual file transfer and persisted data reload (external HTTP blocked)');
+  console.log('PASS',engine,'independent profiles, actual file transfer, old/invalid plan, mocked share cancellation and persisted data reload',origin?'(origin unavailable)':'(external HTTP blocked)');
  }else console.log('PASS',engine,'independent offline profiles: plan, mocked native share, report, backup, ZIP, PDF, exam');
-}finally{await browser.close();await rm(transferDir,{recursive:true,force:true})}
+}finally{await browser.close();await origin?.close();await rm(transferDir,{recursive:true,force:true})}

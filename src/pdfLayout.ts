@@ -21,6 +21,16 @@ export function questionStarts(items:PositionedText[]):QuestionStart[]{
  });
 }
 
+// ÖSYM prints a navigation/footer band below the question area. Restrict the
+// exception to identified booklet pages and explicit footer text near the bottom.
+export function questionPageBottom(items:PositionedText[],starts:QuestionStart[]):number{
+ if(!items.some(i=>i.y<.18&&/^20\d{2}-(?:TYT|AYT)\//i.test(i.text)))return .97;
+ const lastStart=Math.max(0,...starts.map(i=>i.y));
+ const footer=items.filter(i=>i.y>.80&&i.y>lastStart+.05&&
+  /^(?:Diğer sayfaya geçiniz|TEST BİTTİ|CEVAPLARINIZI KONTROL EDİNİZ|.{3,30} TESTİNE GEÇİNİZ)[.!]?$/iu.test(i.text));
+ return footer.length?Math.min(.97,...footer.map(i=>i.y-.024)):.97;
+}
+
 // Multi-column answer sheets have repeated numbered vertical runs with one
 // isolated letter at the same baseline and an identifiable subject heading.
 export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
