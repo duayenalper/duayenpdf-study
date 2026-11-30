@@ -27,3 +27,6 @@ iPhone 13 / Safari, ayrıca ana ekrana eklenmiş PWA; başka cihaz (Android/masa
 - [ ] Safari ve ana ekran PWA'nın bağımsız depolama alanı olabileceğini göz önünde bulundur; gerçek dosya aktarımıyla verileri karşılaştır, depolama baskısı altında geri yükleme dene.
 
 Cihaz/iOS sürümü, uygulama URL'si, dosya adı/boyutu, süreler, sonuç, ekran görüntüsü ve hata açıklamasını kaydet. Fiziksel test yapılmadan Paket 14 tamamen kapatılmaz, Paket 15'e geçilmez.
+
+### WebKit otomasyon sınırı
+Linux WebKit 18.4 koşucusunda emüle edilen çevrimdışı modda yerel dosyanın Blob API ve FileReader okumaları NotReadableError verdi; aynı dosyalar Chromium çevrimdışı aktarımında başarılı. WebKit testi, çevrimdışı uygulama/veri yeniden yüklemesini ve gerçek dosya aktarımını ayrı aşamalarda, dış HTTP engellenerek sınar. Fiziksel iOS uçak modunda dosya okuma doğrulaması açık kalır.

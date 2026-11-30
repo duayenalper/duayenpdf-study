@@ -25,7 +25,19 @@ async function download(page,buttonName){
 try{
  const coach=await device(),student=await device(),restored=await device();
  const c=coach.page,s=student.page,r=restored.page;
- await Promise.all([coach.context,student.context,restored.context].map(ctx=>ctx.setOffline(true)));
+ const profiles=[coach,student,restored];
+ await Promise.all(profiles.map(({context})=>context.setOffline(true)));
+ if(engine==='webkit'){
+  // WebKit's Linux offline emulation also blocks local File/Blob I/O
+  // (NotReadableError in the strict offline transfer run). Exercise offline
+  // reload and actual local-file transport separately, without external HTTP.
+  for(const {context,page} of profiles){
+   await page.reload();await page.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
+   await context.setOffline(false);
+   await context.route('**/*',route=>{const u=route.request().url();return /^https?:/.test(u)&&!u.startsWith(url)?route.abort():route.continue()});
+  }
+  console.log('PASS webkit offline cached reload; file transport uses online browser mode with external HTTP blocked');
+ }
  await button(c,'Eğitim koçu').click();await button(c,'Yeni program oluştur').click();
  await c.getByLabel('Koç adı').fill('Koç A');await button(c,'Görev ekle').click();
  await c.getByLabel('Ders',{exact:true}).fill('Matematik');await c.getByLabel('Başlık',{exact:true}).fill('Tekrar');
@@ -55,5 +67,11 @@ try{
  await r.getByText('1 deneme eklendi, 0 mevcut deneme korundu.').waitFor();
  await button(r,'Bugün sekmesi').click();await r.locator('input[accept=".zip"]').setInputFiles(zip.path);
  await button(r,'Deneme başlat').waitFor();
- console.log('PASS',engine,'independent offline profiles: plan, mocked native share, report, backup, ZIP, PDF, exam');
+ if(engine==='webkit'){
+  await button(r,'← Ana ekran').click();
+  for(const {context,page} of profiles){await context.setOffline(true);await page.reload();await page.getByRole('navigation').waitFor()}
+  await r.getByRole('button',{name:/Devam et →/}).waitFor();
+  await c.getByRole('heading',{name:'Kayıtlı raporlar (1)'}).waitFor();
+  console.log('PASS webkit independent profiles, actual file transfer and offline persisted data reload');
+ }else console.log('PASS',engine,'independent offline profiles: plan, mocked native share, report, backup, ZIP, PDF, exam');
 }finally{await browser.close();await rm(transferDir,{recursive:true,force:true})}
