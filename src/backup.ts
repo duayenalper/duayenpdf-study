@@ -1,8 +1,9 @@
+import {emptyPrograms,mergePrograms,validProgramData,type ProgramData} from './program';
 import type {Attempt} from './storage';
 
 export type Archive=Record<string,'archived'|'hidden'>;
-export type PersonalData={attempts:Attempt[];archive:Archive;emojiPrompt:boolean;dailyGoal:number|null};
-export type PersonalBackup=PersonalData&{kind:'duayen-personal-backup';version:3};
+export type PersonalData={attempts:Attempt[];archive:Archive;emojiPrompt:boolean;dailyGoal:number|null;programs?:ProgramData};
+export type PersonalBackup=PersonalData&{kind:'duayen-personal-backup';version:4};
 
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const str=(v:unknown):v is string=>typeof v==='string';
@@ -20,6 +21,7 @@ function validAttempt(v:unknown):v is Attempt{
  if(ids.size!==questions.length||!num(v.index)||!Number.isInteger(v.index)||v.index>=questions.length||!num(v.start)||!(v.end===null||num(v.end))||!(v.finished===undefined||num(v.finished)))return false;
  if(!map(v.answers,str)||!map(v.flags,strings)||!map(v.times,num)||!map(v.ink,s=>Array.isArray(s)&&s.every(x=>object(x)&&num(x.part)&&Array.isArray(x.points)&&x.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n))))))return false;
  if(v.checked!==undefined&&!map(v.checked,x=>typeof x==='boolean'))return false;
+ if((v.programId!==undefined||v.taskId!==undefined)&&(!str(v.programId)||!str(v.taskId)))return false;
  if(v.dailyDay!==undefined&&!day(v.dailyDay))return false;
  if(v.previousWrong!==undefined&&!strings(v.previousWrong))return false;
  if(v.prompt!==undefined&&typeof v.prompt!=='boolean')return false;
@@ -30,12 +32,12 @@ function validAttempt(v:unknown):v is Attempt{
 
 export function parseBackup(text:string):PersonalBackup{
  const v:unknown=JSON.parse(text);
- if(!object(v)||!((v.version===2&&v.kind===undefined)||(v.version===3&&v.kind==='duayen-personal-backup'))||!Array.isArray(v.attempts)||!v.attempts.every(validAttempt)||new Set(v.attempts.map(a=>a.id)).size!==v.attempts.length||
- !map(v.archive,x=>x==='archived'||x==='hidden')||typeof v.emojiPrompt!=='boolean'||(v.version===3&&!goal(v.dailyGoal)))throw Error('Geçersiz veya desteklenmeyen kişisel yedek.');
- return {kind:'duayen-personal-backup',version:3,attempts:v.attempts,archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===3?v.dailyGoal as number|null:null};
+ if(!object(v)||!((v.version===2&&v.kind===undefined)||((v.version===3||v.version===4)&&v.kind==='duayen-personal-backup'))||!Array.isArray(v.attempts)||!v.attempts.every(validAttempt)||new Set(v.attempts.map(a=>a.id)).size!==v.attempts.length||
+ !map(v.archive,x=>x==='archived'||x==='hidden')||typeof v.emojiPrompt!=='boolean'||(v.version!==2&&!goal(v.dailyGoal))||(v.version===4&&!validProgramData(v.programs)))throw Error('Geçersiz veya desteklenmeyen kişisel yedek.');
+ return {kind:'duayen-personal-backup',version:4,attempts:v.attempts,archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===2?null:v.dailyGoal as number|null,programs:v.version===4?v.programs as ProgramData:emptyPrograms()};
 }
 
-export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:3,...data}}
+export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:4,...data,programs:data.programs??emptyPrograms()}}
 
 export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
  const existing=new Set(local.attempts.map(a=>a.id));
@@ -44,5 +46,5 @@ export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
  const fresh=local.attempts.length===0&&Object.keys(local.archive).length===0;
  const knownQuestions=new Set(local.attempts.flatMap(a=>a.bank.questions.map(q=>q.id)));
  const incomingArchive=Object.fromEntries(Object.entries(incoming.archive).filter(([id])=>!knownQuestions.has(id)));
- return {data:{attempts:[...local.attempts,...added],archive:{...incomingArchive,...local.archive},emojiPrompt:fresh?incoming.emojiPrompt:local.emojiPrompt,dailyGoal:fresh&&local.dailyGoal===null?incoming.dailyGoal:local.dailyGoal},added:added.length,skipped:incoming.attempts.length-added.length};
+ return {data:{attempts:[...local.attempts,...added],archive:{...incomingArchive,...local.archive},emojiPrompt:fresh?incoming.emojiPrompt:local.emojiPrompt,dailyGoal:fresh&&local.dailyGoal===null?incoming.dailyGoal:local.dailyGoal,programs:mergePrograms(local.programs??emptyPrograms(),incoming.programs??emptyPrograms())},added:added.length,skipped:incoming.attempts.length-added.length};
 }

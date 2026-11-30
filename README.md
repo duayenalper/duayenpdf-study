@@ -44,7 +44,11 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 - `learning.ts`: soru kimliğine göre son sonuç, güven filtreleri (A01) ve günlük seçki (A02).
 - `storage.ts`: duayenpdf-study IndexedDB kapsamı, denemeler ve atomik çoklu kayıt.
 - `activity.ts`: yeni denemede soru/deneme kimliğine bağlı yerel gün etkinliği; süre gece yarısında bölünür. Tek denemede cevap değişikliği yeni cevaplama sayılmaz. Günlük hedef farklı soru sayısıdır (P04, A04).
-- `backup.ts`: kişisel yedek v3 (kind=duayen-personal-backup), v2 uyumlu içe aktarma (A05). Aynı deneme kimliği çakışmasında mevcut cihaz kaydı kazanır; yeni kayıtlar eklenir. Eski denemelerden tarihli etkinlik üretilmez.
+- `backup.ts`: kişisel yedek v4 (kind=duayen-personal-backup), v2/v3 uyumlu içe aktarma (A05). Aynı deneme kimliği çakışmasında mevcut cihaz kaydı kazanır; yeni kayıtlar eklenir. Eski denemelerden tarihli etkinlik üretilmez.
 - `pack.ts`: öğretmen soru bankası v1 ZIP; kişisel yedekten bağımsız.
-- Koç programı (P01/P02/P07), Bugün ekranı (P03), haftalık rapor (P05/P06), aralıklı tekrar (A03) henüz planlanıyor. Raporlar günlük etkinlik kayıtlarını ve kararlı kimlikleri kullanmalı; ayrı tür/sürümle taşınmalı.
+- `program.ts`: P01/P03/P07 program, görev, materyal ve öğrenci tamamlanma modeli; `programs` IndexedDB anahtarı taslak, alınan program, aktif kimlik ve yerel rolü saklar.
+- `ProgramPanel.tsx`: öğrenci/koç geçişi, taslak düzenleme, gün görünümü, materyal seçimi, ilerleme ve yerel video bildirimi. PDF/OCR/ZIP hazırlama ve optik çözüm main.tsx üzerinden yeniden kullanılır.
+- `programPack.ts`: P02, .duayenplan ZIP şema 1; manifest.json içinde kind, schema ve program (kalıcı kimlik, sürüm, görevler ve gömülü soru görselleri). Öğrenci verisi içermez. Aynı/eski sürüm tekrar aktarılırsa mevcut program korunur; yeni sürümde denemeler ve bildirimler silinmez.
+- Denemeler ve etkinlik kayıtları programId/taskId ile ilişkilidir; görev ilerlemesi seçili farklı cevaplanan soru kimliklerinden hesaplanır. Günlük kişisel soru hedefi bağımsızdır. Kişisel yedek v4 programları ve bildirimleri taşır.
+- Sonraki P05/P06 raporları programId/taskId, activity.ts ve öğrenci bildirimlerini kullanmalı; P08/P09 program/görev modeli, P10 sürüm ve kalıcı kimlikler, A07 taslaklar, A08/A11 görev konu bilgileri üzerine kurulabilir. Bunlar henüz uygulanmadı.
 - `npm ci`, `npm run build`, `npm test`. GitHub Actions ana dalda regresyon, derleme ve Pages yayını gerçekleştirir.

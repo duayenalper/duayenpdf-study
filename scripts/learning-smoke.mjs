@@ -3,7 +3,7 @@ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefin
 try{
 const p=await b.newPage({viewport:{width:390,height:844}});
 await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
-await p.locator('input[type=file]').first().setInputFiles('public/examples/metin.pdf');
+await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
 await p.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
 await p.getByText('İsteğe bağlı cevap anahtarı').click();
 await p.getByLabel(/Doğrulanmış cevap anahtarı/).fill('1-B 2-D');

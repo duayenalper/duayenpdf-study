@@ -10,7 +10,7 @@ export type QuestionActivity={
  milliseconds:Record<string,number>;
 };
 export type ActivityRecord={
- id:string; attemptId:string; questionId:string; materialId:string;
+ id:string; programId?:string; taskId?:string; attemptId:string; questionId:string; materialId:string;
  section:string; objective?:string; day:string; timestamp:number;
  answer?:string; result?:string; confidence?:string; repeated:boolean; milliseconds:number;
 };
@@ -56,7 +56,7 @@ export function dailyRecords(attempts:Attempt[],day:string):ActivityRecord[]{
    const blank=activity?.blankDay===day&&!a.answers[q.id];
    const milliseconds=activity?.milliseconds[day]||0;
    if(activity&&(answer||blank||milliseconds))records.push({
-    id:JSON.stringify([a.id,q.id,day]),attemptId:a.id,questionId:q.id,materialId:a.bank.id,
+    id:JSON.stringify([a.id,q.id,day]),attemptId:a.id,programId:a.programId,taskId:a.taskId,questionId:q.id,materialId:a.bank.id,
     section:q.section,objective:q.objective,day,timestamp:activity.firstSeen,
     answer:answer?a.answers[q.id]:undefined,result:answer||blank?outcome(a,q):undefined,
     confidence:answer||blank?codeOf(a,q)?.id:undefined,repeated,milliseconds

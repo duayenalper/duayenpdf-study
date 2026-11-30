@@ -197,3 +197,15 @@ details[open]>summary:before{transform:rotate(90deg)}
 .data-card{margin-top:12px}
 .backup-preview{border:1px solid #e0dcef;border-radius:12px;padding:12px;margin-top:12px}
 @media(max-width:420px){.goal-controls{align-items:stretch;flex-direction:column}}
+
+/* Local coaching workspace */
+.plan-area{display:grid;gap:12px;margin-bottom:20px}
+.plan-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.plan-nav button[aria-pressed=true]{background:#176b58;color:white;border-color:#176b58}
+.plan-panel{min-width:0}
+.plan-panel fieldset{border:0;padding:0;margin:0;min-width:0}
+.plan-task{border:1px solid #dce5e0;border-radius:12px;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+.plan-task h3{margin:6px 0}
+.plan-task button{margin:4px}
+.plan-panel progress{width:100%}
+.plan-task a{color:#176b58;font-weight:600}

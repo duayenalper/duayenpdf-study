@@ -9,7 +9,7 @@ for(const width of [320,390,1280]){
  assert.equal(await p.title(),'Duayenpdf — Her soru, bir adım ileri');
  const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
  assert(await fits());await p.screenshot({path:'/tmp/duayen-home-'+width+'.png',fullPage:true});
- await p.locator('input[type=file]').first().setInputFiles('public/examples/gorselli-iki-test.pdf');
+ await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/gorselli-iki-test.pdf');
  await p.getByRole('heading',{name:'8 soru bulundu'}).waitFor();assert(await fits());
  await p.getByRole('button',{name:'Soruları hazırla'}).click();
  await p.getByRole('button',{name:'Önerilen cevapları doğrula'}).click();assert(await fits());
