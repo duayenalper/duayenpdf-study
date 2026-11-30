@@ -8,7 +8,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 03 | P01 program, P02 dosya aktarımı, P03 öğrenci görevleri, P07 video | Tamamlandı | 02 |
 | 04 | P05 haftalık öğrenci raporu, P06 koçta rapor açma | Tamamlandı | 02, 03 |
 | 05 | P10 program revizyonları | Tamamlandı | 03, 04 |
-| 06 | A07 önceki haftayı kopyalama, P08 hazır programlar | Bekliyor | 03, 05 |
+| 06 | A07 önceki haftayı kopyalama, P08 hazır programlar | Tamamlandı | 03, 05 |
 | 07 | A03 aralıklı tekrar | Bekliyor | 01, 02 |
 | 08 | A08 koçuma sor, A11 konu bazında zorlanma | Bekliyor | 03, 04 |
 | 09 | P09 konuya göre hoca/video önerileri | Bekliyor | 03, 08 |
@@ -32,3 +32,6 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 
 ## Paket 05 doğrulama
 Üretim derlemesi, çevrimdışı mobil sürüm önizleme, eklenen/kaldırılan görevler, hedef artışında ilerleme, sürüm çakışması, eski sürüm ve yeniden açma başarılı; PDF ve öğrenme regresyonu kontrol edildi.
+
+## Paket 06 doğrulama
+Üretim derlemesi, yıl/ay geçişi ve artık yıl tarih hesabı, yeni program/görev kimlikleri, materyal soru kimliklerinin korunması, önceki ilerlemenin aktarılmaması, üç şablonun doğrulanması ve çevrimdışı mobil taslak oluşturma/düzenleme/kopyalama/aktarım başarılı. PDF ve öğrenme regresyonları kontrol edildi.
