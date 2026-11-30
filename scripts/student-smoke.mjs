@@ -9,7 +9,7 @@ for(const width of [320,390,1280]){
  if(await p.locator('.editor').count())throw Error('manual editor visible');
  await p.getByRole('button',{name:'Soruları hazırla'}).click();
  await p.getByRole('button',{name:'Deneme başlat'}).click();
- const radios=p.getByRole('radio');if(await radios.count()!==5)throw Error('wrong bubble count');
+ const radios=p.getByRole('radio');await radios.first().waitFor();if(await radios.count()!==5)throw Error('wrong bubble count');
  await p.getByRole('radio',{name:'C',exact:true}).click();
  await p.getByRole('radio',{name:'B',exact:true}).click();
  const layout=await radios.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,checked:n.getAttribute('aria-checked'),bg:getComputedStyle(n).backgroundColor}}));

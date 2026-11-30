@@ -8,7 +8,7 @@ test('daily review from independent completed attempts survives offline reload',
   const q=(id:string,answer?:string)=>({id,number:1,section:'Matematik',labels:['A','B','C','D'],images:[img],answer});
   const a=(id:string,questions:ReturnType<typeof q>[],answers:Record<string,string>,flags:Record<string,string[]>)=>({id,bank:{id,title:id,questions},index:0,answers,flags,ink:{},times:{},start:1,end:null,finished:2});
   const attempts=[a('first',[q('wrong','A'),q('guess','A'),q('unknown')],{wrong:'B',guess:'A',unknown:'B'},{wrong:['sure'],guess:['guess'],unknown:['sure']}),a('second',[q('blank','B')],{}, {})];
-  await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put(attempts,'attempts');tx.objectStore('data').put(false,'emojiPrompt');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}});
+  await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put(attempts,'attempts');tx.objectStore('data').put(false,'emojiPrompt');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}});
  });
  await page.reload();
  await expect(page.getByRole('button',{name:'Eminim ama yanlış · 1'})).toBeVisible();

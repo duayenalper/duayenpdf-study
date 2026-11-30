@@ -78,7 +78,7 @@ test('midnight and hidden time do not inflate the daily goal',async({page})=>{
  await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'))});
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.locator('.goal-value')).toContainText('0 farklı soru');
- const records=await page.evaluate(async()=>new Promise<any[]>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onsuccess=()=>{const d=r.result;const req=d.transaction('data').objectStore('data').get('attempts');req.onsuccess=()=>{d.close();resolve(req.result)};req.onerror=()=>reject(req.error)}}));
+ const records=await page.evaluate(async()=>new Promise<any[]>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const req=d.transaction('attempts').objectStore('attempts').getAll();req.onsuccess=()=>{d.close();resolve(req.result)};req.onerror=()=>reject(req.error)}}));
  const activity=records.find(a=>a.dailyDay)?.activity.q1;
  expect(activity.answerDay).toBe('2026-11-30');
  expect(activity.milliseconds['2026-11-30']).toBeGreaterThan(0);

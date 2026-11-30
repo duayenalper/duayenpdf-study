@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {read,save,mutate,mutateMany,readMany,uid,download,type Attempt,type Bank,type Question,type Region,type Stroke} from './storage';
-import {openPdf,crop,type Page} from './pdf';
+import {read,save,mutate,mutateMany,mutateAttempt,readMany,uid,download,type Attempt,type Bank,type Question,type Region,type Stroke} from './storage';
+import {openPdf,cropBatch,type Page} from './pdf';
 import * as ocr from './ocr';
 import {exportBank,importBank} from './pack';
 import './style.css';
@@ -11,7 +11,7 @@ import {dailyStats,trackQuestion} from './activity';
 import {makeBackup,mergeBackup,parseBackup,normalizeAttempts,type PersonalBackup,type PersonalData,type Archive} from './backup';
 import {emptyPrograms,type ProgramData,type Program,type Task} from './program';
 import {ProgramPanel} from './ProgramPanel';
-import {patchAttempt,patchPrograms,patchCoachQuestions,patchArchive,ConcurrentEditError} from './dataMerge';
+import {patchPrograms,patchCoachQuestions,patchArchive,ConcurrentEditError} from './dataMerge';
 import {rememberAttempt,forgetAttempt,pendingAttempts,clearRecovered,recoverAttempts} from './attemptRecovery';
 import {CoachQuestionPanel,TopicPanel} from './InsightsPanel';
 import {VideoPanel} from './VideoPanel';
@@ -77,7 +77,7 @@ function App(){
   const base=all.current.find(x=>x.id===a.id),token=++versions.current.attempts;
   const recoveryToken=rememberAttempt(base,a);
   if(base){current.current=a;setActive(a);all.current=[a,...all.current.filter(x=>x.id!==a.id)];setAttempts(all.current)}else{current.current=null;setActive(null);setBusy('Deneme kaydediliyor…')}
-  void trackWrite(mutate<Attempt[]>('attempts',stored=>patchAttempt(base,a,stored??[]))).then(saved=>{
+  void trackWrite(mutateAttempt(base,a)).then(saved=>{
    forgetAttempt(recoveryToken);
    if(token!==versions.current.attempts)return;
    all.current=saved;setAttempts(saved);
@@ -116,12 +116,13 @@ function App(){
  const auto=matchKeys(indexed,extractKeys(pages));
  const manual=matchKeys(chosen.map((r,i)=>({...r,number:r.number??i+1})),manualKeys(key));
  const matches:Record<string,KeyMatch>={};
- const questions=await Promise.all(chosen.map(async(r,i):Promise<Question>=>{
+ const images=await cropBatch(pages,chosen.map(r=>r.rs),(done,total)=>setBusy('Soru görselleri hazırlanıyor… '+done+'/'+total+' sayfa'));
+ const questions=chosen.map((r,i):Question=>{
  const id=uid();const explicit=key.trim()&&manual[r.id]?.status!=='missing';const m=explicit?manual[r.id]:auto[r.id];
  const valid=m?.letter&&labels(count).includes(m.letter);
  matches[id]=valid?m:m?.status==='ambiguous'?m:{status:'missing'};
- return {id,section:r.test?r.test.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest:r.test,labels:labels(count),images:await Promise.all(r.rs.map(x=>crop(pages[x.page].image,x))),regions:r.rs,answer:explicit&&valid?m.letter:undefined};
- }));
+ return {id,section:r.test?r.test.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest:r.test,labels:labels(count),images:images[i],regions:r.rs,answer:explicit&&valid?m.letter:undefined};
+ });
  setKeyMatches(matches);setKeyReviewed(false);setBank({id:uid(),title,questions});setPages([]);
  }catch(e){setError(String(e))}finally{setBusy('')}}
  async function runOCR(source=pages){setBusy('OCR çalışıyor…');try{await ocr.recognize(source.filter(p=>!p.text.trim()).map(p=>p.image),(text,i,boxes)=>{const n=source.map((p,j)=>!p.text.trim()?j:-1).filter(j=>j>=0)[i];setPages(old=>old.map((p,j)=>j===n?{...p,text}:p));setRegions(old=>old.some(rs=>rs.some(r=>r.page===n))||isKeyPage(text)?old:[...old,...boxes.map(r=>[{...r,page:n}])].sort((a,b)=>a[0].page-b[0].page));setBusy('OCR sayfa '+(i+1))})}catch(e){setError(String(e))}finally{setBusy('')}}

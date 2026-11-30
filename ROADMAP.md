@@ -14,7 +14,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 09 | P09 konuya göre hoca/video önerileri | Tamamlandı | 03, 08 |
 | 10 | Yedekleme ve veri kaybı sorunları | Tamamlandı | 02, 03, 08, 09 |
 | 11 | Günlük etkinlik ve rapor tutarlılığı | Tamamlandı | 04, 10 |
-| 12 | IndexedDB ve materyal depolama optimizasyonu | Bekliyor | 10, 11 |
+| 12 | IndexedDB ve materyal depolama optimizasyonu | Tamamlandı | 10, 11 |
 | 13 | Öğrenci ve koç arayüzlerini düzenleme | Bekliyor | 10, 11 |
 | 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Bekliyor | 12, 13 |
 | 15 | İlk kararlı ürün sürümü | Bekliyor | 14 |
@@ -63,7 +63,10 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 Eski boş cevap anahtarı yedeğinin açılması, uygulamadan alınan yeni yedeğin bağımsız profilde geri yüklenmesi, iki sekmede bağımsız program/deneme saklama ve tutarlı dışa aktarım, aynı kayıt çakışması ve eski sekmeden atomik geri yükleme test edildi. İlk CI denetiminde yakalanan ani yenileme gerilemesi sekmeye özgü kurtarma günlüğüyle giderildi; özgün OCR/kalem/optik devam senaryosu yeniden test edildi. Altı PDF/OCR/optik/öğrenme/tasarım regresyon betiği ve üretim derlemesi başarılı. Safari/fiziksel telefon ve eski sürümü açık tutan sekmeler ayrı doğrulanmalıdır.
 
 ## Durum
-İlk dokuz özellik paketi ve stabilizasyonun ilk iki paketi tamamlandı. Sıradaki paket 12, IndexedDB ve materyal depolama optimizasyonudur.
+İlk dokuz özellik paketi ve stabilizasyonun ilk üç paketi tamamlandı. Sıradaki paket 13, öğrenci ve koç arayüzlerinin düzenlenmesidir.
 
 ## Paket 11 doğrulama
 Günlük cevap/güven anlık görüntüleri, ertesi gün yeni seçim/temizleme ve önceki günün korunması, geç görev durumu, rapor şema 1/2 doğrulaması ve çevrimdışı mobil dönem/güncel rapor paylaşımı test edildi. Eski tarihli kayıtlar mevcut değerle taşınır; önceki sürümce kaybedilmiş geçmiş cevaplar yeniden üretilemez.
+
+## Paket 12 doğrulama
+Gerçek v1→v2 geçişi, materyal/görsel tekilleştirme, eski sekme engeli, ayrı profilde yedek geri yükleme, iki sekmenin bağımsız kayıtları, yalnız hedef deneme/dizin yazımı ve 40 sayfa/160 soru testi başarılı. Aynı iki denemede JSON depo değerleri %49,1 azaldı; cevap yazımı 4.206.289 bayttan 774 bayta indi. PDF hazırlığı yeni sürümde 4,26 sn; eski sürüm aynı sentetik dosyada 30 sn içinde tamamlayamadı. Bunlar bulut Chromium ölçümleridir; fiziksel telefon/Safari ölçek testi Paket 14 kapsamındadır.

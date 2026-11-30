@@ -2,11 +2,12 @@ import type {Attempt} from './storage';
 import {emptyPrograms,validProgramData,type ProgramData} from './program';
 import type {CoachQuestion} from './insights';
 import type {Archive} from './backup';
+import {sameAttempt,equal} from './storageCodec';
 
 export class ConcurrentEditError extends Error{
  constructor(){super('Bu kayıt başka bir sekmede değiştirildi. Mevcut kayıt korundu; güncel veriyi yeniden açıp değişikliği tekrar uygulayın.');this.name='ConcurrentEditError'}
 }
-const same=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+const same=equal;
 
 // Only explicit changed/added records are written. Top-level collections never
 // delete an entry just because an older tab did not know about it.
@@ -24,8 +25,8 @@ export function patchRecords<T>(base:T[],next:T[],stored:T[],key:(v:T)=>string):
 export function patchAttempt(base:Attempt|undefined,next:Attempt,stored:Attempt[]){
  const existing=stored.find(a=>a.id===next.id);
  if(!existing&&next.dailyDay&&stored.some(a=>a.dailyDay===next.dailyDay))throw new ConcurrentEditError();
- if(!same(base,next)&&!same(existing,next)&&!same(base,existing))throw new ConcurrentEditError();
- if(same(base,next)&&existing)return stored;
+ if(!sameAttempt(base,next)&&!sameAttempt(existing,next)&&!sameAttempt(base,existing))throw new ConcurrentEditError();
+ if(sameAttempt(base,next)&&existing)return stored;
  return [next,...stored.filter(a=>a.id!==next.id)];
 }
 export function patchPrograms(base:ProgramData,next:ProgramData,stored:ProgramData):ProgramData{

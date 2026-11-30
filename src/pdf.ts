@@ -4,10 +4,32 @@ import type {Region} from './storage';
 import {isKeyPage,pageTest} from './answerKey';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
 export type Page={image:string,text:string,regions:Region[]};
-export async function openPdf(file:File):Promise<Page[]>{const doc=await pdfjs.getDocument({data:await file.arrayBuffer(),cMapUrl:import.meta.env.BASE_URL+'pdf/cmaps/',cMapPacked:true,standardFontDataUrl:import.meta.env.BASE_URL+'pdf/fonts/'}).promise;const pages:Page[]=[];let test:string|undefined;try{for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);const v=p.getViewport({scale:2});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d')!,viewport:v}).promise;const items=(await p.getTextContent()).items.filter(x=>'str' in x);const rows:{y:number,items:{x:number,text:string}[]}[]=[];for(const item of items){const [x,y]=v.convertToViewportPoint(item.transform[4],item.transform[5]);let row=rows.find(r=>Math.abs(r.y-y)<5);if(!row){row={y,items:[]};rows.push(row)}row.items.push({x,text:item.str})}const text=rows.sort((a,b)=>a.y-b.y).map(r=>r.items.sort((a,b)=>a.x-b.x).map(i=>i.text).join(' ')).join('\n');if(!isKeyPage(text))test=pageTest(text)||test;const starts=items.filter(x=>/^\s*\d{1,3}[.)]/.test(x.str)).map(x=>{const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);return {x:px/v.width,y:Math.max(0,py/v.height-.025),number:+x.str.match(/^\s*(\d+)/)![1]}});const two=starts.some(x=>x.x>.48)&&starts.some(x=>x.x<.48);const regions:Region[]=[];for(const col of two?[0,1]:[0]){const group=starts.filter(x=>!two||Number(x.x>.48)===col).sort((a,b)=>a.y-b.y);group.forEach((s,j)=>regions.push({page:i-1,number:s.number,test,x:two?col*.5:0,y:s.y,w:two?.5:1,h:Math.max(.025,(group[j+1]?.y??.97)-s.y)}))}pages.push({image:c.toDataURL('image/png'),text,regions:isKeyPage(text)?[]:regions})}}finally{await doc.destroy()}return pages}
-export async function crop(image:string,r:Region){const img=new Image();img.src=image;await img.decode();const c=document.createElement('canvas');c.width=Math.max(1,img.width*r.w);c.height=Math.max(1,img.height*r.h);c.getContext('2d')!.drawImage(img,img.width*r.x,img.height*r.y,c.width,c.height,0,0,c.width,c.height);// Trim empty margins while preserving every non-white pixel and a padding band.
+export async function openPdf(file:File):Promise<Page[]>{const doc=await pdfjs.getDocument({data:await file.arrayBuffer(),cMapUrl:import.meta.env.BASE_URL+'pdf/cmaps/',cMapPacked:true,standardFontDataUrl:import.meta.env.BASE_URL+'pdf/fonts/'}).promise;const pages:Page[]=[];let test:string|undefined;try{for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);const v=p.getViewport({scale:2});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d')!,viewport:v}).promise;const items=(await p.getTextContent()).items.filter(x=>'str' in x);const rows:{y:number,items:{x:number,text:string}[]}[]=[];for(const item of items){const [x,y]=v.convertToViewportPoint(item.transform[4],item.transform[5]);let row=rows.find(r=>Math.abs(r.y-y)<5);if(!row){row={y,items:[]};rows.push(row)}row.items.push({x,text:item.str})}const text=rows.sort((a,b)=>a.y-b.y).map(r=>r.items.sort((a,b)=>a.x-b.x).map(i=>i.text).join(' ')).join('\n');if(!isKeyPage(text))test=pageTest(text)||test;const starts=items.filter(x=>/^\s*\d{1,3}[.)]/.test(x.str)).map(x=>{const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);return {x:px/v.width,y:Math.max(0,py/v.height-.025),number:+x.str.match(/^\s*(\d+)/)![1]}});const two=starts.some(x=>x.x>.48)&&starts.some(x=>x.x<.48);const regions:Region[]=[];for(const col of two?[0,1]:[0]){const group=starts.filter(x=>!two||Number(x.x>.48)===col).sort((a,b)=>a.y-b.y);group.forEach((s,j)=>regions.push({page:i-1,number:s.number,test,x:two?col*.5:0,y:s.y,w:two?.5:1,h:Math.max(.025,(group[j+1]?.y??.97)-s.y)}))}pages.push({image:c.toDataURL('image/png'),text,regions:isKeyPage(text)?[]:regions});c.width=0;c.height=0;p.cleanup()}}finally{await doc.destroy()}return pages}
+function cropDecoded(img:HTMLImageElement,r:Region){const c=document.createElement('canvas');c.width=Math.max(1,img.width*r.w);c.height=Math.max(1,img.height*r.h);c.getContext('2d')!.drawImage(img,img.width*r.x,img.height*r.y,c.width,c.height,0,0,c.width,c.height);// Trim empty margins while preserving every non-white pixel and a padding band.
 const ctx=c.getContext('2d')!,pixels=ctx.getImageData(0,0,c.width,c.height).data;
 let left=c.width,right=-1,top=c.height,bottom=-1;
 for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(pixels[i+3]>0&&Math.min(pixels[i],pixels[i+1],pixels[i+2])<220){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}}
-if(right>=left&&bottom>=top){const pad=Math.max(12,Math.round(c.width*.025));left=Math.max(0,left-pad);top=Math.max(0,top-pad);right=Math.min(c.width-1,right+pad);bottom=Math.min(c.height-1,bottom+pad);const trimmed=document.createElement('canvas');trimmed.width=right-left+1;trimmed.height=bottom-top+1;trimmed.getContext('2d')!.drawImage(c,left,top,trimmed.width,trimmed.height,0,0,trimmed.width,trimmed.height);return trimmed.toDataURL('image/png')}
-return c.toDataURL('image/png')}
+if(right>=left&&bottom>=top){const pad=Math.max(12,Math.round(c.width*.025));left=Math.max(0,left-pad);top=Math.max(0,top-pad);right=Math.min(c.width-1,right+pad);bottom=Math.min(c.height-1,bottom+pad);const trimmed=document.createElement('canvas');trimmed.width=right-left+1;trimmed.height=bottom-top+1;trimmed.getContext('2d')!.drawImage(c,left,top,trimmed.width,trimmed.height,0,0,trimmed.width,trimmed.height);const result=trimmed.toDataURL('image/png');trimmed.width=0;trimmed.height=0;c.width=0;c.height=0;return result}
+const result=c.toDataURL('image/png');c.width=0;c.height=0;return result}
+
+
+// Group regions by source page so each image is decoded once. At most two
+// decoded pages are alive, rather than one decode per question.
+export async function cropBatch(pages:Page[],regions:Region[][],progress?:(done:number,total:number)=>void):Promise<string[][]>{
+ const result=regions.map(rs=>new Array<string>(rs.length));
+ const grouped=new Map<number,{question:number;part:number;region:Region}[]>();
+ for(let question=0;question<regions.length;question++)for(let part=0;part<regions[question].length;part++){
+  const region=regions[question][part];const items=grouped.get(region.page)??[];items.push({question,part,region});grouped.set(region.page,items);
+ }
+ const jobs=[...grouped];let cursor=0,done=0;
+ async function worker(){
+  while(cursor<jobs.length){
+   const [page,items]=jobs[cursor++];const img=new Image();img.src=pages[page].image;await img.decode();
+   for(const item of items)result[item.question][item.part]=cropDecoded(img,item.region);
+   img.src='';done++;if(done===jobs.length||done%4===0)progress?.(done,jobs.length);
+   await new Promise<void>(resolve=>setTimeout(resolve,0));
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(2,jobs.length)},worker));
+ return result;
+}

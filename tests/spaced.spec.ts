@@ -27,12 +27,12 @@ test('review spacing uses completed history and does not reward early repetition
 test('offline daily review schedules tomorrow and survives reload',async({page,context})=>{
  await page.clock.install({time:new Date(2026,10,30,12)});
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
- await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.objectStore('data').put(false,'emojiPrompt');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},attempt('a','2026-11-29','B'));
+ await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.objectStore('data').put(false,'emojiPrompt');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},attempt('a','2026-11-29','B'));
  await page.reload();await context.setOffline(true);
  await page.getByRole('button',{name:'Tekrarı başlat'}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.getByRole('button',{name:'Denemeyi bitir'}).click();await page.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.locator('.daily-card')).toContainText('Sonraki: 2026-12-01');
  await page.reload();await expect(page.locator('.daily-card')).toContainText('Sonraki: 2026-12-01');
- const cache=await page.evaluate(()=>new Promise<any[]>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onsuccess=()=>{const d=r.result;const q=d.transaction('data').objectStore('data').get('reviewSchedule');q.onsuccess=()=>{d.close();resolve(q.result)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
+ const cache=await page.evaluate(()=>new Promise<any[]>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const q=d.transaction('data').objectStore('data').get('reviewSchedule');q.onsuccess=()=>{d.close();resolve(q.result)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
  expect(cache).toEqual([expect.objectContaining({questionId:'q',stage:1,due:'2026-12-01'})]);
  await page.clock.setSystemTime(new Date(2026,11,1,12));await page.clock.runFor(1000);
  await expect(page.locator('.daily-card')).toContainText('1 soru tekrar için hazır');

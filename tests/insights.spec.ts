@@ -24,7 +24,7 @@ test('topic metrics use distinct latest results, isolate missing keys and retain
 });
 test('offline coach question mark, note, resolve, reopen and independent topic stats',async({page,context})=>{
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
- await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},first);
+ await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},first);
  await page.reload();await context.setOffline(true);
  const stats=page.locator('.topic-stat');await expect(stats).toContainText('4 soru');await expect(stats).toContainText('1 anahtarsız');await expect(stats).toContainText('%100');
  await page.locator('.learning-item').first().getByRole('button',{name:'Koçuma sor',exact:true}).click();
