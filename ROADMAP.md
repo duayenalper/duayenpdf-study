@@ -10,7 +10,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 05 | P10 program revizyonları | Tamamlandı | 03, 04 |
 | 06 | A07 önceki haftayı kopyalama, P08 hazır programlar | Tamamlandı | 03, 05 |
 | 07 | A03 aralıklı tekrar | Tamamlandı | 01, 02 |
-| 08 | A08 koçuma sor, A11 konu bazında zorlanma | Bekliyor | 03, 04 |
+| 08 | A08 koçuma sor, A11 konu bazında zorlanma | Tamamlandı | 03, 04 |
 | 09 | P09 konuya göre hoca/video önerileri | Bekliyor | 03, 08 |
 
 ## Kabul ölçütleri — Paket 04
@@ -38,3 +38,6 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 
 ## Paket 07 doğrulama
 Üretim derlemesi, aralıklı tekrar aşamaları ve takvim günü geçişi, erken tekrarın sınırlanması, yanlışta sıfırlama, arşiv/anahtarsız filtre, çevrimdışı mobil tekrar ve yeniden açma/ertesi gün vadesi, mevcut PDF ve öğrenme regresyonları doğrulandı.
+
+## Paket 08 doğrulama
+Üretim derlemesi, farklı soru/son sonuç sayımı, anahtarsız ve güven etiketleri, çevrimdışı işaretleme/not/çözme/yeniden açma, metin listesi, bağımsız cihaz profilinde yedek geri yükleme, mevcut PDF/öğrenme regresyonları kontrol edildi.

@@ -224,3 +224,15 @@ details[open]>summary:before{transform:rotate(90deg)}
 
 .review-date{display:block;margin:3px 0 7px;color:#176b58;font-weight:600}
 .daily-card details{margin-top:8px;font-size:.85rem}
+
+.insights-card{margin-top:14px}
+.insights-card small{display:block;margin-top:6px}
+.topic-stat{border-top:1px solid #dce5e0;padding:12px 0}
+.topic-stat-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;overflow-wrap:anywhere}
+.topic-stat-heading b{white-space:nowrap;color:#176b58}
+.topic-stat progress{width:100%;margin:8px 0}
+.topic-stat p{margin:4px 0}
+.coach-question textarea{width:100%;min-height:70px}
+.coach-question .preview{max-width:100%;height:auto}
+.coach-ask{padding:5px 10px;text-align:right}
+.coach-ask button{font-size:.85rem;padding:6px 10px}

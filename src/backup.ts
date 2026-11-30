@@ -1,9 +1,10 @@
+import {validCoachQuestions,mergeCoachQuestions,type CoachQuestion} from './insights';
 import {previewRevision} from './revision';
 import {emptyPrograms,mergePrograms,validProgramData,type ProgramData} from './program';
 import type {Attempt} from './storage';
 
 export type Archive=Record<string,'archived'|'hidden'>;
-export type PersonalData={attempts:Attempt[];archive:Archive;emojiPrompt:boolean;dailyGoal:number|null;programs?:ProgramData};
+export type PersonalData={attempts:Attempt[];archive:Archive;emojiPrompt:boolean;dailyGoal:number|null;programs?:ProgramData;coachQuestions?:CoachQuestion[]};
 export type PersonalBackup=PersonalData&{kind:'duayen-personal-backup';version:4};
 
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -35,11 +36,15 @@ function validAttempt(v:unknown):v is Attempt{
 export function parseBackup(text:string):PersonalBackup{
  const v:unknown=JSON.parse(text);
  if(!object(v)||!((v.version===2&&v.kind===undefined)||((v.version===3||v.version===4)&&v.kind==='duayen-personal-backup'))||!Array.isArray(v.attempts)||!v.attempts.every(validAttempt)||new Set(v.attempts.map(a=>a.id)).size!==v.attempts.length||
- !map(v.archive,x=>x==='archived'||x==='hidden')||typeof v.emojiPrompt!=='boolean'||(v.version!==2&&!goal(v.dailyGoal))||(v.version===4&&!validProgramData(v.programs)))throw Error('Geçersiz veya desteklenmeyen kişisel yedek.');
- return {kind:'duayen-personal-backup',version:4,attempts:v.attempts,archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===2?null:v.dailyGoal as number|null,programs:v.version===4?v.programs as ProgramData:emptyPrograms()};
+ !map(v.archive,x=>x==='archived'||x==='hidden')||typeof v.emojiPrompt!=='boolean'||(v.version!==2&&!goal(v.dailyGoal))||(v.version===4&&!validProgramData(v.programs))||(v.coachQuestions!==undefined&&!validCoachQuestions(v.coachQuestions)))throw Error('Geçersiz veya desteklenmeyen kişisel yedek.');
+ if(v.version===4&&v.coachQuestions!==undefined){
+  const refs=new Map(v.attempts.map(a=>[a.id,new Set(a.bank.questions.map(q=>q.id))]));
+  if(!(v.coachQuestions as CoachQuestion[]).every(x=>refs.get(x.attemptId)?.has(x.questionId)))throw Error('Kişisel yedekte koç sorusu referansı eksik.');
+ }
+ return {kind:'duayen-personal-backup',version:4,attempts:v.attempts,archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===2?null:v.dailyGoal as number|null,programs:v.version===4?v.programs as ProgramData:emptyPrograms(),coachQuestions:v.version===4?(v.coachQuestions as CoachQuestion[]|undefined)??[]:[]};
 }
 
-export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:4,...data,programs:data.programs??emptyPrograms()}}
+export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:4,...data,programs:data.programs??emptyPrograms(),coachQuestions:data.coachQuestions??[]}}
 
 export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
  // Avoid mixing attempts/completions from a different program with the same identity.
@@ -51,7 +56,13 @@ export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
  const added=incoming.attempts.filter(a=>!existing.has(a.id));
  // Local records win collisions, including differing copies of the same attempt.
  const fresh=local.attempts.length===0&&Object.keys(local.archive).length===0;
+ const mergedAttempts=[...local.attempts,...added];
+ const markers=mergeCoachQuestions(local.coachQuestions??[],incoming.coachQuestions??[]).map(x=>{
+  const source=mergedAttempts.find(a=>a.id===x.attemptId&&a.bank.questions.some(q=>q.id===x.questionId))??mergedAttempts.find(a=>a.bank.questions.some(q=>q.id===x.questionId));
+  if(!source)throw Error('Yedek koç sorusu referansı çakışıyor.');
+  return source.id===x.attemptId?x:{...x,attemptId:source.id};
+ });
  const knownQuestions=new Set(local.attempts.flatMap(a=>a.bank.questions.map(q=>q.id)));
  const incomingArchive=Object.fromEntries(Object.entries(incoming.archive).filter(([id])=>!knownQuestions.has(id)));
- return {data:{attempts:[...local.attempts,...added],archive:{...incomingArchive,...local.archive},emojiPrompt:fresh?incoming.emojiPrompt:local.emojiPrompt,dailyGoal:fresh&&local.dailyGoal===null?incoming.dailyGoal:local.dailyGoal,programs:mergePrograms(local.programs??emptyPrograms(),incoming.programs??emptyPrograms())},added:added.length,skipped:incoming.attempts.length-added.length};
+ return {data:{attempts:mergedAttempts,archive:{...incomingArchive,...local.archive},emojiPrompt:fresh?incoming.emojiPrompt:local.emojiPrompt,dailyGoal:fresh&&local.dailyGoal===null?incoming.dailyGoal:local.dailyGoal,programs:mergePrograms(local.programs??emptyPrograms(),incoming.programs??emptyPrograms()),coachQuestions:markers},added:added.length,skipped:incoming.attempts.length-added.length};
 }
