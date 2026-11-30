@@ -11,7 +11,8 @@ import {dailyStats,trackQuestion} from './activity';
 import {makeBackup,mergeBackup,parseBackup,normalizeAttempts,type PersonalBackup,type PersonalData,type Archive} from './backup';
 import {emptyPrograms,type ProgramData,type Program,type Task} from './program';
 import {ProgramPanel} from './ProgramPanel';
-import {patchAttempt,patchPrograms,patchCoachQuestions,patchArchive} from './dataMerge';
+import {patchAttempt,patchPrograms,patchCoachQuestions,patchArchive,ConcurrentEditError} from './dataMerge';
+import {rememberAttempt,forgetAttempt,pendingAttempts,clearRecovered,recoverAttempts} from './attemptRecovery';
 import {CoachQuestionPanel,TopicPanel} from './InsightsPanel';
 import {VideoPanel} from './VideoPanel';
 import {buildTopicStats,topicIndex,topicFor,markQuestion,editCoachQuestion,type CoachQuestion} from './insights';
@@ -67,21 +68,26 @@ function App(){
  function fromSnapshot(values:Record<string,unknown>):PersonalData{return {attempts:(values.attempts as Attempt[]|undefined)??[],archive:(values.archive as Archive|undefined)??{},emojiPrompt:(values.emojiPrompt as boolean|undefined)??true,dailyGoal:(values.dailyGoal as number|null|undefined)??null,programs:(values.programs as ProgramData|undefined)??emptyPrograms(),coachQuestions:(values.coachQuestions as CoachQuestion[]|undefined)??[]}}
  function applySnapshot(data:PersonalData){all.current=data.attempts;setAttempts(data.attempts);updateArchive(data.archive);updateCoach(data.coachQuestions??[]);updatePrograms(data.programs??emptyPrograms());setPrompt(data.emojiPrompt);setDailyGoal(data.dailyGoal);setGoalDraft(data.dailyGoal?String(data.dailyGoal):'')}
  useEffect(()=>{
-  mutateMany(personalKeys,values=>{const data=fromSnapshot(values);const attempts=normalizeAttempts(data.attempts).map(x=>!x.finished&&x.end&&x.end<=Date.now()?{...x,finished:x.end,reviewedDay:localDay(new Date(x.end))}:x);return {values:{attempts},result:{...data,attempts}}}).then(data=>{applySnapshot(data);setLoaded(true)}).catch(e=>setError('Yerel veriler açılamadı: '+errorText(e)));
+  const recovery=pendingAttempts();
+  mutateMany(personalKeys,values=>{const data=fromSnapshot(values);const recovered=recoverAttempts(data.attempts,recovery);const attempts=normalizeAttempts(recovered.attempts).map(x=>!x.finished&&x.end&&x.end<=Date.now()?{...x,finished:x.end,reviewedDay:localDay(new Date(x.end))}:x);return {values:{attempts},result:{data:{...data,attempts},conflicts:recovered.conflicts}}}).then(({data,conflicts})=>{clearRecovered(recovery);applySnapshot(data);setLoaded(true);if(conflicts)setError('Başka sekmede değişen deneme korundu; bekleyen eski sekme düzenlemesi uygulanmadı.')}).catch(e=>setError('Yerel veriler açılamadı: '+errorText(e)));
   ocr.ready().then(setOcrReady);ocr.size().then(setSize).catch(()=>{});navigator.serviceWorker?.ready.then(()=>setOffline(true))
  },[]);
  function persist(a:Attempt){
   if(a.finished&&!a.reviewedDay)a={...a,reviewedDay:localDay(new Date(a.finished))};
   const base=all.current.find(x=>x.id===a.id),token=++versions.current.attempts;
-  current.current=a;setActive(a);all.current=[a,...all.current.filter(x=>x.id!==a.id)];setAttempts(all.current);
+  const recoveryToken=rememberAttempt(base,a);
+  if(base){current.current=a;setActive(a);all.current=[a,...all.current.filter(x=>x.id!==a.id)];setAttempts(all.current)}else{current.current=null;setActive(null);setBusy('Deneme kaydediliyor…')}
   void trackWrite(mutate<Attempt[]>('attempts',stored=>patchAttempt(base,a,stored??[]))).then(saved=>{
+   forgetAttempt(recoveryToken);
    if(token!==versions.current.attempts)return;
    all.current=saved;setAttempts(saved);
-   if(current.current?.id===a.id){const latest=saved.find(x=>x.id===a.id);if(latest){current.current=latest;setActive(latest)}}
+   if(!base){setBusy('');const latest=saved.find(x=>x.id===a.id);if(latest){tick.current=Date.now();current.current=latest;setActive(latest)}}
+   else if(current.current?.id===a.id){const latest=saved.find(x=>x.id===a.id);if(latest){current.current=latest;setActive(latest)}}
   },async e=>{
+   if(e instanceof ConcurrentEditError)forgetAttempt(recoveryToken);
    setError(errorText(e));
    if(token!==versions.current.attempts)return;
-   current.current=null;setActive(null);setTransition(null);setReview(false);
+   if(!base){setBusy('');setBank(a.bank)}current.current=null;setActive(null);setTransition(null);setReview(false);
    try{const saved=await read<Attempt[]>('attempts');if(token===versions.current.attempts){all.current=saved??[];setAttempts(all.current)}}catch{}
   });
  }

@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {patchAttempt,patchArchive,patchPrograms,ConcurrentEditError} from '../src/dataMerge';
+import {recoverAttempts} from '../src/attemptRecovery';
 import {emptyPrograms,type Program} from '../src/program';
 import {makeBackup,parseBackup} from '../src/backup';
 import type {Attempt} from '../src/storage';
@@ -57,4 +58,15 @@ test('stale edit conflicts explicitly; restore merges against latest durable sna
  await second.getByRole('button',{name:'Geri yükle'}).click();
  await expect(second.getByRole('button',{name:/Sonradan eklenen ·/})).toBeVisible();
  await expect(second.getByRole('button',{name:/backup-draft ·/})).toBeVisible();
+});
+
+test('reload journal recovers latest pending answer state without replacing concurrent edits',()=>{
+ const {bank,...before}=a;
+ const middle={...before,answers:{q:'A'}};
+ const after={...middle,flags:{q:['sure']}};
+ const journal=[{token:'1',id:a.id,before,after:middle},{token:'2',id:a.id,before:middle,after}];
+ expect(recoverAttempts([a],journal)).toEqual({attempts:[{...after,bank}],conflicts:0});
+ expect(recoverAttempts([{...middle,bank}],journal)).toEqual({attempts:[{...after,bank}],conflicts:0});
+ const other={...a,answers:{q:'B'}};
+ expect(recoverAttempts([other],journal)).toEqual({attempts:[other],conflicts:1});
 });

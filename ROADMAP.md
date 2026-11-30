@@ -60,7 +60,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 - **15:** Kritik bulgular kapanmış, test ve yayın doğrulanmış kararlı ürün sürümü.
 
 ## Paket 10 doğrulama
-Eski boş cevap anahtarı yedeğinin açılması, uygulamadan alınan yeni yedeğin bağımsız profilde geri yüklenmesi, iki sekmede bağımsız program/deneme saklama ve tutarlı dışa aktarım, aynı kayıt çakışması ve eski sekmeden atomik geri yükleme test edildi. Altı PDF/OCR/optik/öğrenme/tasarım regresyon betiği ve üretim derlemesi başarılı. Safari/fiziksel telefon ve eski sürümü açık tutan sekmeler ayrı doğrulanmalıdır.
+Eski boş cevap anahtarı yedeğinin açılması, uygulamadan alınan yeni yedeğin bağımsız profilde geri yüklenmesi, iki sekmede bağımsız program/deneme saklama ve tutarlı dışa aktarım, aynı kayıt çakışması ve eski sekmeden atomik geri yükleme test edildi. İlk CI denetiminde yakalanan ani yenileme gerilemesi sekmeye özgü kurtarma günlüğüyle giderildi; özgün OCR/kalem/optik devam senaryosu yeniden test edildi. Altı PDF/OCR/optik/öğrenme/tasarım regresyon betiği ve üretim derlemesi başarılı. Safari/fiziksel telefon ve eski sürümü açık tutan sekmeler ayrı doğrulanmalıdır.
 
 ## Durum
 İlk dokuz özellik paketi ve stabilizasyonun ilk paketi tamamlandı. Sıradaki paket 11, günlük etkinlik ve rapor tutarlılığıdır.
