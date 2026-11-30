@@ -1,0 +1,48 @@
+import type {Attempt} from './storage';
+
+export type Archive=Record<string,'archived'|'hidden'>;
+export type PersonalData={attempts:Attempt[];archive:Archive;emojiPrompt:boolean;dailyGoal:number|null};
+export type PersonalBackup=PersonalData&{kind:'duayen-personal-backup';version:3};
+
+const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const str=(v:unknown):v is string=>typeof v==='string';
+const num=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+const day=(v:unknown)=>str(v)&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+const map=(v:unknown,check:(item:unknown)=>boolean)=>object(v)&&Object.values(v).every(check);
+const strings=(v:unknown)=>Array.isArray(v)&&v.every(str);
+const goal=(v:unknown)=>v===null||(num(v)&&Number.isInteger(v)&&v>=1&&v<=10000);
+
+function validAttempt(v:unknown):v is Attempt{
+ if(!object(v)||!str(v.id)||!object(v.bank)||!str(v.bank.id)||!str(v.bank.title)||!Array.isArray(v.bank.questions)||!v.bank.questions.length)return false;
+ const questions=v.bank.questions;
+ if(!questions.every(q=>object(q)&&str(q.id)&&str(q.section)&&num(q.number)&&Array.isArray(q.labels)&&q.labels.length>0&&q.labels.every(str)&&Array.isArray(q.images)&&q.images.length>0&&q.images.every((i:unknown)=>str(i)&&i.startsWith('data:image/'))&&(q.answer===undefined||str(q.answer)&&q.labels.includes(q.answer))))return false;
+ const ids=new Set(questions.map(q=>q.id));
+ if(ids.size!==questions.length||!num(v.index)||!Number.isInteger(v.index)||v.index>=questions.length||!num(v.start)||!(v.end===null||num(v.end))||!(v.finished===undefined||num(v.finished)))return false;
+ if(!map(v.answers,str)||!map(v.flags,strings)||!map(v.times,num)||!map(v.ink,s=>Array.isArray(s)&&s.every(x=>object(x)&&num(x.part)&&Array.isArray(x.points)&&x.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n))))))return false;
+ if(v.checked!==undefined&&!map(v.checked,x=>typeof x==='boolean'))return false;
+ if(v.dailyDay!==undefined&&!day(v.dailyDay))return false;
+ if(v.previousWrong!==undefined&&!strings(v.previousWrong))return false;
+ if(v.prompt!==undefined&&typeof v.prompt!=='boolean')return false;
+ if(v.feedback!==undefined&&v.feedback!=='end'&&v.feedback!=='instant')return false;
+ if(v.activity!==undefined&&!map(v.activity,r=>object(r)&&num(r.firstSeen)&&num(r.lastSeen)&&map(r.milliseconds,num)&&Object.keys(r.milliseconds as object).every(day)&&(r.answerDay===undefined||day(r.answerDay))&&(r.blankDay===undefined||day(r.blankDay))))return false;
+ return [v.answers,v.flags,v.times,v.ink,v.checked,v.activity].every(m=>!m||Object.keys(m).every(id=>ids.has(id)));
+}
+
+export function parseBackup(text:string):PersonalBackup{
+ const v:unknown=JSON.parse(text);
+ if(!object(v)||!((v.version===2&&v.kind===undefined)||(v.version===3&&v.kind==='duayen-personal-backup'))||!Array.isArray(v.attempts)||!v.attempts.every(validAttempt)||new Set(v.attempts.map(a=>a.id)).size!==v.attempts.length||
+ !map(v.archive,x=>x==='archived'||x==='hidden')||typeof v.emojiPrompt!=='boolean'||(v.version===3&&!goal(v.dailyGoal)))throw Error('Geçersiz veya desteklenmeyen kişisel yedek.');
+ return {kind:'duayen-personal-backup',version:3,attempts:v.attempts,archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===3?v.dailyGoal as number|null:null};
+}
+
+export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:3,...data}}
+
+export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
+ const existing=new Set(local.attempts.map(a=>a.id));
+ const added=incoming.attempts.filter(a=>!existing.has(a.id));
+ // Local records win collisions, including differing copies of the same attempt.
+ const fresh=local.attempts.length===0&&Object.keys(local.archive).length===0;
+ const knownQuestions=new Set(local.attempts.flatMap(a=>a.bank.questions.map(q=>q.id)));
+ const incomingArchive=Object.fromEntries(Object.entries(incoming.archive).filter(([id])=>!knownQuestions.has(id)));
+ return {data:{attempts:[...local.attempts,...added],archive:{...incomingArchive,...local.archive},emojiPrompt:fresh?incoming.emojiPrompt:local.emojiPrompt,dailyGoal:fresh&&local.dailyGoal===null?incoming.dailyGoal:local.dailyGoal},added:added.length,skipped:incoming.attempts.length-added.length};
+}

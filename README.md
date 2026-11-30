@@ -38,3 +38,13 @@ Soru geçişinde cevaplı sorular için Eminim / Kararsızım / Tahmin ettim, bo
 
 ## Otomatik cevap anahtarı
 PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test/bölüm kimliği ve basılı soru numarasına göre anahtar önerilir. Desteklenen biçimler: numara-şık dizileri (1-A, 2:B, 3) C), dikey numara/şık çiftleri, yatay numara ve şık satırları, açık numara aralığı (1-4: A B C D). Çelişkili ve eksik eşleşmeler puanlanmaz; otomatik öneriler kullanıcı doğrulaması gerektirir. Sadece harf dizileri gibi numarası belirsiz anahtarlar otomatik dağıtılmaz. Üç özgün örnek PDF public/examples altında bulunur.
+
+## Geliştirme rehberi
+- `main.tsx`: PDF hazırlama, optik çözme, günlük tekrar, hedef ve ayarlar ekranı.
+- `learning.ts`: soru kimliğine göre son sonuç, güven filtreleri (A01) ve günlük seçki (A02).
+- `storage.ts`: duayenpdf-study IndexedDB kapsamı, denemeler ve atomik çoklu kayıt.
+- `activity.ts`: yeni denemede soru/deneme kimliğine bağlı yerel gün etkinliği; süre gece yarısında bölünür. Tek denemede cevap değişikliği yeni cevaplama sayılmaz. Günlük hedef farklı soru sayısıdır (P04, A04).
+- `backup.ts`: kişisel yedek v3 (kind=duayen-personal-backup), v2 uyumlu içe aktarma (A05). Aynı deneme kimliği çakışmasında mevcut cihaz kaydı kazanır; yeni kayıtlar eklenir. Eski denemelerden tarihli etkinlik üretilmez.
+- `pack.ts`: öğretmen soru bankası v1 ZIP; kişisel yedekten bağımsız.
+- Koç programı (P01/P02/P07), Bugün ekranı (P03), haftalık rapor (P05/P06), aralıklı tekrar (A03) henüz planlanıyor. Raporlar günlük etkinlik kayıtlarını ve kararlı kimlikleri kullanmalı; ayrı tür/sürümle taşınmalı.
+- `npm ci`, `npm run build`, `npm test`. GitHub Actions ana dalda regresyon, derleme ve Pages yayını gerçekleştirir.
