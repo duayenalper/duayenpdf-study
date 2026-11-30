@@ -55,14 +55,14 @@ test('offline late completion appears as current, not as in-period activity',asy
  await page.clock.install({time:new Date(2026,10,30,12)});
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  const z=new JSZip();z.file('manifest.json',JSON.stringify({kind:'duayenplan',schema:1,program:p}));
- await context.setOffline(true);await page.getByLabel('Koçumun programını yükle').setInputFiles({name:'plan.duayenplan',mimeType:'application/zip',buffer:await z.generateAsync({type:'nodebuffer'})});
+ await context.setOffline(true);await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles({name:'plan.duayenplan',mimeType:'application/zip',buffer:await z.generateAsync({type:'nodebuffer'})});
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await page.clock.setSystemTime(new Date(2026,11,1,12));await page.clock.runFor(1000);
  await page.getByRole('button',{name:'Yarım kalan'}).click();await page.getByRole('button',{name:'Tamamladım',exact:true}).click();
- await page.getByRole('button',{name:/Soru çöz · .*Devam et/}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+ await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await page.getByRole('button',{name:/Soru çöz · .*Devam et/}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.locator('.goal-card')).toContainText('1 farklı soru');
- await page.getByRole('button',{name:'Rapor oluştur'}).click();
+ await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByRole('button',{name:'Rapor oluştur'}).click();
  await expect(page.locator('.report')).toContainText('Dönem içinde: 1/2 görev tamamlandı');
  await expect(page.locator('.report')).toContainText('Rapor anındaki güncel durum: 2/2 tamamlanan görev');
  await expect(page.locator('.report')).toContainText('2026-11-30 · 1 farklı soru · 0 doğru / 1 yanlış');

@@ -30,7 +30,7 @@ await dialog.getByRole('button',{name:'Devam et'}).click();
 await dialog.getByRole('button',{name:'Sonuçları gör'}).click();
 await p.getByRole('heading',{name:'Deneme özeti'}).waitFor();
 await p.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
-await p.getByRole('button',{name:'Yanlış',exact:true}).click();
+await p.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await p.getByRole('button',{name:'Yanlış',exact:true}).click();
 if(await p.locator('.learning-item').count()!==1)throw Error('wrong filter');
 await p.getByRole('button',{name:'Anladım ✓'}).click();
 await p.getByRole('button',{name:'Arşiv',exact:true}).click();

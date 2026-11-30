@@ -11,11 +11,11 @@ test('daily review from independent completed attempts survives offline reload',
   await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put(attempts,'attempts');tx.objectStore('data').put(false,'emojiPrompt');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}});
  });
  await page.reload();
- await expect(page.getByRole('button',{name:'Eminim ama yanlış · 1'})).toBeVisible();
+ await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await expect(page.getByRole('button',{name:'Eminim ama yanlış · 1'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Tahmin ettim ama doğru · 1'})).toBeVisible();
  await page.getByRole('button',{name:'Eminim ama yanlış · 1'}).click();
  await expect(page.locator('.learning-item')).toHaveCount(1);
- await expect(page.locator('.daily-card')).toContainText('3 soru tekrar için hazır');
+ await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await expect(page.locator('.daily-card')).toContainText('3 soru tekrar için hazır');
  await context.setOffline(true);
  await page.getByRole('button',{name:'Tekrarı başlat'}).click();
  await expect(page.locator('.question-counter')).toContainText('1 / 3');

@@ -34,7 +34,7 @@ test('offline student report transfer and duplicate coach import',async({page,co
  await page.getByRole('button',{name:'Öğrenci',exact:true}).click();
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(true);
- await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
+ await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await page.getByRole('button',{name:'Tamamladım',exact:true}).click();
  await page.getByLabel('Öğrenci adı veya rumuzu').fill('Ada');
@@ -44,7 +44,7 @@ test('offline student report transfer and duplicate coach import',async({page,co
  await page.getByRole('button',{name:'Raporu paylaş'}).click();
  const reportPath=await (await reportDownload).path();
  await page.getByRole('button',{name:'Eğitim koçu',exact:true}).click();
- for(let i=0;i<2;i++){await page.getByLabel('Öğrenci raporunu yükle').setInputFiles(reportPath!);await page.getByRole('button',{name:'Raporu kaydet'}).click()}
+ await page.getByRole('button',{name:'Raporlar sekmesi',exact:true}).click();for(let i=0;i<2;i++){await page.getByLabel('Öğrenci raporunu yükle').setInputFiles(reportPath!);await page.getByRole('button',{name:'Raporu kaydet'}).click()}
  await expect(page.getByRole('heading',{name:'Kayıtlı raporlar (1)'})).toBeVisible();
  await page.reload();
  await expect(page.getByRole('heading',{name:'Kayıtlı raporlar (1)'})).toBeVisible();

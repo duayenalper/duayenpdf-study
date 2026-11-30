@@ -34,7 +34,7 @@ test('offline revision preview, apply, reject conflict and retain progress',asyn
  const day=await page.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
  const p=fixture(day),next=updated(p);
  await context.setOffline(true);
- const input=page.getByLabel('Koçumun programını yükle');
+ await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();const input=page.getByLabel('Koçumun programını yükle');
  await input.setInputFiles(await packed(p));await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await page.getByRole('button',{name:'Tamamladım',exact:true}).click();

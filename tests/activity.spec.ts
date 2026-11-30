@@ -40,7 +40,7 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
  await expect(page.getByText('0 deneme eklendi, 1 mevcut deneme korundu.')).toBeVisible();
  await input.setInputFiles({name:'broken.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await expect(page.getByRole('alert')).toContainText('Geçersiz');
- await page.reload();
+ await page.reload();await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.locator('.goal-value')).toContainText('0 / 20');
  await page.getByRole('button',{name:'Tekrarı başlat'}).click();
  await page.getByRole('radio',{name:'B',exact:true}).click();
@@ -49,7 +49,7 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
  await expect(page.locator('.goal-value')).toContainText('1 / 20');
  await expect(page.locator('.goal-card')).toContainText('1 cevaplama');
  const downloadPromise=page.waitForEvent('download');
- await page.getByRole('button',{name:'Kişisel yedek indir'}).click();
+ await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await page.getByRole('button',{name:'Kişisel yedek indir'}).click();
  const download=await downloadPromise;
  const path=await download.path();
  const other=await browser.newContext();
@@ -58,7 +58,7 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
   await p.getByRole('button',{name:'Ayarlar'}).click();
   await p.getByLabel('Yedek dosyası seç').setInputFiles(path!);
   await p.getByRole('button',{name:'Geri yükle'}).click();
-  await expect(p.locator('.goal-value')).toContainText('1 / 20');
+  await p.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await expect(p.locator('.goal-value')).toContainText('1 / 20');
  }finally{await other.close()}
 });
 

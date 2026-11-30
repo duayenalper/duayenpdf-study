@@ -25,7 +25,7 @@ test('safe URLs, topic matching, independent tasks and backup merging',()=>{
 });
 test('offline video library, matching, task completion and persistence',async({page,context})=>{
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));await context.setOffline(true);
- await page.getByRole('button',{name:'Video bağlantısı ekle'}).click();
+ await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await page.getByRole('button',{name:'Videolar bölümü',exact:true}).click();await page.getByRole('button',{name:'Video bağlantısı ekle'}).click();
  await page.getByLabel('Video dersi').fill('Matematik');await page.getByLabel('Video konusu').fill('Fonksiyonlar');await page.getByLabel('Video başlığı').fill('Fonksiyon videosu');await page.getByLabel('Hoca veya kanal').fill('Hoca');
  await page.getByLabel('YouTube video bağlantısı').fill('https://evil.example/watch?v=abcDEF12345');await page.getByRole('button',{name:'Video kaydet'}).click();await expect(page.getByRole('alert')).toContainText('Geçerli');
  await page.getByRole('alert').getByRole('button',{name:'Kapat'}).click();

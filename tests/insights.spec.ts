@@ -26,9 +26,9 @@ test('offline coach question mark, note, resolve, reopen and independent topic s
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},first);
  await page.reload();await context.setOffline(true);
- const stats=page.locator('.topic-stat');await expect(stats).toContainText('4 soru');await expect(stats).toContainText('1 anahtarsız');await expect(stats).toContainText('%100');
- await page.locator('.learning-item').first().getByRole('button',{name:'Koçuma sor',exact:true}).click();
- await expect(page.getByRole('button',{name:'Bekleyen (1)'})).toBeVisible();
+ await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await page.getByRole('button',{name:'Konu analizi bölümü',exact:true}).click();const stats=page.locator('.topic-stat');await expect(stats).toContainText('4 soru');await expect(stats).toContainText('1 anahtarsız');await expect(stats).toContainText('%100');
+ await page.getByRole('button',{name:'Öğrenme bölümü',exact:true}).click();await page.locator('.learning-item').first().getByRole('button',{name:'Koçuma sor',exact:true}).click();
+ await page.getByRole('button',{name:'Koçuma sor bölümü',exact:true}).click();await expect(page.getByRole('button',{name:'Bekleyen (1)'})).toBeVisible();
  await page.getByLabel('Soru notu').fill('Neden bu şık?');
  await page.reload();await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');
  await page.getByRole('button',{name:'Çözüldü',exact:true}).click();await page.getByRole('button',{name:'Çözülen (1)'}).click();

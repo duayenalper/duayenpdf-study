@@ -32,10 +32,14 @@ test('coach creates and exports general task, student imports and completes offl
  await page.getByRole('button',{name:'Öğrenci',exact:true}).click();
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(true);
- await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
+ await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await page.getByRole('button',{name:'Tamamladım',exact:true}).click();
  await expect(page.getByText('1/1 görev tamamlandı')).toBeVisible();
+ await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
+ await expect(page.locator('.today-plan')).toContainText('1/1 görev tamamlandı');
+ await page.getByRole('button',{name:'Programı aç'}).click();
+
  await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await expect(page.getByText('1/1 görev tamamlandı')).toBeVisible();

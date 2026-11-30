@@ -15,7 +15,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 10 | Yedekleme ve veri kaybı sorunları | Tamamlandı | 02, 03, 08, 09 |
 | 11 | Günlük etkinlik ve rapor tutarlılığı | Tamamlandı | 04, 10 |
 | 12 | IndexedDB ve materyal depolama optimizasyonu | Tamamlandı | 10, 11 |
-| 13 | Öğrenci ve koç arayüzlerini düzenleme | Bekliyor | 10, 11 |
+| 13 | Öğrenci ve koç arayüzlerini düzenleme | Tamamlandı | 10, 11 |
 | 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Bekliyor | 12, 13 |
 | 15 | İlk kararlı ürün sürümü | Bekliyor | 14 |
 
@@ -63,10 +63,13 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 Eski boş cevap anahtarı yedeğinin açılması, uygulamadan alınan yeni yedeğin bağımsız profilde geri yüklenmesi, iki sekmede bağımsız program/deneme saklama ve tutarlı dışa aktarım, aynı kayıt çakışması ve eski sekmeden atomik geri yükleme test edildi. İlk CI denetiminde yakalanan ani yenileme gerilemesi sekmeye özgü kurtarma günlüğüyle giderildi; özgün OCR/kalem/optik devam senaryosu yeniden test edildi. Altı PDF/OCR/optik/öğrenme/tasarım regresyon betiği ve üretim derlemesi başarılı. Safari/fiziksel telefon ve eski sürümü açık tutan sekmeler ayrı doğrulanmalıdır.
 
 ## Durum
-İlk dokuz özellik paketi ve stabilizasyonun ilk üç paketi tamamlandı. Sıradaki paket 13, öğrenci ve koç arayüzlerinin düzenlenmesidir.
+İlk dokuz özellik paketi ve stabilizasyonun ilk dört paketi tamamlandı. Sıradaki paket 14, gerçek soru bankaları ve fiziksel telefon kabul testleridir.
 
 ## Paket 11 doğrulama
 Günlük cevap/güven anlık görüntüleri, ertesi gün yeni seçim/temizleme ve önceki günün korunması, geç görev durumu, rapor şema 1/2 doğrulaması ve çevrimdışı mobil dönem/güncel rapor paylaşımı test edildi. Eski tarihli kayıtlar mevcut değerle taşınır; önceki sürümce kaybedilmiş geçmiş cevaplar yeniden üretilemez.
 
 ## Paket 12 doğrulama
 Gerçek v1→v2 geçişi, materyal/görsel tekilleştirme, eski sekme engeli, ayrı profilde yedek geri yükleme, iki sekmenin bağımsız kayıtları, yalnız hedef deneme/dizin yazımı ve 40 sayfa/160 soru testi başarılı. Aynı iki denemede JSON depo değerleri %49,1 azaldı; cevap yazımı 4.206.289 bayttan 774 bayta indi. PDF hazırlığı yeni sürümde 4,26 sn; eski sürüm aynı sentetik dosyada 30 sn içinde tamamlayamadı. Bunlar bulut Chromium ölçümleridir; fiziksel telefon/Safari ölçek testi Paket 14 kapsamındadır.
+
+## Paket 13 doğrulama
+Öğrenci için Bugün, Program, Çöz, Gelişim, Profil; koç için Programlar, Raporlar, Profil menüsü ayrıldı. Bugün ekranında PDF/ZIP, görev özeti, günlük hedef ve aralıklı tekrar; tam görevler ve öğrenci raporu Program sekmesinde. Gelişim altında öğrenme, konu analizi, koçuma sor ve videolar; deneme geçmişi Çöz sekmesinde. Koç materyal hazırlığı ayrı akışta aynı PDF/ZIP motorunu kullanır. 320/390/1280 px Chromium çevrimdışı gezinme ve materyal kaydetme, optik ekran dönüşü ve arşiv regresyonu doğrulandı. 390×844 boş Bugün ekranı 1479 px, PDF kartı 293–474 px aralığında; önceki analizde 3775 px ana ekran, PDF kartı 1341 px başlangıcındaydı. Veri ve yedek şeması değişmedi. Fiziksel iPhone/Safari kabulü Paket 14 kapsamındadır.
