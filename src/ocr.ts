@@ -2,7 +2,7 @@ import {createWorker} from 'tesseract.js';
 import {pageTest} from './answerKey';
 const base=new URL(import.meta.env.BASE_URL,location.origin);
 const root=new URL('ocr/v1/',base);
-const cacheName='denemeye-ocr-v1';
+const cacheName='duayenpdf-study-ocr-v1';
 type Asset={file:string,size:number,sha256:string};
 const manifest=async():Promise<Asset[]>=>{const r=await fetch(new URL('manifest.json',root));if(!r.ok)throw Error('OCR listesi alınamadı');return r.json()};
 export async function ready(){try{const c=await caches.open(cacheName);return !!await c.match(new URL('complete',root))}catch{return false}}

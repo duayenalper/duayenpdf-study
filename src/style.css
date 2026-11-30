@@ -179,3 +179,9 @@ details[open]>summary:before{transform:rotate(90deg)}
 @media print{header,button,input,textarea{display:none!important}main{padding:0}details{display:block}details>*{display:block!important}}
 
 .ui-icon{width:22px;height:22px;display:inline-block;vertical-align:middle;flex:none}.header-settings .ui-icon,.exam-settings .ui-icon{color:var(--brand)}.pick-symbol .ui-icon{width:26px;height:26px}.pick-cta .ui-icon{width:18px;height:18px}.optical .bubbles button{transition:box-shadow .15s}.optical .bubbles button[aria-checked=true]:hover{background:var(--brand-dark)}
+
+.daily-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.daily-card h2{margin:0 0 6px}
+.daily-card p{margin:0}
+.daily-card .primary{width:auto;flex-shrink:0}
+@media(max-width:480px){.daily-card{align-items:stretch;flex-direction:column}.daily-card .primary{width:100%}}
