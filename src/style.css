@@ -236,3 +236,7 @@ details[open]>summary:before{transform:rotate(90deg)}
 .coach-question .preview{max-width:100%;height:auto}
 .coach-ask{padding:5px 10px;text-align:right}
 .coach-ask button{font-size:.85rem;padding:6px 10px}
+
+.video-panel{margin-top:14px}
+.video-panel small{display:block;margin-top:6px}
+.video-panel .plan-task a{overflow-wrap:anywhere}

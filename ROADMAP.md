@@ -11,7 +11,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 06 | A07 önceki haftayı kopyalama, P08 hazır programlar | Tamamlandı | 03, 05 |
 | 07 | A03 aralıklı tekrar | Tamamlandı | 01, 02 |
 | 08 | A08 koçuma sor, A11 konu bazında zorlanma | Tamamlandı | 03, 04 |
-| 09 | P09 konuya göre hoca/video önerileri | Bekliyor | 03, 08 |
+| 09 | P09 konuya göre hoca/video önerileri | Tamamlandı | 03, 08 |
 
 ## Kabul ölçütleri — Paket 04
 - Öğrenci seçili programın tarih aralığındaki etkinlik, farklı soru sayısı, doğru/yanlış/boş/anahtarsız cevap, süre, görev ilerlemesi ve video/genel tamamlanmalarını önizleyip paylaşır.
@@ -41,3 +41,9 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 
 ## Paket 08 doğrulama
 Üretim derlemesi, farklı soru/son sonuç sayımı, anahtarsız ve güven etiketleri, çevrimdışı işaretleme/not/çözme/yeniden açma, metin listesi, bağımsız cihaz profilinde yedek geri yükleme, mevcut PDF/öğrenme regresyonları kontrol edildi.
+
+## Paket 09 doğrulama
+Üretim derlemesi, güvenli YouTube bağlantısı ve konu eşleştirmesi, çevrimdışı mobil kütüphane/koç videosu kopyalama/düzenleme, kişisel görev oluşturma/tekrar engeli, tamamlanma ve bağımsız program, yedek geri yükleme, PDF/öğrenme regresyonları başarılı. Video içeriklerinin canlı erişimi veya niteliği otomatik doğrulanmaz.
+
+## Durum
+Tanımlanan dokuz paket tamamlandı. Yeni geliştirme kapsamı kullanıcı tarafından belirlendiğinde yol haritasına eklenir.
