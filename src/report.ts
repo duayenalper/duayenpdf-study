@@ -1,3 +1,4 @@
+import {readFileText} from './fileRead';
 import type {Program,Completion} from './program';
 import {taskProgress} from './taskProgress';
 import type {Attempt} from './storage';
@@ -42,7 +43,7 @@ export function validReport(r:any):r is StudentReport{
 }
 export async function parseReport(file:Blob):Promise<StudentReport>{
  if(file.size>5*1024*1024)throw Error('Rapor dosyası çok büyük.');
- const r:unknown=JSON.parse(await file.text());
+ const r:unknown=JSON.parse(await readFileText(file));
  if(!validReport(r))throw Error('Geçersiz veya desteklenmeyen öğrenci raporu.');
  return r;
 }

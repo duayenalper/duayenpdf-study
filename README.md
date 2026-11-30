@@ -78,3 +78,5 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 - `pdf.ts`: 4 milyon piksel/4096 kenar sınırı, sayfa bazında ilerleme ve tarayıcıya işlem arası zaman tanıma. Şema değişmedi.
 - `fileTransfer.ts`, `programPack.ts`: önce dosya oluşturma, sonra desteklenen cihazlarda doğrudan dokunuşla paylaşma; ayrı indirme seçeneği. Özel uzantılı program/rapor seçiminde işletim sistemi filtresine bağımlılık kaldırıldı, içerik doğrulaması korunuyor.
 - `scripts/device-transfer.mjs`, `scripts/pdf-acceptance.mjs`: bağımsız profiller, gerçek PDF, büyük PDF. Ayrıntılı ölçümler ve fiziksel iPhone kontrol listesi: [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md).
+
+Dosya okuma: `fileRead.ts` Blob API ve FileReader geri dönüşü, yerel dosya yeniden seçme bildirimi; dosya seçici okuma tamamlanana kadar sıfırlanmaz.

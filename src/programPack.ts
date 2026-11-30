@@ -1,3 +1,4 @@
+import {readFileBytes} from './fileRead';
 import JSZip from 'jszip';
 import {validProgram,type Program} from './program';
 
@@ -9,7 +10,7 @@ export async function encodeProgram(program:Program){
 }
 export async function decodeProgram(file:Blob):Promise<Program>{
  if(file.size>100*1024*1024)throw Error('Program dosyası çok büyük.');
- const zip=await JSZip.loadAsync(await file.arrayBuffer());
+ const zip=await JSZip.loadAsync(await readFileBytes(file));
  const entry=zip.file('manifest.json');
  if(!entry)throw Error('Program bildirimi eksik.');
  const m=JSON.parse(await entry.async('string'));

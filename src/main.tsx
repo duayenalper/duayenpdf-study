@@ -1,3 +1,4 @@
+import {readFileText} from './fileRead';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {read,save,mutate,mutateMany,mutateAttempt,readMany,uid,download,type Attempt,type Bank,type Question,type Region,type Stroke} from './storage';
@@ -159,7 +160,7 @@ function App(){
  const settingsPanel=<><section className="card"><h2>Çevrimdışı kullanım</h2><label><input type="checkbox" checked={prompt} onChange={e=>setPromptPreference(e.target.checked)}/> Soru geçişinde emoji sor</label><p>{offline?'● Uygulama çevrimdışı hazır':'○ Uygulama hazırlanıyor'}</p><p>{ocrReady?'● Türkçe OCR hazır':'○ Türkçe OCR hazır değil'} {size>0&&'· '+(size/1048576).toFixed(1)+' MB'}</p>{progress?<><p role="status">{progress}</p><button onClick={()=>abort.current?.abort()}>İptal</button></>:ocrReady?<button onClick={()=>ocr.remove().then(()=>setOcrReady(false))}>OCR paketini kaldır</button>:<button onClick={install}>Türkçe OCR paketini indir</button>}</section>
  <section className="card data-card"><h2>Verilerim</h2><p>Yedeğini başka cihazda açabilir veya mevcut kayıtlarına ekleyebilirsin.</p>
  <button onClick={exportPersonal}>Kişisel yedek indir</button>
- <label>Yedek dosyası seç<input type="file" accept=".json,application/json" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} onChange={async e=>{const input=e.currentTarget,file=input.files?.[0];setBackup(null);setDataNotice('');if(file)try{setBackup(parseBackup(await file.text()))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}finally{input.value=''}}}/></label>
+ <label>Yedek dosyası seç<input type="file" accept=".json,application/json" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} onChange={async e=>{const input=e.currentTarget,file=input.files?.[0];setBackup(null);setDataNotice('');if(file)try{setBackup(parseBackup(await readFileText(file)))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}finally{input.value=''}}}/></label>
  {backup&&<div className="backup-preview"><h3>Yedek önizleme</h3><p>{backup.attempts.length} deneme · {new Set(backup.attempts.flatMap(a=>a.bank.questions.map(q=>q.id))).size} farklı soru · {backup.attempts.reduce((n,a)=>n+Object.keys(a.activity||{}).length,0)} çalışma kaydı</p><p>Mevcut denemeler korunur; aynı kimlikli kayıtlar atlanır.</p><button className="primary" disabled={restoreBusy} onClick={restorePersonal}>Geri yükle</button><button disabled={restoreBusy} onClick={()=>setBackup(null)}>İptal</button></div>}
  {dataNotice&&<p role="status">{dataNotice}</p>}</section></>;
  const q=active?.bank.questions[active.index];const solving=!!(active&&q&&(!active.finished||review));const update=(patch:Partial<Attempt>)=>{
