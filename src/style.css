@@ -255,3 +255,9 @@ details[open]>summary:before{transform:rotate(90deg)}
 .home-main .cards{margin:0 0 12px}.home-main .pick{min-height:145px}.home-main .pick p{margin:3px 0 8px}.home-main .pick h2{margin-top:8px}
 @media(max-width:340px){.today-hero{padding:16px}.workspace-nav button{font-size:10px}}
 @media print{.workspace-nav,.role-switch{display:none!important}}
+
+/* Safari eski viewport birimleri ve çentikli ekranlar için geri dönüş. */
+.exam-main{height:100vh;height:100dvh}
+.transition-sheet{max-height:85vh;max-height:85dvh}
+header{padding-top:max(13px,env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px),calc((100vw - 1120px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100vw - 1120px)/2))}
+.exam-main{padding-top:max(5px,env(safe-area-inset-top,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}

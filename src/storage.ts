@@ -188,4 +188,4 @@ export function mutateAttempt(base:Attempt|undefined,next:Attempt):Promise<Attem
   return ctx.loadAttempts(index);
  });
 }
-export function download(data:Blob,name:string){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+export function download(data:Blob,name:string){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.style.display='none';document.body.append(a);a.click();a.remove();const url=a.href;setTimeout(()=>URL.revokeObjectURL(url),60000)}

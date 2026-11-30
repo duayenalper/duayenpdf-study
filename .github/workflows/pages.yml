@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node --experimental-strip-types scripts/key-unit.mjs
       - run: npm test
       - run: |
@@ -30,6 +30,8 @@ jobs:
           node scripts/key-smoke.mjs
           node scripts/key-ocr-smoke.mjs
           node scripts/design-smoke.mjs
+          node scripts/device-transfer.mjs
+          BROWSER_ENGINE=webkit node scripts/device-transfer.mjs
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
         with:

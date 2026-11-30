@@ -16,7 +16,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 11 | Günlük etkinlik ve rapor tutarlılığı | Tamamlandı | 04, 10 |
 | 12 | IndexedDB ve materyal depolama optimizasyonu | Tamamlandı | 10, 11 |
 | 13 | Öğrenci ve koç arayüzlerini düzenleme | Tamamlandı | 10, 11 |
-| 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Bekliyor | 12, 13 |
+| 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Kısmi — fiziksel kabul bekliyor | 12, 13 |
 | 15 | İlk kararlı ürün sürümü | Bekliyor | 14 |
 
 ## Kabul ölçütleri — Paket 04
@@ -73,3 +73,6 @@ Gerçek v1→v2 geçişi, materyal/görsel tekilleştirme, eski sekme engeli, ay
 
 ## Paket 13 doğrulama
 Öğrenci için Bugün, Program, Çöz, Gelişim, Profil; koç için Programlar, Raporlar, Profil menüsü ayrıldı. Bugün ekranında PDF/ZIP, görev özeti, günlük hedef ve aralıklı tekrar; tam görevler ve öğrenci raporu Program sekmesinde. Gelişim altında öğrenme, konu analizi, koçuma sor ve videolar; deneme geçmişi Çöz sekmesinde. Koç materyal hazırlığı ayrı akışta aynı PDF/ZIP motorunu kullanır. 320/390/1280 px Chromium çevrimdışı gezinme ve materyal kaydetme, optik ekran dönüşü ve arşiv regresyonu doğrulandı. 390×844 boş Bugün ekranı 1479 px, PDF kartı 293–474 px aralığında; önceki analizde 3775 px ana ekran, PDF kartı 1341 px başlangıcındaydı. Veri ve yedek şeması değişmedi. Fiziksel iPhone/Safari kabulü Paket 14 kapsamındadır.
+
+## Paket 14 doğrulama
+Gerçek TYT/AYT kitapçıklarında yönerge ve iç numaralama ayıklaması, ders kapsamlı sütun anahtarı, büyük sayfa tuval sınırı, işlem ilerlemesi ve iOS paylaşım hazırlığı geliştirildi. 125/166 soru ve tüm anahtar önerileri bağımsız Poppler çıktısıyla eşleşti; 100 sayfa/400 soru hazırlığı ve üç bağımsız Chromium profilinde aktarım başarılı. WebKit otomatik kabulü CI akışına eklendi. Fiziksel cihaz kabulü ve görsel kırpma örneklemesi açık; [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md).

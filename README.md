@@ -72,3 +72,9 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 
 ## Depolama ölçümü
 Önizleme açıkken `node scripts/storage-benchmark.mjs` çalıştırılabilir. 40 sayfa/160 farklı soru için `python scripts/scale-fixture.py /tmp/duayen-scale.pdf` ve `node scripts/storage-benchmark.mjs /tmp/duayen-scale.pdf 160`. Bulut Chromium ölçümü (aynı iki deneme): eski tam deneme yazımı 4.206.289 JSON baytı / 121 ms; yeni tek deneme + dizin 774 bayt / 43 ms. İki denemenin eski mantıksal JSON boyutu 4.206.289 bayt; v2 depo değerlerinin JSON toplamı 2.140.781 bayt (%49,1 azalma). Yeni 40 sayfa tespiti 1,67 sn, hazırlık 4,26 sn; eski sürüm aynı sentetik dosyada 30 sn içinde hazırlığı tamamlayamadı. Bunlar tek yerel ölçümdür, fiziksel disk kullanımı veya telefon performansı değildir. Otomatik kullanılmayan materyal temizliği veri kaybı riskini önlemek için uygulanmamıştır.
+
+## Cihaz kabulü (Paket 14)
+- `pdfLayout.ts`: açık numaralı sınav yönergeleri ve yalnız ardışık sıra ile desteklenen girintili alt maddeler ayrılır; konu başlıklı çok sütunlu anahtarlar koordinat bazında önerilir. `answerKey.ts`: TYT/AYT kapsam kodları ve ders başlığı eşleştirmesi; öneri manuel doğrulanmadan puanlanmaz.
+- `pdf.ts`: 4 milyon piksel/4096 kenar sınırı, sayfa bazında ilerleme ve tarayıcıya işlem arası zaman tanıma. Şema değişmedi.
+- `fileTransfer.ts`, `programPack.ts`: önce dosya oluşturma, sonra desteklenen cihazlarda doğrudan dokunuşla paylaşma; ayrı indirme seçeneği. Özel uzantılı program/rapor seçiminde işletim sistemi filtresine bağımlılık kaldırıldı, içerik doğrulaması korunuyor.
+- `scripts/device-transfer.mjs`, `scripts/pdf-acceptance.mjs`: bağımsız profiller, gerçek PDF, büyük PDF. Ayrıntılı ölçümler ve fiziksel iPhone kontrol listesi: [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md).

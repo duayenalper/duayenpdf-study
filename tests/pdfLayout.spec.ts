@@ -1,0 +1,18 @@
+import {test,expect} from '@playwright/test';
+import {questionStarts,columnKeys,type PositionedText} from '../src/pdfLayout';
+import {extractKeys,matchKeys,pageTest} from '../src/answerKey';
+const item=(text:string,x:number,y:number):PositionedText=>({text,x,y});
+test('printed instructions and indented internal numbering do not inflate question count',()=>{
+ const result=questionStarts([item('1. Bu testte 40 soru vardır.',.08,.10),item('2. Cevaplarınızı, optiğe işaretleyiniz.',.08,.13),item('12.',.07,.20),item('13.',.07,.50),item('2.',.10,.70),item('14.',.54,.20),item('15.',.54,.55)]);
+ expect(result.map(x=>x.number)).toEqual([12,13,14,15]);
+ expect(questionStarts([item('1. Özgün soru',.08,.1),item('3. Başka soru',.08,.5)]).map(x=>x.number)).toEqual([1,3]);
+});
+test('positional keys stay within their subject columns, never verified automatically',()=>{
+ const items=[item('TÜRKÇE TESTİ',.10,.14),item('TEMEL MATEMATİK TESTİ',.54,.14)];
+ for(let i=1;i<=4;i++){items.push(item(i+'.',.16,.16+i*.02),item('A',.19,.16+i*.02),item(i+'.',.60,.16+i*.02),item('C',.63,.16+i*.02))}
+ const keys=columnKeys(items,9);expect(keys).toHaveLength(8);
+ const qs=[{id:'tur',number:1,test:pageTest('2024-TYT/TÜR TÜRKÇE TESTİ')},{id:'mat',number:1,test:pageTest('2024-TYT/TEM')}];
+ const matches=matchKeys(qs,extractKeys([{text:'',regions:[],keyCandidates:keys}]));
+ expect(matches.tur).toMatchObject({status:'found',letter:'A'});expect(matches.mat).toMatchObject({status:'found',letter:'C'});
+ expect(columnKeys(items.filter(i=>i.text!=='C'),9)).toEqual([]);
+});

@@ -12,3 +12,6 @@
 
 ## Paket 13 doğrulama
 Öğrenci için Bugün, Program, Çöz, Gelişim, Profil; koç için Programlar, Raporlar, Profil menüsü ayrıldı. Bugün ekranında PDF/ZIP, görev özeti, günlük hedef ve aralıklı tekrar; tam görevler ve öğrenci raporu Program sekmesinde. Gelişim altında öğrenme, konu analizi, koçuma sor ve videolar; deneme geçmişi Çöz sekmesinde. Koç materyal hazırlığı ayrı akışta aynı PDF/ZIP motorunu kullanır. 320/390/1280 px Chromium çevrimdışı gezinme ve materyal kaydetme, optik ekran dönüşü ve arşiv regresyonu doğrulandı. 390×844 boş Bugün ekranı 1479 px, PDF kartı 293–474 px aralığında; önceki analizde 3775 px ana ekran, PDF kartı 1341 px başlangıcındaydı. Veri ve yedek şeması değişmedi. Fiziksel iPhone/Safari kabulü Paket 14 kapsamındadır.
+
+## Paket 14 doğrulama
+Gerçek kitapçık ve büyük PDF, bağımsız cihaz profili, WebKit otomasyonu ve fiziksel iPhone kabulü ayrı kanıtlanır. [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) kontrol listesi tamamlanmadan 14 kapatılmaz ve 15 başlatılmaz.

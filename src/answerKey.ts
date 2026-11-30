@@ -1,5 +1,5 @@
 /** Conservative answer-key extraction: only key sections, never question options. */
-export type KeyPage={text:string;regions:{number?:number;test?:string}[]};
+export type KeyPage={text:string;regions:{number?:number;test?:string}[];keyCandidates?:KeyCandidate[]};
 export type KeyCandidate={number:number;letter:string;test?:string;page:number};
 export type KeyMatch={letter?:string;status:'found'|'missing'|'ambiguous';source?:string;choices?:string[]};
 const fold=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
@@ -11,10 +11,13 @@ export function isKeyPage(s:string){
  return lines.some(l=>testId(l))&&lines.some(l=>pairs(l).length>=3)&&!lines.some(l=>/\b[A-E]\)\s*\S/.test(l));
 }
 export function testId(s:string):string|undefined{
- const t=fold(s);const m=t.match(/(?:^|\b)(?:test|deneme|bolum)\s*[-:.]?\s*(\d{1,3}|[a-z])(?=\s|[.:–—-]|$)|(?:^|\b)(\d{1,3})\s*[.)-]?\s*(?:test|deneme|bolum)\b/);
+ const t=fold(s);const m=t.match(/(?:^|\b)(?:test|deneme|bolum)(?:\s+|\s*[-:.]\s*)(\d{1,3}|[a-z])(?=\s|[.:–—-]|$)|(?:^|\b)(\d{1,3})\s*[.)-]?\s*(?:test|deneme|bolum)\b/);
  if(m)return 'test-'+(m[1]||m[2]);
- const subject=t.trim().match(/^(turkce|matematik|geometri|fen bilimleri|sosyal bilgiler|tarih|cografya|fizik|kimya|biyoloji|ingilizce|din kulturu)(?:\s+testi|\s+bolumu)?\s*[:.]?$/);
- return subject?'subject-'+subject[1]:undefined;
+ const code=t.match(/\b(?:tyt|ayt)\s*\/\s*(tur|sos|mat|tem|fen|tde-sb1|sb2)\b/);
+ const codes:Record<string,string>={tur:'turkce',sos:'sosyal bilimler',mat:'matematik',tem:'matematik',fen:'fen bilimleri','tde-sb1':'turk dili ve edebiyati-sosyal bilimler-1',sb2:'sosyal bilimler-2'};
+ if(code)return 'subject-'+codes[code[1]];
+ const subject=t.trim().match(/^(turkce|(?:temel )?matematik|geometri|fen bilimleri|sosyal bilimler(?:-[12])?|turk dili ve edebiyati-sosyal bilimler-1|sosyal bilgiler|tarih|cografya|fizik|kimya|biyoloji|ingilizce|din kulturu)(?:\s+testi|\s+bolumu)?\s*[:.]?$/);
+ return subject?'subject-'+subject[1].replace(/^temel /,''):undefined;
 }
 export function pageTest(s:string){return s.split(/\r?\n/).slice(0,6).map(testId).find(Boolean)}
 function pairs(line:string):{number:number;letter:string}[]{
@@ -29,7 +32,7 @@ function pairs(line:string):{number:number;letter:string}[]{
 export function extractKeys(pages:KeyPage[]):KeyCandidate[]{
  const result:KeyCandidate[]=[];let carried:string|undefined;
  for(let p=0;p<pages.length;p++){
-  const page=pages[p];if(!isKeyPage(page.text)){carried=undefined;continue}
+  const page=pages[p];if(page.keyCandidates?.length){result.push(...page.keyCandidates);carried=undefined;continue}if(!isKeyPage(page.text)){carried=undefined;continue}
   let scope=carried;let numbers:number[]|undefined;
   for(const raw of page.text.split(/\r?\n/)){
    let line=raw.trim();if(!line)continue;
