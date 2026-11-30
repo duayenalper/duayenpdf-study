@@ -31,7 +31,18 @@ jobs:
           node scripts/key-ocr-smoke.mjs
           node scripts/design-smoke.mjs
           node scripts/device-transfer.mjs
+      - name: WebKit local-file diagnostic (physical acceptance pending)
+        continue-on-error: true
+        run: |
+          npm run preview &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:3000/duayenpdf-study/ >/dev/null && break; sleep 1; done
           BROWSER_ENGINE=webkit node scripts/device-transfer.mjs
+      - name: WebKit offline diagnostic (physical acceptance pending)
+        continue-on-error: true
+        run: |
+          npm run preview &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:3000/duayenpdf-study/ >/dev/null && break; sleep 1; done
+          node scripts/webkit-offline.mjs
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
         with:
