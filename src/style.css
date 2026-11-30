@@ -221,3 +221,6 @@ details[open]>summary:before{transform:rotate(90deg)}
 .revision-counts span{padding:6px 9px;border-radius:8px;background:#edf3ef;font-size:.85rem}
 .revision-preview ul{padding-left:20px}
 .revision-preview li{margin:8px 0;overflow-wrap:anywhere}
+
+.review-date{display:block;margin:3px 0 7px;color:#176b58;font-weight:600}
+.daily-card details{margin-top:8px;font-size:.85rem}

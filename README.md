@@ -41,7 +41,9 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 
 ## Geliştirme rehberi
 - `main.tsx`: PDF hazırlama, optik çözme, günlük tekrar, hedef ve ayarlar ekranı.
-- `learning.ts`: soru kimliğine göre son sonuç, güven filtreleri (A01) ve günlük seçki (A02).
+- `learning.ts`: soru kimliğine göre son sonuç, güven filtreleri (A01) ve günlük seçkinin geçmiş verisi (A02).
+- `spacedRepetition.ts`: A03, tamamlanmış denemeleri tarih/kimlik sırasıyla değerlendirir. Başarılı hatırlama 1/3/7/14/30 gün; ilk yanlış/boş/kararsız/tahmin aynı gün, sonraki zayıf sonuç ertesi gün. Erken başarılı tekrar mevcut aralığı büyütmez veya geciktirmez. Cevabı olup anahtarı olmayan soru başarı sayılmaz; arşivlenen/gizlenen sorular seçkiye girmez. Bugünün 5 Sorusu en eski vadesi gelen en fazla beş soruyu seçer.
+- Aralıklı tekrarın kaynağı deneme geçmişidir; yeni denemelerde yerel `reviewedDay` saklanır, `reviewSchedule` IndexedDB anahtarı hesaplanan aşama ve vade önbelleğidir. Kişisel yedek v4 denemeleri taşıdığı için takvim geri yüklemede yeniden hesaplanır; eski yedekler desteklenir.
 - `storage.ts`: duayenpdf-study IndexedDB kapsamı, denemeler ve atomik çoklu kayıt.
 - `activity.ts`: yeni denemede soru/deneme kimliğine bağlı yerel gün etkinliği; süre gece yarısında bölünür. Tek denemede cevap değişikliği yeni cevaplama sayılmaz. Günlük hedef farklı soru sayısıdır (P04, A04).
 - `backup.ts`: kişisel yedek v4 (kind=duayen-personal-backup), v2/v3 uyumlu içe aktarma (A05). Aynı deneme kimliği çakışmasında mevcut cihaz kaydı kazanır; yeni kayıtlar eklenir. Eski denemelerden tarihli etkinlik üretilmez.

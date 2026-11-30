@@ -24,6 +24,7 @@ function validAttempt(v:unknown):v is Attempt{
  if(v.checked!==undefined&&!map(v.checked,x=>typeof x==='boolean'))return false;
  if((v.programId!==undefined||v.taskId!==undefined)&&(!str(v.programId)||!str(v.taskId)))return false;
  if(v.dailyDay!==undefined&&!day(v.dailyDay))return false;
+ if(v.reviewedDay!==undefined&&(!day(v.reviewedDay)||new Date(String(v.reviewedDay)+'T00:00:00Z').toString()==='Invalid Date'||new Date(String(v.reviewedDay)+'T00:00:00Z').toISOString().slice(0,10)!==v.reviewedDay))return false;
  if(v.previousWrong!==undefined&&!strings(v.previousWrong))return false;
  if(v.prompt!==undefined&&typeof v.prompt!=='boolean')return false;
  if(v.feedback!==undefined&&v.feedback!=='end'&&v.feedback!=='instant')return false;
