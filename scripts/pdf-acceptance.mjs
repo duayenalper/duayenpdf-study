@@ -3,7 +3,7 @@ import {performance} from 'node:perf_hooks';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {stat} from 'node:fs/promises';
-const [file,expectedArg,expectedKeys,keyPage]=process.argv.slice(2);
+const [file,expectedArg,expectedKeys,keyPage,expectedMulti]=process.argv.slice(2);
 if(!file)throw Error('PDF yolu ve isteğe bağlı beklenen soru sayısı gerekli');
 const browser=await chromium.launch();
 try{
@@ -18,6 +18,7 @@ try{
  if(!detected)throw Error('Soru tespit edilemedi');
  const start=performance.now();await page.getByRole('button',{name:'Soruları hazırla',exact:true}).click();
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).waitFor();
+ const multiPart=await page.locator('details').evaluateAll(nodes=>nodes.filter(n=>n.querySelectorAll('img.preview').length>1).length);console.log(JSON.stringify({multiPartQuestions:multiPart}));if(expectedMulti!==undefined)assert.equal(multiPart,Number(expectedMulti));
  const suggestions=await page.locator('.key-suggestion').allTextContents();const proposed=suggestions.filter(x=>x.startsWith('Öneri:')).length;console.log(JSON.stringify({proposedKeys:proposed}));if(expectedKeys&&proposed!==Number(expectedKeys))throw Error('Beklenen anahtar '+expectedKeys+', öneri '+proposed);
  if(keyPage){
   const reference=execFileSync('pdftotext',['-f',keyPage,'-l',keyPage,'-layout',file,'-'],{encoding:'utf8'});

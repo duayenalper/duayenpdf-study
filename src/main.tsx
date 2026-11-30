@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {read,save,mutate,mutateMany,mutateAttempt,readMany,uid,download,type Attempt,type Bank,type Question,type Region,type Stroke} from './storage';
 import {openPdf,cropBatch,type Page} from './pdf';
+import {groupPdfRegions} from './pdfLayout';
 import * as ocr from './ocr';
 import {exportBank,importBank} from './pack';
 import './style.css';
@@ -107,24 +108,25 @@ function App(){
  useEffect(()=>{const timer=setInterval(()=>{const t=Date.now();setNow(t);accrue();const a=current.current;if(a&&!a.finished&&a.end&&t>=a.end)persist({...a,finished:a.end})},1000);const visibility=()=>{tick.current=Date.now();const a=current.current;if(a&&!a.finished&&a.end&&Date.now()>=a.end)persist({...a,finished:a.end})};document.addEventListener('visibilitychange',visibility);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',visibility)}},[]);
  function resume(a:Attempt){setSettings(false);setTransition(null);tick.current=Date.now();setReview(false);persist(a.end&&a.end<=Date.now()&&!a.finished?{...a,finished:a.end}:a)}
  function start(b:Bank,extra:Partial<Attempt>={}){setPages([]);setBank(null);resume({id:uid(),bank:{...b,questions:b.questions.map(q=>q.answer===''?{...q,answer:undefined}:q)},index:0,answers:{},ink:{},flags:{},times:{},feedback,prompt,checked:{},start:Date.now(),end:minutes?Date.now()+minutes*60000:null,...extra})}
- async function open(file:File){setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'));setPages(p);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(p.flatMap(x=>x.regions.map(r=>[r])));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange('1-'+p.length);if(p.some(x=>!x.text.trim())&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
+ async function open(file:File){setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'));setPages(p);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(groupPdfRegions(p));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange('1-'+p.length);if(p.some(x=>!x.text.trim())&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
  async function prepare(){
  setBusy('Soru görselleri hazırlanıyor…');try{
  const bounds=range.split('-').map(Number);
  if(!bounds[0]||bounds[0]<1||bounds[0]>(bounds[1]??bounds[0])||(bounds[1]??bounds[0])>pages.length)throw Error('Geçerli bir sayfa aralığı girin.');
  let scope:string|undefined;const scopes=pages.map(p=>{if(!isKeyPage(p.text))scope=pageTest(p.text)||scope;return scope});
  const indexed=regions.map((rs,i)=>({rs,id:String(i),number:rs[0]?.number,test:rs[0]?.test||scopes[rs[0]?.page]}));
- const chosen=indexed.filter(({rs})=>rs.some(r=>r.page+1>=bounds[0]&&r.page+1<=(bounds[1]??bounds[0])));
+ const chosen=indexed.filter(({rs})=>rs.some(r=>!r.shared&&r.page+1>=bounds[0]&&r.page+1<=(bounds[1]??bounds[0])));
  if(!chosen.length)throw Error('Belirtilen aralıkta soru bulunamadı.');
  const auto=matchKeys(indexed,extractKeys(pages));
  const manual=matchKeys(chosen.map((r,i)=>({...r,number:r.number??i+1})),manualKeys(key));
  const matches:Record<string,KeyMatch>={};
- const images=await cropBatch(pages,chosen.map(r=>r.rs),(done,total)=>setBusy('Soru görselleri hazırlanıyor… '+done+'/'+total+' sayfa'));
+ const ordered=chosen.map(r=>[...r.rs.filter(x=>x.shared),...r.rs.filter(x=>!x.shared)]);
+ const images=await cropBatch(pages,ordered,(done,total)=>setBusy('Soru görselleri hazırlanıyor… '+done+'/'+total+' sayfa'));
  const questions=chosen.map((r,i):Question=>{
  const id=uid();const explicit=key.trim()&&manual[r.id]?.status!=='missing';const m=explicit?manual[r.id]:auto[r.id];
  const valid=m?.letter&&labels(count).includes(m.letter);
  matches[id]=valid?m:m?.status==='ambiguous'?m:{status:'missing'};
- return {id,section:r.test?r.test.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest:r.test,labels:labels(count),images:images[i],regions:r.rs,answer:explicit&&valid?m.letter:undefined};
+ return {id,section:r.test?r.test.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest:r.test,labels:labels(count),images:images[i],regions:ordered[i],answer:explicit&&valid?m.letter:undefined};
  });
  setKeyMatches(matches);setKeyReviewed(false);setBank({id:uid(),title,questions});setPages([]);
  }catch(e){setError(String(e))}finally{setBusy('')}}
@@ -157,7 +159,7 @@ function App(){
  const settingsPanel=<><section className="card"><h2>Çevrimdışı kullanım</h2><label><input type="checkbox" checked={prompt} onChange={e=>setPromptPreference(e.target.checked)}/> Soru geçişinde emoji sor</label><p>{offline?'● Uygulama çevrimdışı hazır':'○ Uygulama hazırlanıyor'}</p><p>{ocrReady?'● Türkçe OCR hazır':'○ Türkçe OCR hazır değil'} {size>0&&'· '+(size/1048576).toFixed(1)+' MB'}</p>{progress?<><p role="status">{progress}</p><button onClick={()=>abort.current?.abort()}>İptal</button></>:ocrReady?<button onClick={()=>ocr.remove().then(()=>setOcrReady(false))}>OCR paketini kaldır</button>:<button onClick={install}>Türkçe OCR paketini indir</button>}</section>
  <section className="card data-card"><h2>Verilerim</h2><p>Yedeğini başka cihazda açabilir veya mevcut kayıtlarına ekleyebilirsin.</p>
  <button onClick={exportPersonal}>Kişisel yedek indir</button>
- <label>Yedek dosyası seç<input type="file" accept=".json,application/json" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} onChange={async e=>{const file=e.target.files?.[0];e.target.value='';setBackup(null);setDataNotice('');if(file)try{setBackup(parseBackup(await file.text()))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}}}/></label>
+ <label>Yedek dosyası seç<input type="file" accept=".json,application/json" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} onChange={async e=>{const input=e.currentTarget,file=input.files?.[0];setBackup(null);setDataNotice('');if(file)try{setBackup(parseBackup(await file.text()))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}finally{input.value=''}}}/></label>
  {backup&&<div className="backup-preview"><h3>Yedek önizleme</h3><p>{backup.attempts.length} deneme · {new Set(backup.attempts.flatMap(a=>a.bank.questions.map(q=>q.id))).size} farklı soru · {backup.attempts.reduce((n,a)=>n+Object.keys(a.activity||{}).length,0)} çalışma kaydı</p><p>Mevcut denemeler korunur; aynı kimlikli kayıtlar atlanır.</p><button className="primary" disabled={restoreBusy} onClick={restorePersonal}>Geri yükle</button><button disabled={restoreBusy} onClick={()=>setBackup(null)}>İptal</button></div>}
  {dataNotice&&<p role="status">{dataNotice}</p>}</section></>;
  const q=active?.bank.questions[active.index];const solving=!!(active&&q&&(!active.finished||review));const update=(patch:Partial<Attempt>)=>{

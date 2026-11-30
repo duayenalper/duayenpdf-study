@@ -1,5 +1,6 @@
 import {chromium,webkit,devices} from 'playwright';
 import assert from 'node:assert/strict';
+import JSZip from 'jszip';
 import {readFile} from 'node:fs/promises';
 const engine=process.env.BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch();
@@ -30,9 +31,9 @@ try{
  await button(c,'Programı paylaş').click();await button(c,'Hazır programı paylaş').waitFor();
  assert.equal(await c.evaluate(()=>window.__shared),undefined);
  await button(c,'Hazır programı paylaş').click();await c.waitForFunction(()=>window.__shared?.size>0);
- const plan=await download(c,'Hazır programı indir');assert(plan.name.endsWith('.duayenplan'));
+ const plan=await download(c,'Hazır programı indir');assert(plan.name.endsWith('.duayenplan'));assert((await JSZip.loadAsync(plan.buffer)).file('manifest.json'));
  await button(s,'Program sekmesi').click();await s.getByLabel('Koçumun programını yükle').setInputFiles(plan);
- await button(s,'Programı yükle').click();await button(s,'Tamamladım').click();
+ await button(s,'Programı yükle').click().catch(async e=>{console.error('Import screen:',await s.locator('main').innerText());throw e});await button(s,'Tamamladım').click();
  await s.getByText('1/1 görev tamamlandı').waitFor();
  await s.getByLabel('Koçumun programını yükle').setInputFiles(plan);await button(s,'Programı yükle').click();
  await s.getByText('1/1 görev tamamlandı').waitFor();

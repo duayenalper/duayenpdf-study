@@ -16,3 +16,16 @@ test('positional keys stay within their subject columns, never verified automati
  expect(matches.tur).toMatchObject({status:'found',letter:'A'});expect(matches.mat).toMatchObject({status:'found',letter:'C'});
  expect(columnKeys(items.filter(i=>i.text!=='C'),9)).toEqual([]);
 });
+
+import {sharedStems,groupPdfRegions} from '../src/pdfLayout';
+test('explicit shared stem is copied to each linked question but not counted as a question',()=>{
+ const items=[item('2 - 3. soruları aşağıdaki parçaya göre cevaplayın.',.56,.10),item('2.',.54,.48),item('3.',.54,.70)];
+ const starts=questionStarts(items).map(s=>({...s,y:s.y-.025}));
+ const rs=starts.map(s=>({page:0,x:.5,y:s.y,w:.5,h:.20,number:s.number,test:'subject-turkce'}));
+ const stems=sharedStems(items,starts,rs);
+ expect(stems).toHaveLength(1);
+ const groups=groupPdfRegions([{regions:rs,shared:stems}]);
+ expect(groups.map(g=>g.length)).toEqual([2,2]);
+ expect(groups.map(g=>g[0].number)).toEqual([2,3]);
+ expect(groups[1][1]).toMatchObject({shared:true,number:3,page:0});
+});

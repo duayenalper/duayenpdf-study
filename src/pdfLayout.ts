@@ -45,3 +45,34 @@ export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
  }
  return result;
 }
+
+import type {Region} from './storage';
+export type SharedStem={first:number;last:number;region:Region};
+
+// Only explicit consecutive question-range instructions with a shared-context
+// phrase are eligible. Alternative-subject directions are not shared stems.
+export function sharedStems(items:PositionedText[],starts:QuestionStart[],regions:Region[]):SharedStem[]{
+ const result:SharedStem[]=[];
+ for(const i of items){
+  const m=i.text.match(/^\s*(\d{1,3})\s*[-–—]\s*(\d{1,3})\.\s*sorular[ıi]/iu);if(!m)continue;
+  const first=+m[1],last=+m[2];if(last<=first||last-first>9)continue;
+  const col=i.x>.48;
+  const nearby=items.filter(t=>t.y>=i.y-.003&&t.y<i.y+.045&&(t.x>.48)===col).sort((a,b)=>a.y-b.y||a.x-b.x).map(t=>t.text).join(' ');
+  if(!/(?:parça|metin|metne|bilgi|görsel|durum|açıklama|grafik|tablo).*göre/iu.test(nearby))continue;
+  const start=starts.find(s=>s.number===first&&s.y>i.y&&(s.x>.48)===col);
+  const q=regions.find(r=>r.number===first&&start&&Math.abs(r.y-start.y)<.001);if(!q)continue;
+  const y=Math.max(0,i.y-.025);if(q.y-y<.035)continue;
+  const region:Region={...q,y,h:q.y-y};
+  // Stop the previous question at the new shared root, rather than including it.
+  for(const r of regions)if(r!==q&&r.x===region.x&&r.y<y&&r.y+r.h>y)r.h=y-r.y;
+  result.push({first,last,region});
+ }
+ return result;
+}
+export function groupPdfRegions(pages:{regions:Region[];shared?:SharedStem[]}[]):Region[][]{
+ const stems=pages.flatMap(p=>p.shared??[]);
+ return pages.flatMap(p=>p.regions.map(q=>{
+  const stem=[...stems].reverse().find(s=>s.region.page<=q.page&&q.page-s.region.page<=3&&(q.page===s.region.page||q.test!==undefined)&&s.region.test===q.test&&q.number!==undefined&&q.number>=s.first&&q.number<=s.last);
+  return stem?[q,{...stem.region,number:q.number,test:q.test,shared:true as const}]:[q];
+ }));
+}
