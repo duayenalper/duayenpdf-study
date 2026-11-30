@@ -209,3 +209,9 @@ details[open]>summary:before{transform:rotate(90deg)}
 .plan-task button{margin:4px}
 .plan-panel progress{width:100%}
 .plan-task a{color:#176b58;font-weight:600}
+
+.report-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.report-metrics span{padding:10px;border-radius:9px;background:#edf3ef;color:#183c31;font-size:.85rem}
+.report-metrics b{display:block;font-size:1.2rem}
+.report-task{border-top:1px solid #dce5e0;padding:6px 0}
+.report-task p{margin:4px 0}

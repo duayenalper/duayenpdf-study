@@ -1,11 +1,12 @@
+import {validReport,mergeReports,type StudentReport} from './report';
 import type {Bank,Attempt} from './storage';
 
 export type TaskKind='questions'|'video'|'general';
 export type Task={id:string,date:string,subject:string,topic:string,title:string,description:string,order:number,kind:TaskKind,target:number,minutes:number,bankId?:string,questionIds?:string[],teacher?:string,url?:string};
 export type Program={id:string,version:number,title:string,coach:string,student:string,start:string,end:string,grade:string,exam:string,createdAt:number,tasks:Task[],materials:Bank[]};
 export type Completion={programId:string,taskId:string,at:number,source:'student'};
-export type ProgramData={drafts:Program[],received:Program[],completions:Completion[],activeId:string|null,role:'student'|'coach'};
-export const emptyPrograms=():ProgramData=>({drafts:[],received:[],completions:[],activeId:null,role:'student'});
+export type ProgramData={drafts:Program[],received:Program[],completions:Completion[],activeId:string|null,role:'student'|'coach';reports?:StudentReport[]};
+export const emptyPrograms=():ProgramData=>({drafts:[],received:[],completions:[],activeId:null,role:'student',reports:[]});
 const obj=(x:any)=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const str=(x:any)=>typeof x==='string';
 const id=(x:any)=>str(x)&&x.length>0&&x.length<=200;
@@ -27,7 +28,7 @@ export function validProgram(p:any,strict=true):p is Program{
  });
 }
 export function validProgramData(d:any):d is ProgramData{
- return obj(d)&&Array.isArray(d.drafts)&&d.drafts.every((p:any)=>validProgram(p,false))&&Array.isArray(d.received)&&d.received.every((p:any)=>validProgram(p))&&Array.isArray(d.completions)&&d.completions.every((c:any)=>obj(c)&&id(c.programId)&&id(c.taskId)&&integer(c.at)&&c.source==='student')&&(d.activeId===null||id(d.activeId))&&['student','coach'].includes(d.role);
+ return obj(d)&&Array.isArray(d.drafts)&&d.drafts.every((p:any)=>validProgram(p,false))&&Array.isArray(d.received)&&d.received.every((p:any)=>validProgram(p))&&Array.isArray(d.completions)&&d.completions.every((c:any)=>obj(c)&&id(c.programId)&&id(c.taskId)&&integer(c.at)&&c.source==='student')&&(d.activeId===null||id(d.activeId))&&['student','coach'].includes(d.role)&&(d.reports===undefined||(Array.isArray(d.reports)&&d.reports.every(validReport)&&distinct(d.reports.map((r:StudentReport)=>r.id))));
 }
 export function receive(d:ProgramData,p:Program):ProgramData{
  if(!validProgram(p))throw Error('Geçersiz program.');
@@ -37,7 +38,7 @@ export function receive(d:ProgramData,p:Program):ProgramData{
 export function mergePrograms(local:ProgramData,incoming:ProgramData):ProgramData{
  let result={...local,drafts:[...local.drafts,...incoming.drafts.filter(p=>!local.drafts.some(x=>x.id===p.id))]};
  for(const p of incoming.received)result=receive(result,p);
- return {...result,activeId:local.activeId??incoming.activeId??result.activeId,completions:[...local.completions,...incoming.completions.filter(c=>!local.completions.some(x=>x.programId===c.programId&&x.taskId===c.taskId))]};
+ return {...result,reports:mergeReports(local.reports??[],incoming.reports??[]),activeId:local.activeId??incoming.activeId??result.activeId,completions:[...local.completions,...incoming.completions.filter(c=>!local.completions.some(x=>x.programId===c.programId&&x.taskId===c.taskId))]};
 }
 export function taskProgress(p:Program,t:Task,attempts:Attempt[],completions:Completion[]){
  const linked=attempts.filter(a=>a.programId===p.id&&a.taskId===t.id);

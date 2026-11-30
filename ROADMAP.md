@@ -1,0 +1,31 @@
+# Duayen PDF Study — Yol haritası
+Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamlanmamış satır bir sonraki geliştirme paketidir. Yeni gereksinimler kullanıcıyla netleştiğinde eklenir.
+
+| Paket | Özellikler | Durum | Bağımlılık |
+|---|---|---|---|
+| 01 | A01 güven filtreleri, A02 Bugünün 5 Sorusu | Tamamlandı | Öğrenme geçmişi |
+| 02 | A05 yedek geri yükleme, P04 günlük etkinlik, A04 günlük hedef | Tamamlandı | Deneme kimlikleri |
+| 03 | P01 program, P02 dosya aktarımı, P03 öğrenci görevleri, P07 video | Tamamlandı | 02 |
+| 04 | P05 haftalık öğrenci raporu, P06 koçta rapor açma | Tamamlandı | 02, 03 |
+| 05 | P10 program revizyonları | Bekliyor | 03, 04 |
+| 06 | A07 önceki haftayı kopyalama, P08 hazır programlar | Bekliyor | 03, 05 |
+| 07 | A03 aralıklı tekrar | Bekliyor | 01, 02 |
+| 08 | A08 koçuma sor, A11 konu bazında zorlanma | Bekliyor | 03, 04 |
+| 09 | P09 konuya göre hoca/video önerileri | Bekliyor | 03, 08 |
+
+## Kabul ölçütleri — Paket 04
+- Öğrenci seçili programın tarih aralığındaki etkinlik, farklı soru sayısı, doğru/yanlış/boş/anahtarsız cevap, süre, görev ilerlemesi ve video/genel tamamlanmalarını önizleyip paylaşır.
+- Koç raporu çevrimdışı dosyadan doğrular, önizler, kaydeder; öğrenci/hafta/program kimliği ve sürümü görünür. Aynı rapor tekrar yüklenince çoğalmaz; farklı raporlar korunur.
+- Rapor öğrenciye ait soru görseli, cevap harfi veya kişisel yedek içermez. Süre yalnızca kaydedilmiş aktif zamandır; video izleme doğrulanmış sayılmaz.
+- Mevcut veriler korunur; rapor arşivi kişisel yedeğe dahil edilir; eski yedekler açılır.
+
+
+## Sonraki paketlerin kabul ölçütleri
+- **05 / P10:** Eski/yeni sürümü önizle, eklenen/kaldırılan/değişen görevleri göster; aynı kalıcı görev ve soru kimliğindeki ilerlemeyi koru. Çakışma ve hatalı pakette mevcut kaydı değiştirme.
+- **06 / A07, P08:** Önceki haftanın görevlerini yeni taslağa tarihleri kaydırarak kopyala; yeni program/görev kimlikleri oluştur, materyal soru kimliklerini koru. Hazır şablonlar düzenlenebilir yerel taslak olsun.
+- **07 / A03:** Soru kimliğine bağlı hatırlama durumunu ve sonraki tarihi yerelde sakla; günlük tekrar ve mevcut geçmişle çakışmadan test et.
+- **08 / A08, A11:** Sorulacak soruları kimlik ve konu ile yerelde işaretle; konu istatistikleri doğrulanabilir cevap ve güven verisinden türesin, eksik anahtar ayrı gösterilsin.
+- **09 / P09:** Konu ile eşleşen düzenlenebilir video önerilerini yerelde göster; güvenli YouTube bağlantısı, çevrimdışı liste ve öğrencinin seçimine göre görev oluşturma.
+
+## Paket 04 doğrulama
+Üretim derlemesi ve iki bağımsız Chromium mobil profiliyle çevrimdışı PDF/video raporu aktarımı, tekrarlı/geçersiz dosya ve yeniden açma kontrolleri başarılı. Fiziksel telefon paylaşımı ayrı doğrulanmalıdır.
