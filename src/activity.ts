@@ -1,13 +1,16 @@
-import type {Attempt} from './storage';
+import type {Attempt,Question} from './storage';
 import {localDay,outcome,codeOf} from './learning';
 
-// One durable record per attempt and question. Dates are local calendar dates at capture time.
+export type DailyAnswer={timestamp:number;answer?:string;result:'Doğru'|'Yanlış'|'Boş'|'Anahtar yok';confidence?:string};
+// One record per attempt/question; each local day has its own final snapshot.
 export type QuestionActivity={
  firstSeen:number;
  lastSeen:number;
+ // Legacy fields are retained for old readers; days is authoritative when present.
  answerDay?:string;
  blankDay?:string;
  milliseconds:Record<string,number>;
+ days?:Record<string,DailyAnswer>;
 };
 export type ActivityRecord={
  id:string; programId?:string; taskId?:string; attemptId:string; questionId:string; materialId:string;
@@ -27,43 +30,71 @@ export function splitTime(start:number,end:number):Record<string,number>{
  }
  return result;
 }
-
-export function trackQuestion(a:Attempt,questionId:string,at:number,interval?:[number,number],mark=false):Attempt{
- const existing=a.activity?.[questionId];
- const answered=!!a.answers[questionId];
- const record:QuestionActivity={firstSeen:existing?.firstSeen??at,lastSeen:at,milliseconds:{...existing?.milliseconds},answerDay:existing?.answerDay,blankDay:existing?.blankDay};
- if(mark){
-  if(answered){
-   record.answerDay??=localDay(new Date(at));
-   delete record.blankDay;
-  }else{
-   delete record.answerDay;
-   record.blankDay??=localDay(new Date(at));
-  }
+function snapshot(a:Attempt,q:Question,at:number):DailyAnswer{
+ const answer=a.answers[q.id];
+ const confidence=codeOf(a,q)?.id;
+ return {timestamp:at,result:outcome(a,q),...(answer?{answer}:{}),...(confidence?{confidence}:{})};
+}
+function snapshots(a:Attempt,q:Question,r:QuestionActivity):Record<string,DailyAnswer>{
+ if(r.days)return r.days;
+ // Older data has dates but no historical answer value. Freeze the available
+ // value once, without inventing activity for undated attempts.
+ const result:Record<string,DailyAnswer>={};
+ if(r.answerDay&&a.answers[q.id])result[r.answerDay]=snapshot(a,q,r.firstSeen);
+ if(r.blankDay&&!a.answers[q.id])result[r.blankDay]=snapshot(a,q,r.firstSeen);
+ return result;
+}
+export function normalizeActivity(a:Attempt):Attempt{
+ if(!a.activity)return a;
+ let changed=false;
+ const activity={...a.activity};
+ for(const q of a.bank.questions){
+  const r=activity[q.id];
+  if(r&&!r.days){activity[q.id]={...r,days:snapshots(a,q,r)};changed=true}
  }
- if(interval)for(const [day,ms] of Object.entries(splitTime(...interval)))record.milliseconds[day]=(record.milliseconds[day]||0)+ms;
+ return changed?{...a,activity}:a;
+}
+export function activityDays(a:Attempt):string[]{
+ const days=new Set<string>();
+ for(const q of a.bank.questions){const r=a.activity?.[q.id];if(r)for(const day of [...Object.keys(r.milliseconds),...Object.keys(snapshots(a,q,r))])days.add(day)}
+ return [...days];
+}
+type Mark=boolean|'answer'|'confidence'|'visit';
+export function trackQuestion(a:Attempt,questionId:string,at:number,interval?:[number,number],mark:Mark=false):Attempt{
+ const existing=a.activity?.[questionId],q=a.bank.questions.find(q=>q.id===questionId);
+ if(!q)return a;
+ const day=localDay(new Date(at)),answered=!!a.answers[questionId];
+ const days={...(existing?snapshots(a,q,existing):{})};
+ const record:QuestionActivity={firstSeen:existing?.firstSeen??at,lastSeen:at,milliseconds:{...existing?.milliseconds},answerDay:existing?.answerDay,blankDay:existing?.blankDay,days};
+ // An explicit choice/clear is a new action. Navigation and confidence clicks
+ // only update today's snapshot or record an actually blank question.
+ if(mark===true||mark==='answer'||(mark&&(days[day]||!answered))){
+  days[day]=snapshot(a,q,days[day]?.timestamp??at);
+  if(answered){record.answerDay??=day;if(record.blankDay===day)delete record.blankDay}
+  else{if(record.answerDay===day)delete record.answerDay;record.blankDay??=day}
+ }
+ if(interval)for(const [date,ms] of Object.entries(splitTime(...interval)))record.milliseconds[date]=(record.milliseconds[date]||0)+ms;
  return {...a,activity:{...a.activity,[questionId]:record}};
 }
 
 export function dailyRecords(attempts:Attempt[],day:string):ActivityRecord[]{
- const seen=new Set<string>();
- const records:ActivityRecord[]=[];
- for(const a of [...attempts].sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id))){
-  for(const q of a.bank.questions){
-   const activity=a.activity?.[q.id];
-   const repeated=seen.has(q.id);
-   const answer=activity?.answerDay===day&&!!a.answers[q.id];
-   const blank=activity?.blankDay===day&&!a.answers[q.id];
-   const milliseconds=activity?.milliseconds[day]||0;
-   if(activity&&(answer||blank||milliseconds))records.push({
-    id:JSON.stringify([a.id,q.id,day]),attemptId:a.id,programId:a.programId,taskId:a.taskId,questionId:q.id,materialId:a.bank.id,
-    section:q.section,objective:q.objective,day,timestamp:activity.firstSeen,
-    answer:answer?a.answers[q.id]:undefined,result:answer||blank?outcome(a,q):undefined,
-    confidence:answer||blank?codeOf(a,q)?.id:undefined,repeated,milliseconds
-   });
-   if(a.answers[q.id])seen.add(q.id);
-  }
+ const prior=new Set<string>(),records:ActivityRecord[]=[];
+ const ordered=[...attempts].sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id));
+ for(const a of ordered)for(const q of a.bank.questions){
+  const r=a.activity?.[q.id];
+  if(!r){if(a.answers[q.id]&&a.finished&&localDay(new Date(a.finished))<day)prior.add(q.id);continue}
+  const history=snapshots(a,q,r);
+  if(Object.entries(history).some(([d,s])=>d<day&&!!s.answer))prior.add(q.id);
+  const s=history[day],milliseconds=r.milliseconds[day]||0;
+  if(s||milliseconds)records.push({
+   id:JSON.stringify([a.id,q.id,day]),attemptId:a.id,programId:a.programId,taskId:a.taskId,questionId:q.id,materialId:a.bank.id,
+   section:q.section,objective:q.objective,day,timestamp:s?.timestamp??r.firstSeen,
+   answer:s?.answer,result:s?.result,confidence:s?.confidence,repeated:false,milliseconds
+  });
  }
+ const order=new Map(ordered.map((a,i)=>[a.id,i]));
+ records.sort((a,b)=>a.timestamp-b.timestamp||(order.get(a.attemptId)??0)-(order.get(b.attemptId)??0)||a.questionId.localeCompare(b.questionId));
+ for(const r of records){r.repeated=prior.has(r.questionId);if(r.answer)prior.add(r.questionId)}
  return records;
 }
 

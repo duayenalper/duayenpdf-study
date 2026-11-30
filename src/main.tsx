@@ -160,7 +160,7 @@ function App(){
   const a=current.current;if(!a)return;
   let next={...a,...patch};
   if(!a.finished&&(patch.answers||patch.flags||patch.index!==undefined||patch.finished)){
-   next=trackQuestion(next,a.bank.questions[a.index].id,Date.now(),undefined,true);
+   next=trackQuestion(next,a.bank.questions[a.index].id,Date.now(),undefined,patch.answers?'answer':patch.flags?'confidence':'visit');
   }
   persist(next);
  };

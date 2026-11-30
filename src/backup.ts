@@ -1,3 +1,4 @@
+import {normalizeActivity} from './activity';
 import {validCoachQuestions,mergeCoachQuestions,type CoachQuestion} from './insights';
 import {previewRevision} from './revision';
 import {emptyPrograms,mergePrograms,validProgramData,type ProgramData} from './program';
@@ -10,7 +11,7 @@ export type PersonalBackup=PersonalData&{kind:'duayen-personal-backup';version:4
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const str=(v:unknown):v is string=>typeof v==='string';
 const num=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
-const day=(v:unknown)=>str(v)&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+const day=(v:unknown)=>str(v)&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const map=(v:unknown,check:(item:unknown)=>boolean)=>object(v)&&Object.values(v).every(check);
 const strings=(v:unknown)=>Array.isArray(v)&&v.every(str);
 const goal=(v:unknown)=>v===null||(num(v)&&Number.isInteger(v)&&v>=1&&v<=10000);
@@ -29,12 +30,12 @@ function validAttempt(v:unknown):v is Attempt{
  if(v.previousWrong!==undefined&&!strings(v.previousWrong))return false;
  if(v.prompt!==undefined&&typeof v.prompt!=='boolean')return false;
  if(v.feedback!==undefined&&v.feedback!=='end'&&v.feedback!=='instant')return false;
- if(v.activity!==undefined&&!map(v.activity,r=>object(r)&&num(r.firstSeen)&&num(r.lastSeen)&&map(r.milliseconds,num)&&Object.keys(r.milliseconds as object).every(day)&&(r.answerDay===undefined||day(r.answerDay))&&(r.blankDay===undefined||day(r.blankDay))))return false;
+ if(v.activity!==undefined&&!map(v.activity,r=>object(r)&&num(r.firstSeen)&&num(r.lastSeen)&&map(r.milliseconds,num)&&Object.keys(r.milliseconds as object).every(day)&&(r.answerDay===undefined||day(r.answerDay))&&(r.blankDay===undefined||day(r.blankDay))&&(r.days===undefined||map(r.days,s=>object(s)&&num(s.timestamp)&&['Doğru','Yanlış','Boş','Anahtar yok'].includes(String(s.result))&&(s.result==='Boş'?s.answer===undefined:str(s.answer)&&s.answer.length>0)&&(s.confidence===undefined||str(s.confidence)))&&Object.keys(r.days as object).every(day))))return false;
  return [v.answers,v.flags,v.times,v.ink,v.checked,v.activity].every(m=>!m||Object.keys(m).every(id=>ids.has(id)));
 }
 
 export function normalizeAttempts(attempts:Attempt[]):Attempt[]{
- return attempts.map(a=>a.bank.questions.some(q=>q.answer==='')?{...a,bank:{...a.bank,questions:a.bank.questions.map(q=>q.answer===''?{...q,answer:undefined}:q)}}:a);
+ return attempts.map(a=>normalizeActivity(a.bank.questions.some(q=>q.answer==='')?{...a,bank:{...a.bank,questions:a.bank.questions.map(q=>q.answer===''?{...q,answer:undefined}:q)}}:a));
 }
 export function parseBackup(text:string):PersonalBackup{
  const v:unknown=JSON.parse(text);
