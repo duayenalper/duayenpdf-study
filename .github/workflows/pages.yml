@@ -44,9 +44,17 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:3000/duayenpdf-study/ >/dev/null && break; sleep 1; done
           node scripts/webkit-offline.mjs
       - uses: actions/configure-pages@v5
+        id: pages
         if: github.event_name != 'pull_request'
         with:
           enablement: true
+      - name: Build custom-domain root
+        if: github.event_name != 'pull_request' && steps.pages.outputs.base_path == ''
+        env:
+          VITE_DEPLOY_ROOT: '1'
+        run: |
+          npm run build
+          node -e "const fs=require('fs'),h=fs.readFileSync('dist/index.html','utf8');if(!h.includes('/assets/')||h.includes('/duayenpdf-study/assets/'))process.exit(1)"
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
