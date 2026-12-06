@@ -23,15 +23,18 @@ function weekDates(anchor:string){
 }
 function loadCoachName(){try{return localStorage.getItem(COACH_NAME_KEY)||''}catch{return ''}}
 function rememberCoachName(name:string){try{const v=name.trim();if(v)localStorage.setItem(COACH_NAME_KEY,v)}catch{}}
-function whatsappShareHref(p:Program){
- const text=`${p.title}\nKoç: ${p.coach||'—'}\nÖğrenci: ${p.student||'—'}\n${p.start} – ${p.end}\n${p.tasks.length} görev · ${p.materials.length} materyal\n\nProgram dosyasını bu sohbete ekleyebilirsin.`;
- return 'https://wa.me/?text='+encodeURIComponent(text);
+function whatsappShareText(p:Program){
+ return `${p.title}\nKoç: ${p.coach||'—'}\nÖğrenci: ${p.student||'—'}\n${p.start} – ${p.end}\n${p.tasks.length} görev · ${p.materials.length} materyal\n\nEkteki .duayenplan dosyasını Duayenpdf → Program → Koçumun programını yükle ile aç.`;
+}
+function deviceShareAvailable(){
+ return typeof navigator!=='undefined'&&typeof navigator.share==='function';
 }
 export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
  const change=(next:ProgramData)=>commit(next,data);
  const [incoming,setIncoming]=useState<Program|null>(null),[period,setPeriod]=useState('day');
  const [weekFocus,setWeekFocus]=useState(day),[weekScope,setWeekScope]=useState<'day'|'week'>('day');
  const [prepared,setPrepared]=useState<{id:string;version:number;file:File}|null>(null);
+ const [shareNotice,setShareNotice]=useState('');
  const [busy,setBusy]=useState(false),[ranges,setRanges]=useState<Record<string,string>>({});
  const [planDrop,setPlanDrop]=useState(false),[selfPlan,setSelfPlan]=useState(false);
  const [templateId,setTemplateId]=useState(templates[0].key),[templateStart,setTemplateStart]=useState(day);
@@ -134,7 +137,42 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
   </section>
  };
  const summary=(plan:Program)=><><h3>{plan.title}</h3><p>{plan.coach} · {plan.start} – {plan.end}</p><p>{new Set(plan.tasks.map(t=>t.subject)).size} ders · {plan.tasks.length} görev · {plan.materials.length} hazır materyal · sürüm {plan.version}</p></>;
- const shareProgram=()=>p&&run(async()=>{const file=await prepareProgramFile(p);if(supportsFileShare(file))setPrepared({id:p.id,version:p.version,file});else download(file,file.name)});
+ const buildProgramFile=async()=>{
+  if(!p)throw Error('Program seçili değil.');
+  const file=await prepareProgramFile(p);
+  setPrepared({id:p.id,version:p.version,file});
+  return file;
+ };
+ /** Always regenerates and downloads — never blocked by stale version or Web Share detection. */
+ const downloadProgram=()=>p&&run(async()=>{
+  setShareNotice('');
+  const file=await buildProgramFile();
+  download(file,file.name);
+  setShareNotice('Program indirildi: '+file.name+' — öğrencinin Program sekmesinden yüklemesini iste.');
+ });
+ const shareOnDevice=()=>p&&run(async()=>{
+  setShareNotice('');
+  const fresh=await buildProgramFile();
+  if(supportsFileShare(fresh)){
+   await shareFile(fresh,p.title);
+   setShareNotice('Dosya sistem paylaşımına gönderildi.');
+   return;
+  }
+  download(fresh,fresh.name);
+  setShareNotice('Bu cihazda dosya paylaşımı yok; program indirildi. WhatsApp sohbetine dosya olarak ekle.');
+ });
+ const copyWhatsAppHint=()=>p&&run(async()=>{
+  setShareNotice('');
+  const file=await buildProgramFile();
+  download(file,file.name);
+  const text=whatsappShareText(p);
+  try{
+   await navigator.clipboard.writeText(text);
+   setShareNotice('Dosya indirildi ve WhatsApp metni panoya kopyalandı. Sohbete dosyayı ekleyip metni yapıştır.');
+  }catch{
+   setShareNotice('Dosya indirildi. WhatsApp’ta sohbete .duayenplan dosyasını ekle; metin: '+text);
+  }
+ });
  const coachEditor=p&&(()=>{
   const days=weekDates(p.start);
   const sorted=[...p.tasks].sort((a,b)=>a.date.localeCompare(b.date)||a.order-b.order);
@@ -166,16 +204,16 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
     </div>
     {!sorted.length&&<p>Henüz görev yok. Bir gün kartından ekle.</p>}
    </fieldset>}
-   {wizardStep===3&&<div className="wizard-pane"><h3>3. Önizle & paylaş</h3><p>Öğrenci görünümü canlı önizleme; paylaşım tek tıkla dosya, sistem paylaşımı veya WhatsApp metni.</p>
+   {wizardStep===3&&<div className="wizard-pane"><h3>3. Önizle & paylaş</h3>
+    <p>Öğrenci `.duayenplan` dosyasını Program sekmesinden yükler. WhatsApp dosya eklemez; önce indir, sohbete dosya olarak ekle.</p>
     <div className="plan-nav wizard-share">
-     <button type="button" disabled={busy||!validProgram(p)} onClick={shareProgram}>Programı paylaş</button>
-     {prepared?.id===p.id&&prepared.version===p.version&&<>
-      <button type="button" className="primary" onClick={()=>run(()=>shareFile(prepared.file,p.title))}>Hazır programı paylaş</button>
-      <button type="button" onClick={()=>download(prepared.file,prepared.file.name)}>Hazır programı indir</button>
-     </>}
-     <a className="button-link" href={whatsappShareHref(p)} target="_blank" rel="noopener noreferrer">WhatsApp ile paylaş</a>
+     <button type="button" className="primary" disabled={busy||!validProgram(p)} onClick={downloadProgram}>Programı indir</button>
+     {deviceShareAvailable()&&<button type="button" disabled={busy||!validProgram(p)} onClick={shareOnDevice}>Cihazda paylaş</button>}
+     <button type="button" disabled={busy||!validProgram(p)} onClick={copyWhatsAppHint}>WhatsApp için indir + metni kopyala</button>
     </div>
-    {!validProgram(p)&&<p>Paylaşmak için koç adı, görev bilgileri ve materyalleri tamamla.</p>}
+    {shareNotice&&<p className="plan-hint" role="status">{shareNotice}</p>}
+    {prepared&&prepared.id===p.id&&<p className="plan-hint">Son hazır dosya: <strong>{prepared.file.name}</strong></p>}
+    {!validProgram(p)&&<p>İndirmek için koç adı, görev bilgileri ve (soru görevlerinde) materyalleri tamamla.</p>}
     {view(p,true)}
    </div>}
    <div className="wizard-nav">

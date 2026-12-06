@@ -31,7 +31,7 @@ test('coach creates and exports general task, student imports and completes offl
  await page.getByLabel('Başlık',{exact:true}).fill('Konu tekrarı');
  await page.getByRole('button',{name:'Devam',exact:true}).click();
  const download=page.waitForEvent('download');
- await page.getByRole('button',{name:'Programı paylaş'}).click();
+ await page.getByRole('button',{name:'Programı indir',exact:true}).click();
  const file=await (await download).path();
  await chooseRole(page,'student');
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));

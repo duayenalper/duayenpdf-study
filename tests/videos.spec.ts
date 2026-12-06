@@ -50,7 +50,7 @@ test('öğrenci video ekleyemez; koç program videosunu sitede izler',async({pag
  await editors.last().getByLabel('Hedef süre (dk)').fill('30');
  await page.getByRole('button',{name:'Devam',exact:true}).click();
  const download=page.waitForEvent('download');
- await page.getByRole('button',{name:'Programı paylaş'}).click();
+ await page.getByRole('button',{name:'Programı indir',exact:true}).click();
  const file=await (await download).path();
 
  await chooseRole(page,'student');
