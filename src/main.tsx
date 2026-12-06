@@ -57,7 +57,8 @@ function App(){
  const [feedback,setFeedback]=useState<'instant'|'end'>('end'),[prompt,setPrompt]=useState(true),[transition,setTransition]=useState<{target:number,phase:'code'|'feedback'|'finish'}|null>(null),[archive,setArchive]=useState<Record<string,'archived'|'hidden'>>({}),[historyTab,setHistoryTab]=useState('Öğrenme listesi'),[filter,setFilter]=useState('Tümü');
  const [keyMatches,setKeyMatches]=useState<Record<string,KeyMatch>>({}),[keyReviewed,setKeyReviewed]=useState(false);
  const [includeInk,setIncludeInk]=useState(false),[teacher,setTeacher]=useState(false);
- const [ocrReady,setOcrReady]=useState(false),[offline,setOffline]=useState(false),[size,setSize]=useState(0),[progress,setProgress]=useState(''),[settings,setSettings]=useState(false),[mode,setMode]=useState('pen'),[zoom,setZoom]=useState(1),[now,setNow]=useState(Date.now()),[review,setReview]=useState(false),[comment,setComment]=useState(''),[reason,setReason]=useState('Baskı hatası');
+ const [ocrReady,setOcrReady]=useState(false),[offline,setOffline]=useState(false),[size,setSize]=useState(0),[progress,setProgress]=useState(''),[progressPct,setProgressPct]=useState<number|null>(null),[settings,setSettings]=useState(false),[mode,setMode]=useState('pen'),[zoom,setZoom]=useState(1),[now,setNow]=useState(Date.now()),[review,setReview]=useState(false),[comment,setComment]=useState(''),[reason,setReason]=useState('Baskı hatası');
+ const [lastBackupAt,setLastBackupAt]=useState<number|null>(()=>{try{const v=localStorage.getItem('duayen-last-backup-at');return v&&Number.isFinite(+v)?+v:null}catch{return null}});
  const [programs,setPrograms]=useState<ProgramData>(emptyPrograms),[materialPlan,setMaterialPlan]=useState<string|null>(null),[selectedPlan,setSelectedPlan]=useState('');
  const [coachQuestions,setCoachQuestions]=useState<CoachQuestion[]>([]);
  const coachRef=useRef<CoachQuestion[]>([]),archiveRef=useRef<Archive>({});
@@ -163,7 +164,7 @@ function App(){
  setKeyMatches(matches);setKeyReviewed(false);setBank({id:uid(),title,questions});setPages([]);
  }catch(e){setError(String(e))}finally{setBusy('')}}
  async function runOCR(source=pages){setBusy('OCR çalışıyor…');try{await ocr.recognize(source.filter(p=>!p.text.trim()).map(p=>p.image),(text,i,boxes)=>{const n=source.map((p,j)=>!p.text.trim()?j:-1).filter(j=>j>=0)[i];setPages(old=>old.map((p,j)=>j===n?{...p,text}:p));setRegions(old=>old.some(rs=>rs.some(r=>r.page===n))||isKeyPage(text)?old:[...old,...boxes.map(r=>[{...r,page:n}])].sort((a,b)=>a[0].page-b[0].page));setBusy('OCR sayfa '+(i+1))})}catch(e){setError(String(e))}finally{setBusy('')}}
- async function install(){abort.current=new AbortController();setError('');setProgress('İndiriliyor…');try{await ocr.install(abort.current.signal,(d,t)=>setProgress(Math.round(d/t*100)+'% · '+(d/1048576).toFixed(1)+' MB'));setOcrReady(true);if(pages.some(p=>!p.text.trim()))await runOCR(pages)}catch(e){setError(String(e));setOcrReady(false)}finally{setProgress('');abort.current=null}}
+ async function install(){abort.current=new AbortController();setError('');setProgress('İndiriliyor…');setProgressPct(0);try{await ocr.install(abort.current.signal,(d,t)=>{const pct=t?Math.round(d/t*100):0;setProgressPct(pct);setProgress(pct+'% · '+(d/1048576).toFixed(1)+' MB')});setOcrReady(true);ocr.size().then(setSize).catch(()=>{});if(pages.some(p=>!p.text.trim()))await runOCR(pages)}catch(e){setError(String(e));setOcrReady(false)}finally{setProgress('');setProgressPct(null);abort.current=null}}
  async function exportPersonal(){
   try{
    await waitWrites();
@@ -171,7 +172,17 @@ function App(){
    const text=JSON.stringify(makeBackup(data));
    parseBackup(text); // Never offer a backup that its own importer cannot read.
    download(new Blob([text],{type:'application/json'}),'kisisel-yedek.json');
+   const at=Date.now();
+   try{localStorage.setItem('duayen-last-backup-at',String(at))}catch{}
+   setLastBackupAt(at);
   }catch(e){setError('Kişisel yedek oluşturulamadı: '+errorText(e))}
+ }
+ function backupAgeLabel(at:number|null){
+  if(!at)return 'Henüz bu cihazda yedek indirmedin.';
+  const days=Math.max(0,Math.floor((Date.now()-at)/86400000));
+  if(days===0)return 'Son yedek: bugün';
+  if(days===1)return 'Son yedek: 1 gün önce';
+  return 'Son yedek: '+days+' gün önce';
  }
  async function restorePersonal(){
   if(!backup||restoreBusy)return;
@@ -197,10 +208,18 @@ function App(){
   }
  }
  const settingsPanel=<><section className="card"><h2>Kullanım biçimi</h2><p>Öğrenci ve koç menüleri ayrıdır. Seçimin bu cihazda hatırlanır.</p><div className="role-switch" aria-label="Kullanım biçimi"><button aria-pressed={programs.role==='student'} onClick={()=>switchRole('student')}>Öğrenci</button><button aria-pressed={programs.role==='coach'} onClick={()=>switchRole('coach')}>Eğitim koçu</button></div></section>
- <section className="card"><h2>Çevrimdışı kullanım</h2><label><input type="checkbox" checked={prompt} onChange={e=>setPromptPreference(e.target.checked)}/> Soru geçişinde emoji sor</label><p>{offline?'● Uygulama çevrimdışı hazır':'○ Uygulama hazırlanıyor'}</p><p>{ocrReady?'● Türkçe OCR hazır':'○ Türkçe OCR hazır değil'} {size>0&&'· '+(size/1048576).toFixed(1)+' MB'}</p>{progress?<><p role="status">{progress}</p><button onClick={()=>abort.current?.abort()}>İptal</button></>:ocrReady?<button onClick={()=>ocr.remove().then(()=>setOcrReady(false))}>OCR paketini kaldır</button>:<button onClick={install}>Türkçe OCR paketini indir</button>}</section>
+ <section className="card"><h2>Çevrimdışı kullanım</h2><label><input type="checkbox" checked={prompt} onChange={e=>setPromptPreference(e.target.checked)}/> Soru geçişinde emoji sor</label><p>{offline?'● Uygulama çevrimdışı hazır':'○ Uygulama hazırlanıyor'}</p></section>
+ <section className={'card ocr-setup-card'+(ocrReady?' is-ready':'')} aria-label="Türkçe OCR paketi">
+  <span className="eyebrow">Türkçe OCR</span>
+  <h2>{ocrReady?'OCR paketi hazır':'Taranmış PDF’ler için OCR'}</h2>
+  <p>{ocrReady?('Cihazında '+(size/1048576).toFixed(1)+' MB Türkçe OCR paketi var. İstediğin zaman kaldırabilirsin.'):'PDF’lerdeki metinleri ve konuları otomatik tanımak için bir kez indir (46.7 MB).'}</p>
+  {progressPct!==null&&<><progress className="ocr-progress" max={100} value={progressPct} aria-label="OCR indirme yüzdesi"/><p role="status">{progress||(progressPct+'%')}</p></>}
+  {progressPct!==null?<button type="button" onClick={()=>abort.current?.abort()}>İptal</button>:ocrReady?<button type="button" onClick={()=>ocr.remove().then(()=>{setOcrReady(false);setSize(0)})}>OCR paketini kaldır</button>:<button type="button" className="primary" onClick={install}>Türkçe OCR paketini indir</button>}
+ </section>
  <ThemePager visual={visual} title={brand.visualSectionTitle} body={brand.visualSectionBody+' Alt menüde sağa-sola kaydırarak da değiştirebilirsin.'} atelierHint={brand.visualAtelierHint} nightHint={brand.visualNightHint} legacyHint={brand.visualLegacyHint} onChoose={chooseVisual}/>
  <section className="card data-card"><h2>Verilerim</h2><p>Yedeğini başka cihazda açabilir veya mevcut kayıtlarına ekleyebilirsin.</p>
- <button onClick={exportPersonal}>Kişisel yedek indir</button>
+ <p className="backup-reminder" role="status">{backupAgeLabel(lastBackupAt)}</p>
+ <button type="button" className="primary" onClick={exportPersonal}>Tek tıkla yedekle</button>
  <label>Yedek dosyası seç<input type="file" accept=".json,application/json" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} onChange={async e=>{const input=e.currentTarget,file=input.files?.[0];setBackup(null);setDataNotice('');if(file)try{setBackup(parseBackup(await readFileText(file)))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}finally{input.value=''}}}/></label>
  {backup&&<div className="backup-preview"><h3>Yedek önizleme</h3><p>{backup.attempts.length} deneme · {new Set(backup.attempts.flatMap(a=>a.bank.questions.map(q=>q.id))).size} farklı soru · {backup.attempts.reduce((n,a)=>n+Object.keys(a.activity||{}).length,0)} çalışma kaydı</p><p>Mevcut denemeler korunur; aynı kimlikli kayıtlar atlanır.</p><button className="primary" disabled={restoreBusy} onClick={restorePersonal}>Geri yükle</button><button disabled={restoreBusy} onClick={()=>setBackup(null)}>İptal</button></div>}
  {dataNotice&&<p role="status">{dataNotice}</p>}</section></>;

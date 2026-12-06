@@ -21,7 +21,7 @@ test('short student navigation and coach workspaces remain usable offline',async
  await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toHaveCount(0);
  await tab('Program').click();await expect(page.getByLabel('Koçumun programını yükle')).toBeVisible();
  await tab('Gelişim').click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
- await tab('Profil').click();await expect(page.getByRole('button',{name:'Kişisel yedek indir'})).toBeVisible();
+ await tab('Profil').click();await expect(page.getByRole('button',{name:'Tek tıkla yedekle'})).toBeVisible();
  await chooseRole(page,'coach');
  await expect(page.getByRole('navigation',{name:'Koç menüsü'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Yeni program oluştur'})).toBeVisible();
@@ -30,6 +30,7 @@ test('short student navigation and coach workspaces remain usable offline',async
  await tab('Raporlar').click();await expect(page.getByLabel('Öğrenci raporunu yükle')).toBeVisible();
  await expect(page.getByLabel('Program adı',{exact:true})).toHaveCount(0);
  await tab('Programlar').click();await expect(page.getByLabel('Program adı',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
  await page.getByRole('button',{name:'PDF / ZIP soru materyali hazırla'}).click();
  await expect(page.getByRole('heading',{name:'Programa materyal ekle'})).toBeVisible();
  await expect(page.locator('.goal-card')).toHaveCount(0);

@@ -20,13 +20,14 @@ try{
   else{assert(dimensions.navH<120)}
   await tab('Program').click();await p.getByLabel('Koçumun programını yükle').waitFor();
   await tab('Gelişim').click();await p.getByRole('heading',{name:'Öğrenme geçmişim'}).waitFor();
-  await tab('Profil').click();await p.getByRole('button',{name:'Kişisel yedek indir'}).waitFor();
+  await tab('Profil').click();await p.getByRole('button',{name:'Tek tıkla yedekle'}).waitFor();
   await p.locator('.role-switch').getByRole('button',{name:'Eğitim koçu',exact:true}).click();
   await p.getByRole('button',{name:'Yeni program oluştur'}).click();
   await p.getByLabel('Program adı',{exact:true}).waitFor();
   await tab('Raporlar').click();await p.getByLabel('Öğrenci raporunu yükle').waitFor();
   assert.equal(await p.getByLabel('Program adı',{exact:true}).count(),0);
   await tab('Programlar').click();await p.getByLabel('Program adı',{exact:true}).waitFor();
+  await p.getByRole('button',{name:'Devam',exact:true}).click();
   await p.getByRole('button',{name:'PDF / ZIP soru materyali hazırla'}).click();
   await p.getByRole('heading',{name:'Programa materyal ekle'}).waitFor();
   await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');

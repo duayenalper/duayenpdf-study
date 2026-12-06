@@ -98,7 +98,7 @@ try{
  await button(s,'Deneme başlat').click();await s.getByRole('radio',{name:'A',exact:true}).click();
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await button(s,'Denemeden çık, ilerlemeyi kaydet').click();await button(s,'Profil sekmesi').click();
- const backup=await download(s,'Kişisel yedek indir');await button(r,'Profil sekmesi').click();
+ const backup=await download(s,'Tek tıkla yedekle');await button(r,'Profil sekmesi').click();
  await r.getByLabel('Yedek dosyası seç').setInputFiles(backup.path);await button(r,'Geri yükle').click();
  await r.getByText('1 deneme eklendi, 0 mevcut deneme korundu.').waitFor();
  await button(r,'Bugün sekmesi').click();await r.locator('input[accept*=".zip"]').setInputFiles(zip.path);

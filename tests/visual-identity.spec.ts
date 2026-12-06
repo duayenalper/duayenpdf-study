@@ -1,23 +1,23 @@
 import {test,expect} from '@playwright/test';
 import {enterStudent} from './helpers';
 
-test('Atelier kimliği yüklenir ve Klasik’e geri alınabilir',async({page})=>{
+test('Açık Tema yüklenir ve Klasik Mor’a geri alınabilir',async({page})=>{
  await enterStudent(page);
  await expect(page.locator('html')).toHaveAttribute('data-visual','atelier');
  await expect(page.getByRole('heading',{name:/Bugün netleş/})).toBeVisible();
  await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Görsel kimlik'})).toBeVisible();
- await page.getByRole('button',{name:/Klasik/}).click();
+ await page.getByRole('button',{name:/Klasik Mor/}).click();
  await page.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
  await expect(page.locator('html')).toHaveAttribute('data-visual','legacy');
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.getByRole('heading',{name:/adım ileri/})).toBeVisible();
 });
 
-test('Gece Odak teması koyu zemin uygular',async({page})=>{
+test('Koyu Tema (Gece Odak) koyu zemin uygular',async({page})=>{
  await enterStudent(page);
  await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();
- await page.getByRole('button',{name:/Gece Odak/}).click();
+ await page.getByRole('button',{name:/Koyu Tema \(Gece Odak\)/}).click();
  await page.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
  await expect(page.locator('html')).toHaveAttribute('data-visual','night');
  await expect(page.locator('html')).toHaveCSS('color-scheme','dark');

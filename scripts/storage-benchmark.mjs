@@ -22,7 +22,7 @@ try{
   const writes=await p.evaluate(()=>window.__writes);assert(!writes.some(w=>w.store==='banks'||w.store==='media'));console.log('answer_write_ms',Math.round(performance.now()-t),'writes',JSON.stringify(writes));
   await p.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  }
- const dl=p.waitForEvent('download');await p.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await p.getByRole('button',{name:'Kişisel yedek indir'}).click();const data=JSON.parse(await readFile(await(await dl).path(),'utf8'));assert.equal(data.attempts.length,2);
+ const dl=p.waitForEvent('download');await p.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await p.getByRole('button',{name:'Tek tıkla yedekle'}).click();const data=JSON.parse(await readFile(await(await dl).path(),'utf8'));assert.equal(data.attempts.length,2);
  const physical=await p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result,names=['data','attempts','banks','media'],tx=d.transaction(names);const req=names.map(n=>tx.objectStore(n).getAll());tx.oncomplete=()=>{d.close();resolve(Object.fromEntries(names.map((n,i)=>[n,{count:req[i].result.length,bytes:JSON.stringify(req[i].result).length}])))};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)}));
  console.log('logical_attempts_json_bytes',JSON.stringify(data.attempts).length,'physical_json',JSON.stringify(physical));
 }catch(e){console.error(e);process.exitCode=1}finally{await b.close()}

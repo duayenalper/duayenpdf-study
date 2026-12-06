@@ -56,15 +56,15 @@ export type BrandCopy = {
 
 const sharedVisualCopy = {
   visualSectionTitle: 'Görsel kimlik',
-  visualSectionBody: 'Atelier, Gece Odak veya Klasik mor. Değişim anında uygulanır; veriler etkilenmez.',
-  visualAtelierHint: 'Açık zemin, kobalt vurgu, gündüz çalışma',
-  visualNightHint: 'Koyu zemin (#0B1120), gece odak kartları',
-  visualLegacyHint: 'Önceki mor Duayenpdf görünümü',
+  visualSectionBody: 'İhtiyacına göre açık, gece veya klasik mor. Değişim anında uygulanır; veriler etkilenmez.',
+  visualAtelierHint: 'Gündüz okuma; açık zemin ve kobalt vurgu',
+  visualNightHint: 'Gece ders; düşük parlaklık, koyu kartlar',
+  visualLegacyHint: 'Alışık olduğun mor Duayenpdf görünümü',
 } as const;
 
 const atelier: BrandCopy = {
   id: 'atelier',
-  label: 'Atelier',
+  label: 'Açık Tema',
   product: 'Duayenpdf',
   markPrimary: 'Duayen',
   markAccent: 'pdf',
@@ -108,7 +108,7 @@ const atelier: BrandCopy = {
 const night: BrandCopy = {
   ...atelier,
   id: 'night',
-  label: 'Gece Odak',
+  label: 'Koyu Tema',
   documentTitle: 'Duayenpdf — Gece odak',
   themeColor: '#0b1120',
   todaySupport: 'Gece çalış: düşük parlaklık, aynı akış.',
@@ -116,7 +116,7 @@ const night: BrandCopy = {
 
 const legacy: BrandCopy = {
   id: 'legacy',
-  label: 'Klasik',
+  label: 'Klasik Mor',
   product: 'Duayenpdf',
   markPrimary: 'Duayen',
   markAccent: 'pdf',

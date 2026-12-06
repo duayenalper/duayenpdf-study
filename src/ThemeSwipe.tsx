@@ -40,9 +40,9 @@ export function ThemePager({
 }){
  const swipe=useThemeSwipe(dir=>onChoose(nextVisual(visual,dir)));
  const pages: {id:VisualIdentity;label:string;hint:string}[]=[
-  {id:'atelier',label:'Atelier',hint:atelierHint},
-  {id:'night',label:'Gece Odak',hint:nightHint},
-  {id:'legacy',label:'Klasik',hint:legacyHint},
+  {id:'atelier',label:'Açık Tema (Modern)',hint:atelierHint},
+  {id:'night',label:'Koyu Tema (Gece Odak)',hint:nightHint},
+  {id:'legacy',label:'Klasik Mor',hint:legacyHint},
  ];
  return (
   <section className="card theme-pager-card">

@@ -36,14 +36,26 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
  const [wizardStep,setWizardStep]=useState(1),[dayDrop,setDayDrop]=useState<string|null>(null),[dragTask,setDragTask]=useState<string|null>(null);
  useEffect(()=>{setWeekFocus(day);setTemplateStart(day)},[day]);
  const p=data.drafts.find(p=>p.id===selected);
+ useEffect(()=>{
+  if(!selected)return;
+  try{
+   const saved=sessionStorage.getItem('duayen-wizard-step-'+selected);
+   const n=saved?+saved:NaN;
+   if(n>=1&&n<=3)setWizardStep(n);
+  }catch{}
+ },[selected]);
+ useEffect(()=>{
+  if(!selected)return;
+  try{sessionStorage.setItem('duayen-wizard-step-'+selected,String(wizardStep))}catch{}
+ },[selected,wizardStep]);
  const revision=incoming?previewRevision(data.received.find(p=>p.id===incoming.id),incoming):null;
  const active=data.received.find(p=>p.id===data.activeId);
  const template=templates.find(t=>t.key===templateId)!;
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);try{await fn()}catch(e){error(String(e))}finally{setBusy(false)}};
  const patch=(p:Program)=>void change({...data,drafts:data.drafts.map(x=>x.id===p.id?{...p,version:p.version+1}:x)}).catch(e=>error(String(e)));
  const edit=(t:Task)=>p&&patch({...p,tasks:p.tasks.map(x=>x.id===t.id?(x.kind===t.kind?t:{...t,id:uid(),bankId:undefined,questionIds:undefined,target:0,teacher:undefined,url:undefined}):x)});
- const create=()=>{const end=new Date(day+'T12:00:00');end.setDate(end.getDate()+6);const finish=[end.getFullYear(),String(end.getMonth()+1).padStart(2,'0'),String(end.getDate()).padStart(2,'0')].join('-'); const draft:Program={id:uid(),version:1,title:'Yeni haftalık program',coach:loadCoachName(),student:'',start:day,end:finish,grade:'',exam:'',createdAt:Date.now(),tasks:[],materials:[]};run(async()=>{await change({...data,drafts:[...data.drafts,draft]});setSelected(draft.id);setWizardStep(1);setPrepared(null)})};
- const openDraft=(id:string)=>{setSelected(id);setWizardStep(1);setPrepared(null)};
+ const create=()=>{const end=new Date(day+'T12:00:00');end.setDate(end.getDate()+6);const finish=[end.getFullYear(),String(end.getMonth()+1).padStart(2,'0'),String(end.getDate()).padStart(2,'0')].join('-'); const draft:Program={id:uid(),version:1,title:'Yeni haftalık program',coach:loadCoachName(),student:'',start:day,end:finish,grade:'',exam:'',createdAt:Date.now(),tasks:[],materials:[]};run(async()=>{try{sessionStorage.setItem('duayen-wizard-step-'+draft.id,'1')}catch{}await change({...data,drafts:[...data.drafts,draft]});setSelected(draft.id);setWizardStep(1);setPrepared(null)})};
+ const openDraft=(id:string)=>{setSelected(id);setPrepared(null)};
  const loadProgramFile=(f:File)=>run(async()=>{setIncoming(await decodeProgram(f))});
  const createSelfPlan=()=>run(async()=>{
   const plan=createTemplate(template,templateStart||day,'Kendim','',uid,Date.now());

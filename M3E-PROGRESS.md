@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **17** |
-| `status` | `todo` — sıradaki: Profil tema isimleri / OCR / yedek |
-| Son güncelleme | 2026-12-06 ~22:30 Europe/Istanbul |
+| `current` | **—** |
+| `status` | `done` — M3E kuyruğu tamam |
+| Son güncelleme | 2026-12-06 ~22:45 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -42,7 +42,7 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 | 14 | Koç Programlar: 3 adımlı sihirbaz | `done` | Stepper + hatırlanan koç adı |
 | 15 | Raporlar: otomatik özet analiz ekranı | `done` | Özet kart + dropzone |
 | 16 | Karanlık mod (gece odak) | `done` | night.css #0B1120 / #1E293B |
-| 17 | Profil: tema isimleri, OCR fayda kartı, yedek hatırlatıcı | `todo` | **← sıradaki** |
+| 17 | Profil: tema isimleri, OCR fayda kartı, yedek hatırlatıcı | `done` | Açık/Koyu/Klasik Mor + OCR + yedek |
 
 ## Kurallar
 
@@ -70,4 +70,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 14 uygulandı: Koç program 3 adımlı sihirbaz + hatırlanan koç adı.
 - Adım 15 uygulandı: Koç rapor özet analizi (Pomodoro, soru, konu, emoji).
 - Adım 16 uygulandı: Gece Odak karanlık tema (#0B1120 / #1E293B).
-- Sıradaki: **sıradaki adıma geç** → 17 Profil tema isimleri / OCR / yedek.
+- Adım 17 uygulandı: Tema fayda isimleri, OCR kurulum kartı, tek tıkla yedek hatırlatıcı.
+- M3E 01–17 kuyruğu tamamlandı.
