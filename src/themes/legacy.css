@@ -265,6 +265,9 @@ details[open]>summary:before{transform:rotate(90deg)}
 .focus-ring-wrap{position:relative;width:120px;height:120px;display:grid;place-items:center}
 .focus-ring{position:absolute;inset:0;transform:rotate(-90deg)}.focus-ring circle{fill:none;stroke:#ffffff44;stroke-width:6}.focus-ring circle:last-child{stroke:#d8ff85;stroke-linecap:round}
 .focus-display{font-size:2rem;font-weight:700}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.focus-float{position:fixed;z-index:30;right:12px;bottom:72px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#251a65;color:#fff;box-shadow:0 8px 24px #4c35c55a}
+.focus-float-toggle{margin:0;min-height:32px;border-radius:999px}
+@media(min-width:768px){.focus-float{left:96px;right:auto;bottom:24px}}
 @media(max-width:720px){.focus-hero{grid-template-columns:1fr}}
 .workspace-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:flex;justify-content:center;background:white;border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 720px)/2)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px #2418530c}
 .workspace-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:16px;background:transparent;font-size:11px;margin:0;min-height:52px;padding:5px 2px;color:var(--muted)}

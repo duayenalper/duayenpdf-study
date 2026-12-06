@@ -374,6 +374,19 @@ details[open]>summary:before{transform:rotate(90deg)}
 .focus-hero.is-running .focus-actions .primary{background:#fff7ed;color:#9a3412}
 .focus-notice{margin:0;text-align:center;font-size:13px;color:#fde68a}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.focus-float{
+ position:fixed;z-index:30;right:max(12px,env(safe-area-inset-right));
+ bottom:calc(72px + env(safe-area-inset-bottom,0px));
+ display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;
+ border-radius:980px;background:rgba(28,18,8,.92);color:#fff7ed;
+ box-shadow:0 10px 28px rgba(234,88,12,.35);backdrop-filter:blur(12px);
+ border:1px solid rgba(251,191,36,.35);animation:focus-float-in .28s ease;
+}
+@keyframes focus-float-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.focus-float-time{font-size:14px;font-weight:700;letter-spacing:-.02em}
+.focus-float-label{font-size:12px;opacity:.8;max-width:7.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus-float-toggle{margin:0;min-height:32px;padding:4px 12px;border:0;border-radius:980px;background:#fff7ed;color:#9a3412;font-weight:650;font-size:12px}
+@media(min-width:768px){.focus-float{left:calc(80px + 16px);right:auto;bottom:24px}}
 @media(max-width:720px){.focus-hero{grid-template-columns:1fr;gap:16px;padding:22px 18px}.focus-display{font-size:2.1rem}.focus-ring-wrap{width:132px;height:132px}}
 
 .workspace-nav{

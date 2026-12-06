@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **07** |
-| `status` | `todo` — sıradaki: Yüzen mini sayaç + sekme başlığı |
-| Son güncelleme | 2026-12-06 ~20:35 Europe/Istanbul |
+| `current` | **08** |
+| `status` | `todo` — sıradaki: Bugün drag-drop / hedef çipleri / KPI |
+| Son güncelleme | 2026-12-06 ~20:45 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -32,8 +32,8 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 | 04 | Top App Bar: çevrimdışı rozet, ayarlar ikonu sadeleştirme | `done` | Rozet + ikon-only ayarlar |
 | 05 | M3E light renk/tonal yüzeyler (kobalt primary, surface container) | `done` | #1D4ED8 / #F8FAFC / 20px kart |
 | 06 | Hero: Pomodoro + serbest kronometre + etiket + kaydet | `done` | Odak kartı; IDB `focusSessions` |
-| 07 | Yüzen mini sayaç + sekme başlığı süresi | `todo` | **← sıradaki** |
-| 08 | Bugün: drag-drop kartlar, hedef çipleri, KPI | `todo` | Sadeleştirme |
+| 07 | Yüzen mini sayaç + sekme başlığı süresi | `done` | Çöz’de float + `(mm:ss) Duayen pdf` |
+| 08 | Bugün: drag-drop kartlar, hedef çipleri, KPI | `todo` | **← sıradaki** |
 | 09 | Çöz: aktif çalışma masası (üst çubuk, yarıda kalanlar, arşiv) | `todo` | |
 | 10 | Program: haftalık görünüm + kendi plan şablonu | `todo` | |
 | 11 | Gelişim > Öğrenme filtre gruplama | `todo` | Hafta 3 |
@@ -60,4 +60,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 04 uygulandı: çevrimdışı rozet (“Cihazında güvende”) + ikon-only Ayarlar.
 - Adım 05 uygulandı: kobalt primary, tonal surface kartlar, teal secondary.
 - Adım 06 uygulandı: Hero Pomodoro/serbest kronometre, etiket, Bitir ve kaydet → Bugünkü çalışman.
-- Sıradaki: **sıradaki adıma geç** → 07 yüzen mini sayaç.
+- Adım 07 uygulandı: yüzen mini sayaç + sekme başlığı; sayaç sekme değişince durmaz.
+- Sıradaki: **sıradaki adıma geç** → 08 Bugün drag-drop / hedef / KPI.
