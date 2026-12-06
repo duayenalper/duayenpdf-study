@@ -214,6 +214,16 @@ details[open]>summary:before{transform:rotate(90deg)}
 .plan-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .plan-nav button[aria-pressed=true]{background:#176b58;color:white;border-color:#176b58}
 .plan-panel{min-width:0}
+.wizard-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 14px}
+.wizard-steps li{flex:1;min-width:140px}
+.wizard-steps button{width:100%;display:flex;align-items:center;gap:8px;margin:0;text-align:left}
+.wizard-steps button.is-active{background:#e8f1ee;color:#176b58}
+.wizard-index{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#fff;font-weight:700;font-size:.85rem}
+.wizard-day-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.wizard-day-card{border:1px dashed #c9d5cf;border-radius:14px;padding:10px;background:#f7faf8}
+.wizard-day-card.is-drop{border-color:#176b58;background:#e8f1ee}
+.wizard-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:8px}
+.plan-nav .button-link{display:inline-flex;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid #c9d5cf;text-decoration:none;color:inherit;background:#fff}
 .plan-drop{position:relative;display:flex;align-items:center;justify-content:center;min-height:90px;padding:14px;border:1.5px dashed var(--line);border-radius:16px;text-align:center;cursor:pointer;margin:8px 0}
 .plan-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}

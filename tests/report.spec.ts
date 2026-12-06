@@ -26,9 +26,11 @@ test('offline student report transfer and duplicate coach import',async({page,co
  await chooseRole(page,'coach');
  await page.getByRole('button',{name:'Yeni program oluştur'}).click();
  await page.getByLabel('Koç adı').fill('Koç');
- await page.getByRole('button',{name:'Görev ekle'}).click();
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
+ await page.getByRole('button',{name:'Görev ekle',exact:true}).click();
  await page.getByLabel('Ders',{exact:true}).fill('Matematik');
  await page.getByLabel('Başlık',{exact:true}).fill('Tekrar');
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
  const planDownload=page.waitForEvent('download');
  await page.getByRole('button',{name:'Programı paylaş'}).click();
  const planPath=await (await planDownload).path();

@@ -50,8 +50,9 @@ try{
   for(const {context} of profiles)await context.route('**/*',route=>{const u=route.request().url();return /^https?:/.test(u)&&!u.startsWith(url)?route.abort():route.continue()});
  }else await Promise.all(profiles.map(({context})=>context.setOffline(true)));
  await button(c,'Yeni program oluştur').click();
- await c.getByLabel('Koç adı').fill('Koç A');await button(c,'Görev ekle').click();
+ await c.getByLabel('Koç adı').fill('Koç A');await button(c,'Devam').click();await c.getByRole('button',{name:'Görev ekle',exact:true}).click();
  await c.getByLabel('Ders',{exact:true}).fill('Matematik');await c.getByLabel('Başlık',{exact:true}).fill('Tekrar');
+ await button(c,'Devam').click();
  // Verify native share is only invoked by a second, explicit click after compression.
  await c.evaluate(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__shared={name:data.files[0].name,size:data.files[0].size}}})});
  await button(c,'Programı paylaş').click();await button(c,'Hazır programı paylaş').waitFor();

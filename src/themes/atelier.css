@@ -318,6 +318,21 @@ details[open]>summary:before{transform:rotate(90deg)}
 .plan-nav button{border-radius:980px}
 .plan-nav button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .plan-panel{min-width:0}
+.wizard-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 16px}
+.wizard-steps li{flex:1;min-width:140px}
+.wizard-steps button{width:100%;display:flex;align-items:center;gap:8px;margin:0;text-align:left;border-radius:16px;background:var(--surface-container);border-color:transparent}
+.wizard-steps button.is-active{background:var(--brand-light);color:var(--on-primary-container)}
+.wizard-steps button.is-done{background:#e8f5ef}
+.wizard-index{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#fff;font-weight:700;font-size:.85rem;flex:0 0 auto}
+.wizard-pane{margin:0 0 14px;min-width:0}
+.wizard-pane h3{margin:0 0 8px}
+.wizard-day-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.wizard-day-card{border:1px dashed rgba(0,0,0,.14);border-radius:18px;padding:12px;background:var(--bg);min-width:0}
+.wizard-day-card.is-drop{border-color:var(--brand);background:var(--brand-light)}
+.wizard-day-card header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.wizard-day-card .plan-task{background:var(--surface-container);border-radius:14px;padding:10px;margin-top:8px}
+.wizard-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:8px}
+.wizard-share .button-link,.plan-nav .button-link{display:inline-flex;align-items:center;padding:8px 14px;border-radius:980px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:#fff;font-size:.9rem}
 .plan-drop{position:relative;display:flex;align-items:center;justify-content:center;min-height:96px;padding:16px;border:1.5px dashed var(--line);border-radius:20px;background:var(--bg);color:var(--muted);font-weight:600;text-align:center;cursor:pointer;margin:8px 0 12px}
 .plan-drop.is-drop{border-color:var(--brand);background:var(--brand-light);color:var(--on-primary-container)}
 .plan-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}

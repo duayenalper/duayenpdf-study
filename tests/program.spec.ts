@@ -23,10 +23,13 @@ test('coach creates and exports general task, student imports and completes offl
  await page.goto('./');
  await chooseRole(page,'coach');
  await page.getByRole('button',{name:'Yeni program oluştur'}).click();
+ await expect(page.getByLabel('Program sihirbazı')).toBeVisible();
  await page.getByLabel('Koç adı').fill('Deneme Koçu');
- await page.getByRole('button',{name:'Görev ekle'}).click();
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
+ await page.getByRole('button',{name:'Görev ekle',exact:true}).click();
  await page.getByLabel('Ders',{exact:true}).fill('Matematik');
  await page.getByLabel('Başlık',{exact:true}).fill('Konu tekrarı');
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:'Programı paylaş'}).click();
  const file=await (await download).path();
