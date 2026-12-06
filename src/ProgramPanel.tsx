@@ -100,7 +100,7 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
   <div className="fields"><label>Görev türü<select value={t.kind} onChange={e=>edit({...t,kind:e.target.value as Task['kind']})}><option value="general">Ödev / genel çalışma</option><option value="questions">Soru çözme</option><option value="video">Video ders (YouTube)</option></select></label>
   {t.kind!=='video'&&([['date','Tarih'],['subject','Ders'],['topic','Konu'],['title','Başlık'],['description','Açıklama']] as const).map(([k,l])=><label key={k}>{l}<input type={k==='date'?'date':'text'} value={t[k]} onChange={e=>{if(k==='date'&&!e.target.value)return;edit({...t,[k]:e.target.value})}}/></label>)}
   {t.kind!=='video'&&<label>Hedef süre (dk)<input type="number" min="0" value={t.minutes} onChange={e=>edit({...t,minutes:Math.max(0,+e.target.value)})}/></label>}
-  {t.kind==='general'&&<p className="plan-hint">Öğrenci bu ödevi Program ve Bugün’de görür; “Tamamladım” ile bildirir.</p>}
+  {t.kind==='general'&&<p className="plan-hint">Öğrenci bu ödevi Program ve Bugün’de görür; “Ödevi tamamladım” ile bildirir.</p>}
   {t.kind==='video'&&<>
    <label>Tarih<input type="date" value={t.date} onChange={e=>{if(!e.target.value)return;edit({...t,date:e.target.value})}}/></label>
    <label>YouTube bağlantısı<input type="url" value={t.url??''} onChange={e=>fillVideoMeta(t.id,e.target.value)} placeholder="https://youtu.be/…" autoComplete="off"/></label>

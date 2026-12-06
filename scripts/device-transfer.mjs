@@ -50,26 +50,25 @@ try{
   for(const {context} of profiles)await context.route('**/*',route=>{const u=route.request().url();return /^https?:/.test(u)&&!u.startsWith(url)?route.abort():route.continue()});
  }else await Promise.all(profiles.map(({context})=>context.setOffline(true)));
  await button(c,'Yeni program oluştur').click();
- await c.getByLabel('Koç adı').fill('Koç A');await button(c,'Devam').click();await c.getByRole('button',{name:'Görev ekle',exact:true}).click();
+ await c.getByLabel('Koç adı').fill('Koç A');await button(c,'Devam').click();await c.getByRole('button',{name:'Ödev ekle',exact:true}).click();
  await c.getByLabel('Ders',{exact:true}).fill('Matematik');await c.getByLabel('Başlık',{exact:true}).fill('Tekrar');
+ // Ensure "Cihazda paylaş" is offered before step 3 renders.
+ await c.evaluate(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{}})});
  await button(c,'Devam').click();
- // Verify native share is only invoked by a second, explicit click after compression.
  await c.evaluate(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__shared={name:data.files[0].name,size:data.files[0].size}}})});
- await button(c,'Programı paylaş').click();await button(c,'Hazır programı paylaş').waitFor();
- assert.equal(await c.evaluate(()=>window.__shared),undefined);
- await button(c,'Hazır programı paylaş').click();await c.waitForFunction(()=>window.__shared?.size>0);
+ await button(c,'Cihazda paylaş').click();await c.waitForFunction(()=>window.__shared?.size>0);
  let unwantedDownload=false;
  const capture=()=>{unwantedDownload=true};
  c.on('download',capture);
  await c.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{window.__shareCancelled=true;throw new DOMException('Cancelled','AbortError')}}));
- await button(c,'Hazır programı paylaş').click();
+ await button(c,'Cihazda paylaş').click();
  await c.waitForFunction(()=>window.__shareCancelled);
- await button(c,'Hazır programı paylaş').waitFor();
+ await button(c,'Cihazda paylaş').waitFor();
  c.off('download',capture);
  assert.equal(unwantedDownload,false,'an explicit share cancellation must not download');
- const plan=await download(c,'Hazır programı indir');assert(plan.name.endsWith('.duayenplan'));assert((await JSZip.loadAsync(plan.buffer)).file('manifest.json'));
+ const plan=await download(c,'Programı indir');assert(plan.name.endsWith('.duayenplan'));assert((await JSZip.loadAsync(plan.buffer)).file('manifest.json'));
  await button(s,'Program sekmesi').click();await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);
- await button(s,'Programı yükle').click().catch(async e=>{console.error('Import screen:',await s.locator('main').innerText());throw e});await button(s,'Tamamladım').click();
+ await button(s,'Programı yükle').click().catch(async e=>{console.error('Import screen:',await s.locator('main').innerText());throw e});await button(s,'Ödevi tamamladım').click();
  await s.getByText('1/1 görev tamamlandı').waitFor();
  await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);await button(s,'Programı yükle').click();
  await s.getByText('1/1 görev tamamlandı').waitFor();

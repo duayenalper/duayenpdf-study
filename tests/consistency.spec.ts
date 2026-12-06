@@ -60,7 +60,7 @@ test('offline late completion appears as current, not as in-period activity',asy
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await page.clock.setSystemTime(new Date(2026,11,1,12));await page.clock.runFor(1000);
- await page.getByRole('button',{name:'Yarım kalan'}).click();await page.getByRole('button',{name:'Tamamladım',exact:true}).click();
+ await page.getByRole('button',{name:'Yarım kalan'}).click();await page.getByRole('button',{name:'Videoyu tamamladım',exact:true}).click();
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await page.getByRole('button',{name:/Soru çöz · .*Devam et/}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.locator('.goal-card')).toContainText('1 farklı soru');
  await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByRole('button',{name:'Rapor oluştur'}).click();
