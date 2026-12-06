@@ -2,26 +2,33 @@
 export async function chooseRole(page, role='student'){
  const label=role==='student'?'Öğrenci':'Eğitim koçu';
  const targetNav=page.getByRole('navigation',{name:role==='student'?'Öğrenci menüsü':'Koç menüsü'});
- const gate=page.getByRole('dialog',{name:'Nasıl kullanacaksın?'});
+ // Backdrop stays mounted across role→track steps (dialog accessible name changes).
+ const backdrop=page.locator('.role-modal-backdrop');
  await Promise.race([
-  gate.waitFor({state:'visible',timeout:60000}),
+  backdrop.waitFor({state:'visible',timeout:60000}),
   page.getByRole('navigation').waitFor({state:'visible',timeout:60000}),
  ]).catch(()=>{});
- // Nav is visible behind the dialog — never return while the gate still blocks clicks.
- if(await gate.isVisible().catch(()=>false)){
-  await gate.getByRole('button',{name:label,exact:true}).click();
-  await gate.waitFor({state:'hidden',timeout:15000});
+ async function finishGate(){
+  await backdrop.getByRole('button',{name:label,exact:true}).click();
+  if(role==='student'){
+   const skip=backdrop.getByRole('button',{name:'Atla',exact:true});
+   await skip.waitFor({state:'visible',timeout:8000}).catch(()=>{});
+   if(await skip.isVisible().catch(()=>false))await skip.click();
+  }
+  await backdrop.waitFor({state:'hidden',timeout:15000});
   await targetNav.waitFor();
+ }
+ // Nav is visible behind the dialog — never return while the gate still blocks clicks.
+ if(await backdrop.isVisible().catch(()=>false)){
+  await finishGate();
   return;
  }
  if(await targetNav.isVisible().catch(()=>false))return;
  const pill=page.locator('.role-pill');
  if(await pill.isVisible().catch(()=>false)){
   await pill.click();
-  await gate.waitFor({state:'visible'});
-  await gate.getByRole('button',{name:label,exact:true}).click();
-  await gate.waitFor({state:'hidden',timeout:15000});
-  await targetNav.waitFor();
+  await backdrop.waitFor({state:'visible'});
+  await finishGate();
   return;
  }
  await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();

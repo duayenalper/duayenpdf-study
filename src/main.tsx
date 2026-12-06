@@ -308,7 +308,7 @@ function App(){
  const homeScreen=!active&&!pages.length&&!bank;
  const [studentTab,setStudentTab]=useState<WorkspaceTab>(()=>readWorkspaceTab('student'));
  const [coachTab,setCoachTab]=useState<WorkspaceTab>(()=>readWorkspaceTab('coach'));
- const [progressTab,setProgressTab]=useState('Öğrenme');
+ const [progressTab,setProgressTab]=useState(()=>{try{const t=sessionStorage.getItem('duayen-progress-tab');return ['Öğrenme','Konu analizi','Koçuma sor','Videolar'].includes(t??'')?t!:'Öğrenme'}catch{return 'Öğrenme'}});
  const tab=programs.role==='coach'?coachTab:studentTab;
  const previousTab=useRef<{student:WorkspaceTab,coach:WorkspaceTab}>({student:'today',coach:'coach-programs'});
  function navigate(next:WorkspaceTab){if(tab!=='profile')previousTab.current[programs.role]=tab;setMaterialPlan(null);setSettings(false);(programs.role==='coach'?setCoachTab:setStudentTab)(next);try{sessionStorage.setItem('duayen-tab-'+programs.role,next)}catch{}window.scrollTo(0,0)}

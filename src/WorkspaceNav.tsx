@@ -4,9 +4,13 @@ export type WorkspaceTab='today'|'program'|'solve'|'progress'|'profile'|'coach-p
 const student: [WorkspaceTab,string,string][]=[['today','Bugün','M3 10 12 3l9 7v11H3zM9 21v-8h6v8'],['program','Program','M4 5h16v16H4zM8 3v5m8-5v5M4 10h16'],['solve','Çöz','M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h4'],['progress','Gelişim','M4 20V12m6 8V5m6 15v-9m5 9H3'],['profile','Profil','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2']];
 const coach:typeof student=[['coach-programs','Programlar',student[1][2]],['coach-reports','Raporlar',student[3][2]],student[4]];
 
-/** Soğuk açılışta her zaman Bugün / Programlar. */
+/** Oturumda seçili sekmeyi hatırlar; ilk açılışta Bugün / Programlar. */
 export function readWorkspaceTab(role:Role):WorkspaceTab{
- return role==='student'?'today':'coach-programs';
+ const tabs=role==='student'?student:coach;
+ try{
+  const saved=sessionStorage.getItem('duayen-tab-'+role);
+  return tabs.find(t=>t[0]===saved)?.[0]??tabs[0][0];
+ }catch{return tabs[0][0]}
 }
 
 export function WorkspaceNav({role,tab,navigate}:{role:Role;tab:WorkspaceTab;navigate:(t:WorkspaceTab)=>void}){

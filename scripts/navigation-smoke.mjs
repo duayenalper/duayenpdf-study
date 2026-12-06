@@ -6,7 +6,10 @@ try{
   const context=await browser.newContext({viewport:{width,height:844}});
   const p=await context.newPage();
   await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
-  await p.getByRole('dialog',{name:'Nasıl kullanacaksın?'}).getByRole('button',{name:'Öğrenci',exact:true}).click();
+  await p.locator('.role-modal-backdrop').getByRole('button',{name:'Öğrenci',exact:true}).click();
+  const skip=p.getByRole('button',{name:'Atla',exact:true});
+  if(await skip.isVisible().catch(()=>false))await skip.click();
+  await p.locator('.role-modal-backdrop').waitFor({state:'hidden',timeout:15000});
   await p.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   await context.setOffline(true);

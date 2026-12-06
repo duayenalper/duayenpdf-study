@@ -5,7 +5,7 @@ test('Program sekmesi haftalık şerit ve kendi plan şablonu',async({page})=>{
  await enterStudent(page);
  await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();
  await expect(page.getByLabel('Koçumun programını yükle')).toBeVisible();
- await expect(page.locator('.plan-drop')).toContainText(/sürükle-bırak/i);
+ await expect(page.locator('.plan-drop')).toContainText(/Dosya seç veya buraya sürükle/i);
  await page.getByRole('button',{name:'Kendi haftalık planını oluştur'}).click();
  await page.getByLabel('Program şablonu').selectOption('lgs');
  await page.getByRole('button',{name:'Planı oluştur'}).click();

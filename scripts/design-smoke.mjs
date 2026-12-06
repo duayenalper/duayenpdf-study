@@ -6,6 +6,9 @@ for(const width of [320,390,1280]){
  const p=await b.newPage({viewport:{width,height:844}});
  await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
  await p.getByRole('button',{name:'Öğrenci',exact:true}).click();
+ const skip=p.getByRole('button',{name:'Atla',exact:true});
+ if(await skip.isVisible().catch(()=>false))await skip.click();
+ await p.locator('.role-modal-backdrop').waitFor({state:'hidden',timeout:15000}).catch(()=>{});
  await p.getByRole('heading',{name:/Bugün netleş/}).waitFor();
  assert.equal(await p.title(),'Duayenpdf — Bugün netleş');
  assert.equal(await p.locator('html').getAttribute('data-visual'),'light');
