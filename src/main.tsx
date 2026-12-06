@@ -417,7 +417,7 @@ function App(){
 />
 <div className="today-launch">
 {pdfCards}
-{todayProgram?<section className="card today-plan today-task-card"><h2>Bugünkü görev</h2><p>{todayProgram.title} · {todayDone}/{todayTasks.length} tamamlandı</p><progress max={Math.max(1,todayTasks.length)} value={todayDone}/>{todayTasks.slice(0,3).map(t=><p key={t.id}>{taskProgress(todayProgram,t,attempts,programs.completions).done?'✓':'○'} {t.subject} · {t.title}</p>)}<button type="button" className="primary" onClick={()=>navigate('program')}>Programı aç</button></section>:<button type="button" className="workspace-link today-coach-banner" onClick={()=>navigate('program')}>Koç programını yükle veya incele →</button>}
+{todayProgram?<section className="card today-plan today-task-card"><h2>Bugünkü görev</h2><p>{todayProgram.title} · {todayDone}/{todayTasks.length} tamamlandı</p><progress max={Math.max(1,todayTasks.length)} value={todayDone}/>{todayTasks.slice(0,3).map(t=><p key={t.id}>{taskProgress(todayProgram,t,attempts,programs.completions).done?'✓':'○'} [{t.kind==='video'?'Video':t.kind==='questions'?'Soru':'Ödev'}] {t.subject} · {t.title}{t.minutes?` · ${t.minutes} dk`:''}</p>)}<button type="button" className="primary" onClick={()=>navigate('program')}>Programı aç</button></section>:<button type="button" className="workspace-link today-coach-banner" onClick={()=>navigate('program')}>Koç programını yükle veya incele →</button>}
 </div>
 {goalPanel}{dailyPanel}{ongoingPanel}</>}
 <WorkspaceNav role={programs.role} tab={tab} navigate={navigate}/>

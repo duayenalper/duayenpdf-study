@@ -66,6 +66,9 @@ Eski boş cevap anahtarı yedeğinin açılması, uygulamadan alınan yeni yede�
 ## Durum
 İlk dokuz özellik paketi ve stabilizasyonun ilk dört paketi tamamlandı. Sıradaki paket 14, gerçek soru bankaları ve fiziksel telefon kabul testleridir.
 
+## Kullanıcı kapsamı — koç programında ödev + gömülü video (2026-12)
+Koç haftalık `.duayenplan` içinde ödev (`general`) ve YouTube video (`video`) görevlerini paketler; öğrenci programı açınca ödevleri ve sitede gömülü videoyu görür. Öğrenci video ekleme kaldırıldı (yalnız izleme). Şema değişmedi; kanıt: `tests/videos.spec.ts`, `tests/program.spec.ts`, `tests/coach-video-cards.spec.ts`.
+
 ## Paket 11 doğrulama
 Günlük cevap/güven anlık görüntüleri, ertesi gün yeni seçim/temizleme ve önceki günün korunması, geç görev durumu, rapor şema 1/2 doğrulaması ve çevrimdışı mobil dönem/güncel rapor paylaşımı test edildi. Eski tarihli kayıtlar mevcut değerle taşınır; önceki sürümce kaybedilmiş geçmiş cevaplar yeniden üretilemez.
 

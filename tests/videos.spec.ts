@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
-import {enterStudent} from './helpers';
-import {normalizeVideoUrl,youtubeId,youtubeThumbnail,suggestions,saveResource,createVideoTask,validVideoLibrary,validPersonalVideoTasks,mergeVideoTasks,type VideoResource} from '../src/videoRecommendations';
+import {chooseRole,enterStudent} from './helpers';
+import {normalizeVideoUrl,youtubeId,youtubeThumbnail,youtubeEmbedUrl,suggestions,saveResource,createVideoTask,validVideoLibrary,validPersonalVideoTasks,mergeVideoTasks,type VideoResource} from '../src/videoRecommendations';
 import {emptyPrograms,validProgramData,type Program} from '../src/program';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 const url='https://www.youtube.com/watch?v=abcDEF12345';
@@ -10,6 +10,7 @@ test('safe URLs, topic matching, independent tasks and backup merging',()=>{
  expect(normalizeVideoUrl('https://www.youtube.com/shorts/abcDEF12345')).toBe(url);
  expect(youtubeId('https://youtu.be/abcDEF12345')).toBe('abcDEF12345');
  expect(youtubeThumbnail(url)).toBe('https://i.ytimg.com/vi/abcDEF12345/hqdefault.jpg');
+ expect(youtubeEmbedUrl(url)).toContain('youtube-nocookie.com/embed/abcDEF12345');
  for(const bad of ['http://youtube.com/watch?v=abcDEF12345','https://youtube.com.evil.example/watch?v=abcDEF12345','https://youtube.com@evil.example/watch?v=abcDEF12345','javascript:alert(1)','https://youtube.com/results?search_query=abc','https://youtube.com/watch?v=short','https://youtube.com:8443/watch?v=abcDEF12345'])expect(normalizeVideoUrl(bad)).toBeNull();
  const day='2026-11-30';
  const plan:Program={id:'p',version:1,title:'Hafta',coach:'Koç',student:'Ada',start:day,end:day,grade:'',exam:'',createdAt:1,materials:[],tasks:[{id:'t',date:day,subject:'Matematik',topic:'Fonksiyonlar',title:'Koç videosu',description:'',order:0,kind:'video',target:0,minutes:10,teacher:'Koç',url:'https://youtu.be/abcDEF12345'}]};
@@ -26,17 +27,48 @@ test('safe URLs, topic matching, independent tasks and backup merging',()=>{
  expect(mergeBackup({...personal,programs:emptyPrograms()},restored).data.programs.personalVideoTasks).toEqual(completed);
  expect(()=>parseBackup(JSON.stringify({...restored,programs:{...restored.programs,videoLibrary:[{...v,url:'https://evil.example'}]}}))).toThrow();
 });
-test('offline video library, matching, task completion and persistence',async({page,context})=>{
- await enterStudent(page);await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));await context.setOffline(true);
- await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await page.getByRole('button',{name:'Videolar bölümü',exact:true}).click();await page.getByRole('button',{name:'Video bağlantısı ekle'}).click();
- await page.getByLabel('Video dersi').fill('Matematik');await page.getByLabel('Video konusu').fill('Fonksiyonlar');await page.getByLabel('Video başlığı').fill('Fonksiyon videosu');await page.getByLabel('Hoca veya kanal').fill('Hoca');
- await page.getByLabel('YouTube video bağlantısı').fill('https://evil.example/watch?v=abcDEF12345');await page.getByRole('button',{name:'Video kaydet'}).click();await expect(page.getByRole('alert')).toContainText('Geçerli');
- await page.getByRole('alert').getByRole('button',{name:'Kapat'}).click();
- await page.getByLabel('YouTube video bağlantısı').fill('https://youtu.be/abcDEF12345');await page.getByRole('button',{name:'Video kaydet'}).click();
- await expect(page.getByRole('heading',{name:'Fonksiyon videosu'})).toBeVisible();
- await page.getByRole('button',{name:'Kişisel video görevi ekle'}).click();await page.getByRole('button',{name:'Kişisel video görevi ekle'}).click();
- await expect(page.getByRole('button',{name:'Video görevini tamamladım'})).toHaveCount(1);
- await page.getByRole('button',{name:'Video görevini tamamladım'}).click();
- await page.reload();await expect(page.getByRole('button',{name:'Video görevini yeniden aç'})).toBeVisible();
- await page.getByRole('button',{name:'Videoyu düzenle'}).click();await page.getByLabel('Video başlığı').fill('Yeni başlık');await page.getByRole('button',{name:'Video kaydet'}).click();await expect(page.getByRole('heading',{name:'Yeni başlık'})).toBeVisible();await expect(page.locator('.video-panel').getByText('Fonksiyon videosu',{exact:true})).toBeVisible();
+
+test('öğrenci video ekleyemez; koç program videosunu sitede izler',async({page,context})=>{
+ await page.goto('./');
+ await chooseRole(page,'coach');
+ await page.getByRole('button',{name:'Yeni program oluştur'}).click();
+ await page.getByLabel('Koç adı').fill('Deneme Koçu');
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
+ await page.getByRole('button',{name:'Video ders ekle',exact:true}).click();
+ await page.getByLabel('Ders',{exact:true}).fill('Matematik');
+ await page.getByLabel('Konu',{exact:true}).fill('Fonksiyonlar');
+ await page.getByLabel('Başlık',{exact:true}).fill('Fonksiyon videosu');
+ await page.getByLabel('Hoca veya kanal').fill('Demo Hoca');
+ await page.getByLabel('YouTube bağlantısı').fill('https://youtu.be/abcDEF12345');
+ await expect(page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/})).toBeVisible();
+ await page.getByRole('button',{name:'Ödev ekle',exact:true}).click();
+ const homework=page.locator('.plan-task').filter({has:page.getByLabel('Görev türü')}).filter({hasText:'Ödev / genel çalışma'});
+ // Fill the newest homework fields — last general task editor
+ const editors=page.locator('.plan-task').filter({has:page.getByLabel('Görev türü')});
+ await editors.last().getByLabel('Ders',{exact:true}).fill('Matematik');
+ await editors.last().getByLabel('Başlık',{exact:true}).fill('30 dk fonksiyon tekrarı');
+ await editors.last().getByLabel('Hedef süre (dk)').fill('30');
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Programı paylaş'}).click();
+ const file=await (await download).path();
+
+ await chooseRole(page,'student');
+ await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+ await context.setOffline(false);
+ await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();
+ await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
+ await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
+ await expect(page.getByText(/· Ödev ·/)).toBeVisible();
+ await expect(page.getByRole('heading',{name:'30 dk fonksiyon tekrarı'})).toBeVisible();
+ await expect(page.getByText(/30 dk çalış/)).toBeVisible();
+ await expect(page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/})).toBeVisible();
+ await page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/}).click();
+ await expect(page.locator('.youtube-embed iframe')).toHaveAttribute('src',/youtube-nocookie\.com\/embed\/abcDEF12345/);
+
+ await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
+ await page.getByRole('button',{name:'Videolar bölümü',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Video bağlantısı ekle'})).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'Koçunun video dersleri'})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/})).toBeVisible();
 });

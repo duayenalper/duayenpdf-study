@@ -9,6 +9,8 @@ import {download} from './storage';
 import {type Attempt,uid} from './storage';
 import {localDay} from './learning';
 import {createTemplate,templates} from './templates';
+import {YoutubeEmbed} from './YoutubeEmbed';
+import {fetchYoutubeMeta,normalizeVideoUrl} from './videoRecommendations';
 type Props={data:ProgramData;change:(d:ProgramData,base?:ProgramData)=>Promise<void>;attempts:Attempt[];day:string;launch:(p:Program,t:Task)=>void;prepare:(id:string)=>void;error:(s:string)=>void;selected:string;select:(id:string)=>void};
 const WEEK_LABELS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const COACH_NAME_KEY='duayen-coach-name';
@@ -62,13 +64,27 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
   await change(receive(data,plan));
   setSelfPlan(false);setWeekFocus(plan.start);setWeekScope('day');setPeriod('day');
  });
- const addTask=(date:string)=>p&&patch({...p,tasks:[...p.tasks,{id:uid(),date,subject:'',topic:'',title:'',description:'',order:p.tasks.length,kind:'general',target:0,minutes:0}]});
+ const addTask=(date:string,kind:Task['kind']='general')=>p&&patch({...p,tasks:[...p.tasks,{id:uid(),date,subject:'',topic:'',title:kind==='video'?'Video ders':kind==='questions'?'Soru seti':'Ödev',description:kind==='general'?'Şu kadar çalış / bu konuyu bitir.':'',order:p.tasks.length,kind,target:0,minutes:kind==='video'?20:30,teacher:kind==='video'?'':'',url:kind==='video'?'':undefined}]});
  const moveTask=(taskId:string,date:string)=>{if(!p)return;const t=p.tasks.find(x=>x.id===taskId);if(!t||t.date===date)return;edit({...t,date})};
+ const fillVideoMeta=(t:Task,raw:string)=>{
+  const url=normalizeVideoUrl(raw);
+  if(!url){edit({...t,url:raw});return}
+  edit({...t,url});
+  void fetchYoutubeMeta(url).then(meta=>{
+   if(!meta)return;
+   edit({
+    ...t,url,
+    title:t.title.trim()&&t.title!=='Video ders'?t.title:meta.title,
+    teacher:t.teacher?.trim()?t.teacher:meta.author,
+   });
+  });
+ };
  const taskEditor=(t:Task,i:number)=>p&&<article className="plan-task" key={t.id} draggable onDragStart={()=>setDragTask(t.id)} onDragEnd={()=>setDragTask(null)}>
-  <div className="fields"><label>Görev türü<select value={t.kind} onChange={e=>edit({...t,kind:e.target.value as Task['kind']})}><option value="general">Genel çalışma</option><option value="questions">Soru çözme</option><option value="video">Video ders</option></select></label>
+  <div className="fields"><label>Görev türü<select value={t.kind} onChange={e=>edit({...t,kind:e.target.value as Task['kind']})}><option value="general">Ödev / genel çalışma</option><option value="questions">Soru çözme</option><option value="video">Video ders (YouTube)</option></select></label>
   {([['date','Tarih'],['subject','Ders'],['topic','Konu'],['title','Başlık'],['description','Açıklama']] as const).map(([k,l])=><label key={k}>{l}<input type={k==='date'?'date':'text'} value={t[k]} onChange={e=>{if(k==='date'&&!e.target.value)return;edit({...t,[k]:e.target.value})}}/></label>)}
   <label>Hedef süre (dk)<input type="number" min="0" value={t.minutes} onChange={e=>edit({...t,minutes:Math.max(0,+e.target.value)})}/></label>
-  {t.kind==='video'&&<><label>Hoca veya kanal<input value={t.teacher??''} onChange={e=>edit({...t,teacher:e.target.value})}/></label><label>YouTube bağlantısı<input type="url" value={t.url??''} onChange={e=>edit({...t,url:e.target.value})}/></label></>}
+  {t.kind==='general'&&<p className="plan-hint">Öğrenci bu ödevi Program ve Bugün’de görür; “Tamamladım” ile bildirir.</p>}
+  {t.kind==='video'&&<><label>Hoca veya kanal<input value={t.teacher??''} onChange={e=>edit({...t,teacher:e.target.value})}/></label><label>YouTube bağlantısı<input type="url" value={t.url??''} onChange={e=>fillVideoMeta(t,e.target.value)} placeholder="https://youtu.be/…"/></label>{t.url&&youtube(t.url)&&<YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video önizleme'}/>}<p className="plan-hint">Öğrenci programı açınca videoyu siteden çıkmadan izler.</p></>}
   {t.kind==='questions'&&<><label>Materyal<select value={t.bankId??''} onChange={e=>{const b=p.materials.find(b=>b.id===e.target.value);edit({...t,bankId:b?.id,questionIds:b?.questions.map(q=>q.id)??[],target:b?.questions.length??0})}}><option value="">Seç</option>{p.materials.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label><label>Hedef soru sayısı<input type="number" min="1" max={t.questionIds?.length} value={t.target} onChange={e=>edit({...t,target:Math.max(0,+e.target.value)})}/></label></>}
   </div>
   {t.kind==='questions'&&<details><summary>Soruları seç ({t.questionIds?.length??0})</summary><label>Soru aralığı (ör. 1-5, 8, 10-12)<input value={ranges[t.id]??''} onChange={e=>setRanges({...ranges,[t.id]:e.target.value})}/></label><button onClick={()=>{const raw=ranges[t.id]??'';const spans=raw.split(',').map(s=>s.trim().match(/^(\d+)(?:-(\d+))?$/));if(!spans.length||spans.some(s=>!s||+s[1]<1||+(s[2]??s[1])<+s[1])){error('Geçerli bir soru aralığı yazın.');return}const ids=p.materials.find(b=>b.id===t.bankId)?.questions.filter(q=>spans.some(s=>s&&q.number>=+s[1]&&q.number<=+(s[2]??s[1]))).map(q=>q.id)??[];if(!ids.length){error('Aralıkta soru bulunamadı.');return}edit({...t,questionIds:ids,target:ids.length})}}>Aralığı uygula</button>{p.materials.find(b=>b.id===t.bankId)?.questions.map(q=><label key={q.id}><input type="checkbox" checked={t.questionIds?.includes(q.id)??false} onChange={e=>{const ids=e.target.checked?[...(t.questionIds??[]),q.id]:(t.questionIds??[]).filter(id=>id!==q.id);edit({...t,questionIds:ids,target:ids.length})}}/> {q.number}. soru</label>)}</details>}
@@ -103,7 +119,18 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
   <p>Güncel program ilerlemesi: %{sorted.length?Math.round(total/sorted.length*100):0} · Bugün {done}/{today.length}</p>
   {next&&!readOnly&&period==='day'&&<button className="primary" onClick={()=>{setWeekFocus(next.date);setWeekScope('day');setPeriod('day');if(next.kind==='questions')act(next);else setTimeout(()=>act(next),0)}}>Sıradaki göreve geç</button>}
   {!visible.length&&<p>Bu görünümde görev yok.</p>}
-  {visible.map(t=>{const r=progress(t);return <article className="plan-task" id={'task-'+t.id} key={t.id}><small>{t.date} · {t.subject} — {t.topic}</small><h3>{t.title}</h3><p>{t.description}</p><p>{r.done?'Tamamlandı ✓':r.started?'Devam ediyor':'Başlanmadı'}{t.kind==='questions'?' · '+r.count+'/'+t.target+' soru':''} · {t.minutes} dk</p>{t.kind==='video'&&<p>{t.teacher} {t.url&&youtube(t.url)&&<a href={t.url} target="_blank" rel="noopener noreferrer">YouTube'da aç</a>}</p>}{!readOnly&&!r.done&&(t.kind==='questions'?<button className="primary" onClick={()=>launch(plan,t)}>Soruları çöz</button>:<button disabled={busy} onClick={()=>complete(t)}>Tamamladım</button>)}</article>})}
+  {visible.map(t=>{const r=progress(t);const kindLabel=t.kind==='video'?'Video ders':t.kind==='questions'?'Soru seti':'Ödev';return <article className={'plan-task'+(t.kind==='video'?' is-video':'')+(t.kind==='general'?' is-homework':'')} id={'task-'+t.id} key={t.id}>
+   <small>{t.date} · {kindLabel} · {t.subject}{t.topic?` — ${t.topic}`:''}</small>
+   <h3>{t.title}</h3>
+   {!!t.description&&<p>{t.description}</p>}
+   <p>{r.done?'Tamamlandı ✓':r.started?'Devam ediyor':'Başlanmadı'}{t.kind==='questions'?' · '+r.count+'/'+t.target+' soru':''}{t.minutes?` · ${t.minutes} dk`:''}</p>
+   {t.kind==='general'&&!!t.minutes&&<p className="plan-homework-quota"><strong>{t.minutes} dk</strong> çalış · {t.topic||t.subject||'konu ödevi'}</p>}
+   {t.kind==='video'&&t.url&&youtube(t.url)&&<>
+    {!!t.teacher&&<p>{t.teacher}</p>}
+    <YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video ders'}/>
+   </>}
+   {!readOnly&&!r.done&&(t.kind==='questions'?<button className="primary" onClick={()=>launch(plan,t)}>Soruları çöz</button>:<button disabled={busy} onClick={()=>complete(t)}>{t.kind==='video'?'Videoyu tamamladım':'Ödevi tamamladım'}</button>)}
+  </article>})}
   </section>
  };
  const summary=(plan:Program)=><><h3>{plan.title}</h3><p>{plan.coach} · {plan.start} – {plan.end}</p><p>{new Set(plan.tasks.map(t=>t.subject)).size} ders · {plan.tasks.length} görev · {plan.materials.length} hazır materyal · sürüm {plan.version}</p></>;
@@ -115,7 +142,12 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
    <ol className="wizard-steps">{WIZARD_STEPS.map(s=><li key={s.id}><button type="button" aria-current={wizardStep===s.id?'step':undefined} className={wizardStep===s.id?'is-active':wizardStep>s.id?'is-done':''} onClick={()=>setWizardStep(s.id)}><span className="wizard-index">{s.id}</span>{s.label}</button></li>)}</ol>
    {wizardStep===1&&<fieldset disabled={busy} className="wizard-pane"><h3>1. Öğrenci & tarih bilgileri</h3><p>Koç adı bu cihazda hatırlanır; her programda yeniden yazmana gerek yok.</p><div className="fields">{([['title','Program adı'],['coach','Koç adı'],['student','Öğrenci adı'],['grade','Sınıf düzeyi'],['exam','Sınav hedefi'],['start','Başlangıç'],['end','Bitiş']] as const).map(([k,l])=><label key={k}>{l}<input type={k==='start'||k==='end'?'date':'text'} value={p[k]} onChange={e=>{if((k==='start'||k==='end')&&!e.target.value)return;if(k==='coach')rememberCoachName(e.target.value);patch({...p,[k]:e.target.value})}}/></label>)}</div></fieldset>}
    {wizardStep===2&&<fieldset disabled={busy} className="wizard-pane"><h3>2. Görevler & materyaller</h3><p>Gün kartlarına görev ekle; PDF/ZIP’i kartın üzerine bırakarak materyal hazırlamaya geç.</p>
-    <div className="plan-nav"><button type="button" onClick={()=>prepare(p.id)}>PDF / ZIP soru materyali hazırla</button><button type="button" onClick={()=>addTask(p.start)}>Görev ekle</button></div>
+    <div className="plan-nav">
+     <button type="button" onClick={()=>prepare(p.id)}>PDF / ZIP soru materyali hazırla</button>
+     <button type="button" onClick={()=>addTask(p.start,'general')}>Ödev ekle</button>
+     <button type="button" onClick={()=>addTask(p.start,'video')}>Video ders ekle</button>
+     <button type="button" onClick={()=>addTask(p.start,'questions')}>Soru görevi ekle</button>
+    </div>
     {!!p.materials.length&&<div className="wizard-materials">{p.materials.map(b=><p key={b.id}>{b.title} · {b.questions.length} soru</p>)}</div>}
     <div className="wizard-day-grid">
      {days.map((d,i)=>{
@@ -123,7 +155,11 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
       return <div key={d} className={'wizard-day-card'+(dayDrop===d?' is-drop':'')} onDragOver={e=>{e.preventDefault();setDayDrop(d)}} onDragLeave={()=>setDayDrop(cur=>cur===d?null:cur)} onDrop={e=>{e.preventDefault();setDayDrop(null);const file=e.dataTransfer.files?.[0];if(file){prepare(p.id);return}if(dragTask)moveTask(dragTask,d)}}>
        <header><strong>{WEEK_LABELS[i]}</strong><span>{d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)}</span></header>
        <p>{dayTasks.length} görev · PDF/ZIP veya görev bırak</p>
-       <button type="button" onClick={()=>addTask(d)}>Bu güne görev ekle</button>
+       <div className="wizard-day-actions">
+        <button type="button" onClick={()=>addTask(d,'general')}>Ödev</button>
+        <button type="button" onClick={()=>addTask(d,'video')}>Video</button>
+        <button type="button" onClick={()=>addTask(d,'questions')}>Soru</button>
+       </div>
        {dayTasks.map(t=>taskEditor(t,sorted.findIndex(x=>x.id===t.id)))}
       </div>;
      })}

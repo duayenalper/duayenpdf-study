@@ -26,7 +26,7 @@ test('coach creates and exports general task, student imports and completes offl
  await expect(page.getByLabel('Program sihirbazı')).toBeVisible();
  await page.getByLabel('Koç adı').fill('Deneme Koçu');
  await page.getByRole('button',{name:'Devam',exact:true}).click();
- await page.getByRole('button',{name:'Görev ekle',exact:true}).click();
+ await page.getByRole('button',{name:'Ödev ekle',exact:true}).click();
  await page.getByLabel('Ders',{exact:true}).fill('Matematik');
  await page.getByLabel('Başlık',{exact:true}).fill('Konu tekrarı');
  await page.getByRole('button',{name:'Devam',exact:true}).click();
@@ -38,7 +38,7 @@ test('coach creates and exports general task, student imports and completes offl
  await context.setOffline(true);
  await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
- await page.getByRole('button',{name:'Tamamladım',exact:true}).click();
+ await page.getByRole('button',{name:/tamamladım/i}).click();
  await expect(page.getByText('1/1 görev tamamlandı')).toBeVisible();
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.locator('.today-plan')).toContainText(/1\/1.*tamamlandı/);

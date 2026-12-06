@@ -25,6 +25,11 @@ export function youtubeThumbnail(value:string):string|null{
  const id=youtubeId(value)||youtubeId(normalizeVideoUrl(value)??'');
  return id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':null;
 }
+/** Privacy-enhanced embed URL for in-app playback (null if not a safe YouTube id). */
+export function youtubeEmbedUrl(value:string):string|null{
+ const id=youtubeId(value)||youtubeId(normalizeVideoUrl(value)??'');
+ return id?`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`:null;
+}
 export async function fetchYoutubeMeta(url:string,signal?:AbortSignal):Promise<{title:string;author:string}|null>{
  const normalized=normalizeVideoUrl(url);
  if(!normalized)return null;
