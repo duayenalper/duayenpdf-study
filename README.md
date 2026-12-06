@@ -1,6 +1,8 @@
 # Duayenpdf (PDF’den Denemeye)
 Türkçe, yerel verili, statik soru çözme uygulaması.
 
+Görsel kimlik: **Atelier** (Apple tarzı; sistem tipografi, cam yüzeyler, mavi vurgu). Önceki mor arayüz Profil → Görsel kimlik → Klasik ile geri alınır. Ayrıntı: [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md).
+
 ## Kurulum
 Node 22+ ile `npm install`, `npm run build`, `npm run preview`.
 Üretim adresi yerelde /duayenpdf-study/ altındadır. GitHub Pages kaynağı GitHub Actions
@@ -46,6 +48,7 @@ Soru geçişinde cevaplı sorular için Eminim / Kararsızım / Tahmin ettim, bo
 PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test/bölüm kimliği ve basılı soru numarasına göre anahtar önerilir. Desteklenen biçimler: numara-şık dizileri (1-A, 2:B, 3) C), dikey numara/şık çiftleri, yatay numara ve şık satırları, açık numara aralığı (1-4: A B C D). Çelişkili ve eksik eşleşmeler puanlanmaz; otomatik öneriler kullanıcı doğrulaması gerektirir. Sadece harf dizileri gibi numarası belirsiz anahtarlar otomatik dağıtılmaz. Üç özgün örnek PDF public/examples altında bulunur.
 
 ## Geliştirme rehberi
+- `brand.ts` / `themes/atelier.css` / `themes/legacy.css`: marka metinleri ve geri alınabilir görsel kimlik.
 - `main.tsx`: PDF hazırlama, optik çözme, günlük tekrar, hedef ve ayarlar ekranı.
 - `pdf.ts`: sayfa kaynakları serbest bırakılır, soru kırpma işlemi sayfaya göre gruplanır ve en fazla iki sayfa aynı anda çözülür; PDF/OCR tespit algoritması korunur. Tam sayfa önizleme verileri hazırlık bitene kadar bellekte kalır.
 - `learning.ts`: soru kimliğine göre son sonuç, güven filtreleri (A01) ve günlük seçkinin geçmiş verisi (A02).

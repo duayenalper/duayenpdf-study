@@ -5,8 +5,10 @@ try{
 for(const width of [320,390,1280]){
  const p=await b.newPage({viewport:{width,height:844}});
  await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
- await p.getByRole('heading',{name:/Her soru/}).waitFor();
- assert.equal(await p.title(),'Duayenpdf — Her soru, bir adım ileri');
+ await p.getByRole('heading',{name:/Bugün netleş/}).waitFor();
+ assert.equal(await p.title(),'Duayenpdf — Bugün netleş');
+ assert.equal(await p.locator('html').getAttribute('data-visual'),'atelier');
+ await p.getByText('Sade. Yerel. Net.').waitFor();
  const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
  assert(await fits());await p.screenshot({path:'/tmp/duayen-home-'+width+'.png',fullPage:true});
  await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/gorselli-iki-test.pdf');
