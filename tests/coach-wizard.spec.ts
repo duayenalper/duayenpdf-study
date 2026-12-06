@@ -39,18 +39,17 @@ test('Koç programı indirir; öğrenci yükleyince görevler gelir',async({page
  await page.getByLabel('Hedef süre (dk)').fill('25');
  await page.getByRole('button',{name:'Video ders ekle',exact:true}).click();
  const videoCard=page.locator('.plan-task').filter({has:page.getByLabel('YouTube bağlantısı')});
- await videoCard.getByLabel('Ders',{exact:true}).fill('Matematik');
- await videoCard.getByLabel('Başlık',{exact:true}).fill('Limit videosu');
- await videoCard.getByLabel('Hoca veya kanal').fill('Demo');
+ // Only paste URL — no manual ders/başlık/hoca required to download.
  await videoCard.getByLabel('YouTube bağlantısı').fill('https://youtu.be/abcDEF12345');
  await page.getByRole('button',{name:'Devam',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Programı indir',exact:true})).toBeEnabled();
  const dl=page.waitForEvent('download');
  await page.getByRole('button',{name:'Programı indir',exact:true}).click();
  const download=await dl;
  expect(download.suggestedFilename()).toMatch(/\.duayenplan$/i);
  const path=await download.path();
  expect(path).toBeTruthy();
- await expect(page.locator('.wizard-share + .plan-hint[role="status"], .plan-hint[role="status"]').first()).toContainText(/indirildi/i);
+ await expect(page.locator('.plan-hint[role="status"]').first()).toContainText(/indirildi/i);
 
  await chooseRole(page,'student');
  await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();
@@ -58,9 +57,8 @@ test('Koç programı indirir; öğrenci yükleyince görevler gelir',async({page
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await expect(page.getByRole('heading',{name:'İndirme testi'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Limit özeti'})).toBeVisible();
- await expect(page.getByRole('heading',{name:'Limit videosu'})).toBeVisible();
- await expect(page.getByRole('button',{name:/Limit videosu videosunu sitede oynat/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.locator('.today-plan')).toContainText('İndirme testi');
- await expect(page.locator('.today-plan')).toContainText(/Limit özeti|Limit videosu/);
+ await expect(page.locator('.today-plan')).toContainText(/Limit özeti|Video/);
 });

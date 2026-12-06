@@ -35,12 +35,8 @@ test('öğrenci video ekleyemez; koç program videosunu sitede izler',async({pag
  await page.getByLabel('Koç adı').fill('Deneme Koçu');
  await page.getByRole('button',{name:'Devam',exact:true}).click();
  await page.getByRole('button',{name:'Video ders ekle',exact:true}).click();
- await page.getByLabel('Ders',{exact:true}).fill('Matematik');
- await page.getByLabel('Konu',{exact:true}).fill('Fonksiyonlar');
- await page.getByLabel('Başlık',{exact:true}).fill('Fonksiyon videosu');
- await page.getByLabel('Hoca veya kanal').fill('Demo Hoca');
  await page.getByLabel('YouTube bağlantısı').fill('https://youtu.be/abcDEF12345');
- await expect(page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
  await page.getByRole('button',{name:'Ödev ekle',exact:true}).click();
  const homework=page.locator('.plan-task').filter({has:page.getByLabel('Görev türü')}).filter({hasText:'Ödev / genel çalışma'});
  // Fill the newest homework fields — last general task editor
@@ -62,13 +58,13 @@ test('öğrenci video ekleyemez; koç program videosunu sitede izler',async({pag
  await expect(page.getByText(/· Ödev ·/)).toBeVisible();
  await expect(page.getByRole('heading',{name:'30 dk fonksiyon tekrarı'})).toBeVisible();
  await expect(page.getByText(/30 dk çalış/)).toBeVisible();
- await expect(page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/})).toBeVisible();
- await page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/}).click();
+ await expect(page.getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
+ await page.getByRole('button',{name:/videosunu sitede oynat/}).click();
  await expect(page.locator('.youtube-embed iframe')).toHaveAttribute('src',/youtube-nocookie\.com\/embed\/abcDEF12345/);
 
  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
  await page.getByRole('button',{name:'Videolar bölümü',exact:true}).click();
  await expect(page.getByRole('button',{name:'Video bağlantısı ekle'})).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Koçunun video dersleri'})).toBeVisible();
- await expect(page.getByRole('button',{name:/Fonksiyon videosu videosunu sitede oynat/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
 });

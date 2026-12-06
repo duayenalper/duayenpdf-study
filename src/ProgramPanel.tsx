@@ -67,27 +67,56 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
   await change(receive(data,plan));
   setSelfPlan(false);setWeekFocus(plan.start);setWeekScope('day');setPeriod('day');
  });
- const addTask=(date:string,kind:Task['kind']='general')=>p&&patch({...p,tasks:[...p.tasks,{id:uid(),date,subject:'',topic:'',title:kind==='video'?'Video ders':kind==='questions'?'Soru seti':'Ödev',description:kind==='general'?'Şu kadar çalış / bu konuyu bitir.':'',order:p.tasks.length,kind,target:0,minutes:kind==='video'?20:30,teacher:kind==='video'?'':'',url:kind==='video'?'':undefined}]});
+ const addTask=(date:string,kind:Task['kind']='general')=>p&&patch({...p,tasks:[...p.tasks,{id:uid(),date,subject:kind==='video'?'Video':'',topic:'',title:kind==='video'?'Video ders':kind==='questions'?'Soru seti':'Ödev',description:kind==='general'?'Şu kadar çalış / bu konuyu bitir.':'',order:p.tasks.length,kind,target:0,minutes:kind==='video'?20:30,teacher:kind==='video'?'':'',url:kind==='video'?'':undefined}]});
  const moveTask=(taskId:string,date:string)=>{if(!p)return;const t=p.tasks.find(x=>x.id===taskId);if(!t||t.date===date)return;edit({...t,date})};
- const fillVideoMeta=(t:Task,raw:string)=>{
+ const fillVideoMeta=(taskId:string,raw:string)=>{
+  if(!p)return;
+  const cur=p.tasks.find(x=>x.id===taskId);
+  if(!cur)return;
   const url=normalizeVideoUrl(raw);
-  if(!url){edit({...t,url:raw});return}
-  edit({...t,url});
+  if(!url){edit({...cur,url:raw});return}
+  // Immediate defaults so share works without waiting for oEmbed.
+  edit({
+   ...cur,url,
+   title:(cur.title.trim()&&cur.title!=='Video ders')?cur.title:'Video ders',
+   subject:cur.subject.trim()||'Video',
+   teacher:cur.teacher??'',
+  });
   void fetchYoutubeMeta(url).then(meta=>{
    if(!meta)return;
+   const draft=data.drafts.find(d=>d.id===selected);
+   const latest=draft?.tasks.find(x=>x.id===taskId);
+   if(!latest||latest.kind!=='video')return;
    edit({
-    ...t,url,
-    title:t.title.trim()&&t.title!=='Video ders'?t.title:meta.title,
-    teacher:t.teacher?.trim()?t.teacher:meta.author,
+    ...latest,
+    url:normalizeVideoUrl(latest.url||'')||url,
+    title:(latest.title.trim()&&latest.title!=='Video ders')?latest.title:meta.title,
+    teacher:latest.teacher?.trim()?latest.teacher:meta.author,
+    subject:latest.subject.trim()||'Video',
    });
   });
  };
  const taskEditor=(t:Task,i:number)=>p&&<article className="plan-task" key={t.id} draggable onDragStart={()=>setDragTask(t.id)} onDragEnd={()=>setDragTask(null)}>
   <div className="fields"><label>Görev türü<select value={t.kind} onChange={e=>edit({...t,kind:e.target.value as Task['kind']})}><option value="general">Ödev / genel çalışma</option><option value="questions">Soru çözme</option><option value="video">Video ders (YouTube)</option></select></label>
-  {([['date','Tarih'],['subject','Ders'],['topic','Konu'],['title','Başlık'],['description','Açıklama']] as const).map(([k,l])=><label key={k}>{l}<input type={k==='date'?'date':'text'} value={t[k]} onChange={e=>{if(k==='date'&&!e.target.value)return;edit({...t,[k]:e.target.value})}}/></label>)}
-  <label>Hedef süre (dk)<input type="number" min="0" value={t.minutes} onChange={e=>edit({...t,minutes:Math.max(0,+e.target.value)})}/></label>
+  {t.kind!=='video'&&([['date','Tarih'],['subject','Ders'],['topic','Konu'],['title','Başlık'],['description','Açıklama']] as const).map(([k,l])=><label key={k}>{l}<input type={k==='date'?'date':'text'} value={t[k]} onChange={e=>{if(k==='date'&&!e.target.value)return;edit({...t,[k]:e.target.value})}}/></label>)}
+  {t.kind!=='video'&&<label>Hedef süre (dk)<input type="number" min="0" value={t.minutes} onChange={e=>edit({...t,minutes:Math.max(0,+e.target.value)})}/></label>}
   {t.kind==='general'&&<p className="plan-hint">Öğrenci bu ödevi Program ve Bugün’de görür; “Tamamladım” ile bildirir.</p>}
-  {t.kind==='video'&&<><label>Hoca veya kanal<input value={t.teacher??''} onChange={e=>edit({...t,teacher:e.target.value})}/></label><label>YouTube bağlantısı<input type="url" value={t.url??''} onChange={e=>fillVideoMeta(t,e.target.value)} placeholder="https://youtu.be/…"/></label>{t.url&&youtube(t.url)&&<YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video önizleme'}/>}<p className="plan-hint">Öğrenci programı açınca videoyu siteden çıkmadan izler.</p></>}
+  {t.kind==='video'&&<>
+   <label>Tarih<input type="date" value={t.date} onChange={e=>{if(!e.target.value)return;edit({...t,date:e.target.value})}}/></label>
+   <label>YouTube bağlantısı<input type="url" value={t.url??''} onChange={e=>fillVideoMeta(t.id,e.target.value)} placeholder="https://youtu.be/…" autoComplete="off"/></label>
+   {t.url&&youtube(t.url)&&<YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video önizleme'}/>}
+   <p className="plan-hint">Yalnızca link yapıştır; başlık ve kanal videodan doldurulur. İstersen aşağıdan düzenle.</p>
+   <details className="video-optional-fields">
+    <summary>İsteğe bağlı alanlar</summary>
+    <div className="fields">
+     <label>Başlık<input value={t.title} onChange={e=>edit({...t,title:e.target.value})}/></label>
+     <label>Hoca veya kanal<input value={t.teacher??''} onChange={e=>edit({...t,teacher:e.target.value})}/></label>
+     <label>Ders<input value={t.subject} onChange={e=>edit({...t,subject:e.target.value})}/></label>
+     <label>Konu<input value={t.topic} onChange={e=>edit({...t,topic:e.target.value})}/></label>
+     <label>Süre (dk)<input type="number" min="0" value={t.minutes} onChange={e=>edit({...t,minutes:Math.max(0,+e.target.value)})}/></label>
+    </div>
+   </details>
+  </>}
   {t.kind==='questions'&&<><label>Materyal<select value={t.bankId??''} onChange={e=>{const b=p.materials.find(b=>b.id===e.target.value);edit({...t,bankId:b?.id,questionIds:b?.questions.map(q=>q.id)??[],target:b?.questions.length??0})}}><option value="">Seç</option>{p.materials.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label><label>Hedef soru sayısı<input type="number" min="1" max={t.questionIds?.length} value={t.target} onChange={e=>edit({...t,target:Math.max(0,+e.target.value)})}/></label></>}
   </div>
   {t.kind==='questions'&&<details><summary>Soruları seç ({t.questionIds?.length??0})</summary><label>Soru aralığı (ör. 1-5, 8, 10-12)<input value={ranges[t.id]??''} onChange={e=>setRanges({...ranges,[t.id]:e.target.value})}/></label><button onClick={()=>{const raw=ranges[t.id]??'';const spans=raw.split(',').map(s=>s.trim().match(/^(\d+)(?:-(\d+))?$/));if(!spans.length||spans.some(s=>!s||+s[1]<1||+(s[2]??s[1])<+s[1])){error('Geçerli bir soru aralığı yazın.');return}const ids=p.materials.find(b=>b.id===t.bankId)?.questions.filter(q=>spans.some(s=>s&&q.number>=+s[1]&&q.number<=+(s[2]??s[1]))).map(q=>q.id)??[];if(!ids.length){error('Aralıkta soru bulunamadı.');return}edit({...t,questionIds:ids,target:ids.length})}}>Aralığı uygula</button>{p.materials.find(b=>b.id===t.bankId)?.questions.map(q=><label key={q.id}><input type="checkbox" checked={t.questionIds?.includes(q.id)??false} onChange={e=>{const ids=e.target.checked?[...(t.questionIds??[]),q.id]:(t.questionIds??[]).filter(id=>id!==q.id);edit({...t,questionIds:ids,target:ids.length})}}/> {q.number}. soru</label>)}</details>}
@@ -213,7 +242,7 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
     </div>
     {shareNotice&&<p className="plan-hint" role="status">{shareNotice}</p>}
     {prepared&&prepared.id===p.id&&<p className="plan-hint">Son hazır dosya: <strong>{prepared.file.name}</strong></p>}
-    {!validProgram(p)&&<p>İndirmek için koç adı, görev bilgileri ve (soru görevlerinde) materyalleri tamamla.</p>}
+    {!validProgram(p)&&<p>İndirmek için koç adı yeterli; video için YouTube linki, soru görevi için materyal gerekli. Ödevde ders ve başlık yaz.</p>}
     {view(p,true)}
    </div>}
    <div className="wizard-nav">

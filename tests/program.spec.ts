@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {chooseRole} from './helpers';
-import {emptyPrograms,receive,taskProgress,validProgram,type Program} from '../src/program';
+import {emptyPrograms,normalizeProgram,receive,taskProgress,validProgram,type Program} from '../src/program';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 import type {Attempt} from '../src/storage';
 const bank={id:'b',title:'Matematik',questions:[{id:'q',section:'Matematik',number:1,labels:['A','B'],images:['data:image/png;base64,AA==']}]};
@@ -8,6 +8,13 @@ const plan:Program={id:'p',version:1,title:'Haftalık',coach:'Koç',student:'',g
 test('plan validation, stable revisions, distinct task answers and backup',()=>{
  expect(validProgram(plan)).toBeTruthy();
  expect(validProgram({...plan,materials:[]})).toBeFalsy();
+ const videoOnly:Program={
+  id:'pv',version:1,title:'Video haftası',coach:'Koç',student:'',grade:'',exam:'',
+  start:'2026-11-30',end:'2026-12-06',createdAt:1,materials:[],
+  tasks:[{id:'v',date:'2026-11-30',subject:'',topic:'',title:'Video ders',description:'',order:0,kind:'video',target:0,minutes:20,teacher:'',url:'https://youtu.be/abcDEF12345'}],
+ };
+ expect(validProgram(videoOnly)).toBeTruthy();
+ expect(normalizeProgram(videoOnly).tasks[0].subject).toBe('Video');
  const state=receive(emptyPrograms(),plan);
  expect(receive(state,plan).received).toHaveLength(1);
  const revised=receive(state,{...plan,version:2});

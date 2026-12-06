@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {chooseRole} from './helpers';
 
-test('Koç video görevinde sitede oynat önizlemesi görünür',async({page})=>{
+test('Koç yalnız YouTube linki yapıştırınca paylaşım açılır',async({page})=>{
  await page.goto('./');
  await chooseRole(page,'coach');
  await page.route('https://www.youtube.com/oembed**',async route=>{
@@ -13,6 +13,11 @@ test('Koç video görevinde sitede oynat önizlemesi görünür',async({page})=>
  await page.getByRole('button',{name:'Devam',exact:true}).click();
  await page.getByRole('button',{name:'Video ders ekle',exact:true}).click();
  await page.getByLabel('YouTube bağlantısı').fill('https://youtu.be/abcDEF12345');
- await expect(page.getByLabel('Video başlığı').or(page.getByLabel('Başlık',{exact:true}))).toHaveValue(/Otomatik Fonksiyon Videosu|Video ders/);
  await expect(page.getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Programı indir',exact:true})).toBeEnabled();
+ await expect(page.getByText(/İndirmek için koç adı/)).toHaveCount(0);
+ const dl=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Programı indir',exact:true}).click();
+ expect((await dl).suggestedFilename()).toMatch(/\.duayenplan$/i);
 });

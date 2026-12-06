@@ -1,11 +1,12 @@
 import {readFileBytes} from './fileRead';
 import JSZip from 'jszip';
-import {validProgram,type Program} from './program';
+import {normalizeProgram,validProgram,type Program} from './program';
 
 export async function encodeProgram(program:Program){
- if(!validProgram(program))throw Error('Program bilgilerini ve görev materyallerini tamamlayın.');
+ const normalized=normalizeProgram(program);
+ if(!validProgram(normalized))throw Error('Program bilgilerini ve görev materyallerini tamamlayın.');
  const zip=new JSZip();
- zip.file('manifest.json',JSON.stringify({kind:'duayenplan',schema:1,program}));
+ zip.file('manifest.json',JSON.stringify({kind:'duayenplan',schema:1,program:normalized}));
  return zip.generateAsync({type:'blob',compression:'DEFLATE'});
 }
 export async function decodeProgram(file:Blob):Promise<Program>{
@@ -15,10 +16,11 @@ export async function decodeProgram(file:Blob):Promise<Program>{
  if(!entry)throw Error('Program bildirimi eksik.');
  const m=JSON.parse(await entry.async('string'));
  if(m.kind!=='duayenplan'||m.schema!==1||!validProgram(m.program))throw Error('Geçersiz veya eksik program.');
- return m.program;
+ return normalizeProgram(m.program);
 }
 export async function prepareProgramFile(p:Program){
- const blob=await encodeProgram(p);
- const name=p.title.replace(/[^\p{L}\p{N} _-]/gu,'_')+ '-v'+p.version+'.duayenplan';
+ const normalized=normalizeProgram(p);
+ const blob=await encodeProgram(normalized);
+ const name=(normalized.title||p.title).replace(/[^\p{L}\p{N} _-]/gu,'_')+ '-v'+normalized.version+'.duayenplan';
  return new File([blob],name,{type:'application/zip'});
 }
