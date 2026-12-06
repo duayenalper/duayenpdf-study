@@ -1,13 +1,15 @@
 import {test,expect} from '@playwright/test';
+import {enterStudent,chooseRole} from './helpers';
 test('otomatik çevrimdışı OCR, kalem, optik, devam',async({page,context})=>{
  const requests:string[]=[];page.on('request',r=>requests.push(r.url()));
- await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+ await enterStudent(page);await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  expect(requests.some(x=>x.includes('traineddata'))).toBeFalsy();
  await page.getByRole('button',{name:'Ayarlar'}).click();
  await page.getByRole('button',{name:'Türkçe OCR paketini indir'}).click();
  await expect(page.getByText('● Türkçe OCR hazır',{exact:false})).toBeVisible({timeout:150000});
  await page.close();await context.setOffline(true);
  const p=await context.newPage();await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
+ await p.getByRole('button',{name:'Öğrenci',exact:true}).click();
  await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/tarama.pdf');
 
  await p.getByText('Metin / OCR çıktısı').click();

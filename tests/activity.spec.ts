@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {chooseRole,enterStudent} from './helpers';
 import {splitTime,trackQuestion,dailyStats} from '../src/activity';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 import type {Attempt} from '../src/storage';
@@ -23,7 +24,7 @@ test('local day split, distinct counts and backup validation/merge',()=>{
 });
 
 test('legacy backup and goal work offline, duplicate import preserves data',async({page,context,browser})=>{
- await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+ await enterStudent(page);await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await page.getByLabel('Günlük soru hedefi').fill('20');
  await page.getByRole('button',{name:'Hedefi kaydet'}).click();
  await expect(page.locator('.goal-value')).toContainText('0 / 20');
@@ -55,7 +56,8 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
  const other=await browser.newContext();
  try{
   const p=await other.newPage();await p.goto(page.url());
-  await p.getByRole('button',{name:'Ayarlar'}).click();
+  await chooseRole(p,'student');
+  await p.getByRole('button',{name:'Profil sekmesi',exact:true}).click();
   await p.getByLabel('Yedek dosyası seç').setInputFiles(path!);
   await p.getByRole('button',{name:'Geri yükle'}).click();
   await p.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await expect(p.locator('.goal-value')).toContainText('1 / 20');
@@ -64,7 +66,7 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
 
 test('midnight and hidden time do not inflate the daily goal',async({page})=>{
  await page.clock.install({time:new Date(2026,10,30,23,59,40)});
- await page.goto('./');
+ await enterStudent(page);
  await page.getByRole('button',{name:'Ayarlar'}).click();
  await page.getByLabel('Yedek dosyası seç').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:2,attempts:[fixture],archive:{},emojiPrompt:false}))});
  await page.getByRole('button',{name:'Geri yükle'}).click();

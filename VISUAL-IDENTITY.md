@@ -15,11 +15,14 @@ Duayenpdf’in Apple tarzı görsel kimliği. Kalıplar [emilkowalski/skills · 
 Marka metinleri: `src/brand.ts` (her iki kimlik).
 
 ## Geri alma
-1. **Uygulamadan:** Profil → Görsel kimlik → Klasik (sayfa yenilenir; IndexedDB etkilenmez).
+1. **Uygulamadan:** Profil → Görsel kimlik → Klasik, veya **alt menüde sağa/sola kaydır** (sayfa yenilenir; IndexedDB etkilenmez).
 2. **Koddan:** `DEFAULT_VISUAL_IDENTITY` değerini `src/brand.ts` içinde `'legacy'` yap.
 3. **Tam geri dönüş:** `git revert` veya bu dalı birleştirmeden kapat.
 
 `localStorage` anahtarı: `duayen-visual` (`atelier` | `legacy`).
+
+## Rol seçimi
+İlk açılışta tam ekran **Öğrenci / Eğitim koçu** sorulur. Ana sayfalarda rol anahtarı yoktur; değişim yalnız **Profil → Kullanım biçimi** içindedir. Mevcut kaydı olan cihazlar otomatik geçiş yapar (`duayen-role-onboarded`).
 
 ## Kapsam
 Üst marka, Bugün kahramanı, PDF/ZIP kartları, çalışma alanı sekmeleri, deneme/optik, geçiş sayfaları, program/rapor/öğrenme/video panelleri, ikon, manifest ve `theme-color`. Veri şeması, OCR/PDF motoru ve yol haritası paketleri değişmedi.

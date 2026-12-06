@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
+import {chooseRole,enterStudent} from './helpers';
 test('short student navigation and coach workspaces remain usable offline',async({page,context})=>{
- await page.goto('./');await page.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
+ await enterStudent(page);
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(true);
  const tab=(name:string)=>page.getByRole('button',{name:name+' sekmesi',exact:true});
@@ -10,7 +11,7 @@ test('short student navigation and coach workspaces remain usable offline',async
  await tab('Program').click();await expect(page.getByLabel('Koçumun programını yükle')).toBeVisible();
  await tab('Gelişim').click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
  await tab('Profil').click();await expect(page.getByRole('button',{name:'Kişisel yedek indir'})).toBeVisible();
- await page.getByRole('button',{name:'Eğitim koçu',exact:true}).click();
+ await chooseRole(page,'coach');
  await expect(page.getByRole('navigation',{name:'Koç menüsü'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Yeni program oluştur'})).toBeVisible();
  await page.getByRole('button',{name:'Yeni program oluştur'}).click();
@@ -26,7 +27,7 @@ test('short student navigation and coach workspaces remain usable offline',async
  await page.getByRole('button',{name:'Programa materyal olarak kaydet'}).click();
  await expect(page.getByText('metin · 4 soru',{exact:true})).toBeVisible();
 
- await page.getByRole('button',{name:'Öğrenci',exact:true}).click();await tab('Çöz').click();
+ await chooseRole(page,'student');await tab('Çöz').click();
  await expect(page.locator('.pick-pdf')).toBeVisible();
  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
  await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();

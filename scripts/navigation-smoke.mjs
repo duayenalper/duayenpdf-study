@@ -6,6 +6,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:844}});
   const p=await context.newPage();
   await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
+  await p.getByRole('button',{name:'Öğrenci',exact:true}).click();
   await p.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   await context.setOffline(true);
@@ -28,7 +29,7 @@ try{
   await p.getByRole('button',{name:'Programa materyal olarak kaydet'}).click();
   await p.getByText('metin · 4 soru',{exact:true}).waitFor();
 
-  await p.getByRole('button',{name:'Öğrenci',exact:true}).click();await tab('Çöz').click();
+  await tab('Profil').click();await p.getByRole('button',{name:'Öğrenci',exact:true}).click();await tab('Çöz').click();
   await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
   await p.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
   assert.equal(await p.locator('.workspace-nav').count(),0);

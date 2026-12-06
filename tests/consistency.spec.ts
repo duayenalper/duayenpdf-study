@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {enterStudent} from './helpers';
 import {trackQuestion,dailyRecords,dailyStats,normalizeActivity} from '../src/activity';
 import {buildReport,validReport} from '../src/report';
 import {makeBackup,parseBackup} from '../src/backup';
@@ -53,7 +54,7 @@ test('report period metrics and current task progress are separate; old reports 
 });
 test('offline late completion appears as current, not as in-period activity',async({page,context})=>{
  await page.clock.install({time:new Date(2026,10,30,12)});
- await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+ await enterStudent(page);await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  const z=new JSZip();z.file('manifest.json',JSON.stringify({kind:'duayenplan',schema:1,program:p}));
  await context.setOffline(true);await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles({name:'plan.duayenplan',mimeType:'application/zip',buffer:await z.generateAsync({type:'nodebuffer'})});
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
