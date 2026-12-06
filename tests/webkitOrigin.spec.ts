@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {chooseRole} from './helpers';
 
 const run=promisify(execFile);
 async function check(script:string, expected:string, args:string[]=[], extra:NodeJS.ProcessEnv={}){
@@ -30,6 +31,7 @@ test('short landscape WebKit keeps the question visible above the optical contro
  try{
   const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:844,height:290},screen:{width:844,height:390}});
   await page.goto(baseURL!);
+  await chooseRole(page,'student');
   await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
   await page.getByRole('heading',{name:'4 soru bulundu',exact:true}).waitFor();
   await page.getByRole('button',{name:'Soruları hazırla',exact:true}).click();

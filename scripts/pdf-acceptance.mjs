@@ -2,6 +2,7 @@ import {chromium,webkit,devices} from 'playwright';
 import {performance} from 'node:perf_hooks';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {chooseRole} from './choose-role.mjs';
 import {previewUrl} from './test-origin.mjs';
 import {stat,mkdir,writeFile} from 'node:fs/promises';
 const [file,expectedArg,expectedKeys,keyPage,expectedMulti]=process.argv.slice(2);
@@ -21,6 +22,7 @@ try{
  }
  page.setDefaultTimeout(180000);
  await page.goto(new URL('/duayenpdf-study/',previewUrl).href);
+ await chooseRole(page,'student');
  await responsiveness(true);const t=performance.now();await page.locator('input[accept="application/pdf"]').setInputFiles(file);
  await page.getByRole('heading',{name:/\d+ soru bulundu/}).waitFor();
  const text=await page.getByRole('heading',{name:/\d+ soru bulundu/}).textContent();

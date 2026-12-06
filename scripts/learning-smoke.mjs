@@ -1,8 +1,10 @@
 import {chromium} from 'playwright';
+import {chooseRole} from './choose-role.mjs';
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 try{
 const p=await b.newPage({viewport:{width:390,height:844}});
 await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
+await chooseRole(p,'student');
 await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
 await p.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
 await p.getByText('İsteğe bağlı cevap anahtarı').click();

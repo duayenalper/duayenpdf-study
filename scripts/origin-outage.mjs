@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit,devices} from 'playwright';
+import {chooseRole} from './choose-role.mjs';
 import {previewOrigin,waitForAppCache} from './test-origin.mjs';
 
 const engine=process.env.BROWSER_ENGINE==='webkit'?'webkit':'chromium';
@@ -13,6 +14,7 @@ try{
  const button=name=>page.getByRole('button',{name,exact:true});
  const home=()=>page.getByRole('navigation',{name:'Öğrenci menüsü'});
  await page.goto(url);
+ await chooseRole(page,'student');
  await home().waitFor();
  const cache=await waitForAppCache(page);
  assert(cache.root&&cache.script&&cache.worker,JSON.stringify(cache));

@@ -1,9 +1,11 @@
 import {chromium} from 'playwright';
+import {chooseRole} from './choose-role.mjs';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 try{
 for(const width of [320,390,1280]){
  const p=await browser.newPage({viewport:{width,height:844}});
  await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
+ await chooseRole(p,'student');
  await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
  await p.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
  if(await p.locator('.editor').count())throw Error('manual editor visible');

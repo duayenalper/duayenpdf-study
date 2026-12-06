@@ -2,6 +2,7 @@ import {chromium} from 'playwright';
 import {performance} from 'node:perf_hooks';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {chooseRole} from './choose-role.mjs';
 
 // Run against npm run preview; optional PDF path and expected question count.
 const file=process.argv[2]??'public/examples/metin.pdf',expected=Number(process.argv[3]??4);
@@ -10,6 +11,7 @@ try{
  const p=await b.newPage({viewport:{width:390,height:844},acceptDownloads:true});p.setDefaultTimeout(120000);
  await p.addInitScript(()=>{const put=IDBObjectStore.prototype.put;window.__writes=[];IDBObjectStore.prototype.put=function(v,k){window.__writes.push({store:this.name,key:k,bytes:JSON.stringify(v).length});return put.call(this,v,k)}});
  await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
+ await chooseRole(p,'student');
  let t=performance.now();await p.locator('input[accept="application/pdf"]').setInputFiles(file);await p.getByRole('heading',{name:expected+' soru bulundu'}).waitFor();console.log('detect_ms',Math.round(performance.now()-t));
  t=performance.now();await p.getByRole('button',{name:'Soruları hazırla'}).click();await p.getByRole('button',{name:'Deneme başlat'}).waitFor();console.log('prepare_ms',Math.round(performance.now()-t));
  const zipDownload=p.waitForEvent('download');await p.getByRole('button',{name:'Öğretmen paketini indir'}).click();const zip=await(await zipDownload).path();

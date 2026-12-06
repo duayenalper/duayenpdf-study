@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {chooseRole} from './choose-role.mjs';
 import {previewOrigin,previewUrl,waitForAppCache} from './test-origin.mjs';
 const engine=process.env.BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch();
@@ -11,11 +12,11 @@ const profile=engine==='webkit'?devices['iPhone 13']:{viewport:{width:390,height
 const transferDir=await mkdtemp(join(tmpdir(),'duayen-transfer-'));
 const origin=process.env.TRANSFER_MODE==='origin-outage'?await previewOrigin():null;
 const url=(origin?.url??previewUrl.origin)+'/duayenpdf-study/';
-async function device(){
+async function device(role='student'){
  const context=await browser.newContext({...profile,acceptDownloads:true});
  const page=await context.newPage();page.setDefaultTimeout(60000);
  await page.addInitScript(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false})});
- await page.goto(url);await page.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
+ await page.goto(url);await chooseRole(page,role);
  const cache=await waitForAppCache(page);assert(cache.root&&cache.script&&cache.worker);
  return {context,page};
 }
@@ -25,7 +26,7 @@ async function download(page,buttonName){
  const file=await pending;const name=file.suggestedFilename();const buffer=await readFile(await file.path());const path=join(transferDir,name);await writeFile(path,buffer);return {name,buffer,path};
 }
 try{
- const coach=await device(),student=await device(),restored=await device();
+ const coach=await device('coach'),student=await device('student'),restored=await device('student');
  const c=coach.page,s=student.page,r=restored.page;
  const profiles=[coach,student,restored];
  if(origin){
@@ -37,7 +38,7 @@ try{
   // the unresolved offline browser emulation test in webkit-offline.mjs.
   for(const {context} of profiles)await context.route('**/*',route=>{const u=route.request().url();return /^https?:/.test(u)&&!u.startsWith(url)?route.abort():route.continue()});
  }else await Promise.all(profiles.map(({context})=>context.setOffline(true)));
- await button(c,'Eğitim koçu').click();await button(c,'Yeni program oluştur').click();
+ await button(c,'Yeni program oluştur').click();
  await c.getByLabel('Koç adı').fill('Koç A');await button(c,'Görev ekle').click();
  await c.getByLabel('Ders',{exact:true}).fill('Matematik');await c.getByLabel('Başlık',{exact:true}).fill('Tekrar');
  // Verify native share is only invoked by a second, explicit click after compression.
