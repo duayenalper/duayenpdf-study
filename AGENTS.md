@@ -9,6 +9,7 @@
 - Tamamlanma: kod, veri uyumluluğu, testler, rehber ve yayın durumu ayrı ayrı raporlanır. Doğrulanmayanı kesinleşmiş gibi yazma.
 
 - Tüm yol haritası paketleri tamamlandıysa yeni özellik uydurma; mevcut durum ve doğrulanan yayın bilgilerini raporla, kullanıcının tanımladığı yeni kapsamı bekle.
+- Kullanıcı tanımlı M3E görsel yol haritası: [M3E-PROGRESS.md](M3E-PROGRESS.md). Kullanıcı «sıradaki adıma geç» derse yalnızca `current` adımı uygula; kuyruğu güncelle, sonraki adımlara sıçrama.
 
 ## Paket 13 doğrulama
 Öğrenci için Bugün, Program, Çöz, Gelişim, Profil; koç için Programlar, Raporlar, Profil menüsü ayrıldı. Bugün ekranında PDF/ZIP, görev özeti, günlük hedef ve aralıklı tekrar; tam görevler ve öğrenci raporu Program sekmesinde. Gelişim altında öğrenme, konu analizi, koçuma sor ve videolar; deneme geçmişi Çöz sekmesinde. Koç materyal hazırlığı ayrı akışta aynı PDF/ZIP motorunu kullanır. 320/390/1280 px Chromium çevrimdışı gezinme ve materyal kaydetme, optik ekran dönüşü ve arşiv regresyonu doğrulandı. 390×844 boş Bugün ekranı 1479 px, PDF kartı 293–474 px aralığında; önceki analizde 3775 px ana ekran, PDF kartı 1341 px başlangıcındaydı. Veri ve yedek şeması değişmedi. Fiziksel iPhone/Safari kabulü Paket 14 kapsamındadır.

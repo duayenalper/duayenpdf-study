@@ -1,0 +1,59 @@
+# Material 3 Expressive — proje hafızası
+
+Bu dosya Duayen PDF görsel/akış iyileştirmelerinin **tek kaynaklı** adım kuyruğudur.
+Kullanıcı **「sıradaki adıma geç」** dediğinde ajan yalnızca `current` adımını uygular; sonraki adımlara sıçramaz.
+Tamamlanan adımlar `done` olur; `current` bir sonraki `todo` satırına kayar.
+
+Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro, Bugün/Çöz/Program/Gelişim/Koç/Profil).
+
+## Durum
+
+| Alan | Değer |
+|---|---|
+| `current` | **03** |
+| `status` | `todo` — sıradaki: Navigation Rail |
+| Son güncelleme | 2026-12-06 ~20:00 Europe/Istanbul |
+
+## Komutlar (kullanıcı → ajan)
+
+| Kullanıcı der | Ajan yapar |
+|---|---|
+| sıradaki adıma geç | Yalnızca `current` adımı uygula → test/build → bu dosyayı güncelle → commit/PR |
+| adım N yap | Belirtilen numarayı yap (sırayı bozma; gerekirse not düş) |
+| durumu özetle | Bu tabloları ve canlı/CI durumunu kısaca raporla |
+
+## Adım kuyruğu
+
+| # | Başlık | Durum | Not |
+|---|---|---|---|
+| 01 | Tipografi: Plus Jakarta Sans + tabular/JetBrains Mono + vurgulu ölçek | `done` | Self-host fontsource; çevrimdışı SW cache |
+| 02 | Doğrudan Bugün açılış + cam rol pop-up + header rol pill | `done` | Tam ekran kapı kaldırıldı |
+| 03 | Masaüstü Navigation Rail (≥768px); mobilde alt bar | `todo` | **← sıradaki** |
+| 04 | Top App Bar: çevrimdışı rozet, ayarlar ikonu sadeleştirme | `todo` | Slogan zaten header’dan çıktı |
+| 05 | M3E light renk/tonal yüzeyler (kobalt primary, surface container) | `todo` | Kimlik |
+| 06 | Hero: Pomodoro + serbest kronometre + etiket + kaydet | `todo` | Hafta 2 |
+| 07 | Yüzen mini sayaç + sekme başlığı süresi | `todo` | Hafta 2 |
+| 08 | Bugün: drag-drop kartlar, hedef çipleri, KPI | `todo` | Sadeleştirme |
+| 09 | Çöz: aktif çalışma masası (üst çubuk, yarıda kalanlar, arşiv) | `todo` | |
+| 10 | Program: haftalık görünüm + kendi plan şablonu | `todo` | |
+| 11 | Gelişim > Öğrenme filtre gruplama | `todo` | Hafta 3 |
+| 12 | Konu analizi ısı haritası + tekrar başlat | `todo` | |
+| 13 | Koçuma sor / Videolar kart iyileştirmeleri | `todo` | |
+| 14 | Koç Programlar: 3 adımlı sihirbaz | `todo` | Hafta 3 |
+| 15 | Raporlar: otomatik özet analiz ekranı | `todo` | |
+| 16 | Karanlık mod (gece odak) | `todo` | Hafta 3 |
+| 17 | Profil: tema isimleri, OCR fayda kartı, yedek hatırlatıcı | `todo` | |
+
+## Kurallar
+
+- Veri şeması / IndexedDB / PDF-OCR motoru değişmez (AGENTS.md).
+- Her adım sonunda: odaklı test + `npm run build`; README kısa not; ROADMAP’e M3E satırı.
+- Atelier/Klasik geri alınabilirliği, M3E light oturana kadar korunur; tema yeniden adlandırması adım 17.
+- Fiziksel cihaz kabulü Paket 14’ten bağımsız; M3E adımları onu bloke etmez.
+
+## Günlük
+
+### 2026-12-06
+- Proje hafızası oluşturuldu.
+- Adım 01–02 uygulandı: fontlar, doğrudan Bugün, rol dialog + header pill.
+- Sıradaki kullanıcı komutu: **sıradaki adıma geç** → 03 Navigation Rail.

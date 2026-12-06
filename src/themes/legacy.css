@@ -1,9 +1,14 @@
 :root{
  --brand:#5943d8;--brand-dark:#33248f;--brand-light:#eeeaff;--ink:#1d1930;--muted:#69677b;--line:#e6e3ee;--surface:#fff;--bg:#f6f5fa;--success:#087c63;--shadow:0 10px 35px #30224c09;--radius:20px;
- font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none;
+ --font-ui:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;
+ --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+ font-family:var(--font-ui);color:var(--ink);background:var(--bg);font-synthesis:none;
 }
 *{box-sizing:border-box}
-body{margin:0;min-width:320px;background:var(--bg);font-size:15px}
+body{margin:0;min-width:320px;background:var(--bg);font-size:15px;line-height:1.5}
+.exam-clock,.goal-value strong,.question-counter,.learning-counts b,.tabular-nums{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.role-pill{margin:0;font-size:13px;font-weight:650;padding:8px 12px;border-radius:12px;background:var(--brand-light);color:var(--brand-dark);border-color:transparent}
 button,input,select,textarea{font:inherit}
 button{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 15px;cursor:pointer;margin:3px;font-weight:650;transition:background .15s,border-color .15s,box-shadow .15s}
 button:hover:not(:disabled){border-color:#c1b5ff;background:#f7f5ff}
@@ -291,14 +296,17 @@ header{padding-top:max(13px,env(safe-area-inset-top,0px));padding-left:max(16px,
  .exam-main .optical{grid-row:3;grid-column:1/-1}
 }
 
-.role-onboarding{max-width:520px;margin:20px auto 36px;padding:8px 2px 40px}
-.role-onboarding h1{margin:8px 0}
-.role-onboarding-support{color:var(--muted);margin:0 0 18px}
+.role-modal-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(29,25,48,.45);backdrop-filter:blur(12px)}
+.role-onboarding.role-modal{position:relative;width:min(540px,100%);margin:0;padding:24px 20px 16px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.role-modal-close{position:absolute;top:8px;right:8px;margin:0;width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.role-onboarding h1{margin:8px 0;line-height:1.2;letter-spacing:-.02em;font-weight:650}
+.role-onboarding-support{color:var(--muted);margin:0 0 18px;line-height:1.5}
 .role-onboarding-choices{display:grid;gap:10px}
 .role-onboarding-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;margin:0;width:100%;padding:18px;border-radius:16px;min-height:120px}
-.role-onboarding-card small{color:var(--muted);font-weight:400}
+.role-onboarding-card small{color:var(--muted);font-weight:400;line-height:1.5}
 .role-onboarding-symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--brand-light);color:var(--brand)}
 .role-onboarding-symbol svg{width:22px;height:22px}
+.role-modal-continue{display:block;width:100%;margin:14px 0 0;background:transparent;color:var(--brand);border-color:transparent}
 @media(min-width:640px){.role-onboarding-choices{grid-template-columns:1fr 1fr}}
 .theme-pager-card .theme-pager-hint{font-size:12px;color:var(--muted)}
 .theme-pager-track{display:grid;grid-template-columns:1fr 1fr;gap:10px}

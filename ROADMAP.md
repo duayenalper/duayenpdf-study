@@ -18,6 +18,7 @@ Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamla
 | 13 | Öğrenci ve koç arayüzlerini düzenleme | Tamamlandı | 10, 11 |
 | 14 | Gerçek soru bankaları ve fiziksel telefon kabul testleri | Kısmi — otomatik ve simülatör kanıtı var; fiziksel kabul açık | 12, 13 |
 | 15 | İlk kararlı ürün sürümü | Bekliyor | 14 |
+| 16 | Material 3 Expressive görsel/akış (adım kuyruğu) | Devam — bkz. [M3E-PROGRESS.md](M3E-PROGRESS.md) | Kullanıcı kapsamı; 14’ü bloke etmez |
 
 ## Kabul ölçütleri — Paket 04
 - Öğrenci seçili programın tarih aralığındaki etkinlik, farklı soru sayısı, doğru/yanlış/boş/anahtarsız cevap, süre, görev ilerlemesi ve video/genel tamamlanmalarını önizleyip paylaşır.

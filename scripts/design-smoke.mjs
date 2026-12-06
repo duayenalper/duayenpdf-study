@@ -9,7 +9,8 @@ for(const width of [320,390,1280]){
  await p.getByRole('heading',{name:/Bugün netleş/}).waitFor();
  assert.equal(await p.title(),'Duayenpdf — Bugün netleş');
  assert.equal(await p.locator('html').getAttribute('data-visual'),'atelier');
- await p.getByText('Sade. Yerel. Net.').waitFor();
+ const family=await p.evaluate(()=>getComputedStyle(document.body).fontFamily);
+ assert(/Plus Jakarta Sans/i.test(family),family);
  const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
  assert(await fits());await p.screenshot({path:'/tmp/duayen-home-'+width+'.png',fullPage:true});
  await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/gorselli-iki-test.pdf');
