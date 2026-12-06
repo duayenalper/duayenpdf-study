@@ -7,6 +7,14 @@ test('short student navigation and coach workspaces remain usable offline',async
  const tab=(name:string)=>page.getByRole('button',{name:name+' sekmesi',exact:true});
  await expect(tab('Bugün')).toHaveAttribute('aria-current','page');
  const card=await page.locator('.pick-pdf').boundingBox();expect(card!.y+card!.height).toBeLessThan(750);
+ const navBox=await page.locator('.workspace-nav').boundingBox();
+ expect(navBox).toBeTruthy();
+ if(test.info().project.name==='desktop'){
+  expect(navBox!.x).toBeLessThan(8);
+  expect(navBox!.width).toBeLessThanOrEqual(96);
+ }else{
+  expect(navBox!.y).toBeGreaterThan(500);
+ }
  await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toHaveCount(0);
  await tab('Program').click();await expect(page.getByLabel('Koçumun programını yükle')).toBeVisible();
  await tab('Gelişim').click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
@@ -34,4 +42,17 @@ test('short student navigation and coach workspaces remain usable offline',async
  await expect(page.getByRole('navigation',{name:'Öğrenci menüsü'})).toHaveCount(0);
  await page.getByRole('button',{name:'← Ana ekran'}).click();await expect(tab('Çöz')).toHaveAttribute('aria-current','page');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+
+test('desktop uses left navigation rail',async({page})=>{
+ test.skip(test.info().project.name!=='desktop','yalnızca 1280 masaüstü');
+ await enterStudent(page);
+ const nav=page.locator('.workspace-nav');
+ const box=await nav.boundingBox();
+ expect(box).toBeTruthy();
+ expect(box!.x).toBeLessThan(8);
+ expect(box!.width).toBeLessThanOrEqual(96);
+ expect(box!.height).toBeGreaterThan(400);
+ const pad=await page.evaluate(()=>parseFloat(getComputedStyle(document.body).paddingLeft));
+ expect(pad).toBeGreaterThanOrEqual(72);
 });

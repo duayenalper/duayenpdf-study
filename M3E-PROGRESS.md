@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **03** |
-| `status` | `todo` — sıradaki: Navigation Rail |
-| Son güncelleme | 2026-12-06 ~20:00 Europe/Istanbul |
+| `current` | **04** |
+| `status` | `todo` — sıradaki: Top App Bar |
+| Son güncelleme | 2026-12-06 ~20:05 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -28,8 +28,8 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 |---|---|---|---|
 | 01 | Tipografi: Plus Jakarta Sans + tabular/JetBrains Mono + vurgulu ölçek | `done` | Self-host fontsource; çevrimdışı SW cache |
 | 02 | Doğrudan Bugün açılış + cam rol pop-up + header rol pill | `done` | Tam ekran kapı kaldırıldı |
-| 03 | Masaüstü Navigation Rail (≥768px); mobilde alt bar | `todo` | **← sıradaki** |
-| 04 | Top App Bar: çevrimdışı rozet, ayarlar ikonu sadeleştirme | `todo` | Slogan zaten header’dan çıktı |
+| 03 | Masaüstü Navigation Rail (≥768px); mobilde alt bar | `done` | 80px sol rail; aktif kapsül |
+| 04 | Top App Bar: çevrimdışı rozet, ayarlar ikonu sadeleştirme | `todo` | **← sıradaki** |
 | 05 | M3E light renk/tonal yüzeyler (kobalt primary, surface container) | `todo` | Kimlik |
 | 06 | Hero: Pomodoro + serbest kronometre + etiket + kaydet | `todo` | Hafta 2 |
 | 07 | Yüzen mini sayaç + sekme başlığı süresi | `todo` | Hafta 2 |
@@ -56,4 +56,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 ### 2026-12-06
 - Proje hafızası oluşturuldu.
 - Adım 01–02 uygulandı: fontlar, doğrudan Bugün, rol dialog + header pill.
-- Sıradaki kullanıcı komutu: **sıradaki adıma geç** → 03 Navigation Rail.
+- Adım 03 uygulandı: ≥768px sol Navigation Rail; mobilde alt bar + aktif kapsül.
+- Sıradaki: **sıradaki adıma geç** → 04 Top App Bar.

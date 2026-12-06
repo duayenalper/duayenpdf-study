@@ -254,8 +254,19 @@ details[open]>summary:before{transform:rotate(90deg)}
 .today-hero{background:linear-gradient(120deg,#251a65,#5840d0);color:white;border-radius:20px;padding:20px 22px;margin-bottom:14px}
 .today-hero .eyebrow{color:#ded7ff}.today-hero h1{font-size:clamp(25px,5vw,40px);margin:7px 0;letter-spacing:-.04em;line-height:1.1}.today-hero em{color:#d8ff85;font-style:normal}.today-hero p{color:#e1dbff;margin:0}
 .workspace-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:flex;justify-content:center;background:white;border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 720px)/2)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px #2418530c}
-.workspace-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:12px;background:transparent;font-size:11px;margin:0;min-height:52px;padding:5px 2px;color:var(--muted)}
+.workspace-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:16px;background:transparent;font-size:11px;margin:0;min-height:52px;padding:5px 2px;color:var(--muted)}
 .workspace-nav svg{width:22px;height:22px}.workspace-nav button[aria-current=page]{color:var(--brand);background:var(--brand-light);font-weight:800}
+@media(min-width:768px){
+ :root{--nav-rail:80px}
+ body:has(.workspace-nav){padding-left:var(--nav-rail)}
+ .workspace-nav{
+  top:0;bottom:0;left:0;right:auto;width:var(--nav-rail);flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;
+  border-top:0;border-right:1px solid var(--line);box-shadow:none;
+  padding:max(64px,calc(12px + env(safe-area-inset-top,0px))) 8px 16px;padding-left:max(8px,env(safe-area-inset-left,0px));
+ }
+ .workspace-nav button{flex:0 0 auto;width:100%;min-height:64px;margin:0;border-radius:16px}
+ main:not(.exam-main){padding-bottom:36px}
+}
 .workspace-link{width:100%;margin:10px 0;text-align:left}.workspace-subnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.today-plan progress{width:100%}
 .home-main .cards{margin:0 0 12px}.home-main .pick{min-height:145px}.home-main .pick p{margin:3px 0 8px}.home-main .pick h2{margin-top:8px}
 @media(max-width:340px){.today-hero{padding:16px}.workspace-nav button{font-size:10px}}
@@ -276,6 +287,12 @@ header{padding-top:max(13px,env(safe-area-inset-top,0px));padding-left:max(16px,
 .workspace-nav{
  padding-left:max(8px,env(safe-area-inset-left,0px),calc((100vw - 720px)/2));
  padding-right:max(8px,env(safe-area-inset-right,0px),calc((100vw - 720px)/2));
+}
+@media(min-width:768px){
+ .workspace-nav{
+  padding:max(64px,calc(12px + env(safe-area-inset-top,0px))) 8px 16px;
+  padding-left:max(8px,env(safe-area-inset-left,0px));
+ }
 }
 @media(pointer:coarse){
  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px}

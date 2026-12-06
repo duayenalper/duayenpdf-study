@@ -6,17 +6,22 @@ try{
   const context=await browser.newContext({viewport:{width,height:844}});
   const p=await context.newPage();
   await p.goto('http://127.0.0.1:3000/duayenpdf-study/');
-  await p.getByRole('button',{name:'Öğrenci',exact:true}).click();
+  await p.getByRole('dialog',{name:'Nasıl kullanacaksın?'}).getByRole('button',{name:'Öğrenci',exact:true}).click();
   await p.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   await context.setOffline(true);
   const tab=name=>p.getByRole('button',{name:name+' sekmesi',exact:true});
-  const dimensions=await p.evaluate(()=>({height:document.documentElement.scrollHeight,pdfY:document.querySelector('.pick-pdf').getBoundingClientRect().top,pdfBottom:document.querySelector('.pick-pdf').getBoundingClientRect().bottom,width:document.documentElement.scrollWidth}));
+  const dimensions=await p.evaluate(()=>{
+   const nav=document.querySelector('.workspace-nav')?.getBoundingClientRect();
+   return {height:document.documentElement.scrollHeight,pdfY:document.querySelector('.pick-pdf').getBoundingClientRect().top,pdfBottom:document.querySelector('.pick-pdf').getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,navX:nav?.x??-1,navW:nav?.width??0,navH:nav?.height??0,bodyPad:parseFloat(getComputedStyle(document.body).paddingLeft)};
+  });
   assert(dimensions.pdfBottom<750);assert(dimensions.width<=width);
+  if(width>=768){assert(dimensions.navX<8);assert(dimensions.navW<=96);assert(dimensions.navH>400);assert(dimensions.bodyPad>=72)}
+  else{assert(dimensions.navH<120)}
   await tab('Program').click();await p.getByLabel('Koçumun programını yükle').waitFor();
   await tab('Gelişim').click();await p.getByRole('heading',{name:'Öğrenme geçmişim'}).waitFor();
   await tab('Profil').click();await p.getByRole('button',{name:'Kişisel yedek indir'}).waitFor();
-  await p.getByRole('button',{name:'Eğitim koçu',exact:true}).click();
+  await p.locator('.role-switch').getByRole('button',{name:'Eğitim koçu',exact:true}).click();
   await p.getByRole('button',{name:'Yeni program oluştur'}).click();
   await p.getByLabel('Program adı',{exact:true}).waitFor();
   await tab('Raporlar').click();await p.getByLabel('Öğrenci raporunu yükle').waitFor();
@@ -29,7 +34,7 @@ try{
   await p.getByRole('button',{name:'Programa materyal olarak kaydet'}).click();
   await p.getByText('metin · 4 soru',{exact:true}).waitFor();
 
-  await tab('Profil').click();await p.getByRole('button',{name:'Öğrenci',exact:true}).click();await tab('Çöz').click();
+  await tab('Profil').click();await p.locator('.role-switch').getByRole('button',{name:'Öğrenci',exact:true}).click();await tab('Çöz').click();
   await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
   await p.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
   assert.equal(await p.locator('.workspace-nav').count(),0);

@@ -333,9 +333,9 @@ details[open]>summary:before{transform:rotate(90deg)}
  padding:6px max(8px,calc((100vw - 720px)/2)) calc(6px + env(safe-area-inset-bottom,0px));
  box-shadow:0 -1px 0 rgba(255,255,255,.5) inset;
 }
-.workspace-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:12px;background:transparent;font-size:10px;margin:0;min-height:52px;padding:5px 2px;color:var(--muted);font-weight:500;letter-spacing:0}
+.workspace-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:16px;background:transparent;font-size:10px;margin:0;min-height:52px;padding:5px 2px;color:var(--muted);font-weight:500;letter-spacing:0}
 .workspace-nav svg{width:22px;height:22px}
-.workspace-nav button[aria-current=page]{color:var(--brand);background:transparent;font-weight:650}
+.workspace-nav button[aria-current=page]{color:var(--brand);background:rgba(0,113,227,.12);font-weight:650}
 .workspace-link{width:100%;margin:10px 0;text-align:left;border-radius:14px}
 .workspace-subnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .today-plan progress{width:100%;accent-color:var(--brand)}
@@ -353,6 +353,27 @@ header{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(16px,
 .workspace-nav{
  padding-left:max(8px,env(safe-area-inset-left,0px),calc((100vw - 720px)/2));
  padding-right:max(8px,env(safe-area-inset-right,0px),calc((100vw - 720px)/2));
+}
+/* M3 Navigation Rail: ≥768px left rail; frees vertical space for PDF/program. */
+@media(min-width:768px){
+ :root{--nav-rail:80px}
+ body:has(.workspace-nav){padding-left:var(--nav-rail)}
+ .workspace-nav{
+  top:0;bottom:0;left:0;right:auto;width:var(--nav-rail);
+  flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;
+  border-top:0;border-right:1px solid rgba(0,0,0,.06);
+  box-shadow:none;padding:max(64px,calc(12px + env(safe-area-inset-top,0px))) 8px 16px;
+  padding-left:max(8px,env(safe-area-inset-left,0px));
+  padding-right:8px;
+  background:rgba(248,250,252,.92);
+ }
+ .workspace-nav button{
+  flex:0 0 auto;width:100%;min-height:64px;margin:0;padding:8px 4px;border-radius:16px;font-size:11px;gap:4px;
+ }
+ .workspace-nav button[aria-current=page]{background:rgba(0,113,227,.14);box-shadow:inset 0 0 0 1px rgba(0,113,227,.18)}
+ .workspace-nav svg{width:24px;height:24px}
+ main:not(.exam-main){padding-bottom:36px;max-width:980px}
+ header{padding-left:max(20px,calc((100vw - 980px - var(--nav-rail))/2 + 12px))}
 }
 @media(pointer:coarse){
  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px}

@@ -12,7 +12,7 @@ bitmez güncellenir, Playwright/OCR regresyonları paralel raporlanır.
 ## Kullanım alanları (Paket 13)
 - **Öğrenci:** Bugün (hızlı PDF/ZIP, günlük hedef, aktif program özeti, tekrar ve devam eden denemeler); Program (yükleme, tüm görevler, haftalık öğrenci raporu); Çöz (PDF/ZIP ve deneme geçmişi); Gelişim (öğrenme, konu analizi, koçuma sor, videolar); Profil (OCR, ayarlar ve kişisel yedek).
 - **Eğitim koçu:** Programlar (taslak/şablon/düzenleme/önizleme/paylaşım ve ayrı PDF/ZIP materyal hazırlığı), Raporlar (öğrenci dosyaları ve arşiv), Profil. Üstte rol değiştirilebilir, üyelik gerekmez.
-- `WorkspaceNav.tsx` role özgü kısa menü ve sekme doğrulaması; `main.tsx` çalışma alanı yönlendirmesi ve görev özeti; `ProgramPanel.tsx` yalnız program işlemleri, `ReportPanel.tsx` ayrı rapor alanı. Sekme seçimi aynı oturumda (sessionStorage) hatırlanır; veritabanı/kişisel yedek şeması değişmez. Optik/PDF hazırlama sırasında alt menü gösterilmez ve çıkışta önceki çalışma alanına dönülür.
+- `WorkspaceNav.tsx` role özgü kısa menü ve sekme doğrulaması; ≥768px’te sol Navigation Rail (80px), mobilde alt bar. `main.tsx` çalışma alanı yönlendirmesi ve görev özeti; `ProgramPanel.tsx` yalnız program işlemleri, `ReportPanel.tsx` ayrı rapor alanı. Sekme seçimi aynı oturumda (sessionStorage) hatırlanır; veritabanı/kişisel yedek şeması değişmez. Optik/PDF hazırlama sırasında menü gösterilmez ve çıkışta önceki çalışma alanına dönülür.
 - Önizleme sunucusu açıkken `node scripts/navigation-smoke.mjs`; otomatik kabul: `tests/navigation.spec.ts`. 320/390/1280 px Chromium çevrimdışı kullanıcı akışları doğrulandı. Fiziksel telefon kabulü Paket 14.
 
 ## Uçak modu
