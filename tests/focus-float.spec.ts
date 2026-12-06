@@ -16,7 +16,7 @@ test('aktif sayaç Çöz sekmesinde yüzer ve sekme başlığına yazılır',asy
  await expect(pill).toContainText(/⏱/);
  await expect(pill.getByRole('button',{name:'Duraklat'})).toBeVisible();
  await pill.getByRole('button',{name:'Duraklat'}).click();
- await expect(pill.getByRole('button',{name:'Devam'})).toBeVisible();
+ await expect(pill.getByRole('button',{name:'Devam Et'})).toBeVisible();
  await expect.poll(()=>page.title()).toMatch(/^\(\d+:\d{2}\) Duayen pdf$/);
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.getByLabel('Odak kronometresi')).toBeVisible();

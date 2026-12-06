@@ -35,6 +35,7 @@ import {buildTopicStats,entriesForTopic,topicIndex,topicFor,markQuestion,editCoa
 import {buildReviewSchedule,dueReviews,reviewSummary} from './spacedRepetition';
 import {FocusHero} from './FocusHero';
 import {FloatingFocusPill,useFocusClock,useFocusDocumentTitle} from './focusClock';
+import {FocusSaveModal} from './FocusSaveModal';
 import {FOCUS_STORAGE_KEY,focusMsForDay,validFocusSessions,type FocusSession} from './focusSessions';
 
 const initialVisual=readVisualIdentity();
@@ -412,8 +413,6 @@ function App(){
  emphasis={brand.todayEmphasis}
  goalText={dailyGoal!==null?`Hedef: ${dailyGoal} soru · Bugün ${fmt(studiedMs/1000)} çalışıldı`:`Bugün ${fmt(studiedMs/1000)} çalışıldı · ${brand.todaySupport}`}
  clock={focusClock}
- labels={studyLabels}
- onLabelsChange={updateStudyLabels}
 />
 <div className="today-launch">
 {pdfCards}
@@ -423,7 +422,17 @@ function App(){
 <WorkspaceNav role={programs.role} tab={tab} navigate={navigate}/>
 <RoleOnboarding open={roleModalOpen} onChoose={pickRole} onDismiss={dismissRoleModal} onTrackChosen={chooseTrack}/>
 </>}</>}
- </main>{showFocusFloat&&<FloatingFocusPill clock={focusClock}/>}</>
+ </main>{showFocusFloat&&<FloatingFocusPill clock={focusClock}/>}
+ <FocusSaveModal
+  open={focusClock.saveOpen}
+  elapsedMs={focusClock.ms}
+  labels={studyLabels}
+  busy={focusClock.busy}
+  onLabelsChange={updateStudyLabels}
+  onCancel={focusClock.cancelFinish}
+  onSave={focusClock.confirmSave}
+ />
+ </>
 }
 void Promise.all([
  import('@fontsource/plus-jakarta-sans/400.css'),

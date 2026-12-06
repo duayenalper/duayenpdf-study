@@ -113,41 +113,65 @@ export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void)
   setNotice('');
  }
 
- async function finishSave(){
+ const [saveOpen,setSaveOpen]=useState(false);
+
+ function requestFinish(){
   const t=Date.now();
   const total=elapsedMs({running,startedAt,accumulatedMs},t);
+  if(running){
+   setAccumulatedMs(total);
+   setRunning(false);setStartedAt(null);
+  }
   if(total<1000){setNotice('Kaydetmek için en az 1 saniye çalış.');return}
+  setNotice('');
+  setSaveOpen(true);
+ }
+
+ function cancelFinish(){setSaveOpen(false)}
+
+ async function confirmSave(chosenLabel:string){
+  const t=Date.now();
+  const total=elapsedMs({running,startedAt,accumulatedMs},t);
+  if(total<1000){setNotice('Kaydetmek için en az 1 saniye çalış.');setSaveOpen(false);return}
   const started=sessionStart.current??startedAt??t-total;
+  const useLabel=(chosenLabel.trim()||label||'Konu Çalışması');
+  setLabel(useLabel);
   setBusy(true);
   try{
    const session=makeFocusSession({
-    label,mode,preset:mode==='pomodoro'?preset:undefined,
+    label:useLabel,mode,preset:mode==='pomodoro'?preset:undefined,
     workMinutes:mode==='pomodoro'?(preset==='custom'?customMinutes:preset==='50/10'?50:25):undefined,
     startedAt:started,endedAt:t,milliseconds:total,
    });
    await onSave(session);
-   setNotice(`Harika! ${Math.max(1,Math.round(total/60000))} dk ${label} çalışması kaydedildi.`);
+   setNotice(`Harika! ${Math.max(1,Math.round(total/60000))} dk ${useLabel} çalışması kaydedildi.`);
    setRunning(false);setStartedAt(null);setAccumulatedMs(0);sessionStart.current=null;clearFocusLive();
    setTargetSeconds(mode==='pomodoro'?workSecondsForPreset(preset,customMinutes):0);
+   setSaveOpen(false);
   }catch(e){setNotice(e instanceof Error?e.message:String(e))}
   finally{setBusy(false)}
  }
+
+ /** @deprecated use requestFinish + confirmSave */
+ async function finishSave(){requestFinish()}
 
  return {
   mode,setMode,preset,setPreset,customMinutes,setCustomMinutes,label,setLabel,
   running,accumulatedMs,targetSeconds,setTargetSeconds,now,ms,displaySeconds,progress,active,
   notice,busy,showPreset,setShowPreset,syncTarget,startPause,reset,finishSave,
+  saveOpen,requestFinish,confirmSave,cancelFinish,
  };
 }
 
 export function FloatingFocusPill({clock}:{clock:FocusClock}){
- if(!clock.active)return null;
- const pauseLabel=clock.running?'Duraklat':'Devam';
+ if(!clock.active||clock.saveOpen)return null;
+ const pauseLabel=clock.running?'Duraklat':'Devam Et';
  return <div className="focus-float" role="status" aria-live="polite" aria-label={`Odak sayacı ${formatClock(clock.displaySeconds)}`}>
   <span className="focus-float-time tabular-nums" aria-hidden="true">⏱ {formatClock(clock.displaySeconds)}</span>
-  <span className="focus-float-label">{clock.label}</span>
-  <button type="button" className="focus-float-toggle" onClick={clock.startPause}>{pauseLabel}</button>
-  <button type="button" className="focus-float-finish" disabled={clock.busy||clock.ms<1000} onClick={()=>void clock.finishSave()}>✓ Bitir</button>
+  <div className="focus-float-actions">
+   <button type="button" className="focus-float-toggle" onClick={clock.startPause}>{pauseLabel}</button>
+   <button type="button" className="focus-float-finish" disabled={clock.busy||clock.ms<1000} onClick={clock.requestFinish}>Bitir</button>
+  </div>
  </div>;
 }
 
