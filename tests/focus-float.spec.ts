@@ -4,7 +4,7 @@ import {enterStudent} from './helpers';
 test('aktif sayaç Çöz sekmesinde yüzer ve sekme başlığına yazılır',async({page})=>{
  await enterStudent(page);
  const console=page.getByLabel('Odak kronometresi');
- await console.getByRole('tab',{name:/Serbest/}).click();
+ await console.getByRole('tab',{name:/Kronometre/}).click();
  await console.getByRole('button',{name:'Başlat'}).click();
  await expect(page.getByRole('region',{name:'Bugün odak kartı'})).toHaveClass(/is-running/);
  await page.waitForTimeout(400);

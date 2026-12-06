@@ -11,9 +11,9 @@ Kaynak brief: kullanıcı mesajı (birleşik açık/gece tema, header toggle, ko
 
 | Alan | Değer |
 |---|---|
-| `current` | **06** |
-| `status` | `todo` — sıradaki: doğrulama (Playwright + build + main) |
-| Son güncelleme | 2026-12-06 ~22:20 Europe/Istanbul |
+| `current` | **—** (kuyruk bitti) |
+| `status` | `done` — 01–06 tamam |
+| Son güncelleme | 2026-12-06 ~22:25 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -32,7 +32,7 @@ Kaynak brief: kullanıcı mesajı (birleşik açık/gece tema, header toggle, ko
 | 03 | Dinamik alan/hedef (rol pop-up + Profil etiket CRUD) | `done` | studyTrack.ts; RoleOnboarding track step |
 | 04 | Kritik UI: opak modal, soğuk açılış Bugün, Gelişim→Öğrenme, FileDrop TR, Bugün 2+1 kart, sihirbaz gün nowrap | `done` | WorkspaceNav cold today; FileDrop |
 | 05 | Video tarihi GG.AA.YYYY + gece Gelişim alt sekme M3 segmented parity | `done` | TrDateInput; night segmented |
-| 06 | Doğrulama: odaklı Playwright + `npm run build` + main FF | `todo` | **← sıradaki** |
+| 06 | Doğrulama: odaklı Playwright + `npm run build` + main FF | `done` | build ✓; mobil 13/13 (+1 skip); main FF |
 
 ## Kurallar
 
@@ -41,8 +41,10 @@ Kaynak brief: kullanıcı mesajı (birleşik açık/gece tema, header toggle, ko
 - Mobil + web aynı CSS token’larıyla.
 - Test kırılırsa aynı adımda düzelt; “sonraya bırak” yok.
 - Adım bitince: bu dosya + gerekirse README kısa not + tek commit + mümkünse main FF.
+- Tüm adımlar `done` ise yeni özellik uydurma; durum raporla, yeni kapsam bekle.
 
 ## Tur günlüğü
 
 - 2026-12-06: 01–04 kodda uygulandı; kuyruk hafızası açıldı.
-- 2026-12-06: Adım 05 — TrDateInput + gece Gelişim segmented; rol modal Atla helper düzeltmesi; odaklı 9/9 mobil test yeşil. Sıradaki 06: tam doğrulama + main FF.
+- 2026-12-06: Adım 05 — TrDateInput + gece Gelişim segmented; rol modal Atla helper düzeltmesi; odaklı 9/9 mobil test yeşil.
+- 2026-12-06: Adım 06 — `focus-float` Serbest→Kronometre; build ✓; mobil suite 13 geçti; main FF.
