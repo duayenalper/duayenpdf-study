@@ -1,10 +1,9 @@
 import React,{useRef} from 'react';
-import type {VisualIdentity} from './brand';
-
-const order:VisualIdentity[]=['atelier','legacy'];
+import {VISUAL_ORDER,type VisualIdentity} from './brand';
 
 export function nextVisual(current:VisualIdentity,dir:'next'|'prev'):VisualIdentity{
- const i=order.indexOf(current);
+ const order=VISUAL_ORDER;
+ const i=Math.max(0,order.indexOf(current));
  const n=dir==='next'?(i+1)%order.length:(i-1+order.length)%order.length;
  return order[n];
 }
@@ -29,35 +28,38 @@ export function useThemeSwipe(onSwipe:(dir:'next'|'prev')=>void){
 }
 
 export function ThemePager({
- visual,atelierHint,legacyHint,onChoose,title,body,
+ visual,atelierHint,nightHint,legacyHint,onChoose,title,body,
 }:{
  visual:VisualIdentity;
  atelierHint:string;
+ nightHint:string;
  legacyHint:string;
  onChoose:(id:VisualIdentity)=>void;
  title:string;
  body:string;
 }){
  const swipe=useThemeSwipe(dir=>onChoose(nextVisual(visual,dir)));
+ const pages: {id:VisualIdentity;label:string;hint:string}[]=[
+  {id:'atelier',label:'Atelier',hint:atelierHint},
+  {id:'night',label:'Gece Odak',hint:nightHint},
+  {id:'legacy',label:'Klasik',hint:legacyHint},
+ ];
  return (
   <section className="card theme-pager-card">
    <h2>{title}</h2>
    <p>{body}</p>
    <p className="theme-pager-hint">Kartı sağa-sola kaydır veya seç.</p>
    <div className="theme-pager" role="group" aria-label={title} {...swipe}>
-    <div className="theme-pager-track" data-active={visual}>
-     <button type="button" className="theme-page" aria-pressed={visual==='atelier'} onClick={()=>onChoose('atelier')}>
-      <strong>Atelier</strong>
-      <small>{atelierHint}</small>
-     </button>
-     <button type="button" className="theme-page" aria-pressed={visual==='legacy'} onClick={()=>onChoose('legacy')}>
-      <strong>Klasik</strong>
-      <small>{legacyHint}</small>
-     </button>
+    <div className="theme-pager-track theme-pager-track-3" data-active={visual}>
+     {pages.map(p=>(
+      <button key={p.id} type="button" className="theme-page" aria-pressed={visual===p.id} onClick={()=>onChoose(p.id)}>
+       <strong>{p.label}</strong>
+       <small>{p.hint}</small>
+      </button>
+     ))}
     </div>
     <div className="theme-pager-dots" aria-hidden="true">
-     <i data-active={visual==='atelier'||undefined}/>
-     <i data-active={visual==='legacy'||undefined}/>
+     {pages.map(p=><i key={p.id} data-active={visual===p.id||undefined}/>)}
     </div>
    </div>
   </section>

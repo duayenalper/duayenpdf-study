@@ -14,6 +14,21 @@ test('Atelier kimliği yüklenir ve Klasik’e geri alınabilir',async({page})=>
  await expect(page.getByRole('heading',{name:/adım ileri/})).toBeVisible();
 });
 
+test('Gece Odak teması koyu zemin uygular',async({page})=>{
+ await enterStudent(page);
+ await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();
+ await page.getByRole('button',{name:/Gece Odak/}).click();
+ await page.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor();
+ await expect(page.locator('html')).toHaveAttribute('data-visual','night');
+ await expect(page.locator('html')).toHaveCSS('color-scheme','dark');
+ const bg=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+ expect(bg.toLowerCase()).toBe('#0b1120');
+ const surface=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--surface').trim());
+ expect(surface.toLowerCase()).toBe('#1e293b');
+ await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
+ await expect(page.getByRole('heading',{name:/Bugün netleş/})).toBeVisible();
+});
+
 test('ilk girişte rol pop-up açılır; Bugün arkada hazırdır',async({page})=>{
  await page.goto('./');
  const dialog=page.getByRole('dialog',{name:'Nasıl kullanacaksın?'});

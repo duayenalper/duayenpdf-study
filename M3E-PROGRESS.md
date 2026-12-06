@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **16** |
-| `status` | `todo` — sıradaki: Karanlık mod |
-| Son güncelleme | 2026-12-06 ~22:15 Europe/Istanbul |
+| `current` | **17** |
+| `status` | `todo` — sıradaki: Profil tema isimleri / OCR / yedek |
+| Son güncelleme | 2026-12-06 ~22:30 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -41,8 +41,8 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 | 13 | Koçuma sor / Videolar kart iyileştirmeleri | `done` | Bilgi rozeti + özet; video önizleme |
 | 14 | Koç Programlar: 3 adımlı sihirbaz | `done` | Stepper + hatırlanan koç adı |
 | 15 | Raporlar: otomatik özet analiz ekranı | `done` | Özet kart + dropzone |
-| 16 | Karanlık mod (gece odak) | `todo` | **← sıradaki** · Hafta 3 |
-| 17 | Profil: tema isimleri, OCR fayda kartı, yedek hatırlatıcı | `todo` | |
+| 16 | Karanlık mod (gece odak) | `done` | night.css #0B1120 / #1E293B |
+| 17 | Profil: tema isimleri, OCR fayda kartı, yedek hatırlatıcı | `todo` | **← sıradaki** |
 
 ## Kurallar
 
@@ -69,4 +69,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 13 uygulandı: Koçuma sor bilgi rozeti/özet; video önizleme + kart içi tarih.
 - Adım 14 uygulandı: Koç program 3 adımlı sihirbaz + hatırlanan koç adı.
 - Adım 15 uygulandı: Koç rapor özet analizi (Pomodoro, soru, konu, emoji).
-- Sıradaki: **sıradaki adıma geç** → 16 Karanlık mod.
+- Adım 16 uygulandı: Gece Odak karanlık tema (#0B1120 / #1E293B).
+- Sıradaki: **sıradaki adıma geç** → 17 Profil tema isimleri / OCR / yedek.
