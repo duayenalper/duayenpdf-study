@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **05** |
-| `status` | `todo` — sıradaki: M3E light renk/tonal yüzeyler |
-| Son güncelleme | 2026-12-06 ~20:15 Europe/Istanbul |
+| `current` | **06** |
+| `status` | `todo` — sıradaki: Hero Pomodoro + kronometre |
+| Son güncelleme | 2026-12-06 ~20:25 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -30,8 +30,8 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 | 02 | Doğrudan Bugün açılış + cam rol pop-up + header rol pill | `done` | Tam ekran kapı kaldırıldı |
 | 03 | Masaüstü Navigation Rail (≥768px); mobilde alt bar | `done` | 80px sol rail; aktif kapsül |
 | 04 | Top App Bar: çevrimdışı rozet, ayarlar ikonu sadeleştirme | `done` | Rozet + ikon-only ayarlar |
-| 05 | M3E light renk/tonal yüzeyler (kobalt primary, surface container) | `todo` | **← sıradaki** |
-| 06 | Hero: Pomodoro + serbest kronometre + etiket + kaydet | `todo` | Hafta 2 |
+| 05 | M3E light renk/tonal yüzeyler (kobalt primary, surface container) | `done` | #1D4ED8 / #F8FAFC / 20px kart |
+| 06 | Hero: Pomodoro + serbest kronometre + etiket + kaydet | `todo` | **← sıradaki** |
 | 07 | Yüzen mini sayaç + sekme başlığı süresi | `todo` | Hafta 2 |
 | 08 | Bugün: drag-drop kartlar, hedef çipleri, KPI | `todo` | Sadeleştirme |
 | 09 | Çöz: aktif çalışma masası (üst çubuk, yarıda kalanlar, arşiv) | `todo` | |
@@ -58,4 +58,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 01–02 uygulandı: fontlar, doğrudan Bugün, rol dialog + header pill.
 - Adım 03 uygulandı: ≥768px sol Navigation Rail; mobilde alt bar + aktif kapsül.
 - Adım 04 uygulandı: çevrimdışı rozet (“Cihazında güvende”) + ikon-only Ayarlar.
-- Sıradaki: **sıradaki adıma geç** → 05 M3E light renk/tonal yüzeyler.
+- Adım 05 uygulandı: kobalt primary, tonal surface kartlar, teal secondary.
+- Sıradaki: **sıradaki adıma geç** → 06 Hero Pomodoro.

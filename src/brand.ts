@@ -60,7 +60,7 @@ const atelier: BrandCopy = {
   markAccent: 'pdf',
   tagline: 'Sade. Yerel. Net.',
   documentTitle: 'Duayenpdf — Bugün netleş',
-  themeColor: '#0071e3',
+  themeColor: '#1d4ed8',
   todayEyebrow: day => `Bugün · ${day}`,
   todayHeadline: 'Bugün ',
   todayEmphasis: 'netleş.',
