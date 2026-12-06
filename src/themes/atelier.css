@@ -43,12 +43,23 @@ header{
 .brand{font-size:21px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--ink)}
 .brand span{color:var(--brand);font-weight:600}
 .header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.offline-badge{
+ display:inline-flex;align-items:center;gap:7px;margin:0;padding:7px 11px;border-radius:980px;
+ background:rgba(0,0,0,.04);color:var(--muted);font-size:12px;font-weight:600;letter-spacing:-.01em;
+}
+.offline-badge i{width:8px;height:8px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.2)}
+.offline-badge.is-ready{color:#0f766e;background:rgba(13,148,136,.1)}
+.offline-badge.is-ready i{background:#0d9488;box-shadow:0 0 0 3px rgba(13,148,136,.18)}
 .role-pill{
  margin:0;font-size:13px;font-weight:600;letter-spacing:-.01em;padding:8px 12px;border-radius:980px;
  background:rgba(0,113,227,.08);color:var(--brand);border:1px solid rgba(0,113,227,.16);
 }
-.header-settings{margin:0;font-size:13px;display:inline-flex;gap:7px;align-items:center;background:transparent;border-radius:980px;padding:8px 12px}
-.header-settings span{font-size:19px;color:var(--brand)}
+.header-settings{
+ margin:0;width:44px;min-width:44px;height:44px;padding:0;display:inline-grid;place-items:center;
+ background:transparent;border-radius:980px;color:var(--brand);
+}
+.header-settings .ui-icon{width:22px;height:22px;color:var(--brand)}
+@media(max-width:420px){.offline-badge-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 
 main{max-width:980px;margin:auto;padding:28px 22px 88px}
 .content-main{max-width:860px}
