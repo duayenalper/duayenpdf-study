@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **15** |
-| `status` | `todo` — sıradaki: Raporlar otomatik özet analiz |
-| Son güncelleme | 2026-12-06 ~22:00 Europe/Istanbul |
+| `current` | **16** |
+| `status` | `todo` — sıradaki: Karanlık mod |
+| Son güncelleme | 2026-12-06 ~22:15 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -40,8 +40,8 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 | 12 | Konu analizi ısı haritası + tekrar başlat | `done` | Isı çubuğu + Tekrar Başlat |
 | 13 | Koçuma sor / Videolar kart iyileştirmeleri | `done` | Bilgi rozeti + özet; video önizleme |
 | 14 | Koç Programlar: 3 adımlı sihirbaz | `done` | Stepper + hatırlanan koç adı |
-| 15 | Raporlar: otomatik özet analiz ekranı | `todo` | **← sıradaki** |
-| 16 | Karanlık mod (gece odak) | `todo` | Hafta 3 |
+| 15 | Raporlar: otomatik özet analiz ekranı | `done` | Özet kart + dropzone |
+| 16 | Karanlık mod (gece odak) | `todo` | **← sıradaki** · Hafta 3 |
 | 17 | Profil: tema isimleri, OCR fayda kartı, yedek hatırlatıcı | `todo` | |
 
 ## Kurallar
@@ -68,4 +68,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 12 uygulandı: Konu analizi ısı haritası + Bu Konudan Tekrar Başlat.
 - Adım 13 uygulandı: Koçuma sor bilgi rozeti/özet; video önizleme + kart içi tarih.
 - Adım 14 uygulandı: Koç program 3 adımlı sihirbaz + hatırlanan koç adı.
-- Sıradaki: **sıradaki adıma geç** → 15 Raporlar özet analiz.
+- Adım 15 uygulandı: Koç rapor özet analizi (Pomodoro, soru, konu, emoji).
+- Sıradaki: **sıradaki adıma geç** → 16 Karanlık mod.

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {chooseRole} from './helpers';
-import {buildReport,validReport,mergeReports} from '../src/report';
+import {buildReport,validReport,mergeReports,reportAnalysis} from '../src/report';
 import {emptyPrograms} from '../src/program';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 import type {Program} from '../src/program';
@@ -10,9 +10,13 @@ const bank={id:'b',title:'Mat',questions:[{id:'q',number:1,section:'Mat',labels:
 const plan:Program={id:'p',version:1,title:'Hafta',coach:'Koç',student:'',start:day,end:'2026-12-06',grade:'',exam:'',createdAt:1,materials:[bank],tasks:[{id:'t',date:day,subject:'Mat',topic:'Fonksiyon',title:'Soru çöz',description:'',order:0,kind:'questions',target:1,minutes:5,bankId:'b',questionIds:['q']},{id:'v',date:day,subject:'Mat',topic:'Fonksiyon',title:'Video',description:'',order:1,kind:'video',target:0,minutes:5,teacher:'Hoca',url:'https://youtu.be/test'}]};
 test('report counts dated linked activity, preserves distinct questions and validates archive',()=>{
  const a:Attempt={id:'a',bank,programId:'p',taskId:'t',index:0,answers:{q:'A'},flags:{},ink:{},times:{},start:1,end:null,activity:{q:{firstSeen:1,lastSeen:2,answerDay:day,milliseconds:{[day]:1000,'2026-12-07':9000}}}};
- const r=buildReport(plan,[a,{...a,id:'a2'},{...a,id:'a3',programId:'other'}],[{programId:'p',taskId:'v',at:new Date(2026,10,30,12).getTime(),source:'student'}],'Öğrenci','r',Date.now());
+ const focus=[{id:'f',label:'Matematik' as const,mode:'pomodoro' as const,startedAt:1,endedAt:2,milliseconds:25*60000,day}];
+ const r=buildReport(plan,[a,{...a,id:'a2'},{...a,id:'a3',programId:'other'}],[{programId:'p',taskId:'v',at:new Date(2026,10,30,12).getTime(),source:'student'}],'Öğrenci','r',Date.now(),focus);
  expect(r.metrics).toEqual({unique:1,answered:2,correct:2,wrong:0,unknown:0,blank:0,milliseconds:2000});
  expect(r.tasks.every(t=>t.done)).toBeTruthy();
+ expect(r.analysis?.focusMilliseconds).toBe(25*60000);
+ expect(r.analysis?.questionsSolved).toBe(1);
+ expect(reportAnalysis(r).topTopics[0]).toMatchObject({subject:'Mat',topic:'Fonksiyon'});
  expect(validReport(r)).toBeTruthy();
  expect(validReport({...r,metrics:{...r.metrics,correct:-1}})).toBeFalsy();
  expect(mergeReports([r],[r])).toHaveLength(1);
@@ -47,10 +51,13 @@ test('offline student report transfer and duplicate coach import',async({page,co
  await page.getByRole('button',{name:'Raporu paylaş'}).click();
  const reportPath=await (await reportDownload).path();
  await chooseRole(page,'coach');
- await page.getByRole('button',{name:'Raporlar sekmesi',exact:true}).click();for(let i=0;i<2;i++){await page.getByLabel('Öğrenci raporunu yükle').setInputFiles(reportPath!);await page.getByRole('button',{name:'Raporu kaydet'}).click()}
+ await page.getByRole('button',{name:'Raporlar sekmesi',exact:true}).click();
+ for(let i=0;i<2;i++){await page.getByLabel('Öğrenci raporunu yükle').setInputFiles(reportPath!);await expect(page.getByLabel('Haftalık özet analiz')).toBeVisible();await page.getByRole('button',{name:'Raporu kaydet'}).click()}
  await expect(page.getByRole('heading',{name:'Kayıtlı raporlar (1)'})).toBeVisible();
  await page.reload();
  await expect(page.getByRole('heading',{name:'Kayıtlı raporlar (1)'})).toBeVisible();
+ await page.getByRole('button',{name:/Ada ·/}).click();
+ await expect(page.getByLabel('Haftalık özet analiz')).toContainText('Çözülen soru');
  await page.getByLabel('Öğrenci raporunu yükle').setInputFiles({name:'invalid.duayenreport',mimeType:'application/json',buffer:Buffer.from('{}')});
  await expect(page.getByRole('alert')).toContainText('Geçersiz');
  await expect(page.getByRole('heading',{name:'Kayıtlı raporlar (1)'})).toBeVisible();

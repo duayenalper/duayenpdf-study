@@ -241,6 +241,15 @@ details[open]>summary:before{transform:rotate(90deg)}
 .report-metrics b{display:block;font-size:1.2rem}
 .report-task{border-top:1px solid #dce5e0;padding:6px 0}
 .report-task p{margin:4px 0}
+.report-drop{display:block;border:1px dashed #c9d5cf;border-radius:14px;padding:18px 14px;text-align:center;background:#f7faf8;margin:8px 0 14px}
+.report-drop.is-drop{border-color:#176b58;background:#e8f1ee}
+.report-drop input{display:block;margin:10px auto 0;max-width:100%}
+.report-analysis{margin:0 0 14px;padding:14px;border-radius:14px;background:#eef6f2;border:1px solid #dce5e0}
+.report-analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.report-analysis-grid article{background:#fff;border-radius:12px;padding:10px}
+.report-analysis-grid small{display:block;color:#4a5a54;font-size:.75rem}
+.report-analysis-grid strong{display:block;font-size:1.25rem}
+.report-analysis-topics ol,.report-analysis-emoji ul{margin:6px 0 0;padding-left:18px}
 
 .revision-preview{border:1px solid #dce5e0;border-radius:12px;padding:12px;margin:12px 0}
 .revision-counts{display:flex;flex-wrap:wrap;gap:6px}
