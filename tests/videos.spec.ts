@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {enterStudent} from './helpers';
-import {normalizeVideoUrl,suggestions,saveResource,createVideoTask,validVideoLibrary,validPersonalVideoTasks,mergeVideoTasks,type VideoResource} from '../src/videoRecommendations';
+import {normalizeVideoUrl,youtubeId,youtubeThumbnail,suggestions,saveResource,createVideoTask,validVideoLibrary,validPersonalVideoTasks,mergeVideoTasks,type VideoResource} from '../src/videoRecommendations';
 import {emptyPrograms,validProgramData,type Program} from '../src/program';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 const url='https://www.youtube.com/watch?v=abcDEF12345';
@@ -8,6 +8,8 @@ const v:VideoResource={id:'v',title:'Fonksiyon anlatımı',teacher:'Hoca',subjec
 test('safe URLs, topic matching, independent tasks and backup merging',()=>{
  expect(normalizeVideoUrl('https://youtu.be/abcDEF12345?t=20')).toBe(url);
  expect(normalizeVideoUrl('https://www.youtube.com/shorts/abcDEF12345')).toBe(url);
+ expect(youtubeId('https://youtu.be/abcDEF12345')).toBe('abcDEF12345');
+ expect(youtubeThumbnail(url)).toBe('https://i.ytimg.com/vi/abcDEF12345/hqdefault.jpg');
  for(const bad of ['http://youtube.com/watch?v=abcDEF12345','https://youtube.com.evil.example/watch?v=abcDEF12345','https://youtube.com@evil.example/watch?v=abcDEF12345','javascript:alert(1)','https://youtube.com/results?search_query=abc','https://youtube.com/watch?v=short','https://youtube.com:8443/watch?v=abcDEF12345'])expect(normalizeVideoUrl(bad)).toBeNull();
  const day='2026-11-30';
  const plan:Program={id:'p',version:1,title:'Hafta',coach:'Koç',student:'Ada',start:day,end:day,grade:'',exam:'',createdAt:1,materials:[],tasks:[{id:'t',date:day,subject:'Matematik',topic:'Fonksiyonlar',title:'Koç videosu',description:'',order:0,kind:'video',target:0,minutes:10,teacher:'Koç',url:'https://youtu.be/abcDEF12345'}]};

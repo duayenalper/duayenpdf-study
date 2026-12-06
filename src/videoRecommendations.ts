@@ -4,7 +4,7 @@ import type {Topic} from './insights';
 export type VideoResource=Topic&{id:string;title:string;teacher:string;url:string;minutes:number;archived?:boolean};
 export type PersonalVideoTask=Omit<VideoResource,'archived'>&{kind:'video';date:string;resourceId:string;completedAt?:number};
 export type VideoSuggestion=VideoResource&{source:'local'|'coach'};
-export function normalizeVideoUrl(value:string):string|null{
+export function youtubeId(value:string):string|null{
  try{
   const u=new URL(value.trim());
   if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
@@ -14,7 +14,27 @@ export function normalizeVideoUrl(value:string):string|null{
    if(u.pathname==='/watch')id=u.searchParams.get('v');
    else if(/^\/(shorts|live|embed)\//.test(u.pathname))id=u.pathname.split('/')[2]??null;
   }
-  return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?'https://www.youtube.com/watch?v='+id:null;
+  return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+ }catch{return null}
+}
+export function normalizeVideoUrl(value:string):string|null{
+ const id=youtubeId(value);
+ return id?'https://www.youtube.com/watch?v='+id:null;
+}
+export function youtubeThumbnail(value:string):string|null{
+ const id=youtubeId(value)||youtubeId(normalizeVideoUrl(value)??'');
+ return id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':null;
+}
+export async function fetchYoutubeMeta(url:string,signal?:AbortSignal):Promise<{title:string;author:string}|null>{
+ const normalized=normalizeVideoUrl(url);
+ if(!normalized)return null;
+ try{
+  const res=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(normalized),{signal});
+  if(!res.ok)return null;
+  const data=await res.json() as {title?:unknown;author_name?:unknown};
+  const title=typeof data.title==='string'?data.title.trim():'';
+  const author=typeof data.author_name==='string'?data.author_name.trim():'';
+  return title?{title:title.slice(0,200),author:author.slice(0,200)}:null;
  }catch{return null}
 }
 const norm=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();

@@ -43,6 +43,12 @@ test('offline coach question mark, note, resolve, reopen and independent topic s
  await page.getByRole('button',{name:'Çözüldü',exact:true}).click();await page.getByRole('button',{name:'Çözülen (1)'}).click();
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');await page.getByRole('button',{name:'Tekrar aç',exact:true}).click();await page.getByRole('button',{name:'Bekleyen (1)'}).click();
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');
+ await expect(page.getByRole('note')).toContainText('Notların cihazında saklanır');
+ await expect(page.getByRole('button',{name:'Görüşme özetini kopyala'})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'PDF al'})).toBeEnabled();
+ await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+ await page.getByRole('button',{name:'Görüşme özetini kopyala'}).click();
+ await expect(page.getByRole('status').filter({hasText:'panoya kopyalandı'})).toBeVisible();
  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Koçuma sor listesini indir'}).click();expect((await dl).suggestedFilename()).toBe('kocuma-sor.txt');
 });
 
