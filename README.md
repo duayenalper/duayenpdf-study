@@ -80,7 +80,7 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 ## Cihaz kabulü (Paket 14)
 - `pdfLayout.ts`: açık numaralı sınav yönergeleri ve yalnız ardışık sıra ile desteklenen girintili alt maddeler ayrılır; konu başlıklı çok sütunlu anahtarlar koordinat bazında önerilir. Açık ortak kök soru aralıkları aynı materyali her bağlı soruya ekler; soru sayısı artmaz. `answerKey.ts`: TYT/AYT kapsam kodları ve ders başlığı eşleştirmesi; öneri manuel doğrulanmadan puanlanmaz.
 - `pdf.ts`: 4 milyon piksel/4096 kenar sınırı, sayfa bazında ilerleme ve tarayıcıya işlem arası zaman tanıma. Şema değişmedi.
-- `fileTransfer.ts`, `programPack.ts`: önce dosya oluşturma, sonra desteklenen cihazlarda doğrudan dokunuşla paylaşma; ayrı indirme seçeneği. Özel uzantılı program/rapor seçiminde işletim sistemi filtresine bağımlılık kaldırıldı, içerik doğrulaması korunuyor.
+- `fileTransfer.ts`, `programPack.ts`: koç sihirbazında **Programı indir** her zaman `.duayenplan` üretir ve indirir; isteğe bağlı cihaz paylaşımı; WhatsApp için indir + metin kopyala (wa.me dosya eklemez). Öğrenci Program → Koçumun programını yükle. Özel uzantılı seçimde OS filtresine bağımlılık yok; içerik doğrulanır.
 - `scripts/device-transfer.mjs`, `scripts/pdf-acceptance.mjs`: bağımsız profiller, gerçek PDF, büyük PDF. Ayrıntılı ölçümler ve fiziksel iPhone kontrol listesi: [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md).
 
 Dosya okuma: `fileRead.ts` Blob API ve FileReader geri dönüşü, yerel dosya yeniden seçme bildirimi; dosya seçici okuma tamamlanana kadar sıfırlanmaz.
