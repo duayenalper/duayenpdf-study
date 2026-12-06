@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **10** |
-| `status` | `todo` — sıradaki: Program haftalık görünüm |
-| Son güncelleme | 2026-12-06 ~21:05 Europe/Istanbul |
+| `current` | **11** |
+| `status` | `todo` — sıradaki: Gelişim öğrenme filtre gruplama |
+| Son güncelleme | 2026-12-06 ~21:15 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -35,8 +35,8 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 | 07 | Yüzen mini sayaç + sekme başlığı süresi | `done` | Çöz’de float + `(mm:ss) Duayen pdf` |
 | 08 | Bugün: drag-drop kartlar, hedef çipleri, KPI | `done` | Dropzone + 20/40/60/100 + KPI |
 | 09 | Çöz: aktif çalışma masası (üst çubuk, yarıda kalanlar, arşiv) | `done` | Startbar + ilerleme + arşiv filtre |
-| 10 | Program: haftalık görünüm + kendi plan şablonu | `todo` | **← sıradaki** |
-| 11 | Gelişim > Öğrenme filtre gruplama | `todo` | Hafta 3 |
+| 10 | Program: haftalık görünüm + kendi plan şablonu | `done` | Pzt–Paz şerit + öğrenci şablon |
+| 11 | Gelişim > Öğrenme filtre gruplama | `todo` | **← sıradaki** |
 | 12 | Konu analizi ısı haritası + tekrar başlat | `todo` | |
 | 13 | Koçuma sor / Videolar kart iyileştirmeleri | `todo` | |
 | 14 | Koç Programlar: 3 adımlı sihirbaz | `todo` | Hafta 3 |
@@ -63,4 +63,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 07 uygulandı: yüzen mini sayaç + sekme başlığı; sayaç sekme değişince durmaz.
 - Adım 08 uygulandı: PDF/ZIP sürükle-bırak, hedef çipleri, KPI, tekrar ? bilgisi.
 - Adım 09 uygulandı: Çöz çalışma masası (üst çubuk, yarıda kalanlar, arşiv filtre).
-- Sıradaki: **sıradaki adıma geç** → 10 Program haftalık görünüm.
+- Adım 10 uygulandı: Program Pzt–Paz şeridi, dropzone, kendi haftalık plan şablonu.
+- Sıradaki: **sıradaki adıma geç** → 11 Gelişim filtre gruplama.

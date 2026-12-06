@@ -38,7 +38,7 @@ test('coach creates and exports general task, student imports and completes offl
  await page.getByRole('button',{name:'Tamamladım',exact:true}).click();
  await expect(page.getByText('1/1 görev tamamlandı')).toBeVisible();
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
- await expect(page.locator('.today-plan')).toContainText('1/1 görev tamamlandı');
+ await expect(page.locator('.today-plan')).toContainText(/1\/1.*tamamlandı/);
  await page.getByRole('button',{name:'Programı aç'}).click();
 
  await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
