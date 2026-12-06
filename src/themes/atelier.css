@@ -749,6 +749,27 @@ header{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(16px,
 .role-onboarding-symbol svg{width:22px;height:22px}
 .role-modal-continue{display:block;width:100%;margin:16px 0 0;background:transparent;color:var(--brand);font-weight:600}
 @media(min-width:640px){.role-onboarding-choices{grid-template-columns:1fr 1fr}}
+/* Short landscape (e.g. iPhone landscape 290–390px tall): keep Atla / devam reachable */
+@media(max-height:420px){
+ .role-modal-backdrop{align-items:stretch;justify-items:center;padding:8px;overflow:auto}
+ .role-onboarding.role-modal{
+  width:min(640px,100%);max-height:calc(100dvh - 16px);overflow:auto;padding:14px 16px 10px;
+  display:flex;flex-direction:column;
+ }
+ .role-onboarding h1{font-size:1.25rem;margin:2px 0 6px}
+ .role-onboarding-support{margin:0 0 10px;font-size:13px;max-width:none}
+ .role-onboarding-choices{gap:8px}
+ .role-onboarding-card{min-height:0;padding:10px 12px;gap:2px}
+ .role-onboarding-card strong{font-size:1rem}
+ .role-onboarding-card small{font-size:12px;line-height:1.35}
+ .role-onboarding-symbol{width:32px;height:32px;margin-bottom:0}
+ .role-modal-continue{
+  position:sticky;bottom:0;z-index:2;margin:10px 0 0;min-height:40px;
+  background:#fff;border-top:1px solid rgba(15,23,42,.06);
+ }
+ .role-onboarding .track-chips{margin:6px 0}
+ .role-onboarding .track-chip{min-height:32px;padding:4px 10px;font-size:12px}
+}
 @media(prefers-reduced-motion:reduce){.role-modal-backdrop,.role-onboarding.role-modal{animation:none}}
 
 .focus-save-backdrop{

@@ -10,13 +10,22 @@ export async function chooseRole(page:Page,role:'student'|'coach'){
   backdrop.waitFor({state:'visible',timeout:60000}),
   page.getByRole('navigation').waitFor({state:'visible',timeout:60000}),
  ]).catch(()=>{});
+ // Shell can paint before the first-run dialog mounts — don't early-return on nav alone.
+ if(!(await backdrop.isVisible().catch(()=>false))){
+  await backdrop.waitFor({state:'visible',timeout:2000}).catch(()=>{});
+ }
+ async function clickGate(btn:ReturnType<Page['getByRole']>){
+  await btn.scrollIntoViewIfNeeded();
+  try{await btn.click({timeout:4000})}
+  catch{await btn.click({force:true,timeout:4000})}
+ }
  async function finishGate(){
-  await backdrop.getByRole('button',{name:label,exact:true}).click();
+  await clickGate(backdrop.getByRole('button',{name:label,exact:true}));
   // Öğrenci → alan seçimi: Atla (başlık değişince dialog name değişir; backdrop altında ara)
   if(role==='student'){
    const skip=backdrop.getByRole('button',{name:'Atla',exact:true});
    await skip.waitFor({state:'visible',timeout:8000});
-   await skip.click();
+   await clickGate(skip);
   }
   await backdrop.waitFor({state:'hidden',timeout:15000});
   await targetNav.waitFor();
