@@ -6,9 +6,17 @@ import {openPdf,cropBatch,type Page} from './pdf';
 import {groupPdfRegions} from './pdfLayout';
 import * as ocr from './ocr';
 import {exportBank,importBank} from './pack';
-import {applyDocumentBrand,brandFor,loadVisualStyles,readVisualIdentity,writeVisualIdentity,type VisualIdentity} from './brand';
+import {applyDocumentBrand,brandFor,loadVisualStyles,readVisualIdentity,toggleVisualIdentity,writeVisualIdentity,type VisualIdentity} from './brand';
 import {RoleOnboarding,inferRoleOnboarded,readRoleOnboarded,writeRoleOnboarded} from './RoleOnboarding';
-import {ThemePager,nextVisual} from './ThemeSwipe';
+import {FileDrop} from './FileDrop';
+import {
+ STUDY_TRACKS,
+ applyStudyTrack,
+ readStudyLabels,
+ readStudyTrack,
+ writeStudyLabels,
+ type StudyTrackId,
+} from './studyTrack';
 import {extractKeys,matchKeys,manualKeys,isKeyPage,pageTest,type KeyMatch} from './answerKey';
 import {codes,codeOf,outcome,priority,latestQuestions,smartFilters,matchesFilter,localDay,type Code} from './learning';
 import {dailyStats,trackQuestion} from './activity';
@@ -48,9 +56,12 @@ function App(){
  const [visual]=useState<VisualIdentity>(initialVisual);
  const brand=brandFor(visual);
  function chooseVisual(id:VisualIdentity){if(id===visual)return;writeVisualIdentity(id);location.reload()}
- function swipeTheme(dir:'next'|'prev'){chooseVisual(nextVisual(visual,dir))}
+ function toggleTheme(){chooseVisual(toggleVisualIdentity(visual))}
  const [roleReady,setRoleReady]=useState(false);
  const [roleModalOpen,setRoleModalOpen]=useState(false);
+ const [studyLabels,setStudyLabels]=useState<string[]>(()=>readStudyLabels());
+ const [studyTrack,setStudyTrack]=useState<StudyTrackId>(()=>readStudyTrack());
+ const [labelDraft,setLabelDraft]=useState('');
  const [attempts,setAttempts]=useState<Attempt[]>([]),[active,setActive]=useState<Attempt|null>(null),[loaded,setLoaded]=useState(false);
  const [pages,setPages]=useState<Page[]>([]),[regions,setRegions]=useState<Region[][]>([]),[page,setPage]=useState(0),[selected,setSelected]=useState(0),[draft,setDraft]=useState<Region|null>(null);
  const [title,setTitle]=useState('Matematik denemesi'),[section,setSection]=useState('Matematik'),[minutes,setMinutes]=useState(20),[count,setCount]=useState(5),[key,setKey]=useState(''),[range,setRange]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[bank,setBank]=useState<Bank|null>(null);
@@ -109,6 +120,14 @@ function App(){
  }
  const focusClock=useFocusClock(saveFocusSession);
  useFocusDocumentTitle(focusClock,brand.documentTitle);
+ function chooseTrack(id:StudyTrackId){
+  const labels=applyStudyTrack(id);setStudyTrack(id);setStudyLabels(labels);
+  if(labels[0])focusClock.setLabel(labels[0]);
+ }
+ function updateStudyLabels(next:string[]){
+  const saved=writeStudyLabels(next);setStudyLabels(saved);
+  if(!saved.includes(focusClock.label)&&saved[0])focusClock.setLabel(saved[0]);
+ }
  function persist(a:Attempt){
   if(a.finished&&!a.reviewedDay)a={...a,reviewedDay:localDay(new Date(a.finished))};
   const base=all.current.find(x=>x.id===a.id),token=++versions.current.attempts;
@@ -216,11 +235,22 @@ function App(){
   {progressPct!==null&&<><progress className="ocr-progress" max={100} value={progressPct} aria-label="OCR indirme yüzdesi"/><p role="status">{progress||(progressPct+'%')}</p></>}
   {progressPct!==null?<button type="button" onClick={()=>abort.current?.abort()}>İptal</button>:ocrReady?<button type="button" onClick={()=>ocr.remove().then(()=>{setOcrReady(false);setSize(0)})}>OCR paketini kaldır</button>:<button type="button" className="primary" onClick={install}>Türkçe OCR paketini indir</button>}
  </section>
- <ThemePager visual={visual} title={brand.visualSectionTitle} body={brand.visualSectionBody+' Alt menüde sağa-sola kaydırarak da değiştirebilirsin.'} atelierHint={brand.visualAtelierHint} nightHint={brand.visualNightHint} legacyHint={brand.visualLegacyHint} onChoose={chooseVisual}/>
+ <section className="card"><h2>Alan / hedef</h2><p>Odak etiketleri buna göre şekillenir.</p>
+ <div className="track-chips" role="group" aria-label="Alan seçimi">
+  {STUDY_TRACKS.map(t=><button key={t.id} type="button" className="track-chip" aria-pressed={studyTrack===t.id} onClick={()=>chooseTrack(t.id)}>{t.label}</button>)}
+ </div>
+ <div className="study-labels" role="group" aria-label="Odak etiketleri">
+  {studyLabels.map(l=><span key={l} className="study-label-chip">{l}<button type="button" aria-label={l+' etiketini sil'} onClick={()=>updateStudyLabels(studyLabels.filter(x=>x!==l))}>×</button></span>)}
+ </div>
+ <div className="study-label-add">
+  <input value={labelDraft} maxLength={40} placeholder="Örn. Fizyoloji" aria-label="Yeni etiket" onChange={e=>setLabelDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const v=labelDraft.trim();if(!v)return;updateStudyLabels([...studyLabels,v]);setLabelDraft('')}}}/>
+  <button type="button" onClick={()=>{const v=labelDraft.trim();if(!v)return;updateStudyLabels([...studyLabels,v]);setLabelDraft('')}}>+ Etiket ekle</button>
+ </div>
+ </section>
  <section className="card data-card"><h2>Verilerim</h2><p>Yedeğini başka cihazda açabilir veya mevcut kayıtlarına ekleyebilirsin.</p>
  <p className="backup-reminder" role="status">{backupAgeLabel(lastBackupAt)}</p>
  <button type="button" className="primary" onClick={exportPersonal}>Tek tıkla yedekle</button>
- <label>Yedek dosyası seç<input type="file" accept=".json,application/json" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} onChange={async e=>{const input=e.currentTarget,file=input.files?.[0];setBackup(null);setDataNotice('');if(file)try{setBackup(parseBackup(await readFileText(file)))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}finally{input.value=''}}}/></label>
+ <FileDrop accept=".json,application/json" label="Yedek dosyası" hint="Dosya seç veya buraya sürükle" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} aria-label="Yedek dosyası seç" onFile={async file=>{setBackup(null);setDataNotice('');try{setBackup(parseBackup(await readFileText(file)))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}}}/>
  {backup&&<div className="backup-preview"><h3>Yedek önizleme</h3><p>{backup.attempts.length} deneme · {new Set(backup.attempts.flatMap(a=>a.bank.questions.map(q=>q.id))).size} farklı soru · {backup.attempts.reduce((n,a)=>n+Object.keys(a.activity||{}).length,0)} çalışma kaydı</p><p>Mevcut denemeler korunur; aynı kimlikli kayıtlar atlanır.</p><button className="primary" disabled={restoreBusy} onClick={restorePersonal}>Geri yükle</button><button disabled={restoreBusy} onClick={()=>setBackup(null)}>İptal</button></div>}
  {dataNotice&&<p role="status">{dataNotice}</p>}</section></>;
  const q=active?.bank.questions[active.index];const solving=!!(active&&q&&(!active.finished||review));const update=(patch:Partial<Attempt>)=>{
@@ -278,7 +308,7 @@ function App(){
  const homeScreen=!active&&!pages.length&&!bank;
  const [studentTab,setStudentTab]=useState<WorkspaceTab>(()=>readWorkspaceTab('student'));
  const [coachTab,setCoachTab]=useState<WorkspaceTab>(()=>readWorkspaceTab('coach'));
- const [progressTab,setProgressTab]=useState(()=>{try{const t=sessionStorage.getItem('duayen-progress-tab');return ['Öğrenme','Konu analizi','Koçuma sor','Videolar'].includes(t??'')?t!:'Öğrenme'}catch{return 'Öğrenme'}});
+ const [progressTab,setProgressTab]=useState('Öğrenme');
  const tab=programs.role==='coach'?coachTab:studentTab;
  const previousTab=useRef<{student:WorkspaceTab,coach:WorkspaceTab}>({student:'today',coach:'coach-programs'});
  function navigate(next:WorkspaceTab){if(tab!=='profile')previousTab.current[programs.role]=tab;setMaterialPlan(null);setSettings(false);(programs.role==='coach'?setCoachTab:setStudentTab)(next);try{sessionStorage.setItem('duayen-tab-'+programs.role,next)}catch{}window.scrollTo(0,0)}
@@ -296,8 +326,8 @@ function App(){
   writeRoleOnboarded();setRoleReady(true);setRoleModalOpen(false);
  }
  async function pickRole(role:ProgramData['role']){
-  if(!roleReady){await chooseRole(role);return}
-  setRoleModalOpen(false);setMaterialPlan(null);setSettings(false);
+  // RoleOnboarding kendi dismiss akışını yönetir (öğrenci → alan seçimi).
+  writeRoleOnboarded();setRoleReady(true);setMaterialPlan(null);setSettings(false);
   (role==='coach'?setCoachTab:setStudentTab)(role==='coach'?'coach-programs':'today');
   window.scrollTo(0,0);
   try{
@@ -367,7 +397,7 @@ function App(){
  const offlineHint=offline?'Cihazında güvende':'Uygulama çevrimdışı için hazırlanıyor';
  const showFocusHero=homeScreen&&programs.role==='student'&&tab==='today'&&!materialPlan;
  const showFocusFloat=focusClock.active&&!showFocusHero;
- return <>{!solving&&<header className="top-app-bar"><div className="brand-lockup"><img src={import.meta.env.BASE_URL+'icon.svg'} alt="" className="brand-icon"/><div><span className="brand">{brand.markPrimary}<span>{brand.markAccent}</span></span></div></div><div className="header-actions">{loaded&&<span className={'offline-badge'+(offline?' is-ready':'')} role="status" title={offlineHint} aria-label={offlineHint}><i aria-hidden="true"/><span className="offline-badge-text">{offline?'Cihazında güvende':'Hazırlanıyor'}</span></span>}{loaded&&<button type="button" className="role-pill" aria-label={roleLabel+' rolünü değiştir'} aria-haspopup="dialog" aria-expanded={roleModalOpen} onClick={()=>setRoleModalOpen(true)}><span aria-hidden="true">{roleLabel} ⇄</span></button>}<button type="button" className="header-settings" aria-label="Ayarlar" title="Ayarlar ve profil" onClick={()=>homeScreen?navigate(tab==='profile'?previousTab.current[programs.role]:'profile'):setSettings(!settings)}><BrandIcon name="settings"/></button></div></header>}<main className={solving?'exam-main':!active&&!pages.length&&!bank?'home-main':'content-main'}>{error&&<div role="alert" className="notice">{error}<button onClick={()=>setError('')}>Kapat</button></div>}{busy&&<p role="status" className="notice">{busy}</p>}{settings&&!solving&&!homeScreen&&settingsPanel}
+ return <>{!solving&&<header className="top-app-bar"><div className="brand-lockup"><img src={import.meta.env.BASE_URL+'icon.svg'} alt="" className="brand-icon"/><div><span className="brand">{brand.markPrimary}<span>{brand.markAccent}</span></span></div></div><div className="header-actions">{loaded&&<span className={'offline-badge'+(offline?' is-ready':'')} role="status" title={offlineHint} aria-label={offlineHint}><i aria-hidden="true"/><span className="offline-badge-text">{offline?'Cihazında güvende':'Hazırlanıyor'}</span></span>}{loaded&&<button type="button" className="role-pill" aria-label={roleLabel+' rolünü değiştir'} aria-haspopup="dialog" aria-expanded={roleModalOpen} onClick={()=>setRoleModalOpen(true)}><span aria-hidden="true">{roleLabel} ⇄</span></button>}<button type="button" className="theme-toggle" aria-label={visual==='night'?'Açık temaya geç':'Gece temasına geç'} title={visual==='night'?'Açık tema':'Gece tema'} aria-pressed={visual==='night'} onClick={toggleTheme}><span aria-hidden="true">{visual==='night'?'☀️':'🌙'}</span></button><button type="button" className="header-settings" aria-label="Ayarlar" title="Ayarlar ve profil" onClick={()=>homeScreen?navigate(tab==='profile'?previousTab.current[programs.role]:'profile'):setSettings(!settings)}><BrandIcon name="settings"/></button></div></header>}<main className={solving?'exam-main':!active&&!pages.length&&!bank?'home-main':'content-main'}>{error&&<div role="alert" className="notice">{error}<button onClick={()=>setError('')}>Kapat</button></div>}{busy&&<p role="status" className="notice">{busy}</p>}{settings&&!solving&&!homeScreen&&settingsPanel}
  {!loaded?<p>Yükleniyor…</p>:active&&q?<><div className="topline"><button aria-label="Denemeden çık, ilerlemeyi kaydet" onClick={back}>‹</button><strong>{active.bank.title}</strong><span className="question-counter">{active.index+1} / {active.bank.questions.length}</span>{!active.finished&&<button className="exam-settings" aria-label="Deneme ayarları" onClick={()=>setSettings(!settings)}><BrandIcon name="settings"/></button>}</div>{active.finished&&!review?<section className="card results-card"><span className="eyebrow">{brand.progressEyebrow}</span><h1>{active.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><p>{Object.values(active.answers).filter(Boolean).length} cevaplanan · {active.bank.questions.length-Object.values(active.answers).filter(Boolean).length} boş</p><p>Toplam süre {fmt((active.finished-active.start)/1000)} · {active.bank.questions.filter(q=>q.answer).length} puanlanan soru · {active.bank.questions.filter(q=>q.answer&&q.answer===active.answers[q.id]).length} doğru</p>{active.dailyDay&&<><p>{active.bank.questions.filter(q=>outcome(active,q)==='Yanlış').length} yanlış · {active.bank.questions.filter(q=>!q.answer).length} doğrulanmış anahtar yok</p><p>{active.bank.questions.filter(q=>active.previousWrong?.includes(q.id)&&outcome(active,q)==='Doğru').length} önceki yanlışını bu kez doğru cevapladın.</p></>}{active.bank.questions.map((x,i)=><button className="result" key={x.id} onClick={()=>{go(i);setReview(true)}}>{i+1}. soru · {active.answers[x.id]||'Boş'} · {x.answer?'Anahtar: '+x.answer:'Anahtar yok'} · {codeOf(active,x)?.emoji} {codeOf(active,x)?.label} · {fmt((active.times[x.id]||0)/1000)}</button>)}{['Yanlışlar','Boşlar','İşaretlenenler'].map((x,i)=><button key={x} onClick={()=>{const qs=active.bank.questions.filter(q=>i===0?q.answer&&active.answers[q.id]&&q.answer!==active.answers[q.id]:i===1?!active.answers[q.id]:active.flags[q.id]?.length);if(qs.length)start({...active.bank,questions:qs})}}>{x} yeniden çöz</button>)}</section>:<>{settings&&!active.finished&&<div className="exam-preferences"><label><input type="checkbox" checked={active.prompt??true} onChange={e=>setPromptPreference(e.target.checked)}/> Soru geçişinde emoji sor</label><button onClick={()=>setSettings(false)}>Kapat</button></div>}<div className="tools exam-tools">{['pen','erase','scroll'].map((x,i)=><button key={x} aria-pressed={mode===x} onClick={()=>setMode(x)}>{['Kalem','Silgi','Kaydır'][i]}</button>)}<button onClick={()=>update({ink:{...active.ink,[q.id]:(active.ink[q.id]||[]).slice(0,-1)}})}>Geri al</button><button onClick={()=>setZoom(Math.min(3,zoom+.25))}>＋</button><button onClick={()=>setZoom(Math.max(1,zoom-.25))}>−</button><span className="landscape-coach-ask">{coachAskButton}</span></div><div className="questionScroll"><div className="coach-ask">{coachAskButton}</div><div className="question-sheet" style={{width:zoom*100+'%'}}>{[...q.images,undefined].map((img,i)=><Ink key={q.id+i} image={img} part={i} strokes={active.ink[q.id]||[]} mode={mode} change={s=>update({ink:{...current.current!.ink,[q.id]:s}})}/>)}</div></div>{review&&<details><summary>Soru detayı ve paylaşım</summary><p>Kazanım: {q.objective||'Belirtilmemiş'}</p><p>Çözüm: {q.solution||'Eklenmemiş'}</p><label><input type="checkbox" checked={includeInk} onChange={e=>setIncludeInk(e.target.checked)}/> Çizimleri dahil et</label><button onClick={async()=>{const images=await Promise.all(q.images.map(async src=>{const im=new Image();im.src=src;await im.decode();return im}));const c=document.createElement('canvas');c.width=Math.max(...images.map(im=>im.width));c.height=images.reduce((n,im)=>n+im.height,0);const ctx=c.getContext('2d')!;let y=0;images.forEach((im,i)=>{ctx.drawImage(im,0,y);if(includeInk){ctx.strokeStyle='#b52e36';ctx.lineWidth=3;for(const s of active.ink[q.id]||[]){if(s.part!==i)continue;ctx.beginPath();s.points.forEach(([x,v],j)=>j?ctx.lineTo(x*im.width,y+v*im.height):ctx.moveTo(x*im.width,y+v*im.height));ctx.stroke()}}y+=im.height});c.toBlob(blob=>blob&&download(blob,'soru.png'))}}>PNG indir</button><label>Bildirim nedeni<select value={reason} onChange={e=>setReason(e.target.value)}><option>Baskı hatası</option><option>Anahtar hatası</option><option>Diğer</option></select></label><textarea value={comment} onChange={e=>setComment(e.target.value)} placeholder="Yorum"/><button onClick={async()=>{const report={question:q.id,reason,comment,date:Date.now()};await mutate<unknown[]>('reports',stored=>[...(stored??[]),report]);download(new Blob([JSON.stringify(report)],{type:'application/json'}),'bildirim.json')}}>Bildirimi kaydet ve indir</button></details>}<footer className="optical">
 {(active.checked?.[q.id]||review)&&<div className="review-answer">{outcome(active,q)} · {q.answer?"Doğru cevap: "+q.answer:"Doğrulanmış anahtar yok"}</div>}<div className="optical-heading"><span className="optical-title">OPTİK <b>{q.number}</b></span><span className="exam-clock" aria-label={`Kalan sınav süresi ${active.end?fmt((active.end-now)/1000):"süresiz"}, soru süresi ${fmt((active.times[q.id]||0)/1000)}`} title="Kalan sınav süresi / soru süresi"><span aria-hidden="true">◷</span> {active.end?fmt((active.end-now)/1000):'∞'} <small title="Soru süresi">· {fmt((active.times[q.id]||0)/1000)}</small></span><span className="answer-status" aria-live="polite">{active.answers[q.id]?'İşaretlendi: '+active.answers[q.id]:'Boş'}</span><button className="clear-answer" aria-label="Cevabı temizle" disabled={!!active.finished||!!active.checked?.[q.id]||!active.answers[q.id]} onClick={()=>update({answers:{...active.answers,[q.id]:''},flags:{...active.flags,[q.id]:[]}})}>Sil</button></div>
 <div className="optical-row"><button className="arrow" aria-label="← Önceki" disabled={active.index===0} onClick={()=>requestMove(active.index-1)}>‹</button><div role="radiogroup" aria-label="Optik cevap" className="bubbles">{q.labels.map(l=><button role="radio" aria-checked={active.answers[q.id]===l} key={l} disabled={!!active.finished||!!active.checked?.[q.id]} onClick={()=>!active.finished&&update({answers:{...active.answers,[q.id]:l},flags:{...active.flags,[q.id]:active.answers[q.id]===l?active.flags[q.id]||[]:[]}})}>{l}</button>)}</div><button className="arrow" aria-label="Sonraki →" disabled={active.index===active.bank.questions.length-1} onClick={()=>requestMove(active.index+1)}>›</button></div>
@@ -382,14 +412,16 @@ function App(){
  emphasis={brand.todayEmphasis}
  goalText={dailyGoal!==null?`Hedef: ${dailyGoal} soru · Bugün ${fmt(studiedMs/1000)} çalışıldı`:`Bugün ${fmt(studiedMs/1000)} çalışıldı · ${brand.todaySupport}`}
  clock={focusClock}
+ labels={studyLabels}
+ onLabelsChange={updateStudyLabels}
 />
 <div className="today-launch">
 {pdfCards}
-{todayProgram?<section className="card today-plan today-task-card"><h2>Bugünkü görev</h2><p>{todayProgram.title} · {todayDone}/{todayTasks.length} tamamlandı</p><progress max={Math.max(1,todayTasks.length)} value={todayDone}/>{todayTasks.slice(0,3).map(t=><p key={t.id}>{taskProgress(todayProgram,t,attempts,programs.completions).done?'✓':'○'} {t.subject} · {t.title}</p>)}<button type="button" className="primary" onClick={()=>navigate('program')}>Programı aç</button></section>:<button className="workspace-link today-coach-banner" onClick={()=>navigate('program')}>Koç programını yükle veya incele →</button>}
+{todayProgram?<section className="card today-plan today-task-card"><h2>Bugünkü görev</h2><p>{todayProgram.title} · {todayDone}/{todayTasks.length} tamamlandı</p><progress max={Math.max(1,todayTasks.length)} value={todayDone}/>{todayTasks.slice(0,3).map(t=><p key={t.id}>{taskProgress(todayProgram,t,attempts,programs.completions).done?'✓':'○'} {t.subject} · {t.title}</p>)}<button type="button" className="primary" onClick={()=>navigate('program')}>Programı aç</button></section>:<button type="button" className="workspace-link today-coach-banner" onClick={()=>navigate('program')}>Koç programını yükle veya incele →</button>}
 </div>
 {goalPanel}{dailyPanel}{ongoingPanel}</>}
-<WorkspaceNav role={programs.role} tab={tab} navigate={navigate} onThemeSwipe={swipeTheme}/>
-<RoleOnboarding open={roleModalOpen} onChoose={pickRole} onDismiss={dismissRoleModal}/>
+<WorkspaceNav role={programs.role} tab={tab} navigate={navigate}/>
+<RoleOnboarding open={roleModalOpen} onChoose={pickRole} onDismiss={dismissRoleModal} onTrackChosen={chooseTrack}/>
 </>}</>}
  </main>{showFocusFloat&&<FloatingFocusPill clock={focusClock}/>}</>
 }

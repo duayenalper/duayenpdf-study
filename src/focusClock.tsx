@@ -1,6 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {
- FOCUS_LABELS,
  FOCUS_PRESETS,
  FocusLabel,
  FocusMode,
@@ -10,6 +9,7 @@ import {
  makeFocusSession,
  workSecondsForPreset,
 } from './focusSessions';
+import {readStudyLabels} from './studyTrack';
 
 export type FocusLive={
  mode:FocusMode;
@@ -53,7 +53,11 @@ export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void)
  const [mode,setMode]=useState<FocusMode>(restored?.mode==='free'?'free':'pomodoro');
  const [preset,setPreset]=useState<FocusPreset>(restored?.preset&&FOCUS_PRESETS.some(p=>p.id===restored.preset)?restored.preset:'25/5');
  const [customMinutes,setCustomMinutes]=useState(typeof restored?.customMinutes==='number'?restored.customMinutes:25);
- const [label,setLabel]=useState<FocusLabel>(FOCUS_LABELS.includes(restored?.label as FocusLabel)?restored!.label as FocusLabel:'Matematik');
+ const initialLabels=readStudyLabels();
+ const [label,setLabel]=useState<FocusLabel>(
+  typeof restored?.label==='string'&&restored.label.trim()?restored.label:
+  (initialLabels[0]||'Konu Çalışması')
+ );
  const [running,setRunning]=useState(!!restored?.running);
  const [startedAt,setStartedAt]=useState<number|null>(typeof restored?.startedAt==='number'?restored.startedAt:null);
  const [accumulatedMs,setAccumulatedMs]=useState(typeof restored?.accumulatedMs==='number'?restored.accumulatedMs:0);
@@ -138,11 +142,12 @@ export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void)
 
 export function FloatingFocusPill({clock}:{clock:FocusClock}){
  if(!clock.active)return null;
- const label=clock.running?'Duraklat':'Devam';
+ const pauseLabel=clock.running?'Duraklat':'Devam';
  return <div className="focus-float" role="status" aria-live="polite" aria-label={`Odak sayacı ${formatClock(clock.displaySeconds)}`}>
   <span className="focus-float-time tabular-nums" aria-hidden="true">⏱ {formatClock(clock.displaySeconds)}</span>
   <span className="focus-float-label">{clock.label}</span>
-  <button type="button" className="focus-float-toggle" onClick={clock.startPause}>{label}</button>
+  <button type="button" className="focus-float-toggle" onClick={clock.startPause}>{pauseLabel}</button>
+  <button type="button" className="focus-float-finish" disabled={clock.busy||clock.ms<1000} onClick={()=>void clock.finishSave()}>✓ Bitir</button>
  </div>;
 }
 

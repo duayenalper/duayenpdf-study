@@ -44,7 +44,7 @@ export function ReportPanel({data,attempts,change,error,focusSessions=[]}:{data:
  const selectedReport=reports.find(r=>r.id===selected);
  return <section className="card coach-reports"><h2>Öğrenci raporları</h2><p>Rapor dosyasını bırakınca haftalık özet analiz otomatik açılır.</p>
  <label className={'report-drop'+(dropOver?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(false)} onDrop={e=>{e.preventDefault();setDropOver(false);const f=e.dataTransfer.files?.[0];if(f)loadReport(f)}}>
-  Öğrenci raporunu sürükle-bırak veya seç
+  Dosya seç veya buraya sürükle
   <input type="file" disabled={busy} aria-label="Öğrenci raporunu yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];if(!f)return;void loadReport(f).finally(()=>{input.value=''})}}/>
  </label>
  {incoming&&<><ReportView r={incoming}/><p>{data.drafts.some(p=>p.id===incoming.programId)?'Program kimliği cihazdaki bir taslakla eşleşiyor.':'Bu program cihazdaki taslaklarda bulunamadı.'}</p><button className="primary" disabled={busy} onClick={()=>run(async()=>{await change({...data,reports:mergeReports(reports,[incoming])});setSelected(incoming.id);setIncoming(null)})}>Raporu kaydet</button><button onClick={()=>setIncoming(null)}>İptal</button></>}

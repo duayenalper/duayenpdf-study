@@ -121,7 +121,7 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
      {days.map((d,i)=>{
       const dayTasks=sorted.filter(t=>t.date===d);
       return <div key={d} className={'wizard-day-card'+(dayDrop===d?' is-drop':'')} onDragOver={e=>{e.preventDefault();setDayDrop(d)}} onDragLeave={()=>setDayDrop(cur=>cur===d?null:cur)} onDrop={e=>{e.preventDefault();setDayDrop(null);const file=e.dataTransfer.files?.[0];if(file){prepare(p.id);return}if(dragTask)moveTask(dragTask,d)}}>
-       <header><strong>{WEEK_LABELS[i]}</strong><span>{d}</span></header>
+       <header><strong>{WEEK_LABELS[i]}</strong><span>{d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)}</span></header>
        <p>{dayTasks.length} görev · PDF/ZIP veya görev bırak</p>
        <button type="button" onClick={()=>addTask(d)}>Bu güne görev ekle</button>
        {dayTasks.map(t=>taskEditor(t,sorted.findIndex(x=>x.id===t.id)))}
@@ -149,7 +149,7 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
   </section>;
  })();
  return <div className="plan-area">{data.role==='student'?<><section className="card student-program-card"><h2>Eğitim programım</h2>
- <label className={'plan-drop'+(planDrop?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setPlanDrop(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setPlanDrop(false)} onDrop={e=>{e.preventDefault();setPlanDrop(false);const f=e.dataTransfer.files?.[0];setIncoming(null);if(f)loadProgramFile(f)}}>Koçumun programını yükle · sürükle-bırak<input type="file" disabled={busy} aria-label="Koçumun programını yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];setIncoming(null);if(!f)return;void decodeProgram(f).then(setIncoming,err=>error(String(err))).finally(()=>{input.value=''})}}/></label>
+ <label className={'plan-drop'+(planDrop?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setPlanDrop(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setPlanDrop(false)} onDrop={e=>{e.preventDefault();setPlanDrop(false);const f=e.dataTransfer.files?.[0];setIncoming(null);if(f)loadProgramFile(f)}}>Dosya seç veya buraya sürükle<input type="file" disabled={busy} aria-label="Koçumun programını yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];setIncoming(null);if(!f)return;void decodeProgram(f).then(setIncoming,err=>error(String(err))).finally(()=>{input.value=''})}}/></label>
  {incoming&&revision&&<div className="plan-task">{summary(incoming)}<RevisionPanel revision={revision} attempts={attempts} completions={data.completions}/><button className="primary" disabled={busy||revision.status==='conflict'} onClick={()=>run(async()=>{const next=receive(data,incoming);if(next!==data)await change(next);setIncoming(null)})}>Programı yükle</button><button onClick={()=>setIncoming(null)}>İptal</button></div>}
  {!!data.received.length&&<label>Aktif program<select value={data.activeId??''} disabled={busy} onChange={e=>run(()=>change({...data,activeId:e.target.value||null}))}><option value="">Program seç</option>{data.received.map(plan=><option key={plan.id} value={plan.id}>{plan.title}</option>)}</select></label>}
  {!active&&!incoming&&<div className="self-plan-cta"><p>Koçun yoksa hızlı bir şablonla kendi haftalık planını oluşturabilirsin.</p><button type="button" className="primary" disabled={busy} onClick={()=>{setSelfPlan(true);setTemplateStart(day)}}>Kendi haftalık planını oluştur</button></div>}

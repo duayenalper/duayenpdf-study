@@ -1,11 +1,9 @@
-/** Görsel kimlik ve marka metinleri. Tema: themes/atelier.css | night.css | legacy.css */
-export type VisualIdentity = 'atelier' | 'night' | 'legacy';
+/** Marka metinleri ve açık/gece teması. CSS: themes/atelier.css (açık) | night.css (gece) */
+export type VisualIdentity = 'light' | 'night';
 
-/** Varsayılan kimlik. 'legacy' / 'night' Profil → Görsel kimlik ile seçilir. */
-export const DEFAULT_VISUAL_IDENTITY: VisualIdentity = 'atelier';
-
+export const DEFAULT_VISUAL_IDENTITY: VisualIdentity = 'light';
 export const VISUAL_STORAGE_KEY = 'duayen-visual';
-export const VISUAL_ORDER: VisualIdentity[] = ['atelier', 'night', 'legacy'];
+export const VISUAL_ORDER: VisualIdentity[] = ['light', 'night'];
 
 export type BrandCopy = {
   id: VisualIdentity;
@@ -47,24 +45,11 @@ export type BrandCopy = {
   reportsTitle: string;
   goalTitle: string;
   dailyTitle: string;
-  visualSectionTitle: string;
-  visualSectionBody: string;
-  visualAtelierHint: string;
-  visualNightHint: string;
-  visualLegacyHint: string;
 };
 
-const sharedVisualCopy = {
-  visualSectionTitle: 'Görsel kimlik',
-  visualSectionBody: 'İhtiyacına göre açık, gece veya klasik mor. Değişim anında uygulanır; veriler etkilenmez.',
-  visualAtelierHint: 'Gündüz okuma; açık zemin ve kobalt vurgu',
-  visualNightHint: 'Gece ders; düşük parlaklık, koyu kartlar',
-  visualLegacyHint: 'Alışık olduğun mor Duayenpdf görünümü',
-} as const;
-
-const atelier: BrandCopy = {
-  id: 'atelier',
-  label: 'Açık Tema',
+const light: BrandCopy = {
+  id: 'light',
+  label: 'Açık',
   product: 'Duayenpdf',
   markPrimary: 'Duayen',
   markAccent: 'pdf',
@@ -102,69 +87,31 @@ const atelier: BrandCopy = {
   reportsTitle: 'Raporlar',
   goalTitle: 'Bugünkü çalışman',
   dailyTitle: 'Bugünün 5 Sorusu',
-  ...sharedVisualCopy,
 };
 
 const night: BrandCopy = {
-  ...atelier,
+  ...light,
   id: 'night',
-  label: 'Koyu Tema',
+  label: 'Gece',
   documentTitle: 'Duayenpdf — Gece odak',
-  themeColor: '#0b1120',
+  themeColor: '#0f172a',
   todaySupport: 'Gece çalış: düşük parlaklık, aynı akış.',
 };
 
-const legacy: BrandCopy = {
-  id: 'legacy',
-  label: 'Klasik Mor',
-  product: 'Duayenpdf',
-  markPrimary: 'Duayen',
-  markAccent: 'pdf',
-  tagline: 'Öğrenmenin yeni nesli',
-  documentTitle: 'Duayenpdf — Her soru, bir adım ileri',
-  themeColor: '#5842d7',
-  todayEyebrow: day => `BUGÜN · ${day}`,
-  todayHeadline: 'Her soru, bir ',
-  todayEmphasis: 'adım ileri.',
-  todaySupport: 'Çalışmanı planla, sorularını çöz.',
-  focusEyebrow: 'ODAKLAN',
-  focusTitle: 'Devam eden denemeler',
-  emptyOngoingTitle: 'Yeni bir başlangıç',
-  emptyOngoingBody: 'Henüz devam eden deneme yok. İlk PDF’ni yükleyerek başla.',
-  growthEyebrow: 'GELİŞİMİN',
-  growthTitle: 'Öğrenme geçmişim',
-  growthSupport: 'Yanlış, boş ve kararsız soruları yeniden çöz; anladıklarını arşivle.',
-  historyEyebrow: 'KAYITLARIN',
-  historyTitle: 'Deneme geçmişi',
-  progressEyebrow: 'İLERLEMEN',
-  pdfTitle: 'PDF’den deneme oluştur',
-  pdfBody: 'PDF yükle, sorular otomatik ayrılsın.',
-  pdfCta: 'PDF seç',
-  zipTitle: 'Hazır soru bankası aç',
-  zipBody: 'Öğretmen paketini doğrudan çöz.',
-  zipCta: 'Paket seç',
-  prepareTitle: 'Denemeni hazırla',
-  prepareSupport: 'Sorular otomatik ayrılır. Çizmen gerekmez.',
-  autoDetectEyebrow: 'OTOMATİK SORU TESPİTİ',
-  solveTitle: 'Soru çöz',
-  programTitle: 'Program',
-  progressTitle: 'Gelişim',
-  profileTitle: 'Profil ve ayarlar',
-  coachTitle: 'Koç çalışma alanı',
-  reportsTitle: 'Raporlar',
-  goalTitle: 'Bugünkü çalışman',
-  dailyTitle: 'Bugünün 5 Sorusu',
-  ...sharedVisualCopy,
-};
+export const BRAND: Record<VisualIdentity, BrandCopy> = {light, night};
 
-export const BRAND: Record<VisualIdentity, BrandCopy> = {atelier, night, legacy};
+export function normalizeVisualIdentity(raw: string | null | undefined): VisualIdentity {
+  if (raw === 'night') return 'night';
+  // atelier / legacy / light / unknown → açık tema
+  return 'light';
+}
 
 export function readVisualIdentity(): VisualIdentity {
   try {
-    const saved = localStorage.getItem(VISUAL_STORAGE_KEY);
-    if (saved === 'atelier' || saved === 'night' || saved === 'legacy') return saved;
-  } catch {}
-  return DEFAULT_VISUAL_IDENTITY;
+    return normalizeVisualIdentity(localStorage.getItem(VISUAL_STORAGE_KEY));
+  } catch {
+    return DEFAULT_VISUAL_IDENTITY;
+  }
 }
 
 export function writeVisualIdentity(id: VisualIdentity) {
@@ -178,8 +125,7 @@ export function brandFor(id: VisualIdentity = readVisualIdentity()): BrandCopy {
 }
 
 export async function loadVisualStyles(id: VisualIdentity): Promise<void> {
-  if (id === 'legacy') await import('./themes/legacy.css');
-  else if (id === 'night') await import('./themes/night.css');
+  if (id === 'night') await import('./themes/night.css');
   else await import('./themes/atelier.css');
 }
 
@@ -189,4 +135,8 @@ export function applyDocumentBrand(copy: BrandCopy) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', copy.themeColor);
   document.documentElement.style.colorScheme = copy.id === 'night' ? 'dark' : 'light';
+}
+
+export function toggleVisualIdentity(id: VisualIdentity): VisualIdentity {
+  return id === 'night' ? 'light' : 'night';
 }

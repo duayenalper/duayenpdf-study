@@ -1,7 +1,7 @@
 # Duayenpdf (PDF’den Denemeye)
 Türkçe, yerel verili, statik soru çözme uygulaması.
 
-Görsel kimlik: **Açık Tema / Koyu Tema / Klasik Mor**; Profil’de OCR fayda kartı ve tek tıkla yedek. Önceki mor arayüz Profil → Görsel kimlik → Klasik veya alt menüde kaydırma ile geri alınır. Site doğrudan Bugün ekranında açılır; ilk ziyarette cam rol pop-up’ı çıkar. Üst çubukta çevrimdışı rozet, rol pill ve ikon Ayarlar vardır. M3E adım kuyruğu: [M3E-PROGRESS.md](M3E-PROGRESS.md). Ayrıntı: [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md).
+Tema: üst çubukta **açık / gece** toggle (tek tasarım sistemi). Profil’de alan/hedef etiketleri, OCR fayda kartı ve tek tıkla yedek. Site Bugün’de açılır; ilk ziyarette rol + alan pop-up’ı çıkar. Birleşik UI adımları: [UI-UNIFY-PROGRESS.md](UI-UNIFY-PROGRESS.md) (`devam`). M3E kuyruğu: [M3E-PROGRESS.md](M3E-PROGRESS.md).
 
 ## Kurulum
 Node 22+ ile `npm install`, `npm run build`, `npm run preview`.

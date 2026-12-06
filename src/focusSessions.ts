@@ -2,7 +2,7 @@ import {localDay} from './learning';
 
 export type FocusMode='pomodoro'|'free';
 export type FocusPreset='25/5'|'50/10'|'custom';
-export type FocusLabel='Matematik'|'Türkçe'|'Fizik'|'Genel Deneme';
+export type FocusLabel=string;
 
 export type FocusSession={
  id:string;
@@ -16,7 +16,8 @@ export type FocusSession={
  day:string;
 };
 
-export const FOCUS_LABELS:FocusLabel[]=['Matematik','Türkçe','Fizik','Genel Deneme'];
+/** @deprecated Dinamik etiketler studyTrack üzerinden gelir; geriye dönük import için. */
+export const FOCUS_LABELS:FocusLabel[]=['Konu Çalışması','Soru Çözümü','Deneme','Tekrar'];
 export const FOCUS_PRESETS: {id:FocusPreset;work:number;break:number;label:string}[]=[
  {id:'25/5',work:25,break:5,label:'25/5'},
  {id:'50/10',work:50,break:10,label:'50/10'},

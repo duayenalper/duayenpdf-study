@@ -4,26 +4,34 @@ import type {Page} from '@playwright/test';
 export async function chooseRole(page:Page,role:'student'|'coach'){
  const label=role==='student'?'Öğrenci':'Eğitim koçu';
  const targetNav=page.getByRole('navigation',{name:role==='student'?'Öğrenci menüsü':'Koç menüsü'});
- const gate=page.getByRole('dialog',{name:'Nasıl kullanacaksın?'});
+ // Backdrop stays mounted across role→track steps (h1 / accessible name changes).
+ const backdrop=page.locator('.role-modal-backdrop');
  await Promise.race([
-  gate.waitFor({state:'visible',timeout:60000}),
+  backdrop.waitFor({state:'visible',timeout:60000}),
   page.getByRole('navigation').waitFor({state:'visible',timeout:60000}),
  ]).catch(()=>{});
- // Content sits behind the dialog — never treat target nav as done while the gate blocks clicks.
- if(await gate.isVisible().catch(()=>false)){
-  await gate.getByRole('button',{name:label,exact:true}).click();
-  await gate.waitFor({state:'hidden',timeout:15000});
+ async function finishGate(){
+  await backdrop.getByRole('button',{name:label,exact:true}).click();
+  // Öğrenci → alan seçimi: Atla (başlık değişince dialog name değişir; backdrop altında ara)
+  if(role==='student'){
+   const skip=backdrop.getByRole('button',{name:'Atla',exact:true});
+   await skip.waitFor({state:'visible',timeout:8000});
+   await skip.click();
+  }
+  await backdrop.waitFor({state:'hidden',timeout:15000});
   await targetNav.waitFor();
+ }
+ // Content sits behind the dialog — never treat target nav as done while the gate blocks clicks.
+ if(await backdrop.isVisible().catch(()=>false)){
+  await finishGate();
   return;
  }
  if(await targetNav.isVisible().catch(()=>false))return;
  const pill=page.locator('.role-pill');
  if(await pill.isVisible().catch(()=>false)){
   await pill.click();
-  await gate.waitFor({state:'visible'});
-  await gate.getByRole('button',{name:label,exact:true}).click();
-  await gate.waitFor({state:'hidden',timeout:15000});
-  await targetNav.waitFor();
+  await backdrop.waitFor({state:'visible'});
+  await finishGate();
   return;
  }
  await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();

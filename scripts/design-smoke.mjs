@@ -8,7 +8,7 @@ for(const width of [320,390,1280]){
  await p.getByRole('button',{name:'Öğrenci',exact:true}).click();
  await p.getByRole('heading',{name:/Bugün netleş/}).waitFor();
  assert.equal(await p.title(),'Duayenpdf — Bugün netleş');
- assert.equal(await p.locator('html').getAttribute('data-visual'),'atelier');
+ assert.equal(await p.locator('html').getAttribute('data-visual'),'light');
  const family=await p.evaluate(()=>getComputedStyle(document.body).fontFamily);
  assert(/Plus Jakarta Sans/i.test(family),family);
  const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);

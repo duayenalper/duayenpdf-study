@@ -3,6 +3,7 @@ import type {ProgramData} from './program';
 import type {TopicStats} from './insights';
 import {uid} from './storage';
 import {normalizeVideoUrl,youtubeThumbnail,fetchYoutubeMeta,suggestions,saveResource,createVideoTask,type VideoResource,type VideoSuggestion} from './videoRecommendations';
+import {TrDateInput,isoToTr} from './TrDateInput';
 const unspecified='Konu belirtilmemiş';
 
 export function VideoPanel({data,stats,day,change,error}:{data:ProgramData;stats:TopicStats[];day:string;change:(d:ProgramData)=>Promise<void>;error:(s:string)=>void}){
@@ -57,13 +58,13 @@ export function VideoPanel({data,stats,day,change,error}:{data:ProgramData;stats
    {preview&&<img className="video-thumb" src={preview} alt="" width={160} height={90}/>}
    <div className="video-result-body">
     <h3>{v.title}</h3><p>{v.teacher||'Hoca belirtilmemiş'} · {v.subject} — {v.topic||'Konu belirtilmemiş'} · {v.minutes} dk</p><small>{v.source==='coach'?'Koç programından':'Yerel video kütüphanesi'}</small><p><a href={v.url} target="_blank" rel="noopener noreferrer">YouTube’da aç</a></p>
-    <label>Video görevi tarihi<input type="date" value={dateFor(key)} onChange={e=>setTaskDates(d=>({...d,[key]:e.target.value}))}/></label>
+    <TrDateInput label="Video görevi tarihi" value={dateFor(key)} onChange={iso=>setTaskDates(d=>({...d,[key]:iso}))}/>
     <button className="primary" disabled={busy} onClick={()=>addTask(v)}>Kişisel video görevi ekle</button><button disabled={busy} onClick={()=>openForm(v)}>{v.source==='local'?'Videoyu düzenle':'Kütüphaneye kopyala'}</button>{v.source==='local'&&<button disabled={busy} onClick={()=>run(()=>change({...data,videoLibrary:library.map(x=>x.id===v.id?{...x,archived:true}:x)}))}>Videoyu arşivle</button>}
    </div>
   </article>})}
  {library.some(v=>v.archived)&&<details><summary>Arşivlenen videolar</summary>{library.filter(v=>v.archived).map(v=><p key={v.id}>{v.title} <button disabled={busy} onClick={()=>run(()=>change({...data,videoLibrary:library.map(x=>x.id===v.id?{...x,archived:false}:x)}))}>Videoyu geri al</button></p>)}</details>}
  <h3>Kişisel video görevlerim</h3><p>Bu görevler kişisel çalışma alanına aittir; koçunun gönderdiği programı veya raporunu değiştirmez.</p>
  {!tasks.length&&<p>Henüz kişisel video görevin yok.</p>}
- {[...tasks].sort((a,b)=>Number(a.completedAt!==undefined)-Number(b.completedAt!==undefined)||a.date.localeCompare(b.date)).map(t=><article className="plan-task" key={t.id}><strong>{t.title}</strong><p>{t.date} · {t.subject} — {t.topic} · {t.minutes} dk</p><p>{t.completedAt!==undefined?'Tamamlandı ✓':t.date<day?'Gecikmiş':t.date===day?'Bugün':'Planlandı'} · <a href={t.url} target="_blank" rel="noopener noreferrer">YouTube’da aç</a></p><button disabled={busy} onClick={()=>run(()=>change({...data,personalVideoTasks:tasks.map(x=>x.id===t.id?{...x,completedAt:x.completedAt!==undefined?undefined:Date.now()}:x)}))}>{t.completedAt!==undefined?'Video görevini yeniden aç':'Video görevini tamamladım'}</button></article>)}
+ {[...tasks].sort((a,b)=>Number(a.completedAt!==undefined)-Number(b.completedAt!==undefined)||a.date.localeCompare(b.date)).map(t=><article className="plan-task" key={t.id}><strong>{t.title}</strong><p>{isoToTr(t.date)} · {t.subject} — {t.topic} · {t.minutes} dk</p><p>{t.completedAt!==undefined?'Tamamlandı ✓':t.date<day?'Gecikmiş':t.date===day?'Bugün':'Planlandı'} · <a href={t.url} target="_blank" rel="noopener noreferrer">YouTube’da aç</a></p><button disabled={busy} onClick={()=>run(()=>change({...data,personalVideoTasks:tasks.map(x=>x.id===t.id?{...x,completedAt:x.completedAt!==undefined?undefined:Date.now()}:x)}))}>{t.completedAt!==undefined?'Video görevini yeniden aç':'Video görevini tamamladım'}</button></article>)}
  {notice&&<p role="status">{notice}</p>}<small>Video listesi ve görevler çevrimdışı saklanır. İzleme için internet gerekir; tamamlanma öğrenci beyanıdır.</small></section>
 }
