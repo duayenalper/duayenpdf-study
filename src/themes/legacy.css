@@ -291,9 +291,21 @@ header{padding-top:max(13px,env(safe-area-inset-top,0px));padding-left:max(16px,
  .exam-main .optical{grid-row:3;grid-column:1/-1}
 }
 
-/* Visual identity switcher (shared control; works in classic theme) */
-.visual-identity{display:grid;gap:10px}
-.visual-identity button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:16px;padding:14px 16px;margin:0;width:100%}
-.visual-identity button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-light)}
-.visual-identity strong{font-size:14px}
-.visual-identity small{color:var(--muted);font-weight:400;margin-top:4px}
+.role-onboarding{max-width:520px;margin:20px auto 36px;padding:8px 2px 40px}
+.role-onboarding h1{margin:8px 0}
+.role-onboarding-support{color:var(--muted);margin:0 0 18px}
+.role-onboarding-choices{display:grid;gap:10px}
+.role-onboarding-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;margin:0;width:100%;padding:18px;border-radius:16px;min-height:120px}
+.role-onboarding-card small{color:var(--muted);font-weight:400}
+.role-onboarding-symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--brand-light);color:var(--brand)}
+.role-onboarding-symbol svg{width:22px;height:22px}
+@media(min-width:640px){.role-onboarding-choices{grid-template-columns:1fr 1fr}}
+.theme-pager-card .theme-pager-hint{font-size:12px;color:var(--muted)}
+.theme-pager-track{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme-page{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:16px;padding:14px 16px;margin:0;width:100%;min-height:96px}
+.theme-page[aria-pressed=true]{border-color:var(--brand);background:var(--brand-light)}
+.theme-page small{color:var(--muted);font-weight:400;margin-top:4px}
+.theme-pager-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.theme-pager-dots i{width:6px;height:6px;border-radius:50%;background:#d5d0e4;display:inline-block}
+.theme-pager-dots i[data-active]{background:var(--brand)}
+.workspace-nav{touch-action:pan-y}

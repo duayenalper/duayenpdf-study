@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {chooseRole} from './helpers';
 import {emptyPrograms,receive,taskProgress,validProgram,type Program} from '../src/program';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 import type {Attempt} from '../src/storage';
@@ -20,7 +21,7 @@ test('plan validation, stable revisions, distinct task answers and backup',()=>{
 });
 test('coach creates and exports general task, student imports and completes offline',async({page,context})=>{
  await page.goto('./');
- await page.getByRole('button',{name:'Eğitim koçu',exact:true}).click();
+ await chooseRole(page,'coach');
  await page.getByRole('button',{name:'Yeni program oluştur'}).click();
  await page.getByLabel('Koç adı').fill('Deneme Koçu');
  await page.getByRole('button',{name:'Görev ekle'}).click();
@@ -29,7 +30,7 @@ test('coach creates and exports general task, student imports and completes offl
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:'Programı paylaş'}).click();
  const file=await (await download).path();
- await page.getByRole('button',{name:'Öğrenci',exact:true}).click();
+ await chooseRole(page,'student');
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(true);
  await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);

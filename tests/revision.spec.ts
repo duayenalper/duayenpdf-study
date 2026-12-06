@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {enterStudent} from './helpers';
 import JSZip from 'jszip';
 import {emptyPrograms,receive,taskProgress,mergePrograms,type Program,type Task} from '../src/program';
 import {previewRevision} from '../src/revision';
@@ -30,7 +31,7 @@ test('revision comparison and identity conflicts preserve historical data',()=>{
 });
 async function packed(p:Program){const zip=new JSZip();zip.file('manifest.json',JSON.stringify({kind:'duayenplan',schema:1,program:p}));return {name:'plan.duayenplan',mimeType:'application/zip',buffer:await zip.generateAsync({type:'nodebuffer'})}}
 test('offline revision preview, apply, reject conflict and retain progress',async({page,context})=>{
- await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+ await enterStudent(page);await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  const day=await page.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
  const p=fixture(day),next=updated(p);
  await context.setOffline(true);

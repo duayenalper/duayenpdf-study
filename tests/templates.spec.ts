@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {chooseRole} from './helpers';
 import {copyProgram,createTemplate,templates,shiftDate} from '../src/templates';
 import {taskProgress,validProgram,type Program} from '../src/program';
 import type {Attempt} from '../src/storage';
@@ -18,7 +19,7 @@ test('copy dates across year, fresh identities and preserve source materials',()
 });
 test('create editable template and copy it offline without modifying source',async({page,context})=>{
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));await context.setOffline(true);
- await page.getByRole('button',{name:'Eğitim koçu',exact:true}).click();
+ await chooseRole(page,'coach');
  await page.getByRole('button',{name:'Hazır programlar',exact:true}).click();
  await page.getByLabel('Program şablonu').selectOption('lgs');
  await page.getByLabel('Şablon koç adı').fill('Koç Ada');

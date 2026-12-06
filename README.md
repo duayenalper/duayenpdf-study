@@ -1,7 +1,7 @@
 # Duayenpdf (PDF’den Denemeye)
 Türkçe, yerel verili, statik soru çözme uygulaması.
 
-Görsel kimlik: **Atelier** (Apple tarzı; sistem tipografi, cam yüzeyler, mavi vurgu). Önceki mor arayüz Profil → Görsel kimlik → Klasik ile geri alınır. Ayrıntı: [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md).
+Görsel kimlik: **Atelier** (Apple tarzı; sistem tipografi, cam yüzeyler, mavi vurgu). Önceki mor arayüz Profil → Görsel kimlik → Klasik veya alt menüde kaydırma ile geri alınır. İlk açılışta öğrenci/koç seçilir; rol anahtarı her sayfada gösterilmez. Ayrıntı: [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md).
 
 ## Kurulum
 Node 22+ ile `npm install`, `npm run build`, `npm run preview`.
