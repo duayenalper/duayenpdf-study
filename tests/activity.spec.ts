@@ -25,9 +25,9 @@ test('local day split, distinct counts and backup validation/merge',()=>{
 
 test('legacy backup and goal work offline, duplicate import preserves data',async({page,context,browser})=>{
  await enterStudent(page);await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
- await page.getByLabel('Günlük soru hedefi').fill('20');
- await page.getByRole('button',{name:'Hedefi kaydet'}).click();
+ await page.getByRole('button',{name:'20 soru',exact:true}).click();
  await expect(page.locator('.goal-value')).toContainText('0 / 20');
+ await expect(page.getByRole('button',{name:'20 soru',exact:true})).toHaveAttribute('aria-pressed','true');
  await context.setOffline(true);
  await page.getByRole('button',{name:'Ayarlar'}).click();
  const legacy=JSON.stringify({version:2,attempts:[fixture],archive:{},emojiPrompt:false});
@@ -48,7 +48,7 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
  await page.getByRole('radio',{name:'A',exact:true}).click();
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.locator('.goal-value')).toContainText('1 / 20');
- await expect(page.locator('.goal-card')).toContainText('1 cevaplama');
+ await expect(page.locator('.kpi').filter({hasText:'cevaplama'})).toContainText('1');
  const downloadPromise=page.waitForEvent('download');
  await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await page.getByRole('button',{name:'Kişisel yedek indir'}).click();
  const download=await downloadPromise;

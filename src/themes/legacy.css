@@ -284,6 +284,13 @@ details[open]>summary:before{transform:rotate(90deg)}
  main:not(.exam-main){padding-bottom:36px}
 }
 .workspace-link{width:100%;margin:10px 0;text-align:left}.workspace-subnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.today-plan progress{width:100%}
+.goal-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.goal-chips button{margin:0}
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:8px;background:#f7f5ff}.kpi strong{display:block}
+.today-launch{display:grid;gap:10px;margin-bottom:12px}.pick.is-drop{outline:3px solid #917cff}
+.info-chip{width:28px;min-height:28px;margin:0;border-radius:50%}.daily-empty{display:flex;gap:10px;align-items:flex-start}
+@media(min-width:720px){.today-launch{grid-template-columns:1.4fr .8fr}}
+@media(max-width:560px){.kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .home-main .cards{margin:0 0 12px}.home-main .pick{min-height:145px}.home-main .pick p{margin:3px 0 8px}.home-main .pick h2{margin-top:8px}
 @media(max-width:340px){.today-hero{padding:16px}.workspace-nav button{font-size:10px}}
 @media print{.workspace-nav,.role-switch{display:none!important}}

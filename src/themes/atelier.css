@@ -268,11 +268,38 @@ details[open]>summary:before{transform:rotate(90deg)}
 
 .daily-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .daily-card h2{margin:0 0 6px}.daily-card p{margin:0}.daily-card .primary{width:auto;flex-shrink:0}
+.daily-copy{flex:1;min-width:0}.daily-title-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.daily-title-row h2{margin:0}.info-chip{margin:0;width:28px;min-height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface-container);color:var(--muted);font-weight:700}
+.info-chip[aria-expanded=true]{background:var(--brand-light);color:var(--on-primary-container);border-color:transparent}
+.review-info{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.45}
+.daily-empty{display:flex;gap:12px;align-items:flex-start;margin-top:4px}
+.daily-empty-art{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--brand-light);color:var(--on-primary-container);font-size:20px;flex-shrink:0}
+.daily-empty strong{display:block;margin-bottom:2px}.daily-empty p{margin:0;font-size:13px}
+.daily-card.is-empty{align-items:flex-start}
 @media(max-width:480px){.daily-card{align-items:stretch;flex-direction:column}.daily-card .primary{width:100%}}
 
-.goal-card{margin-bottom:16px}.goal-card h2{margin-top:0}
+.goal-card{margin-bottom:16px}.goal-card h2{margin:0}.goal-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
 .goal-value{font-size:1.05rem}.goal-value strong{font-size:2.2rem;color:var(--ink);letter-spacing:-.04em;font-weight:700}
 .goal-card progress{width:100%;height:8px;accent-color:var(--brand);border-radius:980px}
+.goal-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.goal-chips button{margin:0;min-height:36px;padding:6px 14px;border-radius:980px;border:1px solid var(--line);background:var(--surface-container);color:var(--ink);font-weight:600}
+.goal-chips button[aria-pressed=true]{background:var(--brand-light);color:var(--on-primary-container);border-color:transparent}
+.goal-custom{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:10px}
+.goal-custom label{flex:1;min-width:120px;margin:0}.goal-custom button{margin:0;min-height:40px}
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:10px 8px;background:var(--bg);display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.kpi strong{font-size:1.15rem;letter-spacing:-.03em;line-height:1.1}.kpi span{font-size:11px;color:var(--muted);text-transform:lowercase}
+.kpi-ok{background:#f0fdfa;border-color:#99f6e4}.kpi-ok strong{color:var(--secondary)}
+.kpi-bad{background:#fff1f2;border-color:#fecdd3}.kpi-bad strong{color:#be123c}
+.kpi-warn{background:#fffbeb;border-color:#fde68a}.kpi-warn strong{color:#b45309}
+.kpi-time{background:var(--brand-light);border-color:#bfdbfe}.kpi-time strong{color:var(--on-primary-container)}
+.goal-meta{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.today-launch{display:grid;gap:12px;margin-bottom:14px}
+.today-task-card{margin:0}.today-task-card .primary{width:100%;margin-top:8px}
+.today-coach-banner{margin:0}
+.pick.is-drop{border-color:var(--brand);box-shadow:0 0 0 4px rgba(var(--brand-rgb),.18);background:#eff6ff}
+@media(min-width:720px){.today-launch{grid-template-columns:1.4fr .8fr;align-items:stretch}.today-launch .drop-cards{margin:0}.today-coach-banner{align-self:stretch}}
+@media(max-width:560px){.kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .goal-controls{display:flex;align-items:end;gap:12px}
 .goal-controls label{flex:1;min-width:0}
 .goal-controls input{width:100%;box-sizing:border-box}
@@ -305,7 +332,6 @@ details[open]>summary:before{transform:rotate(90deg)}
 .revision-preview li{margin:8px 0;overflow-wrap:anywhere}
 
 .review-date{display:block;margin:3px 0 7px;color:var(--success);font-weight:600}
-.daily-card details{margin-top:8px;font-size:.85rem}
 
 .insights-card{margin-top:14px}
 .insights-card small{display:block;margin-top:6px}
