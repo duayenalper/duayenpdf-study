@@ -6,7 +6,8 @@ Görsel kimlik: **Atelier** (Apple tarzı; sistem tipografi, cam yüzeyler, mavi
 ## Kurulum
 Node 22+ ile `npm install`, `npm run build`, `npm run preview`.
 Üretim adresi yerelde /duayenpdf-study/ altındadır. GitHub Pages kaynağı GitHub Actions
-olmalıdır. Ana dalın workflow’u test ve dağıtımı yürütür.
+olmalıdır. Ana dalda derleme ve Pages yayını testlerden ayrı koşar; site build biter
+bitmez güncellenir, Playwright/OCR regresyonları paralel raporlanır.
 
 ## Kullanım alanları (Paket 13)
 - **Öğrenci:** Bugün (hızlı PDF/ZIP, günlük hedef, aktif program özeti, tekrar ve devam eden denemeler); Program (yükleme, tüm görevler, haftalık öğrenci raporu); Çöz (PDF/ZIP ve deneme geçmişi); Gelişim (öğrenme, konu analizi, koçuma sor, videolar); Profil (OCR, ayarlar ve kişisel yedek).
@@ -71,7 +72,7 @@ PDF metni konuma göre satırlara ayrılır. OCR tarama sayfalarını okur. Test
 - `videoRecommendations.ts` / `VideoPanel.tsx`: P09, koçtan alınan program videoları ve düzenlenebilir kişisel kütüphane; A11 ders/konu eşleştirmesi, Türkçe harf normalizasyonu, HTTPS YouTube video kimliği doğrulaması. Öğrenci seçilen tarihe kişisel video görevi ekler, aynı kaynak/ders/konu/tarih tekrar eklenmez. Kişisel görevler koç programı ve raporundan bağımsız; görüntüleme internet gerektirir, tamamlanma öğrenci beyanıdır. `programs.videoLibrary` ve `programs.personalVideoTasks` isteğe bağlı alanları yedek v4 ile taşınır. İçerik/kalite otomatik doğrulanmaz; kayıt yoksa isteğe bağlı konu arama bağlantısı sunulur.
 - `report.ts`: program tarih aralığındaki tarihli etkinlikten farklı soru, sonuç, aktif süre ve görev tamamlanmasını hesaplar. `.duayenreport` JSON şema 2, dönem içi etkinlik/görev ilerlemesi ile rapor anındaki güncel görev durumunu ayrı taşır. Şema 1 okumaya devam edilir, güncel durum bilinmiyorsa açıkça belirtilir. Görüntü/cevap harfi içermez; `ReportPanel.tsx` önizleme, paylaşım ve koç arşivini yönetir. Arşiv `programs.reports` alanında; yedek v4 için isteğe bağlı, eski v4 dosyaları geçerlidir.
 - Yol haritası: [ROADMAP.md](ROADMAP.md). Çalışma standartları: [AGENTS.md](AGENTS.md).
-- `npm ci`, `npm run build`, `npm test`. GitHub Actions ana dalda regresyon, derleme ve Pages yayını gerçekleştirir.
+- `npm ci`, `npm run build`, `npm test`. GitHub Actions ana dalda Pages’i hızlı yayınlar; regresyonlar ayrı işte koşar ve yayını kilitlemez.
 
 ## Depolama ölçümü
 Önizleme açıkken `node scripts/storage-benchmark.mjs` çalıştırılabilir. 40 sayfa/160 farklı soru için `python scripts/scale-fixture.py /tmp/duayen-scale.pdf` ve `node scripts/storage-benchmark.mjs /tmp/duayen-scale.pdf 160`. Bulut Chromium ölçümü (aynı iki deneme): eski tam deneme yazımı 4.206.289 JSON baytı / 121 ms; yeni tek deneme + dizin 774 bayt / 43 ms. İki denemenin eski mantıksal JSON boyutu 4.206.289 bayt; v2 depo değerlerinin JSON toplamı 2.140.781 bayt (%49,1 azalma). Yeni 40 sayfa tespiti 1,67 sn, hazırlık 4,26 sn; eski sürüm aynı sentetik dosyada 30 sn içinde hazırlığı tamamlayamadı. Bunlar tek yerel ölçümdür, fiziksel disk kullanımı veya telefon performansı değildir. Otomatik kullanılmayan materyal temizliği veri kaybı riskini önlemek için uygulanmamıştır.

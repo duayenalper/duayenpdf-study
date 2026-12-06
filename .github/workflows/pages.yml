@@ -8,8 +8,46 @@ permissions:
   contents: read
   pages: write
   id-token: write
+# Pages yayınını Playwright/OCR’dan ayır: main push’ta site build biter bitmez
+# güncellenir; regresyonlar paralel koşar ve yayını kilitlemez.
 jobs:
-  build:
+  pages:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/configure-pages@v5
+        id: pages
+        with:
+          enablement: true
+      - run: npm run build
+      - name: Build custom-domain root
+        if: steps.pages.outputs.base_path == ''
+        env:
+          VITE_DEPLOY_ROOT: '1'
+        run: |
+          npm run build
+          node -e "const fs=require('fs'),h=fs.readFileSync('dist/index.html','utf8');if(!h.includes('/assets/')||h.includes('/duayenpdf-study/assets/'))process.exit(1)"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: pages
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  test:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +58,6 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: node --experimental-strip-types scripts/key-unit.mjs
-      # Keep Pages deploy unblocked: OCR acceptance can hang; run it separately with a hard timeout.
       - name: Playwright regression
         run: npx playwright test --grep-invert "otomatik çevrimdışı OCR"
       - name: OCR acceptance (non-blocking)
@@ -49,29 +86,3 @@ jobs:
           npm run preview &
           for i in {1..30}; do curl -fsS http://127.0.0.1:3000/duayenpdf-study/ >/dev/null && break; sleep 1; done
           node scripts/webkit-offline.mjs
-      - uses: actions/configure-pages@v5
-        id: pages
-        if: github.event_name != 'pull_request'
-        with:
-          enablement: true
-      - name: Build custom-domain root
-        if: github.event_name != 'pull_request' && steps.pages.outputs.base_path == ''
-        env:
-          VITE_DEPLOY_ROOT: '1'
-        run: |
-          npm run build
-          node -e "const fs=require('fs'),h=fs.readFileSync('dist/index.html','utf8');if(!h.includes('/assets/')||h.includes('/duayenpdf-study/assets/'))process.exit(1)"
-      - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
-        with:
-          path: dist
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
