@@ -127,6 +127,8 @@ details[open]>summary:before{transform:rotate(90deg)}
 .learning-counts button:first-child{background:#fff0ef;color:#b74742}.learning-counts button:nth-child(2){background:#fff5e1;color:#986b25}.learning-counts button:nth-child(3){background:#e3f6ee;color:#137c5f}
 .learning-counts b{display:block;font-size:27px;line-height:1.1;letter-spacing:-1px}
 .history-tabs,.history-filters{display:flex;flex-wrap:wrap;gap:4px}
+.learning-filter-stack{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.smart-filters .smart-chip{background:#fff4e8}
 .history-tabs{background:#f2eff8;border-radius:13px;padding:4px;margin-bottom:13px}
 .history-tabs button{flex:1;margin:0;border:0;background:transparent;font-size:13px}
 .history-tabs button[aria-pressed=true]{background:white;color:var(--brand);box-shadow:0 2px 9px #2c1c6110}
