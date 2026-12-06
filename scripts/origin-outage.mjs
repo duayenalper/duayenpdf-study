@@ -11,6 +11,7 @@ try{
  const context=await browser.newContext(engine==='webkit'?devices['iPhone 13']:{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const page=await context.newPage();
  page.setDefaultTimeout(65000);
+ await page.addInitScript(()=>{try{localStorage.setItem('duayen-role-onboarded','1')}catch{}});
  const button=name=>page.getByRole('button',{name,exact:true});
  const home=()=>page.getByRole('navigation',{name:'Öğrenci menüsü'});
  await page.goto(url);

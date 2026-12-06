@@ -9,8 +9,10 @@ export async function chooseRole(page:Page,role:'student'|'coach'){
   gate.waitFor({state:'visible',timeout:60000}),
   page.getByRole('navigation').waitFor({state:'visible',timeout:60000}),
  ]).catch(()=>{});
+ // Content sits behind the dialog — never treat target nav as done while the gate blocks clicks.
  if(await gate.isVisible().catch(()=>false)){
   await gate.getByRole('button',{name:label,exact:true}).click();
+  await gate.waitFor({state:'hidden',timeout:15000});
   await targetNav.waitFor();
   return;
  }
@@ -20,6 +22,7 @@ export async function chooseRole(page:Page,role:'student'|'coach'){
   await pill.click();
   await gate.waitFor({state:'visible'});
   await gate.getByRole('button',{name:label,exact:true}).click();
+  await gate.waitFor({state:'hidden',timeout:15000});
   await targetNav.waitFor();
   return;
  }

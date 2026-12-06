@@ -15,8 +15,19 @@ const url=(origin?.url??previewUrl.origin)+'/duayenpdf-study/';
 async function device(role='student'){
  const context=await browser.newContext({...profile,acceptDownloads:true});
  const page=await context.newPage();page.setDefaultTimeout(60000);
- await page.addInitScript(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false})});
- await page.goto(url);await chooseRole(page,role);
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});
+  try{localStorage.setItem('duayen-role-onboarded','1')}catch{}
+ });
+ await page.goto(url);
+ // Pre-seeded onboard flag skips the first-run dialog; still pick the requested role.
+ await chooseRole(page,role);
+ const gate=page.getByRole('dialog',{name:'Nasıl kullanacaksın?'});
+ if(await gate.isVisible().catch(()=>false)){
+  await gate.getByRole('button',{name:role==='coach'?'Eğitim koçu':'Öğrenci',exact:true}).click({force:true});
+  await gate.waitFor({state:'hidden',timeout:15000});
+ }
+ assert.equal(await gate.count(),0,'role dialog must not block the workspace');
  const cache=await waitForAppCache(page);assert(cache.root&&cache.script&&cache.worker);
  return {context,page};
 }

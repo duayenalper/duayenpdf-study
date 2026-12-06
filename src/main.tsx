@@ -7,7 +7,7 @@ import {groupPdfRegions} from './pdfLayout';
 import * as ocr from './ocr';
 import {exportBank,importBank} from './pack';
 import {applyDocumentBrand,brandFor,loadVisualStyles,readVisualIdentity,writeVisualIdentity,type VisualIdentity} from './brand';
-import {RoleOnboarding,inferRoleOnboarded,writeRoleOnboarded} from './RoleOnboarding';
+import {RoleOnboarding,inferRoleOnboarded,readRoleOnboarded,writeRoleOnboarded} from './RoleOnboarding';
 import {ThemePager,nextVisual} from './ThemeSwipe';
 import {extractKeys,matchKeys,manualKeys,isKeyPage,pageTest,type KeyMatch} from './answerKey';
 import {codes,codeOf,outcome,priority,latestQuestions,smartFilters,matchesFilter,localDay,type Code} from './learning';
@@ -241,11 +241,12 @@ function App(){
  function navigate(next:WorkspaceTab){if(tab!=='profile')previousTab.current[programs.role]=tab;setMaterialPlan(null);setSettings(false);(programs.role==='coach'?setCoachTab:setStudentTab)(next);try{sessionStorage.setItem('duayen-tab-'+programs.role,next)}catch{}window.scrollTo(0,0)}
  async function switchRole(role:ProgramData['role']){if(role===programs.role)return;try{await changePrograms({...programs,role},programs);setMaterialPlan(null);setSettings(false);window.scrollTo(0,0)}catch(e){setError(String(e))}}
  async function chooseRole(role:ProgramData['role']){
+  // Dismiss the gate immediately so async program writes cannot leave a blocking overlay.
+  writeRoleOnboarded();setRoleReady(true);setRoleModalOpen(false);setMaterialPlan(null);setSettings(false);
+  (role==='coach'?setCoachTab:setStudentTab)(role==='coach'?'coach-programs':'today');
+  window.scrollTo(0,0);
   try{
    if(role!==programs.role)await changePrograms({...programs,role},programs);
-   writeRoleOnboarded();setRoleReady(true);setRoleModalOpen(false);setMaterialPlan(null);setSettings(false);
-   (role==='coach'?setCoachTab:setStudentTab)(role==='coach'?'coach-programs':'today');
-   window.scrollTo(0,0);
   }catch(e){setError(String(e))}
  }
  function dismissRoleModal(){
@@ -253,14 +254,18 @@ function App(){
  }
  async function pickRole(role:ProgramData['role']){
   if(!roleReady){await chooseRole(role);return}
+  setRoleModalOpen(false);setMaterialPlan(null);setSettings(false);
+  (role==='coach'?setCoachTab:setStudentTab)(role==='coach'?'coach-programs':'today');
+  window.scrollTo(0,0);
   try{
    if(role!==programs.role)await changePrograms({...programs,role},programs);
-   setRoleModalOpen(false);setMaterialPlan(null);setSettings(false);
-   (role==='coach'?setCoachTab:setStudentTab)(role==='coach'?'coach-programs':'today');
-   window.scrollTo(0,0);
   }catch(e){setError(String(e))}
  }
- useEffect(()=>{if(loaded&&!roleReady)setRoleModalOpen(true)},[loaded,roleReady]);
+ useEffect(()=>{
+  if(!loaded||roleReady)return;
+  if(readRoleOnboarded()){setRoleReady(true);setRoleModalOpen(false);return}
+  setRoleModalOpen(true);
+ },[loaded,roleReady]);
  const todayProgram=programs.received.find(p=>p.id===programs.activeId);
  const todayTasks=(todayProgram?.tasks??[]).filter(t=>t.date===day).sort((a,b)=>a.order-b.order);
  const todayDone=todayProgram?todayTasks.filter(t=>taskProgress(todayProgram,t,attempts,programs.completions).done).length:0;
