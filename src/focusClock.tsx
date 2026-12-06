@@ -88,6 +88,12 @@ export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void)
   setRunning(false);setStartedAt(null);setAccumulatedMs(targetSeconds*1000);
  },[mode,running,ms,targetSeconds]);
 
+ useEffect(()=>{
+  if(!notice)return;
+  const id=window.setTimeout(()=>setNotice(''),3400);
+  return ()=>clearTimeout(id);
+ },[notice]);
+
  function syncTarget(next:FocusPreset,mins=customMinutes){
   if(running||accumulatedMs>0)return;
   setTargetSeconds(workSecondsForPreset(next,mins));

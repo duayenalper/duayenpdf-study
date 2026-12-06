@@ -36,13 +36,13 @@ export function FocusHero({day,headline,emphasis,support,studiedMs,clock}:Props)
  const playLabel=running?'Duraklat':'Başlat';
 
  return <section className={'today-hero focus-hero is-compact is-media'+(running?' is-running':'')} aria-label="Bugün odak kartı">
-  <div className="focus-hero-meta" aria-label="Bugünkü süre özeti">
-   <span className="focus-hero-meta-badge tabular-nums">{studiedMin} dk · {day}</span>
-  </div>
-  <div className="focus-hero-copy">
+  <div className="focus-hero-top">
    <h1>{headline}<em>{emphasis}</em></h1>
-   <p>{support}</p>
+   <div className="focus-hero-meta" aria-label="Bugünkü süre özeti">
+    <span className="focus-hero-meta-badge tabular-nums">{studiedMin} dk · {day}</span>
+   </div>
   </div>
+  <p className="focus-hero-support">{support}</p>
   <div className="focus-capsule" aria-label="Odak kronometresi">
    <div className="focus-mode" role="tablist" aria-label="Sayaç modu">
     <button type="button" role="tab" aria-selected={mode==='pomodoro'} disabled={locked} onClick={()=>{setMode('pomodoro');syncTarget(preset);}}>Pomodoro</button>
