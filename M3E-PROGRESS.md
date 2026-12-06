@@ -72,3 +72,4 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 16 uygulandı: Gece Odak karanlık tema (#0B1120 / #1E293B).
 - Adım 17 uygulandı: Tema fayda isimleri, OCR kurulum kartı, tek tıkla yedek hatırlatıcı.
 - M3E 01–17 kuyruğu tamamlandı.
+- Post-audit: Gece Odak nav/odak kontrastı ve bozulmuş night.css renk token’ları düzeltildi.

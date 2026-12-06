@@ -316,7 +316,7 @@ details[open]>summary:before{transform:rotate(90deg)}
 @media(max-width:720px){.focus-hero{grid-template-columns:1fr}}
 .workspace-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:flex;justify-content:center;background:white;border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 720px)/2)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px #2418530c}
 .workspace-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:16px;background:transparent;font-size:11px;margin:0;min-height:52px;padding:5px 2px;color:var(--muted)}
-.workspace-nav svg{width:22px;height:22px}.workspace-nav button[aria-current=page]{color:var(--brand);background:var(--brand-light);font-weight:800}
+.workspace-nav svg{width:22px;height:22px}.workspace-nav button.is-current,.workspace-nav button[aria-current=page]{color:var(--brand);background:var(--brand-light);font-weight:800}
 @media(min-width:768px){
  :root{--nav-rail:80px}
  body:has(.workspace-nav){padding-left:var(--nav-rail)}
