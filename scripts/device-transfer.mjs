@@ -100,7 +100,7 @@ try{
  const backup=await download(s,'Kişisel yedek indir');await button(r,'Profil sekmesi').click();
  await r.getByLabel('Yedek dosyası seç').setInputFiles(backup.path);await button(r,'Geri yükle').click();
  await r.getByText('1 deneme eklendi, 0 mevcut deneme korundu.').waitFor();
- await button(r,'Bugün sekmesi').click();await r.locator('input[accept=".zip"]').setInputFiles(zip.path);
+ await button(r,'Bugün sekmesi').click();await r.locator('input[accept*=".zip"]').setInputFiles(zip.path);
  await button(r,'Deneme başlat').waitFor();
  if(engine==='webkit'||origin){
   await button(r,'← Ana ekran').click();

@@ -16,7 +16,7 @@ try{
  t=performance.now();await p.getByRole('button',{name:'Soruları hazırla'}).click();await p.getByRole('button',{name:'Deneme başlat'}).waitFor();console.log('prepare_ms',Math.round(performance.now()-t));
  const zipDownload=p.waitForEvent('download');await p.getByRole('button',{name:'Öğretmen paketini indir'}).click();const zip=await(await zipDownload).path();
  for(let i=0;i<2;i++){
-  if(i)await p.locator('input[accept=".zip"]').setInputFiles(zip);
+  if(i)await p.locator('input[accept*=".zip"]').setInputFiles(zip);
   await p.getByRole('button',{name:'Deneme başlat'}).click();await p.getByRole('radio',{name:'A',exact:true}).waitFor();
   await p.evaluate(()=>{window.__writes=[]});t=performance.now();await p.getByRole('radio',{name:'B',exact:true}).click();await p.waitForFunction(()=>window.__writes.some(w=>w.store==='attempts'));
   const writes=await p.evaluate(()=>window.__writes);assert(!writes.some(w=>w.store==='banks'||w.store==='media'));console.log('answer_write_ms',Math.round(performance.now()-t),'writes',JSON.stringify(writes));
