@@ -291,6 +291,12 @@ details[open]>summary:before{transform:rotate(90deg)}
 .info-chip{width:28px;min-height:28px;margin:0;border-radius:50%}.daily-empty{display:flex;gap:10px;align-items:flex-start}
 @media(min-width:720px){.today-launch{grid-template-columns:1.4fr .8fr}}
 @media(max-width:560px){.kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.solve-startbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.solve-start{position:relative;display:inline-flex;gap:6px;align-items:center;margin:0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.solve-start input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.solve-recent,.solve-subjects{display:flex;flex-wrap:wrap;gap:6px}
+.solve-filters{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.solve-badge{font-weight:700;padding:2px 8px;border-radius:999px;background:#efeaff}
 .home-main .cards{margin:0 0 12px}.home-main .pick{min-height:145px}.home-main .pick p{margin:3px 0 8px}.home-main .pick h2{margin-top:8px}
 @media(max-width:340px){.today-hero{padding:16px}.workspace-nav button{font-size:10px}}
 @media print{.workspace-nav,.role-switch{display:none!important}}

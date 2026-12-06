@@ -6,7 +6,10 @@ test('short student navigation and coach workspaces remain usable offline',async
  await context.setOffline(true);
  const tab=(name:string)=>page.getByRole('button',{name:name+' sekmesi',exact:true});
  await expect(tab('Bugün')).toHaveAttribute('aria-current','page');
- const card=await page.locator('.pick-pdf').boundingBox();expect(card!.y+card!.height).toBeLessThan(750);
+ const card=await page.locator('.pick-pdf').boundingBox();
+ // M3E odak hero + launch sırası PDF kartını aşağı kaydırır; ilk ekranda kalmalı.
+ expect(card!.y).toBeGreaterThan(200);
+ expect(card!.y+card!.height).toBeLessThan(844);
  const navBox=await page.locator('.workspace-nav').boundingBox();
  expect(navBox).toBeTruthy();
  if(test.info().project.name==='desktop'){

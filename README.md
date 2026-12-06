@@ -1,7 +1,7 @@
 # Duayenpdf (PDF’den Denemeye)
 Türkçe, yerel verili, statik soru çözme uygulaması.
 
-Görsel kimlik: **Atelier / M3E light** (Plus Jakarta Sans; kobalt #1D4ED8). Bugün: odak sayacı, sürükle-bırak PDF/ZIP, hedef çipleri ve KPI. Önceki mor arayüz Profil → Görsel kimlik → Klasik veya alt menüde kaydırma ile geri alınır. Site doğrudan Bugün ekranında açılır; ilk ziyarette cam rol pop-up’ı çıkar. Üst çubukta çevrimdışı rozet, rol pill ve ikon Ayarlar vardır. M3E adım kuyruğu: [M3E-PROGRESS.md](M3E-PROGRESS.md). Ayrıntı: [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md).
+Görsel kimlik: **Atelier / M3E light** (Plus Jakarta Sans; kobalt #1D4ED8). Bugün odak/KPI; Çöz çalışma masası (üst çubuk, yarıda kalanlar, arşiv). Önceki mor arayüz Profil → Görsel kimlik → Klasik veya alt menüde kaydırma ile geri alınır. Site doğrudan Bugün ekranında açılır; ilk ziyarette cam rol pop-up’ı çıkar. Üst çubukta çevrimdışı rozet, rol pill ve ikon Ayarlar vardır. M3E adım kuyruğu: [M3E-PROGRESS.md](M3E-PROGRESS.md). Ayrıntı: [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md).
 
 ## Kurulum
 Node 22+ ile `npm install`, `npm run build`, `npm run preview`.
