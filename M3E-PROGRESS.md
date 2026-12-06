@@ -10,9 +10,9 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 
 | Alan | Değer |
 |---|---|
-| `current` | **12** |
-| `status` | `todo` — sıradaki: Konu analizi ısı haritası |
-| Son güncelleme | 2026-12-06 ~21:25 Europe/Istanbul |
+| `current` | **13** |
+| `status` | `todo` — sıradaki: Koçuma sor / Videolar kart iyileştirmeleri |
+| Son güncelleme | 2026-12-06 ~21:40 Europe/Istanbul |
 
 ## Komutlar (kullanıcı → ajan)
 
@@ -37,8 +37,8 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 | 09 | Çöz: aktif çalışma masası (üst çubuk, yarıda kalanlar, arşiv) | `done` | Startbar + ilerleme + arşiv filtre |
 | 10 | Program: haftalık görünüm + kendi plan şablonu | `done` | Pzt–Paz şerit + öğrenci şablon |
 | 11 | Gelişim > Öğrenme filtre gruplama | `done` | Sonuç satırı + akıllı chip’ler |
-| 12 | Konu analizi ısı haritası + tekrar başlat | `todo` | **← sıradaki** |
-| 13 | Koçuma sor / Videolar kart iyileştirmeleri | `todo` | |
+| 12 | Konu analizi ısı haritası + tekrar başlat | `done` | Isı çubuğu + Tekrar Başlat |
+| 13 | Koçuma sor / Videolar kart iyileştirmeleri | `todo` | **← sıradaki** |
 | 14 | Koç Programlar: 3 adımlı sihirbaz | `todo` | Hafta 3 |
 | 15 | Raporlar: otomatik özet analiz ekranı | `todo` | |
 | 16 | Karanlık mod (gece odak) | `todo` | Hafta 3 |
@@ -65,4 +65,5 @@ Kaynak brief: kullanıcı mesajı (M3E tipografi, rol pop-up, nav rail, Pomodoro
 - Adım 09 uygulandı: Çöz çalışma masası (üst çubuk, yarıda kalanlar, arşiv filtre).
 - Adım 10 uygulandı: Program Pzt–Paz şeridi, dropzone, kendi haftalık plan şablonu.
 - Adım 11 uygulandı: Öğrenme filtreleri sonuç / akıllı iki satıra ayrıldı.
-- Sıradaki: **sıradaki adıma geç** → 12 Konu analizi ısı haritası.
+- Adım 12 uygulandı: Konu analizi ısı haritası + Bu Konudan Tekrar Başlat.
+- Sıradaki: **sıradaki adıma geç** → 13 Koçuma sor / Videolar.

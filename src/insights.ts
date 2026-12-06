@@ -38,6 +38,18 @@ export function buildTopicStats(attempts:Attempt[],programs?:ProgramData):TopicS
  }
  return [...groups.values()].sort((a,b)=>(b.eligible?b.struggling/b.eligible:-1)-(a.eligible?a.struggling/a.eligible:-1)||b.eligible-a.eligible||a.subject.localeCompare(b.subject,'tr')||a.topic.localeCompare(b.topic,'tr'));
 }
+export function struggleHeat(s:Pick<TopicStats,'eligible'|'struggling'>):'none'|'low'|'mid'|'high'{
+ if(!s.eligible)return 'none';
+ const ratio=s.struggling/s.eligible;
+ return ratio>=2/3?'high':ratio>=1/3?'mid':'low';
+}
+export function entriesForTopic(attempts:Attempt[],programs:ProgramData|undefined,subject:string,topic:string){
+ const topics=topicIndex(attempts.filter(a=>a.finished),programs);
+ return latestQuestions(attempts).filter(({a,q})=>{
+  const t=topicFor(a,q,programs),resolved=t.topic===fallback?topics.get(q.id)??t:t;
+  return resolved.subject===subject&&resolved.topic===topic;
+ });
+}
 export function markQuestion(list:CoachQuestion[],a:Attempt,q:Question,topic:Topic,at:number):CoachQuestion[]{
  const old=list.find(x=>x.questionId===q.id);
  if(old?.state==='open')return list;

@@ -244,9 +244,18 @@ details[open]>summary:before{transform:rotate(90deg)}
 .insights-card{margin-top:14px}
 .insights-card small{display:block;margin-top:6px}
 .topic-stat{border-top:1px solid #dce5e0;padding:12px 0}
-.topic-stat-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;overflow-wrap:anywhere}
+.topic-stat-heading{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;overflow-wrap:anywhere}
+.topic-stat-title{display:flex;flex:1;min-width:min(100%,180px);justify-content:space-between;gap:8px;align-items:center}
 .topic-stat-heading b{white-space:nowrap;color:#176b58}
-.topic-stat progress{width:100%;margin:8px 0}
+.topic-restart{margin:0;flex:0 0 auto;font-size:.82rem;padding:7px 12px}
+.topic-heat-track{height:10px;margin:10px 0 8px;border-radius:999px;background:#e8eee9;overflow:hidden}
+.topic-heat-fill{display:block;height:100%;border-radius:inherit;background:#176b58}
+.topic-heat-low .topic-heat-fill{background:#137c5f}
+.topic-heat-low .topic-stat-heading b{color:#137c5f}
+.topic-heat-mid .topic-heat-fill{background:#c47d12}
+.topic-heat-mid .topic-stat-heading b{color:#986b25}
+.topic-heat-high .topic-heat-fill{background:#b74742}
+.topic-heat-high .topic-stat-heading b{color:#b74742}
 .topic-stat p{margin:4px 0}
 .coach-question textarea{width:100%;min-height:70px}
 .coach-question .preview{max-width:100%;height:auto}

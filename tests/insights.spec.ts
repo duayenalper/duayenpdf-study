@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {buildTopicStats,topicFor,markQuestion,editCoachQuestion,mergeCoachQuestions,validCoachQuestions} from '../src/insights';
+import {buildTopicStats,entriesForTopic,struggleHeat,topicFor,markQuestion,editCoachQuestion,mergeCoachQuestions,validCoachQuestions} from '../src/insights';
 import {recoverCoachChanges} from '../src/coachRecovery';
 import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 import type {Attempt,Question} from '../src/storage';
@@ -9,6 +9,11 @@ const first=a('a',[q('wrong','A'),q('guess','A'),q('unknown'),q('blank','B')],{w
 test('topic metrics use distinct latest results, isolate missing keys and retain markers in backup',()=>{
  const stats=buildTopicStats([first])[0];
  expect(stats).toMatchObject({total:4,correct:1,wrong:1,blank:1,unknown:1,missingKey:1,uncertainCorrect:1,confidentWrong:1,eligible:3,struggling:3});
+ expect(struggleHeat(stats)).toBe('high');
+ expect(struggleHeat({eligible:3,struggling:1})).toBe('mid');
+ expect(struggleHeat({eligible:3,struggling:0})).toBe('low');
+ expect(struggleHeat({eligible:0,struggling:0})).toBe('none');
+ expect(entriesForTopic([first],undefined,stats.subject,stats.topic).map(e=>e.q.id).sort()).toEqual(['blank','guess','unknown','wrong']);
  const latest=a('b',[q('wrong','A','')],{wrong:'A'},{wrong:['sure']},3);
  expect(buildTopicStats([first,latest])[0]).toMatchObject({total:4,correct:2,wrong:0,confidentWrong:0,eligible:3,struggling:2});
  const item=first.bank.questions[0],marked=markQuestion([],first,item,topicFor(first,item),4);
@@ -28,6 +33,9 @@ test('offline coach question mark, note, resolve, reopen and independent topic s
  await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},first);
  await page.reload();await context.setOffline(true);
  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await page.getByRole('button',{name:'Konu analizi bölümü',exact:true}).click();const stats=page.locator('.topic-stat');await expect(stats).toContainText('4 soru');await expect(stats).toContainText('1 anahtarsız');await expect(stats).toContainText('%100');
+ await expect(stats).toHaveClass(/topic-heat-high/);
+ await expect(stats.getByRole('meter')).toHaveAttribute('aria-valuenow','3');
+ await expect(page.getByRole('button',{name:'Bu Konudan Tekrar Başlat',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Öğrenme bölümü',exact:true}).click();await page.locator('.learning-item').first().getByRole('button',{name:'Koçuma sor',exact:true}).click();
  await page.getByRole('button',{name:'Koçuma sor bölümü',exact:true}).click();await expect(page.getByRole('button',{name:'Bekleyen (1)'})).toBeVisible();
  await page.getByLabel('Soru notu').fill('Neden bu şık?');
