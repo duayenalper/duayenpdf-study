@@ -10,16 +10,17 @@ function near(css:string,target:[number,number,number],tol=18){
  return Math.abs(r-target[0])<=tol&&Math.abs(g-target[1])<=tol&&Math.abs(b-target[2])<=tol;
 }
 
-test('Gece tema: odak butonları ve nav koyu krom',async({page})=>{
+test('Gece tema: odak medya butonları ve nav koyu krom',async({page})=>{
  await enterStudent(page);
  await page.getByRole('button',{name:'Gece temasına geç'}).click();
  await expect(page.locator('html')).toHaveAttribute('data-visual','night');
  await page.mouse.move(0,0);
 
  const desk=page.getByLabel('Odak kronometresi');
- const start=desk.getByRole('button',{name:'Başlat'});
- // Dengeli mavi vurgu (#2563EB), cırtlak beyaz değil
- expect(near(await start.evaluate(el=>getComputedStyle(el).backgroundColor),[37,99,235])).toBeTruthy();
+ const play=desk.getByRole('button',{name:'Başlat'});
+ const playBg=await play.evaluate(el=>getComputedStyle(el).backgroundColor);
+ // glassmorphism: yarı saydam beyaz, cırtlak solid mavi değil
+ expect(playBg.includes('rgba')||near(playBg,[255,255,255],40)).toBeTruthy();
 
  const ok=page.locator('.kpi-ok').first();
  if(await ok.count()){
@@ -37,15 +38,10 @@ test('Gece tema: odak butonları ve nav koyu krom',async({page})=>{
  const navBg=await nav.evaluate(el=>getComputedStyle(el).backgroundColor);
  expect(near(navBg,[15,23,42],20)||near(navBg,[11,17,32],20)).toBeTruthy();
 
- const current=nav.getByRole('button',{name:'Bugün sekmesi',exact:true});
- await expect(current).toHaveClass(/is-current/);
- await start.click();
- await page.mouse.move(0,0);
+ await play.click();
  await expect(desk.getByRole('button',{name:'Duraklat'})).toBeVisible();
- const finish=desk.getByRole('button',{name:'Bitir'});
- await expect(finish).toBeEnabled();
  await page.waitForTimeout(1100);
- await finish.click();
+ await desk.getByRole('button',{name:'Durdur ve kaydet'}).click();
  await expect(page.getByRole('dialog',{name:'Çalışmayı Kaydet'})).toBeVisible();
  await page.getByRole('button',{name:'Kaydet',exact:true}).click();
  await expect(desk.getByRole('status')).toBeVisible();

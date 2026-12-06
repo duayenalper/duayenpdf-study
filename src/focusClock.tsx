@@ -165,12 +165,12 @@ export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void)
 
 export function FloatingFocusPill({clock}:{clock:FocusClock}){
  if(!clock.active||clock.saveOpen)return null;
- const pauseLabel=clock.running?'Duraklat':'Devam Et';
+ const playLabel=clock.running?'Duraklat':'Başlat';
  return <div className="focus-float" role="status" aria-live="polite" aria-label={`Odak sayacı ${formatClock(clock.displaySeconds)}`}>
   <span className="focus-float-time tabular-nums" aria-hidden="true">⏱ {formatClock(clock.displaySeconds)}</span>
   <div className="focus-float-actions">
-   <button type="button" className="focus-float-toggle" onClick={clock.startPause}>{pauseLabel}</button>
-   <button type="button" className="focus-float-finish" disabled={clock.busy||clock.ms<1000} onClick={clock.requestFinish}>Bitir</button>
+   <button type="button" className="focus-float-toggle" aria-label={playLabel} title={playLabel} onClick={clock.startPause}>{clock.running?'⏸':'▶'}</button>
+   <button type="button" className="focus-float-finish" aria-label="Durdur ve kaydet" title="Durdur ve kaydet" disabled={clock.busy||clock.ms<1000} onClick={clock.requestFinish}>⏹</button>
   </div>
  </div>;
 }

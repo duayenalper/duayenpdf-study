@@ -408,10 +408,10 @@ function App(){
 {materialPlan&&programs.role==='coach'?<><section className="card"><h2>Programa materyal ekle</h2><p>Aşağıdan PDF veya ZIP seç; hazırlama ekranında programa kaydet.</p><button onClick={()=>setMaterialPlan(null)}>İptal</button></section>{pdfCards}</>:tab==='profile'?<><h1>{brand.profileTitle}</h1>{settingsPanel}</>:programs.role==='coach'?tab==='coach-reports'?<><h1>{brand.reportsTitle}</h1><ReportPanel key="coach" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/></>:<><h1>{brand.coachTitle}</h1><ProgramPanel data={programs} change={changePrograms} attempts={attempts} day={day} launch={launchTask} prepare={id=>{setMaterialPlan(id);window.scrollTo(0,0)}} selected={selectedPlan} select={setSelectedPlan} error={setError}/></>:tab==='program'?<><h1>{brand.programTitle}</h1><ProgramPanel data={programs} change={changePrograms} attempts={attempts} day={day} launch={launchTask} prepare={id=>{setMaterialPlan(id);window.scrollTo(0,0)}} selected={selectedPlan} select={setSelectedPlan} error={setError}/><ReportPanel key="student" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/></>:tab==='solve'?solveDesk:tab==='progress'?<><h1>{brand.progressTitle}</h1><div className="history-tabs workspace-subnav" aria-label="Gelişim bölümleri">{['Öğrenme','Konu analizi','Koçuma sor','Videolar'].map(x=><button key={x} aria-label={x+" bölümü"} aria-pressed={progressTab===x} onClick={()=>{setProgressTab(x);try{sessionStorage.setItem('duayen-progress-tab',x)}catch{}}}>{x}</button>)}</div>{progressTab==='Öğrenme'?learningPanel:progressTab==='Konu analizi'?topicPanel:progressTab==='Koçuma sor'?coachPanel:videoPanel}</>:<>
 <FocusHero
  day={day}
- eyebrow={brand.todayEyebrow(day)}
  headline={brand.todayHeadline}
  emphasis={brand.todayEmphasis}
- goalText={dailyGoal!==null?`Hedef: ${dailyGoal} soru · Bugün ${fmt(studiedMs/1000)} çalışıldı`:`Bugün ${fmt(studiedMs/1000)} çalışıldı · ${brand.todaySupport}`}
+ support={brand.todaySupport}
+ studiedMs={studiedMs}
  clock={focusClock}
 />
 <div className="today-launch">
