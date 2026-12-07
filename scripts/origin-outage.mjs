@@ -39,6 +39,9 @@ try{
  await reopened.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await reopened.getByRole('radio',{name:'B',exact:true}).click();
  await reopened.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+ // Eminim advances to the next question; return so resume still shows the saved B.
+ await reopened.getByRole('button',{name:'← Önceki',exact:true}).click();
+ await reopened.getByRole('radio',{name:'B',exact:true,checked:true}).waitFor();
  await reopened.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet',exact:true}).click();
  await reopened.getByRole('button',{name:/Devam et →/}).waitFor();
  await reopened.reload();
