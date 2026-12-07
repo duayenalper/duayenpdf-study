@@ -37,7 +37,7 @@ test('offline revision preview, apply, reject conflict and retain progress',asyn
  await context.setOffline(true);
  await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();const input=page.getByLabel('Koçumun programını yükle');
  await input.setInputFiles(await packed(p));await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
- await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+ await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await page.getByRole('button',{name:'Ödevi tamamladım',exact:true}).click();
  await input.setInputFiles(await packed(next));await expect(page.getByRole('heading',{name:'Program güncellemesi'})).toBeVisible();await expect(page.locator('.revision-preview')).toContainText('1/1 → 1/2 soru');await expect(page.locator('.revision-preview')).toContainText('Eski görev');
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();

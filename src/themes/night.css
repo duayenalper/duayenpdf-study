@@ -238,7 +238,7 @@ details[open]>summary:before{transform:rotate(90deg)}
 .exam-main .topline button{border:0;background:transparent;color:var(--brand);font-size:28px;line-height:1;padding:0;margin:0;border-radius:0}
 .exam-main .topline strong{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;letter-spacing:-.015em}
 .question-counter{font-weight:650;font-size:11px;letter-spacing:.02em;color:var(--brand);background:var(--brand-light);padding:6px 8px;border-radius:980px;white-space:nowrap;flex:none}
-.exam-main .exam-chrome{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2px;flex-wrap:nowrap;padding:0 0 4px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(15,23,42,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);min-height:44px}
+.exam-main .exam-chrome{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2px;flex-wrap:nowrap;padding:0 0 4px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(15,23,42,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);min-height:44px;position:relative;z-index:45}
 .exam-main .exam-chrome>button{margin:0;padding:3px 6px;min-width:36px;border:0;border-radius:980px;background:transparent;color:var(--muted);font-size:12px}
 .exam-main .exam-chrome>button[aria-pressed=true]{color:var(--brand);background:var(--brand-light)}
 .exam-main .exam-chrome>button[aria-label="Denemeden çık, ilerlemeyi kaydet"]{color:var(--brand);font-size:24px;line-height:1;padding:0 4px}

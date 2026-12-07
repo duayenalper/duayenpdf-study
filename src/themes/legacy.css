@@ -143,7 +143,7 @@ details[open]>summary:before{transform:rotate(90deg)}
 .exam-main .topline button{border:0;background:transparent;color:var(--brand);font-size:28px;line-height:1;padding:0;margin:0}
 .exam-main .topline strong{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
 .question-counter{font-weight:800;font-size:11px;letter-spacing:.04em;color:var(--brand);background:var(--brand-light);padding:6px 8px;border-radius:20px;white-space:nowrap;flex:none}
-.exam-main .exam-chrome{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2px;flex-wrap:nowrap;padding:0 0 4px;border-bottom:1px solid var(--line);background:#fff;min-height:44px}
+.exam-main .exam-chrome{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2px;flex-wrap:nowrap;padding:0 0 4px;border-bottom:1px solid var(--line);background:#fff;min-height:44px;position:relative;z-index:45}
 .exam-main .exam-chrome>button{margin:0;padding:3px 6px;min-width:36px;border:0;border-radius:9px;background:transparent;color:#666276;font-size:12px}
 .exam-main .exam-chrome>button[aria-pressed=true]{color:var(--brand);background:var(--brand-light);border:1px solid #dcd4ff}
 .exam-main .exam-chrome>button[aria-label="Denemeden çık, ilerlemeyi kaydet"]{color:var(--brand);font-size:24px;line-height:1;padding:0 4px}
