@@ -115,3 +115,55 @@ test('stacked answer keys map to successive question blocks before each key page
  expect(m['t2-1']).toMatchObject({status:'found',letter:'C'});
  expect(m['t2-2']).toMatchObject({status:'found',letter:'D'});
 });
+
+test('same-page GY/GK key series map to successive question blocks without Belirsiz',()=>{
+ const questions=[
+  ...[1,2,3].map(n=>({id:'gy-'+n,number:n,page:0})),
+  ...[1,2,3].map(n=>({id:'gk-'+n,number:n,page:1})),
+ ];
+ expect(questionBlocks(questions)).toHaveLength(2);
+ const text=[
+  'DENEME SINAVI — CEVAP ANAHTARI',
+  'GENEL YETENEK TESTİ',
+  '1-B 2-B 3-B',
+  'GENEL KÜLTÜR TESTİ',
+  '1-A 2-A 3-D',
+ ].join('\n');
+ const keys=extractKeys([{text,regions:[]}]);
+ expect(keys.filter(k=>k.number===1).map(k=>k.letter).sort().join('')).toBe('AB');
+ const m=matchKeys(questions,keys);
+ expect(m['gy-1']).toMatchObject({status:'found',letter:'B'});
+ expect(m['gy-2']).toMatchObject({status:'found',letter:'B'});
+ expect(m['gy-3']).toMatchObject({status:'found',letter:'B'});
+ expect(m['gk-1']).toMatchObject({status:'found',letter:'A'});
+ expect(m['gk-2']).toMatchObject({status:'found',letter:'A'});
+ expect(m['gk-3']).toMatchObject({status:'found',letter:'D'});
+});
+
+test('continuing multi-column key bands stitch 1-20|21-40 and restart under next header',()=>{
+ const items=[item('GENEL YETENEK TESTİ',.35,.08)];
+ for(let i=1;i<=4;i++){
+  items.push(item(String(i),.12,.12+i*.02),item('B',.16,.12+i*.02));
+  items.push(item(String(i+4),.40,.12+i*.02),item('C',.44,.12+i*.02));
+  items.push(item(String(i+8),.68,.12+i*.02),item('D',.72,.12+i*.02));
+ }
+ items.push(item('GENEL KÜLTÜR TESTİ',.35,.42));
+ for(let i=1;i<=4;i++){
+  items.push(item(String(i),.12,.46+i*.02),item('A',.16,.46+i*.02));
+  items.push(item(String(i+4),.40,.46+i*.02),item('E',.44,.46+i*.02));
+  items.push(item(String(i+8),.68,.46+i*.02),item('C',.72,.46+i*.02));
+ }
+ const keys=columnKeys(items,15);
+ expect(keys.length).toBe(24);
+ expect(keys.filter(k=>k.test==='subject-genel yetenek').map(k=>k.number)).toEqual([1,2,3,4,5,6,7,8,9,10,11,12]);
+ expect(keys.filter(k=>k.test==='subject-genel kultur').map(k=>k.number)).toEqual([1,2,3,4,5,6,7,8,9,10,11,12]);
+ expect(keys.find(k=>k.test==='subject-genel yetenek'&&k.number===1)?.letter).toBe('B');
+ expect(keys.find(k=>k.test==='subject-genel kultur'&&k.number===1)?.letter).toBe('A');
+ const questions=[
+  ...[1,2,3].map(n=>({id:'gy-'+n,number:n,test:'subject-genel yetenek',page:0})),
+  ...[1,2,3].map(n=>({id:'gk-'+n,number:n,test:'subject-genel kultur',page:1})),
+ ];
+ const m=matchKeys(questions,extractKeys([{text:'',regions:[],keyCandidates:keys}]));
+ expect(m['gy-1']).toMatchObject({status:'found',letter:'B'});
+ expect(m['gk-1']).toMatchObject({status:'found',letter:'A'});
+});

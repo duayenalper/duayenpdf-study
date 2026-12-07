@@ -16,3 +16,14 @@ console.log('PASS numbered pairs, tables, scoped keys, conflicts and non-key tex
 assert.deepEqual(extractKeys([p('Cevap anahtarı\n1-4: A B C D')]).map(x=>x.letter),['A','B','C','D']);
 
 const named=extractKeys([p('Cevap anahtarı\nMatematik Testi\n1-A\nTürkçe\n1-D')]);assert.equal(matchKeys([{id:'m',number:1,test:'subject-matematik'},{id:'t',number:1,test:'subject-turkce'}],named).t.letter,'D');
+
+import {keySeries,testId} from '../src/answerKey.ts';
+assert.equal(testId('GENEL YETENEK TESTİ'),'subject-genel yetenek');
+assert.equal(testId('GENEL KÜLTÜR TESTİ'),'subject-genel kultur');
+const dual=extractKeys([p('CEVAP ANAHTARI\nGENEL YETENEK TESTİ\n1-B 2-B 3-B\nGENEL KÜLTÜR TESTİ\n1-A 2-A 3-D')]);
+assert.equal(keySeries(dual).length,2);
+const dualQs=[{id:'a',number:1,page:0},{id:'b',number:2,page:0},{id:'c',number:3,page:0},{id:'d',number:1,page:1},{id:'e',number:2,page:1},{id:'f',number:3,page:1}];
+const dualM=matchKeys(dualQs,dual);
+assert.equal(dualM.a.letter,'B');assert.equal(dualM.d.letter,'A');
+assert.equal(dualM.a.status,'found');assert.equal(dualM.d.status,'found');
+console.log('PASS KPSS dual-series key matching');

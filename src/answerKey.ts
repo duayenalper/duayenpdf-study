@@ -17,7 +17,12 @@ export function testId(s:string):string|undefined{
  const code=t.match(/\b(?:tyt|ayt)\s*\/\s*(tur|sos|mat|tem|fen|tde-sb1|sb2)\b/);
  const codes:Record<string,string>={tur:'turkce',sos:'sosyal bilimler',mat:'matematik',tem:'matematik',fen:'fen bilimleri','tde-sb1':'turk dili ve edebiyati-sosyal bilimler-1',sb2:'sosyal bilimler-2'};
  if(code)return 'subject-'+codes[code[1]];
- const subject=t.trim().match(/^(turkce|(?:temel )?matematik|geometri|fen bilimleri|sosyal bilimler(?:-[12])?|turk dili ve edebiyati-sosyal bilimler-1|sosyal bilgiler|tarih|cografya|fizik|kimya|biyoloji|ingilizce|din kulturu)(?:\s+testi|\s+bolumu)?\s*[:.]?$/);
+ // Single-subject KPSS codes only — skip combined GY-GK booklet lines.
+ if(!/\bgy\b/.test(t)||!/\bgk\b/.test(t)){
+  const kpss=t.match(/\bkpss\s*\/\s*(gy|gk)\b/)||t.trim().match(/^(gy|gk)(?:\s+testi)?$/);
+  if(kpss)return 'subject-'+(kpss[1]==='gy'?'genel yetenek':'genel kultur');
+ }
+ const subject=t.trim().match(/^(turkce|(?:temel )?matematik|geometri|fen bilimleri|sosyal bilimler(?:-[12])?|turk dili ve edebiyati-sosyal bilimler-1|sosyal bilgiler|tarih|cografya|fizik|kimya|biyoloji|ingilizce|din kulturu|genel yetenek|genel kultur)(?:\s+testi|\s+bolumu)?\s*[:.]?$/);
  return subject?'subject-'+subject[1].replace(/^temel /,''):undefined;
 }
 export function pageTest(s:string){return s.split(/\r?\n/).slice(0,6).map(testId).find(Boolean)}
@@ -76,15 +81,40 @@ export function questionBlocks(questions:KeyQuestion[]):KeyQuestion[][]{
  return blocks;
 }
 
-/** One block per answer-key page / scope change (stacked keys stay ordered). */
-export function keyBlocks(keys:KeyCandidate[]):KeyCandidate[][]{
+/** True when a key run looks like a finished consecutive series (enough to split on restart). */
+function coherentKeyRun(cur:KeyCandidate[]):boolean{
+ const nums=[...new Set(cur.map(k=>k.number))].sort((a,b)=>a-b);
+ if(nums.length<2)return false;
+ const span=nums[nums.length-1]-nums[0]+1;
+ return nums.length/span>=.75;
+}
+
+/**
+ * Split keys into ordered consecutive series.
+ * First complete 1…n (or a…b) run keeps its answers; when the same numbers
+ * restart (second test on the same page, or the next key page), a new series begins.
+ * Immediate same-number conflicts inside a short run stay in one series → ambiguous.
+ */
+export function keySeries(keys:KeyCandidate[]):KeyCandidate[][]{
  const blocks:KeyCandidate[][]=[];
  let cur:KeyCandidate[]=[];
- let lastPage=-1;
  let lastTest:string|undefined;
+ let lastPage=-1;
  for(const k of keys){
-  const split=cur.length&&(k.page!==lastPage||(!!k.test&&!!lastTest&&k.test!==lastTest));
-  if(split){blocks.push(cur);cur=[]}
+  const testChange=!!k.test&&!!lastTest&&k.test!==lastTest&&cur.length>0;
+  const pageChange=cur.length>0&&lastPage>=0&&k.page!==lastPage;
+  const dup=cur.some(x=>x.number===k.number);
+  const restart=dup&&coherentKeyRun(cur);
+  if(testChange||pageChange||restart){
+   blocks.push(cur);cur=[];
+   lastTest=undefined;
+  }else if(dup){
+   // Short conflict (e.g. 1-A then 1-B) — keep together for ambiguous status.
+   cur.push(k);
+   if(k.test)lastTest=k.test;
+   lastPage=k.page;
+   continue;
+  }
   cur.push(k);
   lastPage=k.page;
   if(k.test)lastTest=k.test;
@@ -93,15 +123,33 @@ export function keyBlocks(keys:KeyCandidate[]):KeyCandidate[][]{
  return blocks;
 }
 
-function assignBlock(qs:KeyQuestion[],keys:KeyCandidate[],out:Record<string,KeyMatch>){
+/** @deprecated Prefer keySeries; kept for call sites that only need page/test splits. */
+export function keyBlocks(keys:KeyCandidate[]):KeyCandidate[][]{return keySeries(keys)}
+
+function assignBlock(qs:KeyQuestion[],keys:KeyCandidate[],out:Record<string,KeyMatch>,overwrite=false){
  const byNumber=new Map<number,KeyCandidate[]>();
  for(const k of keys){
   const list=byNumber.get(k.number)??[];
   list.push(k);
   byNumber.set(k.number,list);
  }
+ const dupNums=new Set<number>();
+ const seen=new Set<number>();
  for(const q of qs){
-  if(out[q.id]?.status==='found'||out[q.id]?.status==='ambiguous'||q.number==null)continue;
+  if(q.number==null)continue;
+  if(seen.has(q.number))dupNums.add(q.number);
+  seen.add(q.number);
+ }
+ for(const q of qs){
+  if(q.number==null)continue;
+  const prev=out[q.id];
+  if(!overwrite&&(prev?.status==='found'||prev?.status==='ambiguous'))continue;
+  if(overwrite&&prev?.status==='found')continue;
+  if(dupNums.has(q.number)&&!q.test){
+   const all=byNumber.get(q.number)??[];
+   if(all.length)out[q.id]={status:'ambiguous',choices:[...new Set(all.map(k=>k.letter))]};
+   continue;
+  }
   const all=byNumber.get(q.number)??[];
   const scoped=q.test?all.filter(k=>k.test===q.test):all;
   const pool=scoped.length?scoped:all.filter(k=>!k.test);
@@ -118,12 +166,15 @@ function assignBlock(qs:KeyQuestion[],keys:KeyCandidate[],out:Record<string,KeyM
 /**
  * Match answer keys to questions:
  * 1) unambiguous number+test hits
- * 2) ordered blocks — each key section applies to the next earlier question block
- *    (keys on a page belong to questions scanned before that page; stacked keys
- *    map to successive question blocks).
+ * 2) ordered consecutive key series → successive question blocks
+ *    (first 1…n answers → first question block; restarted 1…n → next block;
+ *    keys on a page belong to questions scanned before that page).
  */
 export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<string,KeyMatch>{
  const out:Record<string,KeyMatch>={};
+ const series=keySeries(keys);
+ const multiSeries=series.length>1;
+
  for(const q of questions){
   if(!q.number){out[q.id]={status:'missing'};continue}
   const duplicates=questions.filter(x=>x.number===q.number&&x.test===q.test).length;
@@ -131,27 +182,34 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
   const scoped=q.test?all.filter(x=>x.test===q.test):[];
   const unscoped=all.filter(x=>!x.test);
   const uniqueAcross=questions.filter(x=>x.number===q.number).length===1;
- const candidates=scoped.length?scoped:uniqueAcross?unscoped:[];
+  const candidates=scoped.length?scoped:uniqueAcross?unscoped:[];
   const unique=[...new Set(candidates.map(c=>c.letter))];
   if(duplicates>1){
-   // Same number in two labelled tests → block matching. Untagged duplicates stay ambiguous.
+   // Same number in two labelled tests → use scoped hit when clear.
    if(unique.length===1&&scoped.length){
     out[q.id]={status:'found',letter:unique[0],source:'PDF sayfa '+[...new Set(candidates.map(c=>c.page))].join(', ')};
-   }else if(!q.test){
+   }else if(!q.test&&!multiSeries){
+    // Untagged duplicates with a single key series cannot be ordered → ambiguous.
     out[q.id]={status:'ambiguous',choices:[...new Set(all.map(x=>x.letter))]};
-   }else{
-    out[q.id]={status:'missing'};
    }
+   // else: leave unset for series→block assignment (e.g. GY then GK both 1…60).
    continue;
   }
-  if(unique.length>1||(!candidates.length&&all.length)){out[q.id]={status:'ambiguous',choices:[...new Set(all.map(x=>x.letter))]};continue}
+  if(unique.length>1){
+   // Cross-series letter clash — resolve via ordered series when possible.
+   if(!multiSeries)out[q.id]={status:'ambiguous',choices:[...new Set(all.map(x=>x.letter))]};
+   continue;
+  }
+  if(!candidates.length&&all.length){
+   if(!multiSeries)out[q.id]={status:'ambiguous',choices:[...new Set(all.map(x=>x.letter))]};
+   continue;
+  }
   out[q.id]=unique.length===1?{status:'found',letter:unique[0],source:'PDF sayfa '+[...new Set(candidates.map(c=>c.page))].join(', ')}:{status:'missing'};
-}
+ }
 
  const qBlocks=questionBlocks(questions);
- const kBlocks=keyBlocks(keys);
  const used=new Set<number>();
- for(const kb of kBlocks){
+ for(const kb of series){
   const keyPage=Math.min(...kb.map(k=>k.page));
   const blockTest=kb.find(k=>k.test)?.test;
   let idx=qBlocks.findIndex((b,i)=>{
@@ -165,11 +223,11 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
    }
    return true;
   });
-  // Fallback: next unused block in order (stacked keys → successive blocks).
+  // Fallback: next unused block in order (stacked / restarted keys → successive blocks).
   if(idx<0)idx=qBlocks.findIndex((_,i)=>!used.has(i));
   if(idx<0)continue;
   used.add(idx);
-  assignBlock(qBlocks[idx],kb,out);
+  assignBlock(qBlocks[idx],kb,out,true);
  }
 
  for(const q of questions){

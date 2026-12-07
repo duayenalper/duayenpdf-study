@@ -75,6 +75,9 @@ Koç haftalık `.duayenplan` içinde ödev (`general`) ve YouTube video (`video`
 ## Kullanıcı kapsamı — PDF soru/anahtar sıkılaştırma (2026-12)
 Ardışık 1…n öncesi numaralı ön metin ve şıksız bölgeler soru sayılmaz; kırpma E şıkkı altına iner. Cevap anahtarı blokları, anahtar sayfasından önce taranan soru bloklarına sırayla bağlanır (üst üste iki anahtar → iki blok). Kanıt: `tests/pdfLayout.spec.ts`, `scripts/key-unit.mjs`.
 
+## Kullanıcı kapsamı — KPSS çift seri cevap anahtarı (2026-12)
+Aynı cevap anahtarı sayfasında GENEL YETENEK / GENEL KÜLTÜR (veya yeniden başlayan 1…n serisi) ilk okunan seri → ilk soru bloğu, ikinci seri → sonraki blok; çok sütun 1–20|21–40 birleşir. Kanıt: `tests/pdfLayout.spec.ts` (GY/GK), `scripts/key-unit.mjs`.
+
 ## Paket 11 doğrulama
 Günlük cevap/güven anlık görüntüleri, ertesi gün yeni seçim/temizleme ve önceki günün korunması, geç görev durumu, rapor şema 1/2 doğrulaması ve çevrimdışı mobil dönem/güncel rapor paylaşımı test edildi. Eski tarihli kayıtlar mevcut değerle taşınır; önceki sürümce kaybedilmiş geçmiş cevaplar yeniden üretilemez.
 

@@ -105,27 +105,116 @@ export function questionPageBottom(items:PositionedText[],starts:QuestionStart[]
  return footer.length?Math.min(.97,...footer.map(i=>i.y-.024)):.97;
 }
 
-// Multi-column answer sheets have repeated numbered vertical runs with one
-// isolated letter at the same baseline and an identifiable subject heading.
-export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
- const numbers=items.filter(i=>/^\s*\d{1,3}[.)]\s*$/.test(i.text));
- const groups:PositionedText[][]=[];
- for(const n of [...numbers].sort((a,b)=>a.x-b.x)){
-  const g=groups.find(g=>Math.abs(g[0].x-n.x)<.025);if(g)g.push(n);else groups.push([n]);
- }
- const runs=groups.filter(g=>g.length>=3).map(g=>g.sort((a,b)=>a.y-b.y));
- if(runs.length<2)return [];
- const result:KeyCandidate[]=[];
- for(let j=0;j<runs.length;j++){
-  const g=runs[j],first=g[0],lo=j?(runs[j-1][0].x+first.x)/2:0,hi=j+1<runs.length?(runs[j+1][0].x+first.x)/2:1;
-  if(g.some((n,i)=>Number(n.text.match(/\d+/)![0])!==i+1))return [];
-  const header=items.filter(i=>i.x>=lo&&i.x<hi&&i.y<first.y&&i.y>first.y-.10&&!/^\d{2}[-./]\d{2}[-./]\d{4}$/.test(i.text.trim())).sort((a,b)=>a.y-b.y||a.x-b.x).map(i=>i.text.trim()).join(' ');
-  const scope=testId(header);if(!scope)return [];
-  for(const n of g){
-   const letters=items.filter(i=>/^[A-E]$/.test(i.text.trim())&&Math.abs(i.y-n.y)<.004&&i.x>n.x&&i.x-n.x<.085);
-   if(letters.length!==1)return [];
-   result.push({number:Number(n.text.match(/\d+/)![0]),letter:letters[0].text.trim(),test:scope,page});
+type KeyPair={number:number;letter:string;x:number;y:number};
+
+function consecutiveRun(nums:number[]):boolean{
+ if(nums.length<2)return false;
+ return nums.every((n,i)=>i===0||n===nums[i-1]+1);
+}
+
+function headerScope(items:PositionedText[],yTop:number,yBottom:number,x0:number,x1:number):string|undefined{
+ const band=items
+  .filter(i=>i.y<yBottom&&i.y>yTop&&i.x>=x0&&i.x<x1&&!/^\d{1,3}[.)]?\s*$/.test(i.text)&&!/^[A-E]$/i.test(i.text.trim())&&!/^(?:soru|cevap|yanit)/i.test(i.text.trim())&&!/^\d{2}[-./]\d{2}[-./]\d{4}$/.test(i.text.trim()))
+  .sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(let i=band.length;i>=1;i--){
+  for(let j=0;j<=band.length-i;j++){
+   const joined=band.slice(j,j+i).map(t=>t.text.trim()).join(' ');
+   const id=testId(joined);if(id)return id;
   }
+ }
+ for(const t of band){const id=testId(t.text);if(id)return id}
+ return undefined;
+}
+
+/**
+ * Multi-column answer sheets: vertical number runs with a letter to the right.
+ * Columns that continue (1–20 | 21–40 | 41–60) stitch left→right into one series.
+ * Parallel columns that both restart at 1 stay separate subject scopes.
+ * A new section header / number restart below starts the next series.
+ */
+export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
+ const numbers=items.filter(i=>/^\s*\d{1,3}[.)]?\s*$/.test(i.text)&&Number(i.text.match(/\d+/)![0])>0);
+ const groups:PositionedText[][]=[];
+ for(const n of [...numbers].sort((a,b)=>a.x-b.x||a.y-b.y)){
+  const g=groups.find(g=>Math.abs(g[0].x-n.x)<.03);if(g)g.push(n);else groups.push([n]);
+ }
+ // Split a vertical column into consecutive runs when numbering restarts (second test below).
+ const runs:PositionedText[][]=[];
+ for(const g of groups.map(col=>[...col].sort((a,b)=>a.y-b.y))){
+  let cur:PositionedText[]=[];
+  for(const n of g){
+   const num=Number(n.text.match(/\d+/)![0]);
+   const prev=cur.length?Number(cur[cur.length-1].text.match(/\d+/)![0]):undefined;
+   if(prev!==undefined&&num!==prev+1){
+    if(cur.length>=3)runs.push(cur);
+    cur=[];
+   }
+   cur.push(n);
+  }
+  if(cur.length>=3)runs.push(cur);
+ }
+ if(runs.length<2)return [];
+
+ const pairsByRun:KeyPair[][]=[];
+ for(const g of runs){
+  const pairs:KeyPair[]=[];
+  for(const n of g){
+   const num=Number(n.text.match(/\d+/)![0]);
+   const letters=items.filter(i=>/^[A-E]$/i.test(i.text.trim())&&Math.abs(i.y-n.y)<.006&&i.x>n.x&&i.x-n.x<.1);
+   if(letters.length!==1){pairs.length=0;break}
+   pairs.push({number:num,letter:letters[0].text.trim().toUpperCase(),x:n.x,y:n.y});
+  }
+  if(pairs.length>=3&&consecutiveRun(pairs.map(p=>p.number)))pairsByRun.push(pairs);
+ }
+ if(pairsByRun.length<2)return [];
+
+ // Band runs that share a vertical range (same section row of columns).
+ type Band={runs:KeyPair[][];y0:number;y1:number};
+ const bands:Band[]=[];
+ for(const run of [...pairsByRun].sort((a,b)=>a[0].y-b[0].y||a[0].x-b[0].x)){
+  const y0=run[0].y,y1=run[run.length-1].y;
+  const band=bands.find(b=>!(y1<b.y0-.04||y0>b.y1+.04));
+  if(band){band.runs.push(run);band.y0=Math.min(band.y0,y0);band.y1=Math.max(band.y1,y1)}
+  else bands.push({runs:[run],y0,y1});
+ }
+
+ const result:KeyCandidate[]=[];
+ let prevBandBottom=-1;
+ for(const band of bands.sort((a,b)=>a.y0-b.y0)){
+  const cols=[...band.runs].sort((a,b)=>a[0].x-b[0].x);
+  const continuing=cols.length>=2&&cols.every((c,i)=>i===0||c[0].number===cols[i-1][cols[i-1].length-1].number+1);
+  const parallel=cols.length>=2&&cols.every(c=>c[0].number===cols[0][0].number);
+
+  if(continuing){
+   const yHeaderTop=prevBandBottom>=0?prevBandBottom:Math.max(0,band.y0-.18);
+   const scope=headerScope(items,yHeaderTop,band.y0,.0,1);
+   // Section title may sit slightly inside the first row band.
+   const scope2=scope||headerScope(items,band.y0-.02,band.y0+.04,0,1);
+   const test=scope2;
+   for(const col of cols){
+    for(const p of col)result.push({number:p.number,letter:p.letter,test,page});
+   }
+  }else if(parallel){
+   for(let j=0;j<cols.length;j++){
+    const col=cols[j];
+    const lo=j?(cols[j-1][0].x+col[0].x)/2:0;
+    const hi=j+1<cols.length?(cols[j+1][0].x+col[0].x)/2:1;
+    const yHeaderTop=prevBandBottom>=0?prevBandBottom:Math.max(0,band.y0-.14);
+    const scope=headerScope(items,yHeaderTop,band.y0+.02,lo,hi);
+    if(!scope)return [];
+    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page});
+   }
+  }else{
+   // Mixed: keep each consecutive column with the nearest header.
+   for(let j=0;j<cols.length;j++){
+    const col=cols[j];
+    const lo=j?(cols[j-1][0].x+col[0].x)/2:0;
+    const hi=j+1<cols.length?(cols[j+1][0].x+col[0].x)/2:1;
+    const scope=headerScope(items,Math.max(0,band.y0-.14),band.y0+.02,lo,hi)||headerScope(items,Math.max(0,band.y0-.18),band.y0,0,1);
+    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page});
+   }
+  }
+  prevBandBottom=band.y1;
  }
  return result;
 }
