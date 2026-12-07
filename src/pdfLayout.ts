@@ -2,6 +2,35 @@ import {testId,type KeyCandidate} from './answerKey';
 export type PositionedText={text:string;x:number;y:number};
 export type QuestionStart={x:number;y:number;number:number};
 
+const choiceToken=(text:string)=>{
+ const t=text.trim();
+ const m=t.match(/^([A-E])(?:[.)]\s*\S|[.)]\s*$|$)/);
+ return m?m[1]:null;
+};
+
+/** True when the band between this start and the next has at least two A–E choice markers. */
+export function hasQuestionChoices(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number):boolean{
+ const letters=new Set<string>();
+ for(const i of items){
+  if(i.y<=start.y+.004||i.y>=endY-.004||i.x<x0||i.x>=x1)continue;
+  const letter=choiceToken(i.text);
+  if(letter)letters.add(letter);
+ }
+ return letters.size>=2;
+}
+
+/** Crop floor just below the last A–E choice in the band (null if none). */
+export function lastChoiceFloor(items:PositionedText[],y0:number,y1:number,x0:number,x1:number):number|null{
+ let maxY=-1;
+ for(const i of items){
+  if(i.y<=y0+.004||i.y>=y1-.002||i.x<x0||i.x>=x1)continue;
+  if(!choiceToken(i.text))continue;
+  maxY=Math.max(maxY,i.y);
+ }
+ if(maxY<0)return null;
+ return Math.min(y1,maxY+.038);
+}
+
 // Exclude explicitly labelled booklet instructions. Numbered sub-items are
 // removed only when a complete consecutive run exists on the same page.
 export function questionStarts(items:PositionedText[]):QuestionStart[]{
@@ -19,6 +48,51 @@ export function questionStarts(items:PositionedText[]):QuestionStart[]{
   const peers=ordered.filter(t=>t!==s&&Number(t.x>.48)===Number(s.x>.48));
   return !peers.some(t=>s.x-t.x>.019);
  });
+}
+
+/**
+ * Drop numbered preamble before the first consecutive 1,2,3… run.
+ * Continuation pages without a fresh "1" are left unchanged.
+ */
+export function trimBeforeSequentialRun(starts:QuestionStart[]):QuestionStart[]{
+ if(starts.length<3)return starts;
+ for(let i=0;i<starts.length;i++){
+  if(starts[i].number!==1)continue;
+  let n=1,j=i;
+  while(j+1<starts.length&&starts[j+1].number===n+1){n++;j++}
+  if(n>=3)return starts.slice(i);
+ }
+ return starts;
+}
+
+/**
+ * Document-wide: remove regions before the first solid 1,2,3… sequence
+ * (handles cover/instruction pages that leaked numbered lines).
+ */
+export function prunePreambleRegions(pages:{regions:{number?:number;test?:string}[]}[]):void{
+ type Flat={pi:number;ri:number;number:number;test?:string};
+ const flat:Flat[]=[];
+ for(let pi=0;pi<pages.length;pi++){
+  pages[pi].regions.forEach((r,ri)=>{
+   if(typeof r.number==='number')flat.push({pi,ri,number:r.number,test:r.test});
+  });
+ }
+ let cut=-1;
+ for(let i=0;i<flat.length;i++){
+  if(flat[i].number!==1)continue;
+  let n=1,j=i;
+  while(j+1<flat.length&&flat[j+1].number===n+1){
+   const a=flat[j],b=flat[j+1];
+   if(a.test&&b.test&&a.test!==b.test)break;
+   n++;j++;
+  }
+  if(n>=3){cut=i;break}
+ }
+ if(cut<=0)return;
+ const remove=new Set(flat.slice(0,cut).map(f=>f.pi+':'+f.ri));
+ for(let pi=0;pi<pages.length;pi++){
+  pages[pi].regions=pages[pi].regions.filter((_,ri)=>!remove.has(pi+':'+ri));
+ }
 }
 
 // ÖSYM prints a navigation/footer band below the question area. Restrict the

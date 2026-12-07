@@ -1,6 +1,15 @@
 import {test,expect} from '@playwright/test';
-import {questionStarts,questionPageBottom,columnKeys,type PositionedText} from '../src/pdfLayout';
-import {extractKeys,matchKeys,pageTest} from '../src/answerKey';
+import {
+ questionStarts,
+ questionPageBottom,
+ columnKeys,
+ trimBeforeSequentialRun,
+ hasQuestionChoices,
+ lastChoiceFloor,
+ prunePreambleRegions,
+ type PositionedText,
+} from '../src/pdfLayout';
+import {extractKeys,matchKeys,pageTest,questionBlocks,keyBlocks} from '../src/answerKey';
 const item=(text:string,x:number,y:number):PositionedText=>({text,x,y});
 test('printed instructions and indented internal numbering do not inflate question count',()=>{
  const result=questionStarts([item('1. Bu testte 40 soru vardır.',.08,.10),item('2. Cevaplarınızı, optiğe işaretleyiniz.',.08,.13),item('12.',.07,.20),item('13.',.07,.50),item('2.',.10,.70),item('14.',.54,.20),item('15.',.54,.55)]);
@@ -40,4 +49,69 @@ test('only explicit ÖSYM booklet footers shorten the last crop',()=>{
  expect(questionPageBottom([question,footer],starts)).toBe(.97);
  expect(questionPageBottom([header,question,{...footer,y:.75}],starts)).toBe(.97);
  expect(questionPageBottom([header,question,footer],[{...starts[0],y:.87}])).toBe(.97);
+});
+
+test('preamble numbers before consecutive 1-2-3 are trimmed',()=>{
+ const starts=questionStarts([
+  item('7. Kapak notu',.08,.05),
+  item('9. Yönerge',.08,.08),
+  item('1. İlk soru',.08,.20),
+  item('2. İkinci',.08,.40),
+  item('3. Üçüncü',.08,.60),
+  item('4. Dördüncü',.08,.80),
+ ]);
+ expect(trimBeforeSequentialRun(starts).map(s=>s.number)).toEqual([1,2,3,4]);
+ expect(trimBeforeSequentialRun(questionStarts([item('12.',.08,.2),item('13.',.08,.5)])).map(s=>s.number)).toEqual([12,13]);
+});
+
+test('regions without A-E choices are rejected; E floor shortens crop',()=>{
+ const start={x:.08,y:.20,number:1};
+ const withChoices=[
+  item('1. Soru metni',.08,.20),
+  item('A)',.10,.35),
+  item('B)',.10,.42),
+  item('C)',.10,.49),
+  item('D)',.10,.56),
+  item('E)',.10,.63),
+  item('Diğer sayfaya geçiniz.',.70,.92),
+ ];
+ expect(hasQuestionChoices(withChoices,start,.90,0,1)).toBeTruthy();
+ expect(hasQuestionChoices([item('1. Sadece metin',.08,.20),item('Devam',.08,.50)],start,.90,0,1)).toBeFalsy();
+ const floor=lastChoiceFloor(withChoices,.20,.97,0,1);
+ expect(floor).not.toBeNull();
+ expect(floor!).toBeLessThan(.80);
+ expect(floor!).toBeGreaterThan(.63);
+});
+
+test('document preamble regions before first 1-2-3 run are pruned',()=>{
+ const pages=[
+  {regions:[{page:0,x:0,y:.1,w:1,h:.1,number:5},{page:0,x:0,y:.3,w:1,h:.1,number:8}]},
+  {regions:[{page:1,x:0,y:.1,w:1,h:.1,number:1},{page:1,x:0,y:.3,w:1,h:.1,number:2},{page:1,x:0,y:.5,w:1,h:.1,number:3}]},
+ ];
+ prunePreambleRegions(pages);
+ expect(pages[0].regions).toHaveLength(0);
+ expect(pages[1].regions.map(r=>r.number)).toEqual([1,2,3]);
+});
+
+test('stacked answer keys map to successive question blocks before each key page',()=>{
+ const questions=[
+  {id:'t1-1',number:1,test:'test-1',page:0},
+  {id:'t1-2',number:2,test:'test-1',page:0},
+  {id:'t2-1',number:1,test:'test-2',page:2},
+  {id:'t2-2',number:2,test:'test-2',page:2},
+ ];
+ expect(questionBlocks(questions)).toHaveLength(2);
+ const keys=extractKeys([
+  {text:'sorular',regions:[]},
+  {text:'CEVAP ANAHTARI\nTEST 1\n1-A 2-B',regions:[]},
+  {text:'daha sorular',regions:[]},
+  {text:'CEVAP ANAHTARI\nTEST 2\n1-C 2-D',regions:[]},
+ ]);
+ // pages are 1-based in extractKeys: key pages 2 and 4
+ expect(keyBlocks(keys).length).toBeGreaterThanOrEqual(2);
+ const m=matchKeys(questions,keys);
+ expect(m['t1-1']).toMatchObject({status:'found',letter:'A'});
+ expect(m['t1-2']).toMatchObject({status:'found',letter:'B'});
+ expect(m['t2-1']).toMatchObject({status:'found',letter:'C'});
+ expect(m['t2-2']).toMatchObject({status:'found',letter:'D'});
 });

@@ -169,11 +169,11 @@ function App(){
  const bounds=range.split('-').map(Number);
  if(!bounds[0]||bounds[0]<1||bounds[0]>(bounds[1]??bounds[0])||(bounds[1]??bounds[0])>pages.length)throw Error('Geçerli bir sayfa aralığı girin.');
  let scope:string|undefined;const scopes=pages.map(p=>{if(!isKeyPage(p.text))scope=pageTest(p.text)||scope;return scope});
- const indexed=regions.map((rs,i)=>({rs,id:String(i),number:rs[0]?.number,test:rs[0]?.test||scopes[rs[0]?.page]}));
+ const indexed=regions.map((rs,i)=>({rs,id:String(i),number:rs[0]?.number,test:rs[0]?.test||scopes[rs[0]?.page],page:rs[0]?.page}));
  const chosen=indexed.filter(({rs})=>rs.some(r=>!r.shared&&r.page+1>=bounds[0]&&r.page+1<=(bounds[1]??bounds[0])));
  if(!chosen.length)throw Error('Belirtilen aralıkta soru bulunamadı.');
  const auto=matchKeys(indexed,extractKeys(pages));
- const manual=matchKeys(chosen.map((r,i)=>({...r,number:r.number??i+1})),manualKeys(key));
+ const manual=matchKeys(chosen.map((r,i)=>({...r,number:r.number??i+1,page:r.page})),manualKeys(key));
  const matches:Record<string,KeyMatch>={};
  const ordered=chosen.map(r=>[...r.rs.filter(x=>x.shared),...r.rs.filter(x=>!x.shared)]);
  const images=await cropBatch(pages,ordered,(done,total)=>setBusy('Soru görselleri hazırlanıyor… '+done+'/'+total+' sayfa'));
