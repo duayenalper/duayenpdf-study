@@ -115,6 +115,15 @@ details[open]>summary:before{transform:rotate(90deg)}
 .feedback-options label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px;margin:7px 0}
 .feedback-options label:has(input:checked){border-color:#bcb0fa;background:#f7f5ff}
 .feedback-options small{color:var(--muted);font-size:12px;font-weight:400}
+.student-prep{display:flex;flex-direction:column;gap:12px;max-width:40rem;margin:0 auto}
+.student-prep-top{display:flex;align-items:center;gap:10px}
+.student-prep-back{margin:0;min-height:36px;padding:6px 10px;border-radius:999px;font-size:13px}
+.student-prep-top h1{margin:0;font-size:1.3rem}
+.student-prep-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.student-prep-choices label,.student-prep-check{display:flex;align-items:center;gap:8px;margin:0;padding:8px;border:1px solid var(--line);border-radius:12px}
+.student-prep-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.student-prep-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px}
+.student-prep-meta{flex:1;display:flex;flex-direction:column}
 .key-grid{display:grid;gap:4px;margin:12px 0}
 .key-row{display:grid;grid-template-columns:minmax(0,1fr) auto 75px;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
 .key-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.key-row select{padding:5px}.key-suggestion{color:var(--brand);font-weight:750}
