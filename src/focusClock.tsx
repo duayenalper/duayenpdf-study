@@ -187,14 +187,24 @@ export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void,
  };
 }
 
+function FloatIconPlay(){
+ return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.04-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14Z"/></svg>;
+}
+function FloatIconPause(){
+ return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm6.5 0H17a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3.5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg>;
+}
+function FloatIconStop(){
+ return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>;
+}
+
 export function FloatingFocusPill({clock}:{clock:FocusClock}){
  if(!clock.active||clock.saveOpen)return null;
  const playLabel=clock.running?'Duraklat':'Başlat';
- return <div className="focus-float" role="status" aria-live="polite" aria-label={`Odak sayacı ${formatClock(clock.displaySeconds)}`}>
-  <span className="focus-float-time tabular-nums" aria-hidden="true">⏱ {formatClock(clock.displaySeconds)}</span>
-  <div className="focus-float-actions">
-   <button type="button" className="focus-float-toggle" aria-label={playLabel} title={playLabel} onClick={clock.startPause}>{clock.running?'⏸':'▶'}</button>
-   <button type="button" className="focus-float-finish" aria-label="Durdur ve kaydet" title="Durdur ve kaydet" disabled={clock.busy||clock.ms<1000} onClick={clock.requestFinish}>⏹</button>
+ return <div className={'focus-float'+(clock.running?' is-running':'')} role="status" aria-live="polite" aria-label={`Odak sayacı ${formatClock(clock.displaySeconds)}`}>
+  <span className="focus-float-time tabular-nums" aria-hidden="true">{formatClock(clock.displaySeconds)}</span>
+  <div className="focus-float-actions" role="group" aria-label="Odak kontrolleri">
+   <button type="button" className="focus-media-btn" aria-label={playLabel} title={playLabel} onClick={clock.startPause}>{clock.running?<FloatIconPause/>:<FloatIconPlay/>}</button>
+   <button type="button" className="focus-media-btn focus-media-stop" aria-label="Durdur ve kaydet" title="Durdur ve kaydet" disabled={clock.busy||clock.ms<1000} onClick={clock.requestFinish}><FloatIconStop/></button>
   </div>
  </div>;
 }
