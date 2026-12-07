@@ -34,6 +34,7 @@ import {VideoPanel} from './VideoPanel';
 import {buildTopicStats,entriesForTopic,topicIndex,topicFor,markQuestion,editCoachQuestion,type CoachQuestion} from './insights';
 import {buildReviewSchedule,dueReviews,reviewSummary} from './spacedRepetition';
 import {FocusHero} from './FocusHero';
+import {FocusHistory} from './FocusHistory';
 import {ThemeToggle} from './ThemeToggle';
 import {FloatingFocusPill,useFocusClock,useFocusDocumentTitle} from './focusClock';
 import {FocusSaveModal} from './FocusSaveModal';
@@ -120,7 +121,7 @@ function App(){
   }));
   setFocusSessions(next);
  }
- const focusClock=useFocusClock(saveFocusSession);
+ const focusClock=useFocusClock(saveFocusSession,{autoStart:loaded&&roleReady&&programs.role==='student'});
  useFocusDocumentTitle(focusClock,brand.documentTitle);
  function chooseTrack(id:StudyTrackId){
   const labels=applyStudyTrack(id);setStudyTrack(id);setStudyLabels(labels);
@@ -415,6 +416,7 @@ function App(){
  studiedMs={studiedMs}
  clock={focusClock}
 />
+<FocusHistory sessions={focusSessions} day={day}/>
 <div className="today-launch">
 {pdfCards}
 {todayProgram?<section className="card today-plan today-task-card"><h2>Bugünkü görev</h2><p>{todayProgram.title} · {todayDone}/{todayTasks.length} tamamlandı</p><progress max={Math.max(1,todayTasks.length)} value={todayDone}/>{todayTasks.slice(0,3).map(t=><p key={t.id}>{taskProgress(todayProgram,t,attempts,programs.completions).done?'✓':'○'} [{t.kind==='video'?'Video':t.kind==='questions'?'Soru':'Ödev'}] {t.subject} · {t.title}{t.minutes?` · ${t.minutes} dk`:''}</p>)}<button type="button" className="primary" onClick={()=>navigate('program')}>Programı aç</button></section>:<button type="button" className="workspace-link today-coach-banner" onClick={()=>navigate('program')}>Koç programını yükle veya incele →</button>}

@@ -43,6 +43,25 @@ export function focusMsForDay(sessions:FocusSession[],day:string):number{
  return sessions.filter(s=>s.day===day).reduce((n,s)=>n+s.milliseconds,0);
 }
 
+export type FocusDayGroup={day:string;totalMs:number;items:FocusSession[]};
+
+/** Newest day first; within a day, newest session first. */
+export function groupFocusByDay(sessions:FocusSession[]):FocusDayGroup[]{
+ const byDay=new Map<string,FocusSession[]>();
+ for(const s of [...sessions].sort((a,b)=>b.endedAt-a.endedAt||b.startedAt-a.startedAt)){
+  const list=byDay.get(s.day);
+  if(list)list.push(s);
+  else byDay.set(s.day,[s]);
+ }
+ return [...byDay.entries()]
+  .sort((a,b)=>b[0].localeCompare(a[0]))
+  .map(([day,items])=>({day,items,totalMs:items.reduce((n,s)=>n+s.milliseconds,0)}));
+}
+
+export function focusMinutes(ms:number):number{
+ return Math.max(ms>0?1:0,Math.round(ms/60000));
+}
+
 export function makeFocusSession(input:{
  label:FocusLabel;
  mode:FocusMode;

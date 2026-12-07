@@ -605,6 +605,19 @@ details[open]>summary:before{transform:rotate(90deg)}
 }
 @keyframes focus-notice-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes focus-notice-out{to{opacity:0;transform:translateY(-2px)}}
+.focus-history{margin:14px 0 18px}
+.focus-history h2{margin:0 0 4px;font-size:1.05rem;letter-spacing:-.01em}
+.focus-history>p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.focus-history-empty{margin:0;padding:10px 0;color:var(--muted);font-size:13.5px}
+.focus-history-day{padding:10px 0;border-top:1px solid rgba(0,0,0,.06)}
+.focus-history-day:first-of-type{border-top:0;padding-top:0}
+.focus-history-day header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;margin-bottom:6px}
+.focus-history-day header strong{font-size:14px}
+.focus-history-day header span{color:var(--muted);font-size:12.5px}
+.focus-history-day ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.focus-history-day li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;font-size:14px}
+.focus-history-label{font-weight:600}
+.focus-history-meta{color:var(--muted);font-size:12.5px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .focus-float{
  position:fixed;z-index:30;right:max(12px,env(safe-area-inset-right));

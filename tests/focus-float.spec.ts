@@ -4,9 +4,9 @@ import {enterStudent} from './helpers';
 test('aktif sayaç Çöz sekmesinde yüzer ve sekme başlığına yazılır',async({page})=>{
  await enterStudent(page);
  const desk=page.getByLabel('Odak kronometresi');
- await desk.getByRole('tab',{name:/Kronometre/}).click();
- await desk.getByRole('button',{name:'Başlat'}).click();
+ // Chronometer already running on entry.
  await expect(page.getByRole('region',{name:'Bugün odak kartı'})).toHaveClass(/is-running/);
+ await expect(desk.getByRole('tab',{name:/Kronometre/})).toHaveAttribute('aria-selected','true');
  await page.waitForTimeout(400);
  await expect.poll(()=>page.title()).toMatch(/^\(\d+:\d{2}\) Duayen pdf$/);
  await page.getByRole('button',{name:'Çöz sekmesi',exact:true}).click();

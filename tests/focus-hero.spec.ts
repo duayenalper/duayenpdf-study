@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {enterStudent} from './helpers';
 
-test('Bugün hero medya kontrolleri ve kaydet modalı',async({page})=>{
+test('Bugün hero medya kontrolleri, otomatik kronometre ve kaydet modalı',async({page})=>{
  await enterStudent(page);
  const hero=page.getByRole('region',{name:'Bugün odak kartı'});
  await expect(hero).toBeVisible();
@@ -23,12 +23,9 @@ test('Bugün hero medya kontrolleri ve kaydet modalı',async({page})=>{
  }
 
  const desk=page.getByLabel('Odak kronometresi');
- const play=desk.getByRole('button',{name:'Başlat'});
- await expect(play).toBeVisible();
- await expect(play).not.toContainText(/Başlat|Duraklat|Bitir/);
- await expect(desk.getByRole('tab',{name:/Pomodoro/})).toHaveAttribute('aria-selected','true');
- await desk.getByRole('tab',{name:/Kronometre/}).click();
- await play.click();
+ await expect(desk.getByRole('tab',{name:/Kronometre/})).toHaveAttribute('aria-selected','true');
+ await expect(desk.getByRole('tab',{name:/Pomodoro/})).toHaveAttribute('aria-selected','false');
+ // App entry auto-starts free chronometer.
  await expect(hero).toHaveClass(/is-running/);
  await expect(desk.getByRole('button',{name:'Duraklat'})).toBeVisible();
  await expect(desk.getByRole('button',{name:'Durdur ve kaydet'})).toBeVisible();
@@ -42,11 +39,21 @@ test('Bugün hero medya kontrolleri ve kaydet modalı',async({page})=>{
  await expect(save).toBeVisible();
  await save.getByRole('button',{name:'Kaydet',exact:true}).click();
  await expect(desk.getByRole('status')).toContainText(/çalışması kaydedildi/);
+ const history=page.getByRole('region',{name:'Çalışma kayıtları'});
+ await expect(history).toBeVisible();
+ await expect(history.locator('.focus-history-label').first()).toBeVisible();
+ await expect(history.locator('.focus-history-meta').first()).toContainText(/Kronometre · \d+ dk/);
 });
 
 test('Pomodoro süre chip seçimi hedefi günceller',async({page})=>{
  await enterStudent(page);
  const desk=page.getByLabel('Odak kronometresi');
+ // Auto-started chronometer locks mode until the session is saved.
+ await expect(desk.getByRole('button',{name:'Duraklat'})).toBeVisible();
+ await page.waitForTimeout(1100);
+ await desk.getByRole('button',{name:'Durdur ve kaydet'}).click();
+ await page.getByRole('dialog',{name:'Çalışmayı Kaydet'}).getByRole('button',{name:'Kaydet',exact:true}).click();
+ await desk.getByRole('tab',{name:/Pomodoro/}).click();
  await desk.getByRole('button',{name:'Pomodoro süresi'}).click();
  await desk.getByRole('button',{name:'50/10',exact:true}).click();
  await expect(desk.locator('.focus-display')).toHaveText('50:00');

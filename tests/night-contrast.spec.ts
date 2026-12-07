@@ -17,7 +17,8 @@ test('Gece tema: odak medya butonları ve nav koyu krom',async({page})=>{
  await page.mouse.move(0,0);
 
  const desk=page.getByLabel('Odak kronometresi');
- const play=desk.getByRole('button',{name:'Başlat'});
+ // Entry auto-starts chronometer — pause control is the visible media button.
+ const play=desk.getByRole('button',{name:'Duraklat'});
  const playBg=await play.evaluate(el=>getComputedStyle(el).backgroundColor);
  // glassmorphism: yarı saydam beyaz, cırtlak solid mavi değil
  expect(playBg.includes('rgba')||near(playBg,[255,255,255],40)).toBeTruthy();
@@ -38,7 +39,6 @@ test('Gece tema: odak medya butonları ve nav koyu krom',async({page})=>{
  const navBg=await nav.evaluate(el=>getComputedStyle(el).backgroundColor);
  expect(near(navBg,[15,23,42],20)||near(navBg,[11,17,32],20)).toBeTruthy();
 
- await play.click();
  await expect(desk.getByRole('button',{name:'Duraklat'})).toBeVisible();
  await page.waitForTimeout(1100);
  await desk.getByRole('button',{name:'Durdur ve kaydet'}).click();

@@ -45,8 +45,8 @@ export function FocusHero({day,headline,emphasis,support,studiedMs,clock}:Props)
   <p className="focus-hero-support">{support}</p>
   <div className="focus-capsule" aria-label="Odak kronometresi">
    <div className="focus-mode" role="tablist" aria-label="Sayaç modu">
-    <button type="button" role="tab" aria-selected={mode==='pomodoro'} disabled={locked} onClick={()=>{setMode('pomodoro');syncTarget(preset);}}>Pomodoro</button>
     <button type="button" role="tab" aria-selected={mode==='free'} disabled={locked} onClick={()=>{setMode('free');if(!locked)setTargetSeconds(0);}}>Kronometre</button>
+    <button type="button" role="tab" aria-selected={mode==='pomodoro'} disabled={locked} onClick={()=>{setMode('pomodoro');syncTarget(preset);}}>Pomodoro</button>
    </div>
    <div className="focus-stage">
     <div className="focus-display tabular-nums" aria-live="polite" aria-atomic="true">{formatClock(displaySeconds)}</div>
