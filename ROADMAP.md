@@ -81,6 +81,9 @@ Aynı cevap anahtarı sayfasında GENEL YETENEK / GENEL KÜLTÜR (veya yeniden b
 ## Kullanıcı kapsamı — anahtar kümesi kopyalama yasağı (2026-12)
 Dikey mesafeli cevap kümeleri ayrı tutulur; ilk küme cevapları ikinci 1…n bloğa kopyalanmaz. Soru numarası 1’e dönünce önceki konu etiketi taşınmaz; blok adı eşlenen anahtar kümesinden gelir. Kanıt: `scripts/key-unit.mjs` (no answer copy), `tests/pdfLayout.spec.ts`.
 
+## Kullanıcı kapsamı — sabit soru yüzeyi + siyah kalem (2026-12)
+Çözüm ekranı kaydırılmaz; soru görseli alana sığar, Kaydır modu kaldırıldı. Kalem varsayılan rengi siyah. Kanıt: smoke polyline + exam UI.
+
 ## Paket 11 doğrulama
 Günlük cevap/güven anlık görüntüleri, ertesi gün yeni seçim/temizleme ve önceki günün korunması, geç görev durumu, rapor şema 1/2 doğrulaması ve çevrimdışı mobil dönem/güncel rapor paylaşımı test edildi. Eski tarihli kayıtlar mevcut değerle taşınır; önceki sürümce kaybedilmiş geçmiş cevaplar yeniden üretilemez.
 
