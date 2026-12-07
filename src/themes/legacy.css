@@ -174,8 +174,8 @@ details[open]>summary:before{transform:rotate(90deg)}
 .optical .finish{width:100%;min-height:44px;font-weight:750;font-size:12px;color:var(--brand);border:0;background:transparent;margin:0}
 .exam-preferences{display:flex;align-items:center;justify-content:space-between;background:var(--brand-light);font-size:12px;padding:0 8px;border-radius:10px}
 .review-answer{font-size:12px;font-weight:700;text-align:center;color:var(--success);padding:6px;border-bottom:1px solid var(--line)}
-.transition-overlay{position:fixed;inset:0;background:#251c4c80;z-index:20;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
-.transition-sheet{width:min(100%,560px);background:#fff;border-radius:25px 25px 0 0;padding:23px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -12px 50px #20114b33;max-height:85dvh;overflow:auto}
+.transition-overlay{position:fixed;inset:0;background:#251c4c80;z-index:20;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);pointer-events:none}
+.transition-sheet{pointer-events:auto;width:min(100%,560px);background:#fff;border-radius:25px 25px 0 0;padding:23px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -12px 50px #20114b33;max-height:85dvh;overflow:auto}
 .transition-sheet:before{content:'';display:block;width:40px;height:4px;border-radius:5px;background:#d9d4e5;margin:0 auto 17px}
 .transition-kicker{font-size:10px;font-weight:800;color:var(--brand);letter-spacing:.12em}
 .transition-sheet h2{margin:8px 0 16px;font-size:23px}

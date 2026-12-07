@@ -96,7 +96,7 @@ try{
  const zip=await download(s,'Öğretmen paketini indir');
  await button(s,'Deneme başlat').click();await s.getByRole('radio',{name:'A',exact:true}).click();
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await s.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+ await s.getByRole('dialog').waitFor();
  await button(s,'Denemeden çık, ilerlemeyi kaydet').click();await button(s,'Profil sekmesi').click();
  const backup=await download(s,'Tek tıkla yedekle');await button(r,'Profil sekmesi').click();
  await r.getByLabel('Yedek dosyası seç').setInputFiles(backup.path);await button(r,'Geri yükle').click();

@@ -20,7 +20,7 @@ try{
   await p.getByRole('button',{name:'Deneme başlat'}).click();await p.getByRole('radio',{name:'A',exact:true}).waitFor();
   await p.evaluate(()=>{window.__writes=[]});t=performance.now();await p.getByRole('radio',{name:'B',exact:true}).click();await p.waitForFunction(()=>window.__writes.some(w=>w.store==='attempts'));
   const writes=await p.evaluate(()=>window.__writes);assert(!writes.some(w=>w.store==='banks'||w.store==='media'));console.log('answer_write_ms',Math.round(performance.now()-t),'writes',JSON.stringify(writes));
-  await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+  await p.getByRole('dialog').waitFor();
   await p.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  }
  const dl=p.waitForEvent('download');await p.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await p.getByRole('button',{name:'Tek tıkla yedekle'}).click();const data=JSON.parse(await readFile(await(await dl).path(),'utf8'));assert.equal(data.attempts.length,2);
