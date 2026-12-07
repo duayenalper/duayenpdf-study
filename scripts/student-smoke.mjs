@@ -9,7 +9,6 @@ for(const width of [320,390,1280]){
  await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
  await p.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
  if(await p.locator('.editor').count())throw Error('manual editor visible');
- await p.getByRole('button',{name:'Soruları hazırla'}).click();
  await p.getByRole('button',{name:'Deneme başlat'}).click();
  await p.locator('.exam-chrome').waitFor();
  if(await p.getByRole('button',{name:'Koçuma sor',exact:true}).count())throw Error('coach ask during exam');

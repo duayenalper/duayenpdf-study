@@ -9,10 +9,17 @@ await p.getByRole('button',{name:'Ayarlar'}).click();await p.getByRole('button',
 await p.getByText('OCR paketi hazır',{exact:false}).waitFor({timeout:120000});
 await p.close();await ctx.setOffline(true);p=await ctx.newPage();await p.goto('http://127.0.0.1:3000/duayenpdf-study/');await chooseRole(p,'student');
 await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/gorselli-tarama-anahtar.pdf');
-await p.getByRole('button',{name:'Soruları hazırla'}).waitFor();await p.waitForFunction(()=>!document.querySelector('button.primary[disabled]'),{},{timeout:120000});
-await p.getByText('Metin / OCR çıktısı').click();console.log((await p.locator('pre').textContent()).slice(-800));
-await p.getByRole('button',{name:'Soruları hazırla'}).click();
-await p.getByRole('heading',{name:'Cevap anahtarı eşleştirmesi'}).waitFor();
-assert.deepEqual(await p.locator('.key-suggestion').allTextContents(),['C','D','D','B','C','B','E','B'].map(x=>'Öneri: '+x));
+await p.getByRole('button',{name:'Deneme başlat'}).waitFor();await p.waitForFunction(()=>!document.querySelector('button.primary[disabled]'),{},{timeout:120000});
+await p.getByLabel('Her soru tamamlanınca').check();
+assert.equal(await p.getByRole('heading',{name:'Cevap anahtarı eşleştirmesi'}).count(),0);
+await p.getByRole('button',{name:'Deneme başlat'}).click();
+await p.getByRole('radio',{name:'A',exact:true}).waitFor();
+const expected=['C','D','D','B','C','B','E','B'];
+for(let i=0;i<expected.length;i++){
+ await p.getByRole('radio',{name:'A',exact:true}).click();
+ await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+ await p.getByRole('dialog').getByText('Doğru cevap: '+expected[i]).waitFor();
+ if(i<expected.length-1)await p.getByRole('dialog').getByRole('button',{name:'Devam et'}).click();
+}
 console.log('PASS real offline OCR key on mixed PDF');
 }finally{await b.close()}

@@ -91,9 +91,21 @@ try{
  await button(s,'Rapor oluştur').click();const report=await download(s,'Raporu indir');
  await button(c,'Raporlar sekmesi').click();await c.getByLabel('Öğrenci raporunu yükle').setInputFiles(report.path);
  await button(c,'Raporu kaydet').click();await c.getByRole('heading',{name:'Kayıtlı raporlar (1)'}).waitFor();
- await button(s,'Bugün sekmesi').click();await s.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
- await s.getByRole('heading',{name:'4 soru bulundu'}).waitFor();await button(s,'Soruları hazırla').click();
- const zip=await download(s,'Öğretmen paketini indir');
+ await button(c,'Programlar sekmesi').click();
+ await c.getByRole('button',{name:/Düzenle/}).first().click();
+ const backToTasks=c.getByRole('button',{name:'Görevlere dön',exact:true});
+ if(await backToTasks.isVisible().catch(()=>false))await backToTasks.click();
+ else await c.getByRole('button',{name:'Görevler & materyaller'}).click();
+ await button(c,'PDF / ZIP soru materyali hazırla').click();
+ await c.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+ await c.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
+ await button(c,'Soruları hazırla').click();
+ const zip=await download(c,'Öğretmen paketini indir');
+ await button(c,'Programa materyal olarak kaydet').click();
+ await button(c,'Raporlar sekmesi').click();
+ await c.getByRole('heading',{name:'Kayıtlı raporlar (1)'}).waitFor();
+ await button(s,'Bugün sekmesi').click();
+ await s.locator('input[accept*=".zip"]').setInputFiles(zip.path);
  await button(s,'Deneme başlat').click();await s.getByRole('radio',{name:'A',exact:true}).click();
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await s.getByRole('dialog').waitFor();
@@ -107,6 +119,7 @@ try{
   await button(r,'← Ana ekran').click();
   for(const {page} of profiles){await page.reload();await page.getByRole('navigation').waitFor()}
   await r.getByRole('button',{name:/Devam et →/}).waitFor();
+  await button(c,'Raporlar sekmesi').click();
   await c.getByRole('heading',{name:'Kayıtlı raporlar (1)'}).waitFor();
   console.log('PASS',engine,'independent profiles, actual file transfer, old/invalid plan, mocked share cancellation and persisted data reload',origin?'(origin unavailable)':'(external HTTP blocked)');
  }else console.log('PASS',engine,'independent offline profiles: plan, mocked native share, report, backup, ZIP, PDF, exam');

@@ -27,7 +27,7 @@ test('real v1 migration deduplicates shared material and preserves portable back
 });
 test('answer writes touch one attempt and index, not shared images or other attempts',async({page})=>{
  await page.addInitScript(()=>{const put=IDBObjectStore.prototype.put;(window as any).__writes=[];IDBObjectStore.prototype.put=function(value:any,key?:any){(window as any).__writes.push({store:this.name,key,bytes:JSON.stringify(value).length});return put.call(this,value,key)}});
- await enterStudent(page);await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await page.getByRole('button',{name:'Soruları hazırla'}).click();await page.getByRole('button',{name:'Deneme başlat'}).click();
+ await enterStudent(page);await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await page.getByRole('button',{name:'Deneme başlat'}).click();
  await page.getByRole('radio',{name:'B',exact:true}).waitFor();await page.evaluate(()=>{(window as any).__writes=[]});
  await page.getByRole('radio',{name:'B',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__writes.filter((w:any)=>w.store==='attempts').length)).toBeGreaterThan(0);

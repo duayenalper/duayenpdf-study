@@ -36,7 +36,6 @@ test('short landscape WebKit keeps the question visible above the optical contro
   await expect(page.locator('.role-modal-backdrop')).toHaveCount(0);
   await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
   await page.getByRole('heading',{name:'4 soru bulundu',exact:true}).waitFor({timeout:45000});
-  await page.getByRole('button',{name:'Soruları hazırla',exact:true}).click();
   await page.getByRole('button',{name:'Deneme başlat',exact:true}).click({timeout:45000});
   const optical=page.getByRole('radiogroup',{name:'Optik cevap'});
   await expect(optical).toBeVisible({timeout:30000});

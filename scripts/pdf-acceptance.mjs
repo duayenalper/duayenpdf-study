@@ -22,7 +22,11 @@ try{
  }
  page.setDefaultTimeout(180000);
  await page.goto(new URL('/duayenpdf-study/',previewUrl).href);
- await chooseRole(page,'student');
+ await chooseRole(page,'coach');
+ await page.getByRole('button',{name:'Programlar sekmesi',exact:true}).click();
+ await page.getByRole('button',{name:'Yeni program oluştur'}).click();
+ await page.getByRole('button',{name:'Devam',exact:true}).click();
+ await page.getByRole('button',{name:'PDF / ZIP soru materyali hazırla'}).click();
  await responsiveness(true);const t=performance.now();await page.locator('input[accept="application/pdf"]').setInputFiles(file);
  await page.getByRole('heading',{name:/\d+ soru bulundu/}).waitFor();
  const text=await page.getByRole('heading',{name:/\d+ soru bulundu/}).textContent();
@@ -30,7 +34,7 @@ try{
  if(expectedArg&&detected!==Number(expectedArg))throw Error('Beklenen '+expectedArg+', tespit '+detected);
  if(!detected)throw Error('Soru tespit edilemedi');
  await responsiveness(true);const start=performance.now();await page.getByRole('button',{name:'Soruları hazırla',exact:true}).click();
- await page.getByRole('button',{name:'Deneme başlat',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Programa materyal olarak kaydet',exact:true}).waitFor();
  console.log(JSON.stringify({prepareMs:Math.round(performance.now()-start),prepareMaxTimerDelayMs:await responsiveness(),prepareJsHeapMiB:await heap(),questions:detected}));
  const multiPart=await page.locator('details').evaluateAll(nodes=>nodes.filter(n=>n.querySelectorAll('img.preview').length>1).length);console.log(JSON.stringify({multiPartQuestions:multiPart}));if(expectedMulti!==undefined)assert.equal(multiPart,Number(expectedMulti));
  const suggestions=await page.locator('.key-suggestion').allTextContents();const proposed=suggestions.filter(x=>x.startsWith('Öneri:')).length;console.log(JSON.stringify({proposedKeys:proposed}));if(expectedKeys&&proposed!==Number(expectedKeys))throw Error('Beklenen anahtar '+expectedKeys+', öneri '+proposed);
@@ -74,6 +78,9 @@ try{
   }
   console.log('Sampled source pages:',[...selected].join(', '));
  }
+ await page.getByRole('button',{name:'Programa materyal olarak kaydet',exact:true}).click();
+ await chooseRole(page,'student');
+ await page.locator('input[accept="application/pdf"]').setInputFiles(file);
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await page.getByRole('radio',{name:'A',exact:true}).click();
  await page.getByRole('dialog').waitFor();

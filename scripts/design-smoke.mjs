@@ -19,8 +19,12 @@ for(const width of [320,390,1280]){
  assert(await fits());await p.screenshot({path:'/tmp/duayen-home-'+width+'.png',fullPage:true});
  await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/gorselli-iki-test.pdf');
  await p.getByRole('heading',{name:'8 soru bulundu'}).waitFor();assert(await fits());
- await p.getByRole('button',{name:'Soruları hazırla'}).click();
- await p.getByRole('button',{name:'Önerilen cevapları doğrula'}).click();assert(await fits());
+ await p.getByLabel('Soru başı süre (saniye)').waitFor();
+ assert.equal(await p.getByLabel('Soru başı süre (saniye)').inputValue(),'70');
+ assert.equal(await p.getByRole('button',{name:'Önerilen cevapları doğrula'}).count(),0);
+ assert.equal(await p.getByRole('heading',{name:'Soru önizlemeleri'}).count(),0);
+ assert.equal(await p.getByRole('button',{name:/Öğretmen modu/}).count(),0);
+ assert(await fits());
  await p.screenshot({path:'/tmp/duayen-setup-'+width+'.png',fullPage:true});
  await p.getByRole('button',{name:'Deneme başlat'}).click();
  await p.getByRole('radio',{name:'C',exact:true}).click();
