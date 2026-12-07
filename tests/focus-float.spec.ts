@@ -22,3 +22,17 @@ test('aktif sayaç Çöz sekmesinde yüzer ve sekme başlığına yazılır',asy
  await expect(page.getByLabel('Odak kronometresi')).toBeVisible();
  await expect(pill).toHaveCount(0);
 });
+
+test('odak yüzen pil deneme optiğinin üstünü kapatmaz',async({page})=>{
+ await enterStudent(page);
+ await expect(page.locator('.focus-float')).toHaveCount(0);
+ await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+ await page.getByRole('heading',{name:'4 soru bulundu',exact:true}).waitFor({timeout:45000});
+ await page.getByRole('button',{name:'Soruları hazırla',exact:true}).click();
+ await page.getByRole('button',{name:'Deneme başlat',exact:true}).click({timeout:45000});
+ await expect(page.getByRole('radiogroup',{name:'Optik cevap'})).toBeVisible();
+ // Timer keeps running in the background, but the float must not cover optical.
+ await expect(page.locator('.focus-float')).toHaveCount(0);
+ await page.getByRole('radio',{name:'A',exact:true}).click();
+ await expect(page.getByRole('radio',{name:'A',exact:true})).toHaveAttribute('aria-checked','true');
+});
