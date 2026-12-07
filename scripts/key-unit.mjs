@@ -27,3 +27,24 @@ const dualM=matchKeys(dualQs,dual);
 assert.equal(dualM.a.letter,'B');assert.equal(dualM.d.letter,'A');
 assert.equal(dualM.a.status,'found');assert.equal(dualM.d.status,'found');
 console.log('PASS KPSS dual-series key matching');
+
+// Wrong shared subject stamp must not copy first-key answers onto the second block.
+const stamped=dualQs.map(q=>({...q,test:'subject-genel yetenek'}));
+const stampedM=matchKeys(stamped,dual);
+assert.equal(stampedM.a.letter,'B');
+assert.equal(stampedM.d.letter,'A');
+assert.notEqual(stampedM.d.letter,stampedM.a.letter);
+console.log('PASS no answer copy when all questions mislabeled GY');
+
+// Positional top band only + text bottom band still yields two series.
+const onlyTop=[
+  {number:1,letter:'B',test:'subject-genel yetenek',page:1,cluster:0},
+  {number:2,letter:'B',test:'subject-genel yetenek',page:1,cluster:0},
+  {number:3,letter:'B',test:'subject-genel yetenek',page:1,cluster:0},
+];
+const merged=extractKeys([{text:'CEVAP ANAHTARI\nGENEL YETENEK TESTİ\n1-B 2-B 3-B\nGENEL KÜLTÜR TESTİ\n1-A 2-A 3-D',regions:[],keyCandidates:onlyTop}]);
+assert.equal(keySeries(merged).length,2);
+const mergedM=matchKeys(dualQs,merged);
+assert.equal(mergedM.a.letter,'B');
+assert.equal(mergedM.d.letter,'A');
+console.log('PASS text cluster fills missing positional lower band');

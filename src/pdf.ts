@@ -38,7 +38,6 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
     row.items.push({x,text:item.str});
    }
    const text=rows.sort((a,b)=>a.y-b.y).map(r=>r.items.sort((a,b)=>a.x-b.x).map(i=>i.text).join(' ')).join('\n');
-   if(!isKeyPage(text))test=pageTest(text)||test;
    const positioned=items.filter(x=>x.str.trim()).map(x=>{
     const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);
     return {text:x.str.trim(),x:px/v.width,y:py/v.height};
@@ -46,6 +45,14 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    const keyCandidates=columnKeys(positioned,i);
    const rawStarts=questionStarts(positioned).map(s=>({...s,y:Math.max(0,s.y-.025)}));
    const starts=trimBeforeSequentialRun(rawStarts);
+   if(!isKeyPage(text)){
+    const detected=pageTest(text);
+    if(detected)test=detected;
+    else if(starts.some(s=>s.number===1)&&typeof test==='string'){
+     // Numbering restarted without a new subject title — do not copy the previous test onto the next block.
+     test=undefined;
+    }
+   }
    const bottom=questionPageBottom(positioned,starts);
    const two=starts.some(x=>x.x>.48)&&starts.some(x=>x.x<.48);
    const regions:Region[]=[];

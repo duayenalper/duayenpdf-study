@@ -140,6 +140,19 @@ test('same-page GY/GK key series map to successive question blocks without Belir
  expect(m['gk-3']).toMatchObject({status:'found',letter:'D'});
 });
 
+test('mislabeled GY on every question still keeps second key cluster answers distinct',()=>{
+ const questions=[
+  ...[1,2,3].map(n=>({id:'gy-'+n,number:n,test:'subject-genel yetenek',page:0})),
+  ...[1,2,3].map(n=>({id:'gk-'+n,number:n,test:'subject-genel yetenek',page:1})),
+ ];
+ const keys=extractKeys([{text:'CEVAP ANAHTARI\nGENEL YETENEK TESTİ\n1-B 2-C 3-D\nGENEL KÜLTÜR TESTİ\n1-A 2-E 3-C',regions:[]}]);
+ const m=matchKeys(questions,keys);
+ expect(m['gy-1']).toMatchObject({status:'found',letter:'B'});
+ expect(m['gk-1']).toMatchObject({status:'found',letter:'A'});
+ expect(m['gk-2']).toMatchObject({status:'found',letter:'E'});
+ expect(m['gk-3']).toMatchObject({status:'found',letter:'C'});
+});
+
 test('continuing multi-column key bands stitch 1-20|21-40 and restart under next header',()=>{
  const items=[item('GENEL YETENEK TESTİ',.35,.08)];
  for(let i=1;i<=4;i++){

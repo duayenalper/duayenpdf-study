@@ -78,6 +78,9 @@ Ardışık 1…n öncesi numaralı ön metin ve şıksız bölgeler soru sayılm
 ## Kullanıcı kapsamı — KPSS çift seri cevap anahtarı (2026-12)
 Aynı cevap anahtarı sayfasında GENEL YETENEK / GENEL KÜLTÜR (veya yeniden başlayan 1…n serisi) ilk okunan seri → ilk soru bloğu, ikinci seri → sonraki blok; çok sütun 1–20|21–40 birleşir. Kanıt: `tests/pdfLayout.spec.ts` (GY/GK), `scripts/key-unit.mjs`.
 
+## Kullanıcı kapsamı — anahtar kümesi kopyalama yasağı (2026-12)
+Dikey mesafeli cevap kümeleri ayrı tutulur; ilk küme cevapları ikinci 1…n bloğa kopyalanmaz. Soru numarası 1’e dönünce önceki konu etiketi taşınmaz; blok adı eşlenen anahtar kümesinden gelir. Kanıt: `scripts/key-unit.mjs` (no answer copy), `tests/pdfLayout.spec.ts`.
+
 ## Paket 11 doğrulama
 Günlük cevap/güven anlık görüntüleri, ertesi gün yeni seçim/temizleme ve önceki günün korunması, geç görev durumu, rapor şema 1/2 doğrulaması ve çevrimdışı mobil dönem/güncel rapor paylaşımı test edildi. Eski tarihli kayıtlar mevcut değerle taşınır; önceki sürümce kaybedilmiş geçmiş cevaplar yeniden üretilemez.
 

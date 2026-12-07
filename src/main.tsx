@@ -17,7 +17,7 @@ import {
  writeStudyLabels,
  type StudyTrackId,
 } from './studyTrack';
-import {extractKeys,matchKeys,manualKeys,isKeyPage,pageTest,type KeyMatch} from './answerKey';
+import {extractKeys,matchKeys,manualKeys,isKeyPage,pageTest,keySeries,questionBlocks,type KeyMatch} from './answerKey';
 import {codes,codeOf,outcome,priority,latestQuestions,smartFilters,matchesFilter,localDay,type Code} from './learning';
 import {dailyStats,trackQuestion} from './activity';
 import {makeBackup,mergeBackup,parseBackup,normalizeAttempts,type PersonalBackup,type PersonalData,type Archive} from './backup';
@@ -168,12 +168,30 @@ function App(){
  setBusy('Soru görselleri hazırlanıyor…');try{
  const bounds=range.split('-').map(Number);
  if(!bounds[0]||bounds[0]<1||bounds[0]>(bounds[1]??bounds[0])||(bounds[1]??bounds[0])>pages.length)throw Error('Geçerli bir sayfa aralığı girin.');
- let scope:string|undefined;const scopes=pages.map(p=>{if(!isKeyPage(p.text))scope=pageTest(p.text)||scope;return scope});
+ let scope:string|undefined;let prevNum:number|undefined;
+ const scopes=pages.map(p=>{
+  if(isKeyPage(p.text))return scope;
+  const detected=pageTest(p.text);
+  const nums=p.regions.map(r=>r.number).filter((n):n is number=>typeof n==='number');
+  const restart=nums.includes(1)&&typeof prevNum==='number'&&prevNum>1;
+  if(detected)scope=detected;
+  else if(restart)scope=undefined;
+  if(nums.length)prevNum=Math.max(...nums);
+  return scope;
+ });
  const indexed=regions.map((rs,i)=>({rs,id:String(i),number:rs[0]?.number,test:rs[0]?.test||scopes[rs[0]?.page],page:rs[0]?.page}));
  const chosen=indexed.filter(({rs})=>rs.some(r=>!r.shared&&r.page+1>=bounds[0]&&r.page+1<=(bounds[1]??bounds[0])));
  if(!chosen.length)throw Error('Belirtilen aralıkta soru bulunamadı.');
- const auto=matchKeys(indexed,extractKeys(pages));
+ const extracted=extractKeys(pages);
+ const auto=matchKeys(indexed,extracted);
  const manual=matchKeys(chosen.map((r,i)=>({...r,number:r.number??i+1,page:r.page})),manualKeys(key));
+ // Label each question block from the key cluster matched to it (GY then GK), even if page stamps were wrong.
+ const seriesTests=keySeries(extracted).map(s=>s.find(k=>k.test)?.test);
+ const blockTests=new Map<string,string>();
+ questionBlocks(chosen).forEach((block,i)=>{
+  const t=seriesTests[i];if(!t)return;
+  for(const q of block)blockTests.set(q.id,t);
+ });
  const matches:Record<string,KeyMatch>={};
  const ordered=chosen.map(r=>[...r.rs.filter(x=>x.shared),...r.rs.filter(x=>!x.shared)]);
  const images=await cropBatch(pages,ordered,(done,total)=>setBusy('Soru görselleri hazırlanıyor… '+done+'/'+total+' sayfa'));
@@ -181,7 +199,8 @@ function App(){
  const id=uid();const explicit=key.trim()&&manual[r.id]?.status!=='missing';const m=explicit?manual[r.id]:auto[r.id];
  const valid=m?.letter&&labels(count).includes(m.letter);
  matches[id]=valid?m:m?.status==='ambiguous'?m:{status:'missing'};
- return {id,section:r.test?r.test.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest:r.test,labels:labels(count),images:images[i],regions:ordered[i],answer:explicit&&valid?m.letter:undefined};
+ const sourceTest=blockTests.get(r.id)||r.test;
+ return {id,section:sourceTest?sourceTest.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest,labels:labels(count),images:images[i],regions:ordered[i],answer:explicit&&valid?m.letter:undefined};
  });
  setKeyMatches(matches);setKeyReviewed(false);setBank({id:uid(),title,questions});setPages([]);
  }catch(e){setError(String(e))}finally{setBusy('')}}

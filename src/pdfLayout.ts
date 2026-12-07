@@ -178,9 +178,25 @@ export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
   else bands.push({runs:[run],y0,y1});
  }
 
+ // Re-split bands that are vertically far apart even if runs overlapped the loose window.
+ const gapBands:Band[]=[];
+ for(const band of bands.sort((a,b)=>a.y0-b.y0)){
+  const prev=gapBands[gapBands.length-1];
+  if(prev&&band.y0-prev.y1>=.06)gapBands.push({...band,runs:[...band.runs]});
+  else if(prev&&band.y0-prev.y1<.06&&band.y0>prev.y1){
+   // Close bands stay separate when each already forms a full 1…n restart.
+   const prevStarts=prev.runs.map(r=>r[0].number);
+   const nextStarts=band.runs.map(r=>r[0].number);
+   if(prevStarts.includes(1)&&nextStarts.includes(1))gapBands.push({...band,runs:[...band.runs]});
+   else{prev.runs.push(...band.runs);prev.y1=Math.max(prev.y1,band.y1)}
+  }else gapBands.push({...band,runs:[...band.runs]});
+ }
+
  const result:KeyCandidate[]=[];
  let prevBandBottom=-1;
- for(const band of bands.sort((a,b)=>a.y0-b.y0)){
+ let cluster=0;
+ for(const band of gapBands){
+  if(prevBandBottom>=0&&band.y0-prevBandBottom>=.05)cluster++;
   const cols=[...band.runs].sort((a,b)=>a[0].x-b[0].x);
   const continuing=cols.length>=2&&cols.every((c,i)=>i===0||c[0].number===cols[i-1][cols[i-1].length-1].number+1);
   const parallel=cols.length>=2&&cols.every(c=>c[0].number===cols[0][0].number);
@@ -188,11 +204,10 @@ export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
   if(continuing){
    const yHeaderTop=prevBandBottom>=0?prevBandBottom:Math.max(0,band.y0-.18);
    const scope=headerScope(items,yHeaderTop,band.y0,.0,1);
-   // Section title may sit slightly inside the first row band.
    const scope2=scope||headerScope(items,band.y0-.02,band.y0+.04,0,1);
    const test=scope2;
    for(const col of cols){
-    for(const p of col)result.push({number:p.number,letter:p.letter,test,page});
+    for(const p of col)result.push({number:p.number,letter:p.letter,test,page,cluster});
    }
   }else if(parallel){
    for(let j=0;j<cols.length;j++){
@@ -202,16 +217,15 @@ export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
     const yHeaderTop=prevBandBottom>=0?prevBandBottom:Math.max(0,band.y0-.14);
     const scope=headerScope(items,yHeaderTop,band.y0+.02,lo,hi);
     if(!scope)return [];
-    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page});
+    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page,cluster});
    }
   }else{
-   // Mixed: keep each consecutive column with the nearest header.
    for(let j=0;j<cols.length;j++){
     const col=cols[j];
     const lo=j?(cols[j-1][0].x+col[0].x)/2:0;
     const hi=j+1<cols.length?(cols[j+1][0].x+col[0].x)/2:1;
     const scope=headerScope(items,Math.max(0,band.y0-.14),band.y0+.02,lo,hi)||headerScope(items,Math.max(0,band.y0-.18),band.y0,0,1);
-    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page});
+    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page,cluster});
    }
   }
   prevBandBottom=band.y1;
