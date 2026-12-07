@@ -12,13 +12,11 @@ test('otomatik çevrimdışı OCR, kalem, optik, devam',async({page,context})=>{
  // Same origin keeps role-onboarded; don't wait for a gate that will never appear.
  await chooseRole(p,'student');
  await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/tarama.pdf');
-
- await p.getByText('Metin / OCR çıktısı').click();
- await expect(p.locator('pre')).toContainText(/Öğrenci/i,{timeout:120000});
- await expect(p.locator('pre')).toContainText(/1\./);
- await expect(p.getByRole('heading',{name:'2 soru bulundu'})).toBeVisible();
+ await expect(p.getByRole('heading',{name:'2 soru bulundu'})).toBeVisible({timeout:120000});
  await expect(p.locator('.editor')).toHaveCount(0);
- await p.getByRole('button',{name:'Soruları hazırla'}).click();await p.getByRole('button',{name:'Deneme başlat'}).click();
+ await expect(p.getByRole('button',{name:/Öğretmen modu/})).toHaveCount(0);
+ await expect(p.getByLabel('Soru başı süre (saniye)')).toHaveValue('70');
+ await p.getByRole('button',{name:'Deneme başlat'}).click();
  await expect(p.locator('.exam-chrome')).toBeVisible();
  await expect(p.getByRole('button',{name:'Koçuma sor',exact:true})).toHaveCount(0);
  const svg=p.locator('.paper svg').first();await svg.scrollIntoViewIfNeeded();const r=await svg.boundingBox();await p.mouse.move(r!.x+20,r!.y+20);await p.mouse.down();await p.mouse.move(r!.x+80,r!.y+Math.min(30,r!.height/2),{steps:5});await p.mouse.up();

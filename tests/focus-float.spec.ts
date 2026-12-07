@@ -28,7 +28,6 @@ test('odak yüzen pil deneme optiğinin üstünü kapatmaz',async({page})=>{
  await expect(page.locator('.focus-float')).toHaveCount(0);
  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
  await page.getByRole('heading',{name:'4 soru bulundu',exact:true}).waitFor({timeout:45000});
- await page.getByRole('button',{name:'Soruları hazırla',exact:true}).click();
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click({timeout:45000});
  await expect(page.getByRole('radiogroup',{name:'Optik cevap'})).toBeVisible();
  // Timer keeps running in the background, but the float must not cover optical.

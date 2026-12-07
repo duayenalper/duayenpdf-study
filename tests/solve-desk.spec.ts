@@ -12,7 +12,6 @@ test('Çöz sekmesi çalışma masası: üst çubuk, yarıda kalanlar, arşiv fi
  await expect(page.getByLabel('Deneme ara')).toBeVisible();
  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
  await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();
- await page.getByRole('button',{name:'Soruları hazırla'}).click();
  await page.getByRole('button',{name:'Deneme başlat'}).click();
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.getByRole('button',{name:'Çöz sekmesi',exact:true})).toHaveAttribute('aria-current','page');

@@ -35,7 +35,6 @@ try{
  await reopened.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await reopened.locator('input[accept="application/pdf"]').setInputFiles('public/examples/tarama.pdf');
  await reopened.getByRole('heading',{name:'2 soru bulundu',exact:true}).waitFor({timeout:120000});
- await reopened.getByRole('button',{name:'Soruları hazırla',exact:true}).click();
  await reopened.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await reopened.getByRole('radio',{name:'B',exact:true}).click();
  // Exit while confidence is open so the marked question stays current (Eminim would advance).
