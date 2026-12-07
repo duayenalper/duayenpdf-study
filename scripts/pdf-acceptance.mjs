@@ -76,6 +76,7 @@ try{
  }
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await page.getByRole('radio',{name:'A',exact:true}).click();
+ await page.getByRole('dialog').waitFor();
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet',exact:true}).click();
  await page.getByRole('button',{name:/Devam et →/}).waitFor();
  await page.reload();

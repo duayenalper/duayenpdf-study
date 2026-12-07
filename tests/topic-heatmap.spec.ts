@@ -16,6 +16,7 @@ test('Konu analizi ısı haritası ve Bu Konudan Tekrar Başlat denemeyi açar',
  await expect(card).toHaveClass(/topic-heat-high/);
  await expect(card.getByRole('meter')).toBeVisible();
  await card.getByRole('button',{name:'Bu Konudan Tekrar Başlat',exact:true}).click();
- await expect(page.locator('.topline strong')).toHaveText('Matematik · Fonksiyon');
+ await expect(page.locator('.exam-chrome .question-counter')).toContainText('/');
  await expect(page.getByLabel('Denemeden çık, ilerlemeyi kaydet')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Kalem',exact:true})).toBeVisible();
 });

@@ -84,6 +84,9 @@ Dikey mesafeli cevap kümeleri ayrı tutulur; ilk küme cevapları ikinci 1…n 
 ## Kullanıcı kapsamı — sabit soru yüzeyi + siyah kalem (2026-12)
 Çözüm ekranı kaydırılmaz; soru görseli alana sığar, Kaydır modu kaldırıldı. Kalem varsayılan rengi siyah. Kanıt: smoke polyline + exam UI.
 
+## Kullanıcı kapsamı — deneme chrome + eminlik (2026-12)
+Üst bar tek satır (geri, kalem, silgi, geri al, +/−, sayaç, ayar); sınav adı yok. Denemede Koçuma sor yok; yanlış incelemede kalır. Soru+işlem alanı tek çizim yüzeyi. Eminlik A–E/Boş işaretinde yalnız üç seçenekle sorulur. Kanıt: student/design/learning smoke + acceptance.
+
 ## Paket 11 doğrulama
 Günlük cevap/güven anlık görüntüleri, ertesi gün yeni seçim/temizleme ve önceki günün korunması, geç görev durumu, rapor şema 1/2 doğrulaması ve çevrimdışı mobil dönem/güncel rapor paylaşımı test edildi. Eski tarihli kayıtlar mevcut değerle taşınır; önceki sürümce kaybedilmiş geçmiş cevaplar yeniden üretilemez.
 

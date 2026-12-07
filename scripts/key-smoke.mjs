@@ -20,12 +20,12 @@ for(const [file,range,expected] of [['gorselli-iki-test.pdf','1-4',['C','D','D',
  if(range!=='3-4')await p.getByLabel('Her soru tamamlanınca').check();
  await p.getByRole('button',{name:'Deneme başlat'}).click();
  await p.getByRole('radio',{name:'C',exact:true}).click();
- await p.getByRole('button',{name:'Sonraki →'}).click();
  await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
  if(range==='3-4'){
   assert.equal(await p.getByText('Doğru cevap: C',{exact:true}).count(),0);
-  for(let i=0;i<2;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('dialog').getByRole('button',{name:/Atladım/}).click()}
-  await p.getByRole('button',{name:'Denemeyi bitir'}).click();await p.getByRole('dialog').getByRole('button',{name:/Atladım/}).click();await p.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
+  for(let i=0;i<2;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('dialog').getByRole('button',{name:/Tahmin ettim/}).click()}
+  await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('dialog').getByRole('button',{name:/Tahmin ettim/}).click();
+  await p.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
   await p.getByRole('heading',{name:'Deneme özeti'}).waitFor();await p.getByText(/4 puanlanan soru · 1 doğru/).waitFor();
  }else await p.getByRole('dialog').getByText('Doğru cevap: C').waitFor();
  console.log('PASS scoped key and instant feedback',range,expected);

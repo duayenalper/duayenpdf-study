@@ -45,8 +45,13 @@ test('short landscape WebKit keeps the question visible above the optical contro
    return Math.min(r.bottom,im.bottom)-Math.max(r.top,im.top);
   });
   expect(visible).toBeGreaterThan(80);
-  await expect(page.getByRole('button',{name:'Koçuma sor',exact:true})).toBeVisible();
+  await expect(page.locator('.exam-chrome')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Koçuma sor',exact:true})).toHaveCount(0);
   await page.getByRole('radio',{name:'A',exact:true}).click();
+  await expect(page.getByRole('dialog')).toContainText('Cevabından ne kadar eminsin');
+  await page.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+  await expect(page.getByRole('button',{name:'← Önceki'})).toBeEnabled();
+  await page.getByRole('button',{name:'← Önceki'}).click();
   await expect(page.getByRole('radio',{name:'A',exact:true})).toHaveAttribute('aria-checked','true');
  }finally{await browser.close()}
 });

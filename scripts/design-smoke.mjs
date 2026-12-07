@@ -24,8 +24,9 @@ for(const width of [320,390,1280]){
  await p.screenshot({path:'/tmp/duayen-setup-'+width+'.png',fullPage:true});
  await p.getByRole('button',{name:'Deneme başlat'}).click();
  await p.getByRole('radio',{name:'C',exact:true}).click();
+ await p.getByRole('dialog').waitFor();
  assert(await fits());await p.screenshot({path:'/tmp/duayen-exam-'+width+'.png'});
- await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('dialog').waitFor();await p.screenshot({path:'/tmp/duayen-emoji-'+width+'.png'});
+ await p.screenshot({path:'/tmp/duayen-emoji-'+width+'.png'});
  await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
  console.log('PASS responsive branded views',width);
  await p.close();
