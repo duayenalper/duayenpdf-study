@@ -23,7 +23,7 @@ test('optikten kaydırarak eminlik seçilir, soru değişir; işlem alanı yazı
  await expect(page.getByRole('dialog')).toHaveCount(0);
  await expect(page.getByRole('group',{name:/ne kadar eminsin/})).toBeVisible();
  await expect(page.locator('.question-counter').first()).toContainText('1 /');
- await drag(page,-120,0);
+ await drag(page,-120,0,'.optical-row .arrow:last-child');
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
  await page.getByRole('button',{name:'← Önceki'}).click();
  await expect(page.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');
