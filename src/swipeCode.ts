@@ -23,8 +23,9 @@ const THRESHOLD=48;
 export function swipeDirection(dx:number,dy:number,threshold=THRESHOLD):SwipeDir|null{
  const ax=Math.abs(dx),ay=Math.abs(dy);
  if(Math.max(ax,ay)<threshold)return null;
- if(ax>=ay)return dx>0?'right':'left';
- return dy<0?'up':null;
+ if(dy<0&&ay>=ax*Math.sqrt(3))return 'up';
+ if(ax>=ay||dy<0)return dx>0?'right':'left';
+ return null;
 }
 
 export type SwipeOffset={dx:number;dy:number};
