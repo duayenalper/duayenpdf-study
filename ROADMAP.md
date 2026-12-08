@@ -76,7 +76,10 @@ Koç haftalık `.duayenplan` içinde ödev (`general`) ve YouTube video (`video`
 Ardışık 1…n öncesi numaralı ön metin ve şıksız bölgeler soru sayılmaz; kırpma E şıkkı altına iner. Cevap anahtarı blokları, anahtar sayfasından önce taranan soru bloklarına sırayla bağlanır (üst üste iki anahtar → iki blok). Kanıt: `tests/pdfLayout.spec.ts`, `scripts/key-unit.mjs`.
 
 ## Kullanıcı kapsamı — KPSS çift seri cevap anahtarı (2026-12)
-Aynı cevap anahtarı sayfasında GENEL YETENEK / GENEL KÜLTÜR (veya yeniden başlayan 1…n serisi) ilk okunan seri → ilk soru bloğu, ikinci seri → sonraki blok; çok sütun 1–20|21–40 birleşir. Kanıt: `tests/pdfLayout.spec.ts` (GY/GK), `scripts/key-unit.mjs`.
+Aynı cevap anahtarı sayfasında GENEL YETENEK / GENEL KÜLTÜR ve çok sütun 1–20|21–40 ayıklanır. Cevaplar yalnız eşleşen test kimliği ve basılı soru numarasıyla uygulanır; test kimliği eksik/çelişkiliyse başka serinin cevabı sıraya göre atanmaz. Kanıt: `tests/pdfLayout.spec.ts` (GY/GK), `scripts/key-unit.mjs`.
+
+## Kullanıcı kapsamı — PDF soru/anahtar ID eşleştirmesi (2026-12)
+Tamamen tarayıcı içi PDF.js/Tesseract.js akışında; cevap anahtarı sayfaları ve kısmi test-sonu blokları ayrılır, per-test `answersMap`/`expectedCount`/sayfa kapsamı çıkarılır. Sütun gutter'ı `.42–.58` normalize bandında bulunur; soru kırpımları çapalar ve A–E blok doğrulamasıyla üretilir, basılı soru numarası yalnız metadata/eşleştirmede tutulur. Eşleştirme `(testId, questionNumber)` ile yapılır; kimlik belirsizse yanlış test cevabı kopyalanmaz. Eksik numaralar varsa yalnız ilgili sayfa aralığı Tesseract sparse-text kipinde tekrar taranır ve pas geçilen sorular raporlanır. Veri/yedek şeması ve çevrimdışı mimari değişmez. Kanıt: `tests/pdfLayout.spec.ts`, `scripts/key-unit.mjs`, `npm run build`; fiziksel iPhone kabulü Paket 14 kontrol listesinden ayrıdır.
 
 ## Kullanıcı kapsamı — anahtar kümesi kopyalama yasağı (2026-12)
 Dikey mesafeli cevap kümeleri ayrı tutulur; ilk küme cevapları ikinci 1…n bloğa kopyalanmaz. Soru numarası 1’e dönünce önceki konu etiketi taşınmaz; blok adı eşlenen anahtar kümesinden gelir. Kanıt: `scripts/key-unit.mjs` (no answer copy), `tests/pdfLayout.spec.ts`.

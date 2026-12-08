@@ -1,21 +1,40 @@
 import {test,expect} from '@playwright/test';
 import {
  questionStarts,
+ analyzeColumns,
  questionPageBottom,
  columnKeys,
  trimBeforeSequentialRun,
  hasQuestionChoices,
+ hasSingleQuestionBlock,
  lastChoiceFloor,
  questionContentLeft,
+ verticalCrop,
  prunePreambleRegions,
  type PositionedText,
 } from '../src/pdfLayout';
-import {extractKeys,matchKeys,pageTest,questionBlocks,keyBlocks} from '../src/answerKey';
+import {extractKeys,matchKeys,pageTest,questionBlocks,keyBlocks,isKeyPage,keyTests,keySchema,keyTestSeries,testCoverage} from '../src/answerKey';
 const item=(text:string,x:number,y:number):PositionedText=>({text,x,y});
 test('printed instructions and indented internal numbering do not inflate question count',()=>{
  const result=questionStarts([item('1. Bu testte 40 soru vardır.',.08,.10),item('2. Cevaplarınızı, optiğe işaretleyiniz.',.08,.13),item('12.',.07,.20),item('13.',.07,.50),item('2.',.10,.70),item('14.',.54,.20),item('15.',.54,.55)]);
  expect(result.map(x=>x.number)).toEqual([12,13,14,15]);
  expect(questionStarts([item('1. Özgün soru',.08,.1),item('3. Başka soru',.08,.5)]).map(x=>x.number)).toEqual([1,3]);
+});
+test('normalized gutter detects columns and keeps reading order without fixed half-page split',()=>{
+ const items=[item('1.',.07,.1),item('2.',.07,.4),item('3.',.07,.7),item('4.',.55,.12),item('5.',.55,.43),item('6.',.55,.74)];
+ const layout=analyzeColumns(items);
+ expect(layout.isSingleColumn).toBeFalsy();
+ expect(layout.gutterX).toBeGreaterThanOrEqual(.42);
+ expect(layout.gutterX).toBeLessThanOrEqual(.58);
+ expect(questionStarts(items,layout).map(s=>s.number)).toEqual([1,2,3,4,5,6]);
+ const single=analyzeColumns([item('1.',.06,.1),item('2.',.06,.5)]);
+ expect(single.isSingleColumn).toBeTruthy();
+});
+test('single-column anchors on either side of the page center do not imply two columns',()=>{
+ for(const x of [.46,.54]){
+  const layout=analyzeColumns([item('1.',x,.1),item('2.',x,.5),item('3.',x,.8)]);
+  expect(layout.isSingleColumn).toBeTruthy();
+ }
 });
 test('positional keys stay within their subject columns, never verified automatically',()=>{
  const items=[item('TÜRKÇE TESTİ',.10,.14),item('TEMEL MATEMATİK TESTİ',.54,.14)];
@@ -82,6 +101,17 @@ test('regions without A-E choices are rejected; E floor shortens crop',()=>{
  expect(floor).not.toBeNull();
  expect(floor!).toBeLessThan(.80);
  expect(floor!).toBeGreaterThan(.63);
+ expect(lastChoiceFloor(withChoices.filter(i=>i.text!=='E)'),.20,.97,0,1)).toBeNull();
+});
+test('crop padding preserves the requested bottom boundary',()=>{
+ const crop=verticalCrop(.20,.70);
+ expect(crop.y).toBeCloseTo(.192);
+ expect(crop.y+crop.h).toBeCloseTo(.70);
+ expect(verticalCrop(.004,.70)).toMatchObject({y:0,h:.70});
+});
+test('question blocks containing more than one E choice marker are rejected',()=>{
+ const items=[item('1. Soru',.08,.1),item('A) bir',.1,.2),item('B) iki',.1,.3),item('E) beş',.1,.4),item('E) tekrar',.1,.5)];
+ expect(hasSingleQuestionBlock(items,{x:.08,y:.1,number:1},.8,0,1)).toBeFalsy();
 });
 
 test('document preamble regions before first 1-2-3 run are pruned',()=>{
@@ -116,11 +146,76 @@ test('stacked answer keys map to successive question blocks before each key page
  expect(m['t2-1']).toMatchObject({status:'found',letter:'C'});
  expect(m['t2-2']).toMatchObject({status:'found',letter:'D'});
 });
+test('partial answer-key blocks are parsed without marking question content as an answer-key page',()=>{
+ const text=['1. Soru gövdesi','A) seçenek','B) seçenek','Cevap Anahtarı','TYT TARAMA TESTİ-2','1-D 2-A 3-C'].join('\n');
+ expect(isKeyPage(text)).toBeFalsy();
+ expect(extractKeys([{text,regions:[]}]).map(k=>[k.test,k.number,k.letter])).toEqual([
+  ['test-2',1,'D'],['test-2',2,'A'],['test-2',3,'C'],
+ ]);
+});
+test('a dense answer row without a recognized heading is still identified as a key page',()=>{
+ const text='1-A 2-B 3-C 4-D';
+ expect(isKeyPage(text)).toBeTruthy();
+ expect(extractKeys([{text,regions:[]}]).map(k=>[k.number,k.letter])).toEqual([[1,'A'],[2,'B'],[3,'C'],[4,'D']]);
+});
+test('key metadata and coverage preserve explicit numbering gaps without shifting later answers',()=>{
+ const keys=extractKeys([{text:'CEVAP ANAHTARI\nTEST 2\n1-A 2-B 3-C 4-D 5-E',regions:[]}]);
+ const questions=[1,2,3,5].map(number=>({id:'q'+number,number,test:'test-2',page:2}));
+ const mapped=matchKeys(questions,keys);
+ expect(mapped.q3).toMatchObject({status:'found',letter:'C'});
+ expect(mapped.q5).toMatchObject({status:'found',letter:'E'});
+ const info=keyTests(keys,questions);
+ expect(info[0]).toMatchObject({testId:'test-2',expectedCount:5,answersMap:{1:'A',2:'B',3:'C',4:'D',5:'E'}});
+ expect(testCoverage(questions,keys)[0]).toMatchObject({expectedCount:5,extractedCount:4,missingNumbers:[4],startPage:3,endPage:3});
+});
+test('explicit test ids map answers independently of booklet order and page-spanning keys merge',()=>{
+ const pages=[
+  {text:'CEVAP ANAHTARI\nTEST 1\n1-A 2-B',regions:[]},
+  {text:'CEVAP ANAHTARI\nTEST 1\n3-C 4-D',regions:[]},
+  {text:'CEVAP ANAHTARI\nTEST 2\n1-E 2-A',regions:[]},
+ ];
+ const questions=[
+  {id:'t2-1',number:1,test:'test-2',page:0},
+  {id:'t2-2',number:2,test:'test-2',page:0},
+  {id:'t1-1',number:1,test:'test-1',page:1},
+  {id:'t1-2',number:2,test:'test-1',page:1},
+  {id:'t1-3',number:3,test:'test-1',page:1},
+  {id:'t1-4',number:4,test:'test-1',page:1},
+ ];
+ const keys=extractKeys(pages);
+ expect(keyTestSeries(keys).map(run=>run[0].test)).toEqual(['test-1','test-2']);
+ expect(keySchema(keys,questions)).toMatchObject({totalExpected:6,tests:[{testId:'test-1',expectedCount:4,answersMap:{1:'A',2:'B',3:'C',4:'D'}},{testId:'test-2',expectedCount:2,answersMap:{1:'E',2:'A'}}]});
+ expect(matchKeys(questions,keys)).toMatchObject({
+  't2-1':{status:'found',letter:'E'},
+  't2-2':{status:'found',letter:'A'},
+  't1-1':{status:'found',letter:'A'},
+  't1-3':{status:'found',letter:'C'},
+  't1-4':{status:'found',letter:'D'},
+ });
+});
+test('a missing key number on a continued page does not shift later answers',()=>{
+ const keys=extractKeys([
+  {text:'CEVAP ANAHTARI\nTEST 1\n1-A 2-B',regions:[]},
+  {text:'CEVAP ANAHTARI\nTEST 1\n4-D 5-E',regions:[]},
+ ]);
+ const questions=[1,2,4,5].map(number=>({id:'q'+number,number,test:'test-1'}));
+ expect(keyTestSeries(keys)).toHaveLength(1);
+ expect(matchKeys(questions,keys).q4).toMatchObject({status:'found',letter:'D'});
+ expect(matchKeys(questions,keys).q5).toMatchObject({status:'found',letter:'E'});
+ expect(testCoverage(questions,keys)[0].missingNumbers).toEqual([3]);
+});
+test('key location distinguishes a test-end block from a booklet-end key page',()=>{
+ const questions=[{id:'q1',number:1,test:'test-1',page:0,y:.1}];
+ const samePage=extractKeys([{text:'CEVAP ANAHTARI\nTEST 1\n1-A',regions:[]}]);
+ const laterPage=extractKeys([{text:'',regions:[]},{text:'',regions:[]},{text:'CEVAP ANAHTARI\nTEST 1\n1-A',regions:[]}]);
+ expect(keyTests(samePage,questions)[0].kind).toBe('test-end');
+ expect(keyTests(laterPage,questions)[0].kind).toBe('booklet-end');
+});
 
 test('same-page GY/GK key series map to successive question blocks without Belirsiz',()=>{
  const questions=[
-  ...[1,2,3].map(n=>({id:'gy-'+n,number:n,page:0})),
-  ...[1,2,3].map(n=>({id:'gk-'+n,number:n,page:1})),
+  ...[1,2,3].map(n=>({id:'gy-'+n,number:n,test:'subject-genel yetenek',page:0})),
+  ...[1,2,3].map(n=>({id:'gk-'+n,number:n,test:'subject-genel kultur',page:1})),
  ];
  expect(questionBlocks(questions)).toHaveLength(2);
  const text=[
@@ -141,17 +236,17 @@ test('same-page GY/GK key series map to successive question blocks without Belir
  expect(m['gk-3']).toMatchObject({status:'found',letter:'D'});
 });
 
-test('mislabeled GY on every question still keeps second key cluster answers distinct',()=>{
+test('a mismatched test id cannot shift answers from another key series',()=>{
  const questions=[
   ...[1,2,3].map(n=>({id:'gy-'+n,number:n,test:'subject-genel yetenek',page:0})),
   ...[1,2,3].map(n=>({id:'gk-'+n,number:n,test:'subject-genel yetenek',page:1})),
  ];
  const keys=extractKeys([{text:'CEVAP ANAHTARI\nGENEL YETENEK TESTİ\n1-B 2-C 3-D\nGENEL KÜLTÜR TESTİ\n1-A 2-E 3-C',regions:[]}]);
  const m=matchKeys(questions,keys);
- expect(m['gy-1']).toMatchObject({status:'found',letter:'B'});
- expect(m['gk-1']).toMatchObject({status:'found',letter:'A'});
- expect(m['gk-2']).toMatchObject({status:'found',letter:'E'});
- expect(m['gk-3']).toMatchObject({status:'found',letter:'C'});
+ expect(m['gy-1']).toMatchObject({status:'missing'});
+ expect(m['gk-1']).toMatchObject({status:'missing'});
+ expect(m['gk-2']).toMatchObject({status:'missing'});
+ expect(m['gk-3']).toMatchObject({status:'missing'});
 });
 
 test('continuing multi-column key bands stitch 1-20|21-40 and restart under next header',()=>{
@@ -169,6 +264,7 @@ test('continuing multi-column key bands stitch 1-20|21-40 and restart under next
  }
  const keys=columnKeys(items,15);
  expect(keys.length).toBe(24);
+ expect(keys[0].page).toBe(15);
  expect(keys.filter(k=>k.test==='subject-genel yetenek').map(k=>k.number)).toEqual([1,2,3,4,5,6,7,8,9,10,11,12]);
  expect(keys.filter(k=>k.test==='subject-genel kultur').map(k=>k.number)).toEqual([1,2,3,4,5,6,7,8,9,10,11,12]);
  expect(keys.find(k=>k.test==='subject-genel yetenek'&&k.number===1)?.letter).toBe('B');

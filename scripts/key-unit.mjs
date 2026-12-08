@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {extractKeys,matchKeys} from '../src/answerKey.ts';
+import {extractKeys,matchKeys,keySchema,keyTestSeries,testCoverage} from '../src/answerKey.ts';
 const p=text=>({text,regions:[]});
 const keys=extractKeys([p('Test 1\n1. Soru metni A) B) C)'),p('CEVAP ANAHTARI\nTEST 1\n1-C 2-D 3-D 4-B\nTEST 2\nSoru No 1 2 3 4\nCevap C B E B')]);
 assert.equal(keys.length,8);
@@ -10,7 +10,7 @@ const conflict=extractKeys([p('Cevap anahtarı\n1-A\n1-B\n2. C\n3 | D\n4) E\n5. 
 assert.equal(matchKeys([{id:'x',number:1}],conflict).x.status,'ambiguous');
 assert.equal(matchKeys([{id:'x',number:3}],conflict).x.letter,'D');
 assert.equal(matchKeys([{id:'x',number:5}],conflict).x.status,'missing');
-assert.equal(extractKeys([p('1-A 2-B 3-C')]).length,0);
+assert.equal(extractKeys([p('1-A 2-B 3-C')]).length,3);
 console.log('PASS numbered pairs, tables, scoped keys, conflicts and non-key text');
 
 assert.deepEqual(extractKeys([p('Cevap anahtarı\n1-4: A B C D')]).map(x=>x.letter),['A','B','C','D']);
@@ -22,19 +22,33 @@ assert.equal(testId('GENEL YETENEK TESTİ'),'subject-genel yetenek');
 assert.equal(testId('GENEL KÜLTÜR TESTİ'),'subject-genel kultur');
 const dual=extractKeys([p('CEVAP ANAHTARI\nGENEL YETENEK TESTİ\n1-B 2-B 3-B\nGENEL KÜLTÜR TESTİ\n1-A 2-A 3-D')]);
 assert.equal(keySeries(dual).length,2);
-const dualQs=[{id:'a',number:1,page:0},{id:'b',number:2,page:0},{id:'c',number:3,page:0},{id:'d',number:1,page:1},{id:'e',number:2,page:1},{id:'f',number:3,page:1}];
+const dualQs=[
+ {id:'a',number:1,test:'subject-genel yetenek',page:0},{id:'b',number:2,test:'subject-genel yetenek',page:0},{id:'c',number:3,test:'subject-genel yetenek',page:0},
+ {id:'d',number:1,test:'subject-genel kultur',page:1},{id:'e',number:2,test:'subject-genel kultur',page:1},{id:'f',number:3,test:'subject-genel kultur',page:1},
+];
 const dualM=matchKeys(dualQs,dual);
 assert.equal(dualM.a.letter,'B');assert.equal(dualM.d.letter,'A');
 assert.equal(dualM.a.status,'found');assert.equal(dualM.d.status,'found');
 console.log('PASS KPSS dual-series key matching');
 
-// Wrong shared subject stamp must not copy first-key answers onto the second block.
+// A wrong shared subject stamp must leave the mismatched block unkeyed, never shift another test's answers.
 const stamped=dualQs.map(q=>({...q,test:'subject-genel yetenek'}));
 const stampedM=matchKeys(stamped,dual);
-assert.equal(stampedM.a.letter,'B');
-assert.equal(stampedM.d.letter,'A');
-assert.notEqual(stampedM.d.letter,stampedM.a.letter);
+assert.equal(stampedM.a.status,'missing');
+assert.equal(stampedM.d.status,'missing');
 console.log('PASS no answer copy when all questions mislabeled GY');
+
+const continued=extractKeys([
+ p('CEVAP ANAHTARI\nTEST 1\n1-A 2-B'),
+ p('CEVAP ANAHTARI\nTEST 1\n4-D 5-E'),
+]);
+const continuedQs=[1,2,4,5].map(number=>({id:'continued-'+number,number,test:'test-1'}));
+assert.equal(keyTestSeries(continued).length,1);
+assert.equal(matchKeys(continuedQs,continued)['continued-4'].letter,'D');
+assert.equal(matchKeys(continuedQs,continued)['continued-5'].letter,'E');
+assert.deepEqual(testCoverage(continuedQs,continued)[0].missingNumbers,[3]);
+assert.equal(keySchema(continued,continuedQs).totalExpected,5);
+console.log('PASS page-spanning key schema and numbering gaps');
 
 // Positional top band only + text bottom band still yields two series.
 const onlyTop=[

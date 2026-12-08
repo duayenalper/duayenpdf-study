@@ -2,21 +2,24 @@ import {readFileBytes} from './fileRead';
 import * as pdfjs from 'pdfjs-dist';
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type {Region} from './storage';
-import {isKeyPage,pageTest,type KeyCandidate} from './answerKey';
+import {answerKeyHeadingLine,isKeyPage,pageTest,type KeyCandidate} from './answerKey';
 import {
+ analyzeColumns,
  questionStarts,
  questionPageBottom,
  columnKeys,
  sharedStems,
  trimBeforeSequentialRun,
  hasQuestionChoices,
+ hasSingleQuestionBlock,
  lastChoiceFloor,
  questionContentLeft,
+ verticalCrop,
  prunePreambleRegions,
  type SharedStem,
 } from './pdfLayout';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
-export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[]};
+export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number};
 export async function openPdf(file:File,progress?:(done:number,total:number)=>void):Promise<Page[]>{
  const doc=await pdfjs.getDocument({data:await readFileBytes(file),cMapUrl:import.meta.env.BASE_URL+'pdf/cmaps/',cMapPacked:true,standardFontDataUrl:import.meta.env.BASE_URL+'pdf/fonts/'}).promise;
  const pages:Page[]=[];
@@ -41,12 +44,18 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    const text=rows.sort((a,b)=>a.y-b.y).map(r=>r.items.sort((a,b)=>a.x-b.x).map(i=>i.text).join(' ')).join('\n');
    const positioned=items.filter(x=>x.str.trim()).map(x=>{
     const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);
-    return {text:x.str.trim(),x:px/v.width,y:py/v.height};
+    return {text:x.str.trim(),x:px/v.width,y:py/v.height,w:Math.max(0,x.width/v.width)};
    });
-   const keyCandidates=columnKeys(positioned,i);
-   const rawStarts=questionStarts(positioned).map(s=>({...s,y:Math.max(0,s.y-.025)}));
+   const columns=analyzeColumns(positioned);
+   const isAnswerKey=isKeyPage(text);
+   const headingIndex=answerKeyHeadingLine(text);
+   const keyHeading=headingIndex>=0?positioned.find(x=>/(?:cevap|yanit)\s*anahtar|answer\s*key/i.test(x.text)):undefined;
+   const answerKeyStartY=!isAnswerKey&&keyHeading?keyHeading.y:undefined;
+   const keyCandidates=columnKeys(positioned,i+1);
+   const rawStarts=questionStarts(positioned,columns)
+    .filter(s=>answerKeyStartY===undefined||s.y<answerKeyStartY-.005);
    const starts=trimBeforeSequentialRun(rawStarts);
-   if(!isKeyPage(text)){
+   if(!isAnswerKey){
     const detected=pageTest(text);
     if(detected)test=detected;
     else if(starts.some(s=>s.number===1)&&typeof test==='string'){
@@ -55,17 +64,19 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
     }
    }
    const bottom=questionPageBottom(positioned,starts);
-   const two=starts.some(x=>x.x>.48)&&starts.some(x=>x.x<.48);
+   const two=!columns.isSingleColumn;
    const regions:Region[]=[];const contentLeft=new Map<Region,number|null>();
    for(const col of two?[0,1]:[0]){
-    const x0=two?col*.5:0,x1=two?x0+.5:1;
-    const group=starts.filter(x=>!two||Number(x.x>.48)===col).sort((a,b)=>a.y-b.y);
+    const x0=two?(col===0?0:columns.gutterX):0,x1=two?(col===0?columns.gutterX:1):1;
+    const group=starts.filter(x=>!two||Number(x.x>=columns.gutterX)===col).sort((a,b)=>a.y-b.y);
     group.forEach((s,j)=>{
      const nextY=group[j+1]?.y??bottom;
-     if(!hasQuestionChoices(positioned,s,nextY,x0,x1))return;
+     const endY=Math.max(s.y,nextY-.005);
+     if(!hasSingleQuestionBlock(positioned,s,endY,x0,x1)||!hasQuestionChoices(positioned,s,endY,x0,x1))return;
      const floor=lastChoiceFloor(positioned,s.y,nextY,x0,x1);
-     const end=floor==null?nextY:Math.min(nextY,floor);
-     regions.push({page:i-1,number:s.number,test,x:x0,y:s.y,w:two?.5:1,h:Math.max(.025,end-s.y)});
+     const end=floor==null?endY:Math.min(endY,floor);
+     const {y,h}=verticalCrop(s.y,end),cropX=Math.max(0,x0-.015);
+     regions.push({page:i-1,number:s.number,test,x:cropX,y,w:Math.min(1,x1+.015)-cropX,h});
      contentLeft.set(regions[regions.length-1],questionContentLeft(positioned,s,nextY,x0,x1));
     });
    }
@@ -75,9 +86,11 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    pages.push({
     image:c.toDataURL('image/png'),
     text,
-    regions:isKeyPage(text)||keyCandidates.length?[]:regions,
+    regions:isAnswerKey?[]:regions,
     keyCandidates:keyCandidates.length?keyCandidates:undefined,
     shared:shared.length?shared:undefined,
+    isAnswerKey,
+    answerKeyStartY,
    });
    c.width=0;c.height=0;p.cleanup();
    progress?.(i,doc.numPages);
@@ -101,7 +114,7 @@ export async function cropBatch(pages:Page[],regions:Region[][],progress?:(done:
  const result=regions.map(rs=>new Array<string>(rs.length));
  const grouped=new Map<number,{question:number;part:number;region:Region}[]>();
  for(let question=0;question<regions.length;question++)for(let part=0;part<regions[question].length;part++){
-  const region=regions[question][part];const items=grouped.get(region.page)??[];items.push({question,part,region});grouped.set(region.page,items);
+  const region=regions[question][part];if(pages[region.page]?.isAnswerKey)continue;const items=grouped.get(region.page)??[];items.push({question,part,region});grouped.set(region.page,items);
  }
  const jobs=[...grouped];let cursor=0,done=0;
  async function worker(){

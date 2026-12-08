@@ -1,6 +1,41 @@
 import {testId,type KeyCandidate} from './answerKey';
-export type PositionedText={text:string;x:number;y:number};
+export type PositionedText={text:string;x:number;y:number;w?:number;h?:number};
 export type QuestionStart={x:number;y:number;number:number};
+export type PageColumns={gutterX:number;isSingleColumn:boolean;leftStart:number;rightStart:number};
+
+export function verticalCrop(yMin:number,yMax:number):{y:number;h:number}{
+ const y=Math.max(0,yMin-.008);
+ return {y,h:Math.max(.025,yMax-y)};
+}
+
+const startNumber=(text:string)=>text.match(/^\s*(\d{1,2})[.)]/);
+
+/** Find a normalized gutter from text occupancy, only treating the page as two-column
+ * when question-number anchors occur on both sides of the candidate axis.
+ */
+export function analyzeColumns(items:PositionedText[]):PageColumns{
+ const anchors=items.flatMap(i=>startNumber(i.text)?[i.x]:[]);
+ const bins=32,occupancy=new Array<number>(bins).fill(0);
+ for(const item of items){
+  const width=item.w??Math.max(.004,item.text.length*.0045);
+  const from=Math.max(0,item.x),to=Math.min(1,from+Math.max(.004,width));
+  for(let bin=0;bin<bins;bin++){
+   const x=.42+(.16*(bin+.5)/bins);
+   if(x>=from&&x<=to)occupancy[bin]++;
+  }
+ }
+ let gutterX=.5,best=Infinity;
+ for(let bin=0;bin<bins;bin++){
+  const x=.42+(.16*(bin+.5)/bins);
+  const score=occupancy[bin]+Math.abs(x-.5)*.0001;
+  if(score<best){best=score;gutterX=x}
+ }
+ const left=anchors.filter(x=>x<gutterX-.01),right=anchors.filter(x=>x>gutterX+.01);
+ const isSingleColumn=!left.length||!right.length;
+ const leftStart=left.length?Math.min(...left):0;
+ const rightStart=right.length?Math.min(...right):gutterX;
+ return {gutterX,isSingleColumn,leftStart,rightStart};
+}
 
 const choiceToken=(text:string)=>{
  const t=text.trim();
@@ -19,13 +54,26 @@ export function hasQuestionChoices(items:PositionedText[],start:QuestionStart,en
  return letters.size>=2;
 }
 
+/** Reject bands that contain multiple printed question starts or repeated A–E blocks. */
+export function hasSingleQuestionBlock(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number):boolean{
+ const numbers=items.filter(i=>i.y>=start.y&&i.y<endY&&i.x>=x0&&i.x<x1&&/^\s*\d{1,2}[.)](?:\s|$)/.test(i.text));
+ if(numbers.length>1)return false;
+ let optionBlocks=0,eChoices=0;
+ for(const i of items){
+  if(i.y<=start.y||i.y>=endY||i.x<x0||i.x>=x1)continue;
+  if(choiceToken(i.text)==='A')optionBlocks++;
+  if(choiceToken(i.text)==='E')eChoices++;
+ }
+ return optionBlocks<=1&&eChoices<=1;
+}
+
 /**
  * Left edge of the question text, so the printed number and the blank hanging indent beside it
  * are cropped out (the number is kept only as metadata). Null when the number shares a text item
  * with the question or nothing safe can be derived.
  */
 export function questionContentLeft(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number):number|null{
- const numberItem=items.find(i=>Math.abs(i.x-start.x)<.004&&Math.abs(i.y-(start.y+.025))<.012&&/^\s*\d{1,3}[.)]?\s*$/.test(i.text));
+ const numberItem=items.find(i=>Math.abs(i.x-start.x)<.01&&Math.abs(i.y-(start.y+.008))<.025&&/^\s*\d{1,3}[.)]?\s*$/.test(i.text));
  if(!numberItem)return null;
  let left=Infinity;
  for(const i of items){
@@ -36,33 +84,36 @@ export function questionContentLeft(items:PositionedText[],start:QuestionStart,e
  return Math.max(x0,left-.015);
 }
 
-/** Crop floor just below the last A–E choice in the band (null if none). */
+/** Crop floor just below the E choice in the band (null if it was not detected). */
 export function lastChoiceFloor(items:PositionedText[],y0:number,y1:number,x0:number,x1:number):number|null{
  let maxY=-1;
  for(const i of items){
   if(i.y<=y0+.004||i.y>=y1-.002||i.x<x0||i.x>=x1)continue;
-  if(!choiceToken(i.text))continue;
+  if(choiceToken(i.text)!=='E')continue;
   maxY=Math.max(maxY,i.y);
  }
  if(maxY<0)return null;
- return Math.min(y1,maxY+.038);
+ return Math.min(y1,maxY+.012);
 }
 
 // Exclude explicitly labelled booklet instructions. Numbered sub-items are
 // removed only when a complete consecutive run exists on the same page.
-export function questionStarts(items:PositionedText[]):QuestionStart[]{
+export function questionStarts(items:PositionedText[],columns=analyzeColumns(items)):QuestionStart[]{
  const starts=items.flatMap(i=>{
-  const m=i.text.match(/^\s*(\d{1,3})[.)]/);
+  const m=startNumber(i.text);
   if(!m||/^\s*\d{1,3}[.)]\s*(?:Bu testte\b|Cevaplarınızı(?=\s|[,.:]))/iu.test(i.text))return [];
+  const x0=columns.isSingleColumn?columns.leftStart:(i.x<columns.gutterX?columns.leftStart:columns.rightStart);
+  const width=columns.isSingleColumn?1:(i.x<columns.gutterX?columns.gutterX:1)-x0;
+  if(i.x<x0-.005||i.x-x0>width*.12)return [];
   return [{x:i.x,y:i.y,number:+m[1]}];
  });
- const ordered=[...starts].sort((a,b)=>Number(a.x>.48)-Number(b.x>.48)||a.y-b.y);
+ const ordered=[...starts].sort((a,b)=>Number(a.x>=columns.gutterX)-Number(b.x>=columns.gutterX)||a.y-b.y);
  // Keep every candidate unless the outlier is indented relative to the
  // other numbers in its column AND interrupts an otherwise consecutive run.
  return ordered.filter((s,i)=>{
   const previous=ordered[i-1],next=ordered[i+1];
   if(!previous||!next||next.number!==previous.number+1||s.number===previous.number+1)return true;
-  const peers=ordered.filter(t=>t!==s&&Number(t.x>.48)===Number(s.x>.48));
+  const peers=ordered.filter(t=>t!==s&&Number(t.x>=columns.gutterX)===Number(s.x>=columns.gutterX));
   return !peers.some(t=>s.x-t.x>.019);
  });
 }
@@ -224,7 +275,7 @@ export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
    const scope2=scope||headerScope(items,band.y0-.02,band.y0+.04,0,1);
    const test=scope2;
    for(const col of cols){
-    for(const p of col)result.push({number:p.number,letter:p.letter,test,page,cluster});
+    for(const p of col)result.push({number:p.number,letter:p.letter,test,page,cluster,y:p.y});
    }
   }else if(parallel){
    for(let j=0;j<cols.length;j++){
@@ -234,7 +285,7 @@ export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
     const yHeaderTop=prevBandBottom>=0?prevBandBottom:Math.max(0,band.y0-.14);
     const scope=headerScope(items,yHeaderTop,band.y0+.02,lo,hi);
     if(!scope)return [];
-    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page,cluster});
+    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page,cluster,y:p.y});
    }
   }else{
    for(let j=0;j<cols.length;j++){
@@ -242,7 +293,7 @@ export function columnKeys(items:PositionedText[],page:number):KeyCandidate[]{
     const lo=j?(cols[j-1][0].x+col[0].x)/2:0;
     const hi=j+1<cols.length?(cols[j+1][0].x+col[0].x)/2:1;
     const scope=headerScope(items,Math.max(0,band.y0-.14),band.y0+.02,lo,hi)||headerScope(items,Math.max(0,band.y0-.18),band.y0,0,1);
-    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page,cluster});
+    for(const p of col)result.push({number:p.number,letter:p.letter,test:scope,page,cluster,y:p.y});
    }
   }
   prevBandBottom=band.y1;
@@ -257,13 +308,14 @@ export type SharedStem={first:number;last:number;region:Region};
 // phrase are eligible. Alternative-subject directions are not shared stems.
 export function sharedStems(items:PositionedText[],starts:QuestionStart[],regions:Region[]):SharedStem[]{
  const result:SharedStem[]=[];
+ const columns=analyzeColumns(items);
  for(const i of items){
   const m=i.text.match(/^\s*(\d{1,3})\s*[-–—]\s*(\d{1,3})\.\s*sorular[ıi]/iu);if(!m)continue;
   const first=+m[1],last=+m[2];if(last<=first||last-first>9)continue;
-  const col=i.x>.48;
-  const nearby=items.filter(t=>t.y>=i.y-.003&&t.y<i.y+.045&&(t.x>.48)===col).sort((a,b)=>a.y-b.y||a.x-b.x).map(t=>t.text).join(' ');
+  const col=i.x>=columns.gutterX;
+  const nearby=items.filter(t=>t.y>=i.y-.003&&t.y<i.y+.045&&(t.x>=columns.gutterX)===col).sort((a,b)=>a.y-b.y||a.x-b.x).map(t=>t.text).join(' ');
   if(!/(?:parça|metin|metne|bilgi|görsel|durum|açıklama|grafik|tablo).*göre/iu.test(nearby))continue;
-  const start=starts.find(s=>s.number===first&&s.y>i.y&&(s.x>.48)===col);
+  const start=starts.find(s=>s.number===first&&s.y>i.y&&(s.x>=columns.gutterX)===col);
   const q=regions.find(r=>r.number===first&&start&&Math.abs(r.y-start.y)<.001);if(!q)continue;
   const y=Math.max(0,i.y-.025);if(q.y-y<.035)continue;
   const region:Region={...q,y,h:q.y-y};
