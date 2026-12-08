@@ -27,16 +27,18 @@ export function swipeDirection(dx:number,dy:number,threshold=THRESHOLD):SwipeDir
  return dy<0?'up':null;
 }
 
-/** Pointer-drag recogniser. Suppresses the click that ends a drag so option buttons are not triggered. */
-export function useSwipe(enabled:boolean,onSwipe:(d:SwipeDir)=>void){
- const start=useRef<{id:number;x:number;y:number}|null>(null),moved=useRef(false);
- const [live,setLive]=useState<SwipeDir|null>(null);
- const reset=()=>{start.current=null;setLive(null)};
+export type SwipeOffset={dx:number;dy:number};
+
+/** Pointer-drag recogniser. Captures option drags and suppresses their synthetic click. */
+export function useSwipe(enabled:boolean,onSwipe:(d:SwipeDir,offset:SwipeOffset)=>void,onGestureStart?:(answer?:string)=>void){
+ const start=useRef<{id:number;x:number;y:number;answer?:string}|null>(null),moved=useRef(false),selectedOnPointerDown=useRef(false);
+ const [live,setLive]=useState<SwipeDir|null>(null),[offset,setOffset]=useState<SwipeOffset|null>(null);
+ const reset=()=>{start.current=null;setLive(null);setOffset(null)};
  return {live,handlers:{
-  onPointerDown:(e:PointerEvent<HTMLElement>)=>{if(!enabled)return;moved.current=false;start.current={id:e.pointerId,x:e.clientX,y:e.clientY}},
-  onPointerMove:(e:PointerEvent<HTMLElement>)=>{const s=start.current;if(!s||s.id!==e.pointerId)return;const d=swipeDirection(e.clientX-s.x,e.clientY-s.y,12);if(d&&!moved.current){moved.current=true;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}setLive(swipeDirection(e.clientX-s.x,e.clientY-s.y));},
-  onPointerUp:(e:PointerEvent<HTMLElement>)=>{const s=start.current;if(!s||s.id!==e.pointerId)return;const d=swipeDirection(e.clientX-s.x,e.clientY-s.y);reset();if(d){moved.current=true;onSwipe(d)}},
-  onPointerCancel:reset,
-  onClickCapture:(e:ReactMouseEvent<HTMLElement>)=>{if(moved.current){moved.current=false;e.preventDefault();e.stopPropagation()}}
- }};
+  onPointerDown:(e:PointerEvent<HTMLElement>)=>{if(!enabled)return;moved.current=false;selectedOnPointerDown.current=false;const target=e.target instanceof Element?e.target.closest<HTMLElement>('[data-answer]'):null;const answer=target?.dataset.answer;start.current={id:e.pointerId,x:e.clientX,y:e.clientY,answer};if(answer){selectedOnPointerDown.current=true;onGestureStart?.(answer);try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}},
+  onPointerMove:(e:PointerEvent<HTMLElement>)=>{const s=start.current;if(!s||s.id!==e.pointerId)return;const dx=e.clientX-s.x,dy=e.clientY-s.y,d=swipeDirection(dx,dy,12);if(d&&!moved.current){moved.current=true;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}if(!selectedOnPointerDown.current)onGestureStart?.(s.answer)}setOffset({dx,dy});setLive(swipeDirection(dx,dy));},
+  onPointerUp:(e:PointerEvent<HTMLElement>)=>{const s=start.current;if(!s||s.id!==e.pointerId)return;const dx=e.clientX-s.x,dy=e.clientY-s.y,d=swipeDirection(dx,dy);reset();if(d){moved.current=true;onSwipe(d,{dx,dy})}},
+  onPointerCancel:()=>{reset();moved.current=false;selectedOnPointerDown.current=false},
+  onClickCapture:(e:ReactMouseEvent<HTMLElement>)=>{if(selectedOnPointerDown.current||moved.current){selectedOnPointerDown.current=false;moved.current=false;e.preventDefault();e.stopPropagation()}}
+ },offset};
 }

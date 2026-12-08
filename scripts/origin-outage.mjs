@@ -37,8 +37,8 @@ try{
  await reopened.getByRole('heading',{name:'2 soru bulundu',exact:true}).waitFor({timeout:120000});
  await reopened.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await reopened.getByRole('radio',{name:'B',exact:true}).click();
- // Exit while confidence is open so the marked question stays current (Eminim would advance).
- await reopened.getByRole('dialog').waitFor();
+ // Exit while the swipe hint is open so the marked question stays current.
+ await reopened.locator('.swipe-hint').waitFor();
  await reopened.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet',exact:true}).click();
  await reopened.getByRole('button',{name:/Devam et →/}).waitFor();
  await reopened.reload();

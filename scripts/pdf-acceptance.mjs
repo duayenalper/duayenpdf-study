@@ -83,7 +83,7 @@ try{
  await page.locator('input[accept="application/pdf"]').setInputFiles(file);
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await page.getByRole('radio',{name:'A',exact:true}).click();
- await page.getByRole('dialog').waitFor();
+ await page.locator('.swipe-hint').waitFor();
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet',exact:true}).click();
  await page.getByRole('button',{name:/Devam et →/}).waitFor();
  await page.reload();

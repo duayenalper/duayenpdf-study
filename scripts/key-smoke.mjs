@@ -20,17 +20,17 @@ for(const [file,range,expected] of [['gorselli-iki-test.pdf','1-4',['C','D','D',
  await p.getByRole('radio',{name:'C',exact:true}).waitFor();
  if(range==='3-4'){
   await p.getByRole('radio',{name:'C',exact:true}).click();
-  await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+  await p.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
   assert.equal(await p.getByText('Doğru cevap: C',{exact:true}).count(),0);
-  for(let i=0;i<2;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('dialog').getByRole('button',{name:/Tahmin ettim/}).click()}
-  await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('dialog').getByRole('button',{name:/Tahmin ettim/}).click();
+  for(let i=0;i<2;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Tahmin ettim: sola kaydır/}).click()}
+  await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Tahmin ettim: sola kaydır/}).click();
   await p.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
   await p.getByRole('heading',{name:'Deneme özeti'}).waitFor();await p.getByText(/4 puanlanan soru · 1 doğru/).waitFor();
  }else{
   for(let i=0;i<expected.length;i++){
    const letter=expected[i];
    await p.getByRole('radio',{name:'A',exact:true}).click();
-   await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+   await p.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
    await p.getByRole('dialog').getByText('Doğru cevap: '+letter).waitFor();
    if(i<expected.length-1)await p.getByRole('dialog').getByRole('button',{name:'Devam et'}).click();
   }

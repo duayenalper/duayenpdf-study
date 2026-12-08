@@ -17,7 +17,7 @@ await p.getByRole('radio',{name:'A',exact:true}).waitFor();
 const expected=['C','D','D','B','C','B','E','B'];
 for(let i=0;i<expected.length;i++){
  await p.getByRole('radio',{name:'A',exact:true}).click();
- await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+ await p.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
  await p.getByRole('dialog').getByText('Doğru cevap: '+expected[i]).waitFor();
  if(i<expected.length-1)await p.getByRole('dialog').getByRole('button',{name:'Devam et'}).click();
 }

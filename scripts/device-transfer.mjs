@@ -108,7 +108,7 @@ try{
  await s.locator('input[accept*=".zip"]').setInputFiles(zip.path);
  await button(s,'Deneme başlat').click();await s.getByRole('radio',{name:'A',exact:true}).click();
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await s.getByRole('dialog').waitFor();
+ await s.locator('.swipe-hint').waitFor();
  await button(s,'Denemeden çık, ilerlemeyi kaydet').click();await button(s,'Profil sekmesi').click();
  const backup=await download(s,'Tek tıkla yedekle');await button(r,'Profil sekmesi').click();
  await r.getByLabel('Yedek dosyası seç').setInputFiles(backup.path);await button(r,'Geri yükle').click();

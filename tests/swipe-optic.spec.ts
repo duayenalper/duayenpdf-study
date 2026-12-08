@@ -9,8 +9,8 @@ async function startExam(page:Page){
  await page.getByRole('button',{name:'Deneme başlat'}).click();
  await expect(page.locator('.exam-chrome')).toBeVisible();
 }
-async function drag(page:Page,dx:number,dy:number){
- const r=(await page.locator('.optical-row').boundingBox())!;
+async function drag(page:Page,dx:number,dy:number,selector='.optical-row'){
+ const r=(await page.locator(selector).boundingBox())!;
  const x=r.x+r.width/2,y=r.y+r.height/2;
  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+dy/2,{steps:4});await page.mouse.move(x+dx,y+dy,{steps:4});await page.mouse.up();
 }
@@ -30,9 +30,35 @@ test('optikten kaydırarak eminlik seçilir, soru değişir; işlem alanı yazı
  await expect(page.getByRole('button',{name:/Tahmin ettim/})).toHaveAttribute('aria-pressed','true');
 });
 
-test('boş soru ileri okuyla işaretlenir ve yukarı kaydırma kararsız olarak kaydeder',async({page})=>{
+test('answer tap immediately enables question-surface swiping',async({page})=>{
  await startExam(page);
- await page.getByRole('button',{name:'Sonraki →'}).click();
+ await page.getByRole('radio',{name:'B',exact:true}).click();
+ await expect(page.locator('.questionScroll')).toHaveClass(/swipe-mode/);
+ await drag(page,-120,0,'.questionScroll');
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
+});
+
+test('one continuous drag from an answer marks it and slides to the next question',async({page})=>{
+ await startExam(page);
+ const answer=page.getByRole('radio',{name:'B',exact:true});
+ const box=(await answer.boundingBox())!;
+ const x=box.x+box.width/2,y=box.y+box.height/2;
+ await page.mouse.move(x,y);await page.mouse.down();
+ await expect(answer).toHaveAttribute('aria-checked','true');
+ await page.mouse.move(x-24,y,{steps:2});
+ await expect(page.locator('.question-sheet')).toHaveClass(/is-dragging/);
+ await expect(page.locator('.questionScroll')).toHaveCSS('background-image',/data:image/);
+ await page.mouse.move(x-120,y,{steps:4});await page.mouse.up();
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
+ await page.getByRole('button',{name:'← Önceki'}).click();
+ await expect(page.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');
+ await expect(page.getByRole('button',{name:/Tahmin ettim/})).toHaveAttribute('aria-pressed','true');
+});
+
+test('Boş bırak düğmesi çalışır ve yukarı kaydırma kararsız olarak kaydeder',async({page})=>{
+ await startExam(page);
+ await page.getByRole('button',{name:'Boş bırak'}).click();
+ await expect(page.getByText('Boş işaretlendi')).toBeVisible();
  await expect(page.getByRole('group',{name:/neden boş/i})).toBeVisible();
  await drag(page,0,-100);
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
