@@ -1,11 +1,12 @@
 import {test,expect,type Page} from '@playwright/test';
 import {enterStudent} from './helpers';
 
-async function startExam(page:Page){
+async function startExam(page:Page,instantFeedback=false){
  await enterStudent(page);
  await page.getByRole('button',{name:'Çöz sekmesi',exact:true}).click();
  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
  await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();
+ if(instantFeedback)await page.getByLabel('Her soru tamamlanınca').check();
  await page.getByRole('button',{name:'Deneme başlat'}).click();
  await expect(page.locator('.exam-chrome')).toBeVisible();
 }
@@ -53,6 +54,20 @@ test('one continuous drag from an answer marks it and slides to the next questio
  await page.getByRole('button',{name:'← Önceki'}).click();
  await expect(page.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');
  await expect(page.getByRole('button',{name:/Tahmin ettim/})).toHaveAttribute('aria-pressed','true');
+});
+
+test('swipe animation also runs before instant-answer feedback',async({page})=>{
+ await startExam(page,true);
+ await page.getByRole('radio',{name:'B',exact:true}).click();
+ await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
+ const sheet=page.locator('.question-sheet');
+ await expect(sheet).toHaveClass(/is-exiting/);
+ await expect(page.locator('.questionScroll')).toHaveCSS('background-image',/data:image/);
+ await expect(page.getByRole('dialog',{name:'Cevap geri bildirimi'})).toBeVisible();
+ await expect(sheet).toHaveClass(/is-exiting/);
+ await page.getByRole('button',{name:'Devam et'}).click();
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
+ await expect(sheet).not.toHaveClass(/is-exiting/);
 });
 
 test('Boş bırak düğmesi çalışır ve yukarı kaydırma kararsız olarak kaydeder',async({page})=>{

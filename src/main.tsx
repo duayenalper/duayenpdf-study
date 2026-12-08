@@ -176,7 +176,7 @@ function App(){
   }
  }
  useEffect(()=>{const timer=setInterval(()=>{const t=Date.now();setNow(t);accrue();const a=current.current;if(a&&!a.finished&&a.end&&t>=a.end)persist({...a,finished:a.end})},1000);const visibility=()=>{tick.current=Date.now();const a=current.current;if(a&&!a.finished&&a.end&&Date.now()>=a.end)persist({...a,finished:a.end})};document.addEventListener('visibilitychange',visibility);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',visibility)}},[]);
- function resume(a:Attempt){setSettings(false);setTransition(null);tick.current=Date.now();setReview(false);persist(a.end&&a.end<=Date.now()&&!a.finished?{...a,finished:a.end}:a)}
+ function resume(a:Attempt){setSettings(false);setTransition(null);setSlideOut(null);tick.current=Date.now();setReview(false);persist(a.end&&a.end<=Date.now()&&!a.finished?{...a,finished:a.end}:a)}
  function start(b:Bank,extra:Partial<Attempt>={}){setPages([]);setBank(null);resume({id:uid(),bank:{...b,questions:b.questions.map(q=>q.answer===''?{...q,answer:undefined}:q)},index:0,answers:{},ink:{},flags:{},times:{},feedback,prompt,checked:{},start:Date.now(),end:secondsPerQuestion>0?Date.now()+b.questions.length*secondsPerQuestion*1000:null,...extra})}
  async function open(file:File){setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'));setPages(p);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(groupPdfRegions(p));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange('1-'+p.length);if(p.some(x=>!x.text.trim())&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
  async function prepare(autoStart=false){
@@ -300,8 +300,8 @@ function App(){
   }
   persist(next);
  };
- function go(i:number){accrue();update({index:i});setZoom(1);setMode(m=>m==='swipe'?'pen':m);document.querySelector('.questionScroll')?.scrollTo(0,0);window.scrollTo(0,0)}
- function back(){setTransition(null);accrue();current.current=null;setActive(null);setReview(false)}
+ function go(i:number){accrue();update({index:i});setZoom(1);setSlideOut(null);setMode(m=>m==='swipe'?'pen':m);document.querySelector('.questionScroll')?.scrollTo(0,0);window.scrollTo(0,0)}
+ function back(){setTransition(null);setSlideOut(null);accrue();current.current=null;setActive(null);setReview(false)}
  function setPromptPreference(v:boolean){setPrompt(v);void trackWrite(save('emojiPrompt',v)).catch(e=>setError(errorText(e)));if(current.current&&!current.current.finished)update({prompt:v})}
  function markArchive(id:string,state:'archived'|'hidden'|null){const next={...archiveRef.current};if(state)next[id]=state;else delete next[id];changeArchive(next)}
  function finish(){accrue();if(current.current&&!current.current.finished)update({finished:Date.now()});setTransition(null);setReview(false)}
@@ -341,10 +341,10 @@ function App(){
   if(!option)return;
   const target=attempt.index>=attempt.bank.questions.length-1?-1:attempt.index+1;
   if(!isMarked)update({answers:{...attempt.answers,[item.id]:''}});
-  if(target<0||(attempt.feedback==='instant'&&!attempt.checked?.[item.id])){afterCode(target,option.code);return}
+  if(target<0){afterCode(target,option.code);return}
   setSlideOut({dir,...offset});
   if(slideTimer.current!==null)window.clearTimeout(slideTimer.current);
-  slideTimer.current=window.setTimeout(()=>{slideTimer.current=null;setSlideOut(null);afterCode(target,option.code)},240);
+  slideTimer.current=window.setTimeout(()=>{slideTimer.current=null;if(attempt.feedback!=='instant'||attempt.checked?.[item.id])setSlideOut(null);afterCode(target,option.code)},240);
  }
  const swipeBody=useSwipe(mode==='swipe'&&(swipeReady||!!(active&&(active.finished||review))),applySwipe,answer=>{if(answer)markAnswer(answer)});
  const swipeOptic=useSwipe(!!active&&!active.finished&&!review&&!transition||!!(active&&(active.finished||review)),applySwipe,answer=>{if(answer)markAnswer(answer)});
