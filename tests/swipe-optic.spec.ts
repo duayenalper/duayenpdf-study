@@ -16,6 +16,20 @@ async function drag(page:Page,dx:number,dy:number,selector='.optical-row'){
  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+dy/2,{steps:4});await page.mouse.move(x+dx,y+dy,{steps:4});await page.mouse.up();
 }
 
+test('question surface prevents native selection without blocking pen input',async({page})=>{
+ await startExam(page);
+ const surface=page.locator('.questionScroll');
+ await expect(surface).toHaveCSS('user-select','none');
+ await expect(surface.locator('img').first()).toHaveAttribute('draggable','false');
+ const canvas=surface.locator('svg[aria-label="Çizim alanı"]');
+ const box=(await canvas.boundingBox())!;
+ await page.mouse.move(box.x+box.width*.25,box.y+box.height*.7);
+ await page.mouse.down();
+ await page.mouse.move(box.x+box.width*.45,box.y+box.height*.75,{steps:4});
+ await page.mouse.up();
+ await expect(canvas.locator('polyline')).toHaveCount(1);
+});
+
 test('optikten kaydırarak eminlik seçilir, soru değişir; işlem alanı yazısı yok',async({page})=>{
  await startExam(page);
  await expect(page.getByText('İşlem alanı')).toHaveCount(0);

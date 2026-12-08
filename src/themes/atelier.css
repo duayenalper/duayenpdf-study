@@ -265,6 +265,8 @@ details[open]>summary:before{transform:rotate(90deg)}
 .exam-main .exam-chrome>button[aria-label="Denemeden çık, ilerlemeyi kaydet"]{color:var(--brand);font-size:24px;line-height:1;padding:0 4px}
 .exam-main .exam-chrome .exam-settings{font-size:17px;padding:2px}
 .exam-main .questionScroll{flex:1;min-height:0;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;display:flex;flex-direction:column}
+.exam-main .questionScroll,.exam-main .questionScroll *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.exam-main .questionScroll img{-webkit-user-drag:none}
 .question-sheet{flex:1;min-height:0;width:100%;height:100%;display:flex;flex-direction:column;transform-origin:top center;overflow:hidden}
 .question-sheet{position:relative;z-index:1;will-change:transform,opacity;transition:transform 240ms cubic-bezier(.2,.8,.2,1),opacity 240ms ease}
 .question-sheet.is-dragging{transition:none}

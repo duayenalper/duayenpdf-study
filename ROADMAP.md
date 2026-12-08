@@ -107,3 +107,6 @@ Gerçek TYT/AYT kitapçıklarında yönerge ve iç numaralama ayıklaması, ders
 
 
 Son kabul turu: bağlantısı kesilen üretim kaynağıyla WebKit çevrimdışı soğuk açılış, tarama OCR, IndexedDB ve ayrı profillerde dosya aktarımı otomatik sınanır. Eski emülasyon tanısı korunur. ÖSYM kitapçık altbilgisi ve ani yenilemede kaybolabilen koç notu düzeltildi. Fiziksel iPhone, cihazlar arası AirDrop ve donanım bellek sınırı doğrulanmadan 14 tamamlanmaz; 15 bekler.
+
+## Kullanıcı kapsamı — denemede soru metni seçimini kapatma (2026-12)
+Deneme soru yüzeyinde tarayıcı metin seçimi, iOS dokunma bağlam menüsü ve görsel sürükleme kapalıdır; kalem çizimi ve yönlü soru kaydırma korunur. Kanıt: `tests/swipe-optic.spec.ts` seçim stili ve çizim girdisi kontrolü.
