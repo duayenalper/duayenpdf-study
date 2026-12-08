@@ -30,7 +30,7 @@ for(const width of [320,390,1280]){
  const footer=await p.locator('.optical').boundingBox();const paper=await p.locator('.questionScroll').boundingBox();
  if(!footer||!paper||paper.y+paper.height>footer.y+1||footer.y+footer.height>845)throw Error('optical overlaps worksheet');
  await p.screenshot({path:'/tmp/denemeye-'+width+'.png'});
- for(let i=0;i<3;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Tahmin ettim: sola kaydır/}).click()}
+ for(let i=0;i<3;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Bilmiyorum: sola kaydır/}).click()}
  await p.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
  await p.getByRole('heading',{name:'Deneme özeti'}).waitFor();
  console.log('PASS automatic four questions and optical',width);

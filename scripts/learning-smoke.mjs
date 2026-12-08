@@ -16,7 +16,7 @@ const dialog=p.getByRole('dialog');await p.getByRole('button',{name:/Eminim: sa�
 await dialog.getByText('Doğru cevap: B').waitFor();
 await dialog.getByRole('button',{name:'Devam et'}).click();
 await p.getByRole('button',{name:'Sonraki →'}).click();
-await p.getByRole('button',{name:/Tahmin ettim: sola kaydır/}).click();
+await p.getByRole('button',{name:/Bilmiyorum: sola kaydır/}).click();
 await dialog.getByText('Doğru cevap: D').waitFor();
 await dialog.getByRole('button',{name:'Devam et'}).click();
 await p.getByRole('button',{name:'Deneme ayarları'}).click();

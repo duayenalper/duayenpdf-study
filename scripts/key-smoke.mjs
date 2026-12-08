@@ -22,8 +22,8 @@ for(const [file,range,expected] of [['gorselli-iki-test.pdf','1-4',['C','D','D',
   await p.getByRole('radio',{name:'C',exact:true}).click();
   await p.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
   assert.equal(await p.getByText('Doğru cevap: C',{exact:true}).count(),0);
-  for(let i=0;i<2;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Tahmin ettim: sola kaydır/}).click()}
-  await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Tahmin ettim: sola kaydır/}).click();
+  for(let i=0;i<2;i++){await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Bilmiyorum: sola kaydır/}).click()}
+  await p.getByRole('button',{name:'Sonraki →'}).click();await p.getByRole('button',{name:/Bilmiyorum: sola kaydır/}).click();
   await p.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
   await p.getByRole('heading',{name:'Deneme özeti'}).waitFor();await p.getByText(/4 puanlanan soru · 1 doğru/).waitFor();
  }else{
