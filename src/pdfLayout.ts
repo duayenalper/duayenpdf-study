@@ -19,6 +19,23 @@ export function hasQuestionChoices(items:PositionedText[],start:QuestionStart,en
  return letters.size>=2;
 }
 
+/**
+ * Left edge of the question text, so the printed number and the blank hanging indent beside it
+ * are cropped out (the number is kept only as metadata). Null when the number shares a text item
+ * with the question or nothing safe can be derived.
+ */
+export function questionContentLeft(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number):number|null{
+ const numberItem=items.find(i=>Math.abs(i.x-start.x)<.004&&Math.abs(i.y-(start.y+.025))<.012&&/^\s*\d{1,3}[.)]?\s*$/.test(i.text));
+ if(!numberItem)return null;
+ let left=Infinity;
+ for(const i of items){
+  if(i===numberItem||i.y<start.y||i.y>=endY-.002||i.x<x0||i.x>=x1||i.x<=start.x+.012)continue;
+  left=Math.min(left,i.x);
+ }
+ if(!Number.isFinite(left))return null;
+ return Math.max(x0,left-.015);
+}
+
 /** Crop floor just below the last A–E choice in the band (null if none). */
 export function lastChoiceFloor(items:PositionedText[],y0:number,y1:number,x0:number,x1:number):number|null{
  let maxY=-1;

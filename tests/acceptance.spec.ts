@@ -21,7 +21,7 @@ test('otomatik çevrimdışı OCR, kalem, optik, devam',async({page,context})=>{
  await expect(p.getByRole('button',{name:'Koçuma sor',exact:true})).toHaveCount(0);
  const svg=p.locator('.paper svg').first();await svg.scrollIntoViewIfNeeded();const r=await svg.boundingBox();await p.mouse.move(r!.x+20,r!.y+20);await p.mouse.down();await p.mouse.move(r!.x+80,r!.y+Math.min(30,r!.height/2),{steps:5});await p.mouse.up();
  await p.getByRole('radio',{name:'B',exact:true}).click();
- await p.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+ await p.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
  await p.reload();await p.getByRole('button',{name:/Devam et/}).click();await expect(p.getByRole('radio',{checked:true})).toHaveCount(0);await p.getByRole('button',{name:'← Önceki'}).click();
  await expect(p.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');await expect(p.locator('polyline')).toHaveCount(1);
 });

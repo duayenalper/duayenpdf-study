@@ -863,3 +863,24 @@ header{padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(16px,
 .theme-pager-dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.15)}
 .theme-pager-dots i[data-active]{background:var(--brand);transform:scale(1.15)}
 .workspace-nav{touch-action:pan-y}
+
+/* Kaydırmalı eminlik seçimi */
+.optical-row{touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .18s var(--ease,ease-out)}
+.optical-row.swipe-ready{cursor:grab;background:linear-gradient(90deg,rgba(var(--brand-rgb),.07),transparent 30%,transparent 70%,rgba(var(--brand-rgb),.07))}
+.optical-row[data-swipe=right]{transform:translateX(14px)}.optical-row[data-swipe=left]{transform:translateX(-14px)}.optical-row[data-swipe=up]{transform:translateY(-10px)}
+.exam-main .questionScroll.swipe-mode{cursor:grab}
+.swipe-hint{padding:8px 2px 4px;animation:swipe-hint-in .22s var(--ease,ease-out)}
+.swipe-hint-title{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--ink)}
+.swipe-hint-title span{font-weight:550;color:var(--muted,#6e6e73);margin-left:4px}
+.swipe-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.swipe-option{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'arrow emoji' 'label label';align-items:center;justify-items:center;column-gap:4px;margin:0;padding:6px 4px;min-height:58px;border:1.5px solid transparent;border-radius:16px;background:var(--brand-light,#eef2ff);color:var(--ink);font-size:11px;line-height:1.15}
+.swipe-option i{grid-area:arrow;font:800 22px/1 system-ui,sans-serif;font-style:normal;color:var(--brand)}
+.swipe-option span{grid-area:emoji;font-size:24px;line-height:1}
+.swipe-option b{grid-area:label;font-weight:700;margin-top:2px}
+.swipe-option.swipe-up{transform:translateY(-4px)}
+.swipe-option[data-active=true]{border-color:var(--brand);background:rgba(var(--brand-rgb),.2);transform:scale(1.05)}
+.swipe-option[aria-pressed=true]{border-color:var(--brand)}
+@keyframes swipe-hint-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.swipe-hint{animation:none}.optical-row{transition:none}}
+@media(max-width:340px){.swipe-option b{font-size:10px}.swipe-option span{font-size:20px}}
+@media(max-height:520px){.swipe-hint-title{display:none}.swipe-hint{padding:2px}.swipe-option{min-height:40px;grid-template-areas:'arrow emoji label';grid-template-columns:auto auto 1fr}.swipe-option b{margin:0}}

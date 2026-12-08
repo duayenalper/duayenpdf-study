@@ -6,6 +6,7 @@ import {
  trimBeforeSequentialRun,
  hasQuestionChoices,
  lastChoiceFloor,
+ questionContentLeft,
  prunePreambleRegions,
  type PositionedText,
 } from '../src/pdfLayout';
@@ -179,4 +180,11 @@ test('continuing multi-column key bands stitch 1-20|21-40 and restart under next
  const m=matchKeys(questions,extractKeys([{text:'',regions:[],keyCandidates:keys}]));
  expect(m['gy-1']).toMatchObject({status:'found',letter:'B'});
  expect(m['gk-1']).toMatchObject({status:'found',letter:'A'});
+});
+
+test('question crop starts at the text, leaving out the number and its hanging blank',()=>{
+ const items=[item('1.',.08,.125),item('Miras kalan serveti',.18,.125),item('A) Bencil',.18,.2),item('2.',.08,.4)];
+ const start={x:.08,y:.10,number:1};
+ expect(questionContentLeft(items,start,.38,0,1)).toBeCloseTo(.165,3);
+ expect(questionContentLeft([item('1. Miras kalan',.08,.125),item('A) Bencil',.18,.2)],start,.38,0,1)).toBeNull();
 });

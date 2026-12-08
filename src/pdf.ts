@@ -11,6 +11,7 @@ import {
  trimBeforeSequentialRun,
  hasQuestionChoices,
  lastChoiceFloor,
+ questionContentLeft,
  prunePreambleRegions,
  type SharedStem,
 } from './pdfLayout';
@@ -55,7 +56,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    }
    const bottom=questionPageBottom(positioned,starts);
    const two=starts.some(x=>x.x>.48)&&starts.some(x=>x.x<.48);
-   const regions:Region[]=[];
+   const regions:Region[]=[];const contentLeft=new Map<Region,number|null>();
    for(const col of two?[0,1]:[0]){
     const x0=two?col*.5:0,x1=two?x0+.5:1;
     const group=starts.filter(x=>!two||Number(x.x>.48)===col).sort((a,b)=>a.y-b.y);
@@ -65,9 +66,12 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
      const floor=lastChoiceFloor(positioned,s.y,nextY,x0,x1);
      const end=floor==null?nextY:Math.min(nextY,floor);
      regions.push({page:i-1,number:s.number,test,x:x0,y:s.y,w:two?.5:1,h:Math.max(.025,end-s.y)});
+     contentLeft.set(regions[regions.length-1],questionContentLeft(positioned,s,nextY,x0,x1));
     });
    }
    const shared=sharedStems(positioned,starts,regions);
+   // Narrow after shared stems are derived so they keep the full column width.
+   for(const r of regions){const left=contentLeft.get(r);if(left!=null&&left>r.x+.01){r.w=r.x+r.w-left;r.x=left}}
    pages.push({
     image:c.toDataURL('image/png'),
     text,

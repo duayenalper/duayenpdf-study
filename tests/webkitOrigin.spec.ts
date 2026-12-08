@@ -47,8 +47,8 @@ test('short landscape WebKit keeps the question visible above the optical contro
   await expect(page.locator('.exam-chrome')).toBeVisible();
   await expect(page.getByRole('button',{name:'Koçuma sor',exact:true})).toHaveCount(0);
   await page.getByRole('radio',{name:'A',exact:true}).click();
-  await expect(page.getByRole('dialog')).toContainText('Cevabından ne kadar eminsin');
-  await page.getByRole('dialog').getByRole('button',{name:/Eminim/}).click();
+  await expect(page.getByRole('group',{name:/ne kadar eminsin/})).toBeVisible();
+  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
   await expect(page.getByRole('button',{name:'← Önceki'})).toBeEnabled();
   await page.getByRole('button',{name:'← Önceki'}).click();
   await expect(page.getByRole('radio',{name:'A',exact:true})).toHaveAttribute('aria-checked','true');
