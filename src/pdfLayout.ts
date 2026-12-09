@@ -3,12 +3,17 @@ export type PositionedText={text:string;x:number;y:number;w?:number;h?:number};
 export type QuestionStart={x:number;y:number;number:number};
 export type PageColumns={gutterX:number;isSingleColumn:boolean;leftStart:number;rightStart:number};
 
-export function verticalCrop(yMin:number,yMax:number):{y:number;h:number}{
- const y=Math.max(0,yMin-.008);
+export function hasGraphicOperators(fnArray:readonly number[],ops:Record<string,number>):boolean{
+ const graphicOps=new Set(['constructPath','paintXObject','paintImageXObject','paintInlineImageXObject','paintImageMaskXObject','paintImageXObjectRepeat','paintImageMaskXObjectRepeat','paintInlineImageXObjectGroup','paintImageMaskXObjectGroup','paintSolidColorImageMask'].map(name=>ops[name]));
+ return fnArray.some(op=>graphicOps.has(op));
+}
+
+export function verticalCrop(yMin:number,yMax:number,padding=.008):{y:number;h:number}{
+ const y=Math.max(0,yMin-padding);
  return {y,h:Math.max(.025,yMax-y)};
 }
 
-const startNumber=(text:string)=>text.match(/^\s*(\d{1,2})[.)]/);
+const startNumber=(text:string)=>text.match(/^\s*(\d{1,3})[.)]/);
 
 /** Find a normalized gutter from text occupancy, only treating the page as two-column
  * when question-number anchors occur on both sides of the candidate axis.
@@ -32,15 +37,16 @@ export function analyzeColumns(items:PositionedText[]):PageColumns{
  }
  const left=anchors.filter(x=>x<gutterX-.01),right=anchors.filter(x=>x>gutterX+.01);
  const isSingleColumn=!left.length||!right.length;
- const leftStart=left.length?Math.min(...left):0;
+ const leftStart=isSingleColumn&&anchors.length?Math.min(...anchors):left.length?Math.min(...left):0;
  const rightStart=right.length?Math.min(...right):gutterX;
  return {gutterX,isSingleColumn,leftStart,rightStart};
 }
 
-const choiceToken=(text:string)=>{
+const choiceTokens=(text:string):string[]=>{
  const t=text.trim();
- const m=t.match(/^([A-E])(?:[.)]\s*\S|[.)]\s*$|$)/);
- return m?m[1]:null;
+ if(/^[A-E]$/.test(t))return [t];
+ if(!/^[A-E][.)]/.test(t))return [];
+ return [...t.matchAll(/(?:^|\s)([A-E])[.)]/g)].map(m=>m[1]);
 };
 
 /** True when the band between this start and the next has at least two A–E choice markers. */
@@ -48,23 +54,9 @@ export function hasQuestionChoices(items:PositionedText[],start:QuestionStart,en
  const letters=new Set<string>();
  for(const i of items){
   if(i.y<=start.y+.004||i.y>=endY-.004||i.x<x0||i.x>=x1)continue;
-  const letter=choiceToken(i.text);
-  if(letter)letters.add(letter);
+  for(const letter of choiceTokens(i.text))letters.add(letter);
  }
  return letters.size>=2;
-}
-
-/** Reject bands that contain multiple printed question starts or repeated A–E blocks. */
-export function hasSingleQuestionBlock(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number):boolean{
- const numbers=items.filter(i=>i.y>=start.y&&i.y<endY&&i.x>=x0&&i.x<x1&&/^\s*\d{1,2}[.)](?:\s|$)/.test(i.text));
- if(numbers.length>1)return false;
- let optionBlocks=0,eChoices=0;
- for(const i of items){
-  if(i.y<=start.y||i.y>=endY||i.x<x0||i.x>=x1)continue;
-  if(choiceToken(i.text)==='A')optionBlocks++;
-  if(choiceToken(i.text)==='E')eChoices++;
- }
- return optionBlocks<=1&&eChoices<=1;
 }
 
 /**
@@ -89,11 +81,11 @@ export function lastChoiceFloor(items:PositionedText[],y0:number,y1:number,x0:nu
  let maxY=-1;
  for(const i of items){
   if(i.y<=y0+.004||i.y>=y1-.002||i.x<x0||i.x>=x1)continue;
-  if(choiceToken(i.text)!=='E')continue;
-  maxY=Math.max(maxY,i.y);
+  if(!choiceTokens(i.text).includes('E'))continue;
+  maxY=Math.max(maxY,i.y+(i.h??0));
  }
  if(maxY<0)return null;
- return Math.min(y1,maxY+.012);
+ return Math.min(y1,maxY+.038);
 }
 
 // Exclude explicitly labelled booklet instructions. Numbered sub-items are
@@ -111,11 +103,39 @@ export function questionStarts(items:PositionedText[],columns=analyzeColumns(ite
  // Keep every candidate unless the outlier is indented relative to the
  // other numbers in its column AND interrupts an otherwise consecutive run.
  return ordered.filter((s,i)=>{
+  const peers=ordered.filter(t=>t!==s&&(columns.isSingleColumn||Number(t.x>=columns.gutterX)===Number(s.x>=columns.gutterX)));
+  const before=peers.filter(t=>t.y<s.y&&s.x-t.x>.019).sort((a,b)=>b.y-a.y)[0];
+  const after=peers.filter(t=>t.y>s.y&&s.x-t.x>.019).sort((a,b)=>a.y-b.y)[0];
+  if(before&&after&&after.number===before.number+1&&Math.abs(before.x-after.x)<.019)return false;
+  if(before&&!after&&s.number!==before.number+1&&peers.some(t=>t.y<before.y&&t.number===before.number-1&&Math.abs(t.x-before.x)<.019))return false;
+  if(before&&!after&&peers.some(t=>t.y>before.y&&t.number===before.number&&Math.abs(t.x-s.x)<.01)&&peers.some(t=>t.y>before.y&&Math.abs(t.number-s.number)===1&&Math.abs(t.x-s.x)<.01))return false;
+  if(before&&!after&&before.number>2&&s.number<before.number&&peers.some(t=>t.y>before.y&&Math.abs(t.x-s.x)<.01&&Math.abs(t.number-s.number)===1))return false;
   const previous=ordered[i-1],next=ordered[i+1];
   if(!previous||!next||next.number!==previous.number+1||s.number===previous.number+1)return true;
-  const peers=ordered.filter(t=>t!==s&&Number(t.x>=columns.gutterX)===Number(s.x>=columns.gutterX));
   return !peers.some(t=>s.x-t.x>.019);
  });
+}
+
+/** Split only on detected anchors; numbered sub-items and OCR option failures are not grounds for deletion. */
+export function questionRegions(items:PositionedText[],starts:QuestionStart[],columns:PageColumns,page:number,test:string|undefined,source:'pdf'|'ocr',hasGraphics=false):Region[]{
+ const two=!columns.isSingleColumn,bottom=questionPageBottom(items,starts),regions:Region[]=[];
+ for(const col of two?[0,1]:[0]){
+  const x0=two?(col===0?0:columns.gutterX):0,x1=two?(col===0?columns.gutterX:1):1;
+  const group=starts.filter(s=>!two||Number(s.x>=columns.gutterX)===col).sort((a,b)=>a.y-b.y);
+  group.forEach((s,j)=>{
+   const next=group[j+1]?.y??bottom,endY=Math.max(s.y,next-.005);
+   const choices=hasQuestionChoices(items,s,next,x0,x1);
+   if(source==='pdf'&&!choices){
+    const band=items.filter(i=>i.x>=x0&&i.x<x1&&i.y>=s.y-.003&&i.y<endY);
+    const text=band.map(i=>i.text.replace(/^\s*\d{1,3}[.)]\s*/,'')).join(' ').trim();
+    if(!hasGraphics&&!(text.length>=3&&text.includes('?')))return;
+   }
+   const floor=choices?lastChoiceFloor(items,s.y,next,x0,x1):null,end=floor==null?endY:Math.min(endY,floor);
+   const {y,h}=verticalCrop(s.y,end,source==='pdf'?.025:.012),x=Math.max(0,x0-.015);
+   regions.push({page,number:s.number,test,x,y,w:Math.min(1,x1+.015)-x,h});
+  });
+ }
+ return regions;
 }
 
 /**
@@ -313,10 +333,10 @@ export function sharedStems(items:PositionedText[],starts:QuestionStart[],region
   const m=i.text.match(/^\s*(\d{1,3})\s*[-–—]\s*(\d{1,3})\.\s*sorular[ıi]/iu);if(!m)continue;
   const first=+m[1],last=+m[2];if(last<=first||last-first>9)continue;
   const col=i.x>=columns.gutterX;
-  const nearby=items.filter(t=>t.y>=i.y-.003&&t.y<i.y+.045&&(t.x>=columns.gutterX)===col).sort((a,b)=>a.y-b.y||a.x-b.x).map(t=>t.text).join(' ');
+  const nearby=items.filter(t=>t.y>=i.y-.003&&t.y<i.y+.045&&(columns.isSingleColumn||(t.x>=columns.gutterX)===col)).sort((a,b)=>a.y-b.y||a.x-b.x).map(t=>t.text).join(' ');
   if(!/(?:parça|metin|metne|bilgi|görsel|durum|açıklama|grafik|tablo).*göre/iu.test(nearby))continue;
-  const start=starts.find(s=>s.number===first&&s.y>i.y&&(s.x>=columns.gutterX)===col);
-  const q=regions.find(r=>r.number===first&&start&&Math.abs(r.y-start.y)<.001);if(!q)continue;
+  const start=starts.find(s=>s.number===first&&s.y>i.y&&(columns.isSingleColumn||(s.x>=columns.gutterX)===col));
+  const q=regions.find(r=>r.number===first&&start&&r.y<=start.y&&start.y-r.y<=.026);if(!q)continue;
   const y=Math.max(0,i.y-.025);if(q.y-y<.035)continue;
   const region:Region={...q,y,h:q.y-y};
   // Stop the previous question at the new shared root, rather than including it.

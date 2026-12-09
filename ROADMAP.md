@@ -81,6 +81,9 @@ Aynı cevap anahtarı sayfasında GENEL YETENEK / GENEL KÜLTÜR ve çok sütun 
 ## Kullanıcı kapsamı — PDF soru/anahtar ID eşleştirmesi (2026-12)
 Tamamen tarayıcı içi PDF.js/Tesseract.js akışında; cevap anahtarı sayfaları ve kısmi test-sonu blokları ayrılır, per-test `answersMap`/`expectedCount`/sayfa kapsamı çıkarılır. Sütun gutter'ı `.42–.58` normalize bandında bulunur; soru kırpımları çapalar ve A–E blok doğrulamasıyla üretilir, basılı soru numarası yalnız metadata/eşleştirmede tutulur. Eşleştirme `(testId, questionNumber)` ile yapılır; kimlik belirsizse yanlış test cevabı kopyalanmaz. Eksik numaralar varsa yalnız ilgili sayfa aralığı Tesseract sparse-text kipinde tekrar taranır ve pas geçilen sorular raporlanır. Veri/yedek şeması ve çevrimdışı mimari değişmez. Kanıt: `tests/pdfLayout.spec.ts`, `scripts/key-unit.mjs`, `npm run build`; fiziksel iPhone kabulü Paket 14 kontrol listesinden ayrıdır.
 
+## Kullanıcı kapsamı — PDF soru algılama regresyonu (2026-12)
+Numaralı alt maddelerin soru bölgesini reddetmesi, OCR şıklarının okunamamasında soru silinmesi, üç basamaklı numaraların ve aynı satırdaki şıkların kaybı düzeltildi; tek sütun ve ortak kök eşleşmesi korundu. Metin/görsel karışık PDF'lerde şıksız çapa için sayfanın görsel/vektör içeriği veya soru işareti değerlendirilir. Ölçeklenen PDF metin genişliği gutter analizine doğru aktarılır. Veri/yedek şeması değişmedi. `scripts/pdf-detection-unit.mjs` ile sentetik 120 ve 225 soruluk PDF'lerde sayfa ve sıra bazında tam sayım doğrulandı; kullanıcının gerçek dosyaları ve fiziksel cihaz ayrıca doğrulanmalıdır.
+
 ## Kullanıcı kapsamı — anahtar kümesi kopyalama yasağı (2026-12)
 Dikey mesafeli cevap kümeleri ayrı tutulur; ilk küme cevapları ikinci 1…n bloğa kopyalanmaz. Soru numarası 1’e dönünce önceki konu etiketi taşınmaz; blok adı eşlenen anahtar kümesinden gelir. Kanıt: `scripts/key-unit.mjs` (no answer copy), `tests/pdfLayout.spec.ts`.
 

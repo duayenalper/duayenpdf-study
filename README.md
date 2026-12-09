@@ -33,6 +33,8 @@ kişisel yedek JSON olarak indirilir. Paket öğrenci verisi içermez.
 public/examples altında özgün metin ve tarama PDF'leri bulunur.
 `python scripts/fixtures.py` ile tekrar üretilebilir.
 `npx playwright install chromium webkit` sonrasında `npm test`, üretim önizlemesini Chromium ile ve kaynak bağlantısı kesintisini WebKit ile test eder.
+Tarayıcı gerektirmeyen sentetik PDF sayım ve OCR çapa regresyonları için
+`node --experimental-strip-types scripts/pdf-detection-unit.mjs` çalıştırın.
 
 Doğrudan Chromium kabul akışı: önizleme sunucusu açıkken
 `CHROMIUM_PATH=/usr/bin/chromium npm run test:smoke`.
@@ -52,7 +54,7 @@ PDF metni ve yerel OCR; test sonu kısmi bloklarını ve kitapçık sonundaki to
 - `brand.ts` / `themes/atelier.css` / `themes/legacy.css`: marka metinleri ve geri alınabilir görsel kimlik.
 - `main.tsx`: PDF hazırlama, optik çözme, günlük tekrar, hedef ve ayarlar ekranı.
 - `swipeCode.ts`: optik ve soru yüzeyi kaydırmalarını yön kodlarına (güven/boş) eşler; eşik ve yön kararları saf fonksiyon olarak test edilebilir.
-- `pdf.ts` / `pdfLayout.ts`: normalize metin koordinatlarıyla `.42–.58` bandında dinamik gutter bulunur; soru numarası çapaları sütunları ve sol→sağ okuma sırasını belirler. Kırpma üst/alt payları `.008/.005`, son şık payı `.012`; tek soru ve en fazla bir E şıkkı doğrulanır. Basılı numara cevap eşleştirme metadata'sında kalır, güvenli metin başlangıcı bulunursa görselden numara ve asılı boşluk çıkarılır. Cevap anahtarı sayfaları kırpım havuzuna alınmaz. Kırpma sayfaya göre gruplanır ve en fazla iki sayfa aynı anda çözülür; tam sayfa önizleme verileri hazırlık bitene kadar bellekte kalır.
+- `pdf.ts` / `pdfLayout.ts`: normalize metin koordinatlarıyla `.42–.58` bandında dinamik gutter bulunur; soru numarası çapaları sütunları ve sol→sağ okuma sırasını belirler. Çapalar arasında kesim yapılır; girintili numaralı alt maddeler nedeniyle soru silinmez. Metin PDF'lerinde aynı satırdaki şıklar da tanınır; şıklar okunmadığında sayfadaki görsel/vektör kanıtı veya soru işareti değerlendirilir, OCR'da şık okunamaması numaralı soruyu silmez. PDF/OCR üst payları `.025/.012`, sonraki çapadan önceki pay `.005` ve E şıkkı sonrası pay `.038`'dir. Basılı numara cevap eşleştirme metadata'sında kalır; cevap anahtarı sayfaları kırpım havuzuna alınmaz. Kırpma sayfaya göre gruplanır ve en fazla iki sayfa aynı anda çözülür.
 - `learning.ts`: soru kimliğine göre son sonuç, güven filtreleri (A01) ve günlük seçkinin geçmiş verisi (A02).
 - `spacedRepetition.ts`: A03, tamamlanmış denemeleri tarih/kimlik sırasıyla değerlendirir. Başarılı hatırlama 1/3/7/14/30 gün; ilk yanlış/boş/kararsız/tahmin aynı gün, sonraki zayıf sonuç ertesi gün. Erken başarılı tekrar mevcut aralığı büyütmez veya geciktirmez. Cevabı olup anahtarı olmayan soru başarı sayılmaz; arşivlenen/gizlenen sorular seçkiye girmez. Bugünün 5 Sorusu en eski vadesi gelen en fazla beş soruyu seçer.
 - Aralıklı tekrarın kaynağı deneme geçmişidir; yeni denemelerde yerel `reviewedDay` saklanır, `reviewSchedule` IndexedDB anahtarı hesaplanan aşama ve vade önbelleğidir. Kişisel yedek v4 denemeleri taşıdığı için takvim geri yüklemede yeniden hesaplanır; eski yedekler desteklenir.

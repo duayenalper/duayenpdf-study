@@ -6,7 +6,7 @@ import {
  columnKeys,
  trimBeforeSequentialRun,
  hasQuestionChoices,
- hasSingleQuestionBlock,
+ questionRegions,
  lastChoiceFloor,
  questionContentLeft,
  verticalCrop,
@@ -109,9 +109,33 @@ test('crop padding preserves the requested bottom boundary',()=>{
  expect(crop.y+crop.h).toBeCloseTo(.70);
  expect(verticalCrop(.004,.70)).toMatchObject({y:0,h:.70});
 });
-test('question blocks containing more than one E choice marker are rejected',()=>{
- const items=[item('1. Soru',.08,.1),item('A) bir',.1,.2),item('B) iki',.1,.3),item('E) beş',.1,.4),item('E) tekrar',.1,.5)];
- expect(hasSingleQuestionBlock(items,{x:.08,y:.1,number:1},.8,0,1)).toBeFalsy();
+test('numbered sub-items do not discard a question and three-digit anchors survive',()=>{
+ const items=[item('99. Soru',.08,.1),item('1. iç madde',.12,.15),item('2. iç madde',.12,.2),item('A) bir',.1,.25),item('B) iki',.1,.3),item('E) beş',.1,.35),item('100. Diğer soru',.08,.5),item('A) bir',.1,.6),item('B) iki',.1,.7)];
+ const columns=analyzeColumns(items);
+ const starts=questionStarts(items,columns);
+ expect(starts.map(s=>s.number)).toEqual([99,100]);
+ const regions=questionRegions(items,starts,columns,0,'test-1','pdf');
+ expect(regions.map(r=>r.number)).toEqual([99,100]);
+ expect(regions[0].y).toBeCloseTo(.075);
+ expect(regions[0].y+regions[0].h).toBeLessThan(starts[1].y);
+ const lastPage=[item('225. Soru',.08,.1),item('1. iç madde',.12,.15),item('2. iç madde',.12,.2),item('A) bir B) iki',.1,.3)];
+ const lastColumns=analyzeColumns(lastPage);
+ expect(questionRegions(lastPage,questionStarts(lastPage,lastColumns),lastColumns,1,'test-1','pdf').map(r=>r.number)).toEqual([225]);
+});
+test('OCR and mixed PDFs keep anchored questions when choices are not recognized',()=>{
+ const items=[item('1. Soru',.08,.1),item('görsel şıklar',.1,.3),item('2. Soru',.08,.5),item('görsel şıklar',.1,.7)];
+ const columns=analyzeColumns(items),starts=questionStarts(items,columns);
+ expect(questionRegions(items,starts,columns,0,undefined,'ocr').map(r=>r.number)).toEqual([1,2]);
+ expect(questionRegions(items,starts,columns,0,undefined,'pdf')).toEqual([]);
+ expect(questionRegions(items,starts,columns,0,undefined,'pdf',true).map(r=>r.number)).toEqual([1,2]);
+ const single=[item('7. Soru',.08,.1)],singleColumns=analyzeColumns(single),singleStarts=questionStarts(single,singleColumns);
+ expect(questionRegions(single,singleStarts,singleColumns,0,undefined,'pdf')).toEqual([]);
+ expect(questionRegions(single,singleStarts,singleColumns,0,undefined,'pdf',true).map(r=>r.number)).toEqual([7]);
+});
+test('a PDF text item containing multiple choices is not discarded',()=>{
+ const items=[item('1. Soru',.08,.1),item('A) bir B) iki C) üç D) dört E) beş',.1,.3)];
+ const columns=analyzeColumns(items),starts=questionStarts(items,columns);
+ expect(questionRegions(items,starts,columns,0,undefined,'pdf').map(r=>r.number)).toEqual([1]);
 });
 
 test('document preamble regions before first 1-2-3 run are pruned',()=>{

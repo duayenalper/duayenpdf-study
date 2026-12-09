@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+registerHooks({
+ resolve(specifier,context,next){
+  if(specifier.startsWith('.')&&!/\.[a-z]+$/i.test(specifier)){
+   try{return next(specifier+'.ts',context)}catch{}
+  }
+  return next(specifier,context);
+ },
+});
+const {analyzeColumns,hasGraphicOperators,questionStarts,trimBeforeSequentialRun,questionRegions,sharedStems}=await import('../src/pdfLayout.ts');
+
+function fixture(count,style){
+ const objects=[null,'',''],pages=[];
+ for(let first=1;first<=count;first+=4){
+  const lines=[];
+  const positions=[[45,750],[45,480],[315,750],[315,480]];
+  for(let offset=0;offset<4&&first+offset<=count;offset++){
+   const [x,y]=positions[offset],number=first+offset;
+   lines.push(`BT /F1 12 Tf ${x} ${y} Td (${number}. Question) Tj ET`);
+   lines.push(`BT /F1 10 Tf ${x+12} ${y-24} Td (1. Item) Tj ET`);
+   lines.push(`BT /F1 10 Tf ${x+12} ${y-46} Td (2. Item) Tj ET`);
+   const layout=style==='mixed'?['inline','vertical','image','graphic'][number%4]:style;
+   if(layout==='inline')lines.push(`BT /F1 10 Tf ${x+12} ${y-75} Td (A\\) 4  B\\) 6  C\\) 8  D\\) 12  E\\) 18) Tj ET`);
+   if(layout==='vertical')for(const [i,letter] of ['A','B','C','D','E'].entries())lines.push(`BT /F1 10 Tf ${x+12} ${y-75-i*15} Td (${letter}\\) option) Tj ET`);
+   if(layout==='graphic')lines.push(`q 0 g ${x+12} ${y-120} 100 35 re f Q`);
+   if(layout==='image')lines.push(`q 100 0 0 35 ${x+12} ${y-120} cm BI /W 1 /H 1 /CS /G /BPC 8 /F /AHx ID 00> EI Q`);
+  }
+  const stream=lines.join('\n'),streamId=objects.length;
+  objects.push(`<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`);
+  pages.push(objects.length);
+  objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents ${streamId} 0 R >>`);
+ }
+ objects[1]='<< /Type /Catalog /Pages 2 0 R >>';
+ objects[2]=`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map(p=>`${p} 0 R`).join(' ')}] >>`;
+ let output='%PDF-1.4\n';
+ const offsets=[0];
+ for(let i=1;i<objects.length;i++){
+  offsets.push(Buffer.byteLength(output));
+  output+=`${i} 0 obj\n${objects[i]}\nendobj\n`;
+ }
+ const xref=Buffer.byteLength(output);
+ output+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+ output+=offsets.slice(1).map(offset=>`${String(offset).padStart(10,'0')} 00000 n \n`).join('');
+ output+=`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+ return new Uint8Array(Buffer.from(output));
+}
+
+for(const [expected,style] of [[120,'inline'],[225,'vertical'],[120,'mixed'],[225,'image'],[1,'graphic'],[1,'image']]){
+ const doc=await pdfjs.getDocument({data:fixture(expected,style),standardFontDataUrl:'node_modules/pdfjs-dist/standard_fonts/'}).promise;
+ const found=[];
+ try{
+  for(let page=1;page<=doc.numPages;page++){
+   const pdfPage=await doc.getPage(page),viewport=pdfPage.getViewport({scale:2});
+   const items=(await pdfPage.getTextContent()).items.filter(item=>'str' in item&&item.str.trim()).map(item=>{
+    const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
+    return {text:item.str.trim(),x:x/viewport.width,y:y/viewport.height,w:item.width*2/viewport.width};
+   });
+   const columns=analyzeColumns(items);
+   const starts=trimBeforeSequentialRun(questionStarts(items,columns));
+   let regions=questionRegions(items,starts,columns,page-1,undefined,'pdf');
+   if(regions.length<starts.length&&hasGraphicOperators((await pdfPage.getOperatorList()).fnArray,pdfjs.OPS)){
+    regions=questionRegions(items,starts,columns,page-1,undefined,'pdf',true);
+   }
+   const first=(page-1)*4+1,expectedNumbers=Array.from({length:Math.min(4,expected-first+1)},(_,i)=>first+i);
+   assert.deepEqual(regions.map(region=>region.number),expectedNumbers,`PDF ${expected}, page ${page}: anchors ${starts.map(start=>start.number).join(',')}`);
+   for(const [index,region] of regions.entries()){
+    const [x,y]=[[45,750],[45,480],[315,750],[315,480]][index];
+    const layout=style==='mixed'?['inline','vertical','image','graphic'][region.number%4]:style;
+    const bottomY=layout==='vertical'?y-135:layout==='inline'?y-75:y-120;
+    assert.ok(region.y<=(842-y)/842&&region.y+region.h>=(842-bottomY)/842,`PDF ${expected}, ${layout}, question ${region.number}: vertical crop`);
+    assert.ok(region.x<=(x+12)/595&&region.x+region.w>=(x+(layout==='image'||layout==='graphic'?112:12))/595,`PDF ${expected}, ${layout}, question ${region.number}: horizontal crop`);
+   }
+   found.push(...regions.map(region=>region.number));
+  }
+  assert.deepEqual(found,Array.from({length:expected},(_,i)=>i+1));
+  console.log(`PASS synthetic ${style} PDF: ${found.length}/${expected} questions and crop bounds`);
+ }finally{await doc.destroy()}
+}
+
+const item=(text,x,y)=>({text,x,y});
+const scan=[item('1. Soru',.08,.1),item('görsel şıklar',.1,.3),item('2. Soru',.08,.5),item('görsel şıklar',.1,.7)];
+const scanColumns=analyzeColumns(scan),scanStarts=questionStarts(scan,scanColumns);
+assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'ocr').map(r=>r.number),[1,2]);
+assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'pdf'),[]);
+assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'pdf',true).map(r=>r.number),[1,2]);
+const lone=[item('7. Soru',.08,.1)],loneColumns=analyzeColumns(lone),loneStarts=questionStarts(lone,loneColumns);
+assert.deepEqual(questionRegions(lone,loneStarts,loneColumns,0,undefined,'pdf'),[]);
+assert.equal(questionRegions(lone,loneStarts,loneColumns,0,undefined,'pdf',true).length,1);
+const shared=[item('2 - 3. soruları aşağıdaki parçaya göre cevaplayın.',.56,.10),item('2.',.54,.48),item('3.',.54,.70)];
+const sharedColumns=analyzeColumns(shared),sharedStarts=questionStarts(shared,sharedColumns);
+const sharedRegions=questionRegions(shared,sharedStarts,sharedColumns,0,undefined,'ocr');
+assert.equal(sharedStems(shared,sharedStarts,sharedRegions).length,1);
+console.log('PASS OCR anchors and single-column shared stem');
