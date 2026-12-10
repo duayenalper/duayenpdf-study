@@ -131,6 +131,29 @@ export function applyTableScopes<T extends {text:string;regions:{test?:string;nu
   const p=pages[u.page];if(p.regions.some(r=>r.test?.startsWith('table:')))continue;for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
  }
 
+ // Explicit labels may have embedded-font digits, or print the A/B
+ // variant adjacent to the title rather than next to the numeric test.
+ // This fallback never replaces a validated scope.
+ for(const p of pages){
+  if(!p.regions.length||p.regions.some(r=>r.test?.startsWith('table:')))continue;
+  const rows=p.text.split(/\r?\n/).slice(0,7).map(r=>r.trim());
+  const end=rows.findIndex(r=>/^\d{1,3}[.)](?:\s|$)/.test(r)&&!/^\d{1,2}\.\s*T\s*E\s*S\s*T/i.test(r));
+  const head=(end<0?rows:rows.slice(0,end)).join(' ').replace(/[\x13-\x1c](?=\.\s*T\s*E\s*S\s*T)/g,c=>String.fromCharCode(c.charCodeAt(0)+29));
+  const forward=[...head.matchAll(/(?:^|\s)(\d{1,2})\s*\.\s*T\s*E\s*S\s*T(?:\s*-\s*([A-E]))?(?=\s|$)/giu)];
+  const reverse=[...head.matchAll(/(?:^|\s)T\s*E\s*S\s*T\s+(\d{1,2})(?:\s*-\s*([A-E]))?(?=\s|$)/giu)];
+  const labels=forward.length?forward:reverse;
+  if(!labels.length||new Set(labels.map(m=>m[1]+(m[2]??''))).size!==1)continue;
+  const number=labels[0][1],variant=head.match(/\bTest\s+([A-E])(?=\s|$)/i)?.[1];
+  const suffix=labels[0][2]??variant??'';
+  if(labels[0][2]&&variant&&variant.toLowerCase()!==labels[0][2].toLowerCase())continue;
+  const text=head.replace(/(?:^|\s)\d{1,2}\s*\.\s*T\s*E\s*S\s*T(?:\s*-\s*[A-E])?(?=\s|$)/giu,' ')
+   .replace(/(?:^|\s)T\s*E\s*S\s*T\s+\d{1,2}(?:\s*-\s*[A-E])?(?=\s|$)/giu,' ')
+   .replace(/\bTest\s+[A-E](?=\s|$)/gi,' ');
+  const variants=[compact(text),decodedHeader(text),compact(text.replace(/ğ/g,'i').replace(/İ(?=[a-zçğıöşü])/g,'Ş').replace(/Ö/g,'ı'))].map(v=>v.replace(/turkdiliveedebiyati|turkdiliveedebiyaty|turkdglgveedebgyati|matematik|matematgk|kimya|fizik|biyoloji|tarih|cografya|felsefe/g,''));
+  const matches=topics.filter(t=>validIds.has(scope(t,number,suffix))&&variants.some(v=>v===t||v.endsWith(t)));
+  if(matches.length!==1)continue;
+  const id=scope(matches[0],number,suffix);for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
+ }
  // Continuation without a legible printed TEST label: require the same
  // explicit title at the top, immediately adjacent page, and a complete
  // consecutive tail ending at the last independently printed key number.

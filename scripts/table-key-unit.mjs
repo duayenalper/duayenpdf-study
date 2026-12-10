@@ -43,3 +43,8 @@ applyTableScopes(continuation);assert.equal(continuation[1].regions[0].test,'tab
 const incomplete=[{text:'BİYOLOJİ Sinir Sistemi 1. TEST\n1. Soru',regions:[{number:1},{number:2}]},{text:'BİYOLOJİ Sinir Sistemi\n3. Soru',regions:[{number:3}]},{text:'CEVAP ANAHTARI',regions:[],keyCandidates:keys}];
 applyTableScopes(incomplete);assert.equal(incomplete[1].regions[0].test,undefined);
 console.log('PASS same-topic continuation requires adjacent consecutive complete tail');
+const alternate=[{text:'EDEBİYAT\nŞiir Bilgisi - Test C TEST\n1\n1. Soru',regions:[{number:1}]},{text:'EDEBİYAT Şiir Bilgisi - Test D 2. TEST\n1. Soru',regions:[{number:1}]},{text:'CEVAP ANAHTARI',regions:[],keyCandidates:variantKeys}];
+applyTableScopes(alternate);assert.equal(alternate[0].regions[0].test,'table:siirbilgisi:1c');assert.equal(alternate[1].regions[0].test,'table:siirbilgisi:2d');
+const corrupt=[{text:'BİYOLOJİ Sinir Sistemi \x15. TEST\n1. Soru',regions:[{number:1}]},{text:'CEVAP ANAHTARI',regions:[],keyCandidates:keys}];
+applyTableScopes(corrupt);assert.equal(corrupt[0].regions[0].test,'table:sinirsistemi:2');
+console.log('PASS explicit alternate title suffix and numeric embedded-font marker');

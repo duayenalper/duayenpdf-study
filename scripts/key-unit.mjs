@@ -170,3 +170,7 @@ const fuzzyPages=indexPages.map((p,i)=>({...p,regions:p.regions.map(r=>({...r,te
 fuzzyPages[0]={text:'icindekiler\nfirstindependenttopic ........ 1\nsecondindependetopic ........ 11\nthirdindependenttopic ........ 21',regions:[]};
 assert.equal(buildTopicIndex(fuzzyPages,longTopics,'table:',s=>s.toLowerCase().trim()).get(15),longTopics[1]);
 console.log('PASS unique near-exact contents spelling still requires observed scope agreement');
+const yearKey=p('CEVAP ANAHTARI\nUzun Örnek Konu Başlığı-1\n1-A 2-B 3-C\n3. ADIM-A\n1-D 2-E\n3. ADIM-B');
+const yearPages=[{text:'FİZİK\n3.\nAYT\nADIM\nUzun Örnek Konu\nBaşlığı-1 - A\n2020 AYT 1. x = 3',regions:[{number:1}]},{text:'FİZİK 3. ADIM\n2. Soru',regions:[{number:2},{number:3}]},yearKey];
+applyStepScopes(yearPages);assert.equal(yearPages[0].regions[0].test,'step:uzunornekkonubasligi1:3a');assert.equal(yearPages[1].regions[0].test,'step:uzunornekkonubasligi1:3a');
+console.log('PASS explicit topic suffix before printed exam citation');

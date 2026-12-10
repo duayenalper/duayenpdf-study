@@ -585,6 +585,31 @@ export function applyStepScopes(pages:StepPage[]):void{
   for(const s of p.shared??[])s.region.test=id;
   prior=id;priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0));
  }
+ // Some first pages place an explicit A/B label before an exam-year
+ // citation or a symbolic stem. Recover the title from the short printed
+ // header, not the remainder of the raw text row.
+ let recent:string|undefined,recentPage=-2,recentLast=0;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if(!p.regions.length)continue;
+  const known=[...new Set(p.regions.map(r=>r.test))];
+  if(known.length===1&&known[0]?.startsWith('step:')){recent=known[0];recentPage=i;recentLast=Math.max(...p.regions.map(r=>r.number??0));continue}
+  if(p.regions.some(r=>r.test?.startsWith('step:')))continue;
+  const header=p.text.split(/\r?\n/).slice(0,7).join(' ');
+  const m=header.match(/([123])\s*\.\s*(?:TYT\s*|AYT\s*)?A\s*D\s*[Iİıi]\s*M\s+(.+?)\s*-\s*([AB])(?=\s|$)/iu);
+  let id:string|undefined;
+  if(m){
+   const variants=[stepNormalize(m[2]),stepDecodedHeader(m[2])];
+   const matches=topics.filter(t=>variants.includes(t)&&ids.has(makeScope(t,m[1],m[3])));
+   if(matches.length===1)id=makeScope(matches[0],m[1],m[3])
+  }else{
+   const first=p.text.split(/\r?\n/)[0]?.trim()??'';
+   const step=first.match(/^[\p{L}\s]+([123])\s*\.\s*A\s*D\s*[Iİıi]\s*M$/iu);
+   if(step&&recent&&recentPage===i-1&&recent.split(':')[2][0]===step[1]&&(p.regions[0].number??0)>recentLast&&!p.regions.some(r=>r.number===1))id=recent
+  }
+  if(!id){recent=undefined;continue}
+  for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id;
+  recent=id;recentPage=i;recentLast=Math.max(...p.regions.map(r=>r.number??0))
+ }
  const sourceIndex=buildTopicIndex(pages,topics,'step:',stepNormalize);
  let previous:string|undefined,previousPage=-2,previousLast=0;
  for(let i=0;i<pages.length;i++){
