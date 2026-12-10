@@ -181,3 +181,25 @@ const across=suggestMissingRegions([{regions:[rq1]},{regions:[{...rq3,page:1}]}]
 assert.equal(across.length,1);assert.deepEqual(across[0].pageOptions,[0,1]);
 assert.equal(insertReviewedRegion([[rq1],[{...rq3,page:1}]],{...across[0],page:2},{x:0,y:.2,w:.5,h:.2},5).length,2);
 console.log('PASS bounded page-range manual review, no out-of-range selection');
+
+const {solvedHeader,splitPracticePages}=await import('../src/pdfPractice.ts');
+const sh=[{text:'ÇÖZÜMLÜ',x:.1,y:.06,w:.2,h:.02},{text:'S O R U L A R',x:.4,y:.09,w:.2,h:.02}];
+assert.equal(solvedHeader('ÇÖZÜMLÜ\nSORULAR\nKonu',sh),true);
+assert.equal(solvedHeader('TEST\nÇÖZÜMLÜ SORULAR', [...sh,{text:'TEST',x:.1,y:.04,w:.08,h:.02}]),false);
+assert.equal(solvedHeader('Çözümlü sorular',sh.map(x=>({...x,y:.5}))),false);
+const practicePages=[{regions:[{...rq1,test:'subject-matematik'}],practiceHeader:true,reviewAnchors},{regions:[{...rq1,test:'table:konu:1',page:1}],practiceHeader:true}];
+splitPracticePages(practicePages,[{number:1,letter:'A',test:'table:konu:1',page:3,validatedScope:true}]);
+assert.equal(practicePages[0].regions.length,0);assert.equal(practicePages[0].practiceRegions.length,1);
+assert.equal(practicePages[1].regions.length,1);
+console.log('PASS explicit solved-example separation preserves keyed and mixed-header pages');
+
+const {reconcileDuplicateAnchors,orderCompleteScopes}=await import('../src/pdfSequence.ts');
+const dupKeys=[1,2,3].map(number=>({number,letter:'A',test:'test-1',page:2,validatedScope:true}));
+const true2={...rq1,number:2,y:.4},false2={...rq1,number:2,y:.9};
+const dupPages=[{regions:[rq1,true2,rq3,false2]}];
+reconcileDuplicateAnchors(dupPages,dupKeys);
+assert.deepEqual(dupPages[0].regions.map(r=>r.number),[1,2,3]);assert.equal(dupPages[0].rejectedDuplicateRegions[0],false2);
+const ambiguous=[{regions:[rq1,true2,{...true2,y:.5},rq3]}];reconcileDuplicateAnchors(ambiguous,dupKeys);assert.equal(ambiguous[0].regions.length,4);
+assert.deepEqual(orderCompleteScopes([[rq3],[rq1],[true2]],dupKeys).map(g=>g[0].number),[1,2,3]);
+assert.deepEqual(orderCompleteScopes([[rq3],[rq1]],dupKeys).map(g=>g[0].number),[3,1]);
+console.log('PASS unique bracket duplicate rejection and exact complete-scope ordering');

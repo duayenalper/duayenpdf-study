@@ -1,3 +1,4 @@
+import {solvedHeader} from './pdfPractice';
 import {collectReviewAnchors} from './pdfReview';
 import {tableKeyCandidates} from './tableKeys';
 import {answerKeyHeadingLine,isKeyPage,pageTest,testId,taramaTestId} from './answerKey';
@@ -53,5 +54,5 @@ export function analyzePdfPage(input:PositionedText[],rawText:string,page:number
  for(const r of regions)r.test=nextTest;
  const reviewAnchors=isAnswerKey?[]:collectReviewAnchors(questionItems,starts,chosen.columns,regions,page);
  const shared=sharedStems(questionItems,starts,regions,chosen.columns);
- return {text:rawText,regions,shared,reviewAnchors,keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
+ return {text:rawText,regions,shared,reviewAnchors,practiceHeader:!isAnswerKey&&solvedHeader(rawText,positioned),keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
 }

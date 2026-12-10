@@ -2,17 +2,19 @@ import {readFileBytes} from './fileRead';
 import * as pdfjs from 'pdfjs-dist';
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type {Region} from './storage';
-import {applyStepScopes,applyBookletScopes,applyStepBookletScopes,applyEnglishStepScopes,applyPastScopes,type KeyCandidate} from './answerKey';
+import {applyStepScopes,applyBookletScopes,applyStepBookletScopes,applyEnglishStepScopes,applyPastScopes,extractKeys,type KeyCandidate} from './answerKey';
 import {analyzePdfPage} from './pdfPageAnalysis';
 import type {ReviewAnchor} from './pdfReview';
 import {applyTableScopes} from './tableKeys';
+import {splitPracticePages} from './pdfPractice';
+import {reconcileDuplicateAnchors} from './pdfSequence';
 import {
  normalizeMarker,
  type PositionedText,
  type SharedStem,
 } from './pdfLayout';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
-export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number;reviewAnchors?:ReviewAnchor[]};
+export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number;reviewAnchors?:ReviewAnchor[];practiceHeader?:boolean;practiceRegions?:Region[];practiceShared?:SharedStem[];rejectedDuplicateRegions?:Region[]};
 // Only remove an isolated printed number if the rendered strip contains no
 // other ink. That preserves diagrams and indented/wrapped content that text
 // geometry alone would otherwise cut off.
@@ -64,7 +66,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
     const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);
     return {text:x.str.trim(),x:px/v.width,y:py/v.height,w:Math.max(0,x.width*scale/v.width),h:Math.max(0,x.height*scale/v.height)};
    });
-   const {regions,shared,keyCandidates,isAnswerKey,answerKeyStartY,nextTest,questionItems,reviewAnchors}=analyzePdfPage(positioned,text,i-1,test);
+   const {regions,shared,keyCandidates,isAnswerKey,answerKeyStartY,nextTest,questionItems,reviewAnchors,practiceHeader}=analyzePdfPage(positioned,text,i-1,test);
    test=nextTest;
    for(const region of regions)trimPrintedNumber(c,region,questionItems);
    pages.push({
@@ -76,6 +78,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
     isAnswerKey,
     answerKeyStartY,
     reviewAnchors:reviewAnchors.length?reviewAnchors:undefined,
+    practiceHeader,
    });
    c.width=0;c.height=0;p.cleanup();
    progress?.(i,doc.numPages);
@@ -89,6 +92,9 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
  applyStepBookletScopes(pages);
  applyEnglishStepScopes(pages);
  applyPastScopes(pages);
+ const scopedKeys=extractKeys(pages);
+ splitPracticePages(pages,scopedKeys);
+ reconcileDuplicateAnchors(pages,scopedKeys);
  return pages;
 }
 function cropDecoded(img:HTMLImageElement,r:Region){const c=document.createElement('canvas');c.width=Math.max(1,img.width*r.w);c.height=Math.max(1,img.height*r.h);c.getContext('2d')!.drawImage(img,img.width*r.x,img.height*r.y,c.width,c.height,0,0,c.width,c.height);// Trim empty margins while preserving every non-white pixel and a padding band.

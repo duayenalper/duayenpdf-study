@@ -1,8 +1,8 @@
-import type {KeyCandidate} from './answerKey';
+import {buildTopicIndex,type KeyCandidate} from './answerKey';
 import type {PositionedText} from './pdfLayout';
 const compact=(s:string)=>s.replace(/þ/g,'ş').replace(/Þ/g,'Ş').replace(/ā/g,'ğ').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
 const decodedHeader=(s:string)=>compact(s.replace(/ğ/g,'i').replace(/Ğ/g,'İ').replace(/Ö(?=[a-zçğıöşü]|\s|$)/g,'ı').replace(/ā|Ā/g,'ğ').replace(/İ(?=[a-zçğıöşü])/g,'Ş'));
-const label=(s:string)=>s.trim().match(/^(\d{1,2})\s*\.\s*TEST(?:\s*-?\s*([A-E]))?$/iu);
+const label=(s:string)=>s.trim().match(/^(\d{1,2})\s*\.\s*T\s*E\s*S\s*T(?:\s*-?\s*([A-E]))?$/iu);
 const scope=(topic:string,n:string,suffix='')=>'table:'+topic+':'+Number(n)+suffix.toLowerCase();
 const center=(i:PositionedText)=>i.x+(i.w??0)/2;
 
@@ -50,19 +50,43 @@ export function tableKeyCandidates(items:PositionedText[],page:number):KeyCandid
  return grouped.size>=2?[...grouped.values()].filter(a=>a.every((k,i)=>k.number===i+1)).flat():[];
 }
 
+
+/** A narrowly bounded spelling repair for an explicit title (not question
+ * prose). Require a unique close key topic and an existing exact test ID. */
+function editDistance(a:string,b:string):number{
+ let prior=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const row=[i];
+  for(let j=1;j<=b.length;j++)row.push(Math.min(row[j-1]+1,prior[j]+1,prior[j-1]+(a[i-1]===b[j-1]?0:1)));
+  prior=row
+ }
+ return prior[b.length]
+}
+function approximateTopic(lines:string[],number:string,suffix:string,topics:string[],validIds:Set<string>):string|undefined{
+ const text=lines.filter(s=>!/^\d{1,2}\.?$/.test(s)&&!/^[A-E]$/i.test(s)).join(' ')
+  .replace(/\b\d{1,2}\s*\.?\s*T\s*E\s*S\s*T(?:\s*-?\s*[A-E])?(?:\s|$)/giu,' ')
+  .replace(/T\s*E\s*S\s*T/giu,' ');
+ const strip=(h:string)=>h.replace(/^(?:turkdiliveedebiyati|turkdiliveedebiyaty|tcinkilaptarihiveataturkculuk|matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)+/,'')
+  .replace(/(?:turkdiliveedebiyati|tcinkilaptarihiveataturkculuk|matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)+$/,'');
+ const variants=[...new Set([strip(compact(text)),strip(decodedHeader(text))])].filter(s=>s.length>=12);
+ const ranked=topics.filter(t=>t.length>=12&&validIds.has(scope(t,number,suffix))).map(t=>({t,d:Math.min(...variants.map(h=>Math.abs(h.length-t.length)>3?99:editDistance(h,t)))})).sort((a,b)=>a.d-b.d);
+ const best=ranked[0];
+ return best&&best.d<=Math.min(3,Math.floor(best.t.length*.075))&&(ranked[1]?.d??99)>=best.d+2?best.t:undefined
+}
 export function applyTableScopes<T extends {text:string;regions:{test?:string;number?:number}[];shared?:{region:{test?:string}}[];keyCandidates?:KeyCandidate[]}>(pages:T[]):void{
  const validIds=new Set(pages.flatMap(p=>p.keyCandidates??[]).filter(k=>k.test?.startsWith('table:')).map(k=>k.test!));
  const topics=[...new Set([...validIds].map(k=>k.split(':')[1]))].sort((a,b)=>b.length-a.length);
  if(!topics.length)return;
- for(const p of pages){
+ const unresolved:{page:number;number:string;suffix:string}[]=[];
+ for(const [page,p] of pages.entries()){
   if(!p.regions.length)continue;
   const first=p.text.split(/\r?\n/).slice(0,6).map(s=>s.trim());
-  const qIndex=first.findIndex(s=>/^\d{1,3}\s*[.)]\s+\p{L}/u.test(s)&&!/^\d{1,2}\s*\.\s*T\s*EST/i.test(s));
+  const qIndex=first.findIndex(s=>/^\d{1,3}\s*[.)]\s+\p{L}/u.test(s)&&!/^\d{1,2}\s*\.\s*T\s*E\s*S\s*T/i.test(s));
   const lines=(qIndex>=0?first.slice(0,qIndex):first).filter(Boolean);
-  const header=lines.join(' '),embedded=header.match(/(?:^|\s)(\d{1,2})\s*\.?\s*T\s*EST(?:\s*-?\s*([A-E]))?(?:\s|$)/iu);
+  const header=lines.join(' '),embedded=header.match(/(?:^|\s)(\d{1,2})\s*\.?\s*T\s*E\s*S\s*T(?:\s*-?\s*([A-E]))?(?:\s|$)/iu);
   let number=embedded?.[1],suffix=embedded?.[2]??'';
   if(!number){
-   const testIndex=lines.findIndex(s=>/T\s*EST$/iu.test(s));
+   const testIndex=lines.findIndex(s=>/T\s*E\s*S\s*T$/iu.test(s));
    if(testIndex<0)continue;
    // First test page can print the number on its own row or next to topic.
    const tail=lines.slice(testIndex+1, testIndex+4);
@@ -70,21 +94,28 @@ export function applyTableScopes<T extends {text:string;regions:{test?:string;nu
    if(!numeric?.m)continue;
    number=numeric.m[1];suffix=/^[A-E]$/i.test(tail[numeric.i+1]??'')?tail[numeric.i+1]:'';
   }
-  const normalized=compact(header.replace(/T\s*EST/giu,''));
+  const normalized=compact(header.replace(/T\s*E\s*S\s*T/giu,''));
   const stripped=normalized.replace(/(?:matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)/g,'');
-  const decoded=decodedHeader(header.replace(/T\s*EST/giu,''));
+  const decoded=decodedHeader(header.replace(/T\s*E\s*S\s*T/giu,''));
   const decodedStripped=decoded.replace(/(?:matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)/g,'');
   const direct=topics.find(t=>normalized.includes(t))??topics.find(t=>stripped.includes(t))??topics.find(t=>decoded.includes(t))??topics.find(t=>decodedStripped.includes(t));
   // Key and question heading may use singular vs plural before "ve".
   // Only a single unambiguous known title with the exact test suffix qualifies.
   const plural=topics.filter(t=>[normalized,stripped,decoded,decodedStripped].some(h=>h.includes(t.replace(/(?:ler|lar)(?=ve)/g,'')))&&validIds.has(scope(t,number!,suffix)));
-  const topic=direct??(plural.length===1?plural[0]:undefined);
-  if(!topic)continue;
+  const topic=direct??(plural.length===1?plural[0]:undefined)??approximateTopic(lines,number,suffix,topics,validIds);
+  if(!topic){unresolved.push({page,number,suffix});continue}
   const id=scope(topic,number,suffix);
   // Scope must actually exist in the key inventory; printed solved examples
   // and appendix questions stay separate.
-  if(!validIds.has(id))continue;
+  if(!validIds.has(id)){unresolved.push({page,number,suffix});continue}
   for(const r of p.regions)r.test=id;
   for(const s of p.shared??[])s.region.test=id;
  }
+ const sourceIndex=buildTopicIndex(pages,topics,'table:',compact);
+ for(const u of unresolved){
+  const topic=sourceIndex.get(u.page);if(!topic)continue;
+  const id=scope(topic,u.number,u.suffix);if(!validIds.has(id))continue;
+  const p=pages[u.page];for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
+ }
+
 }

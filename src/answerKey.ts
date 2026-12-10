@@ -509,7 +509,12 @@ export function stepKeyInventory(pages:{text:string}[]):KeyCandidate[]{
  return keys;
 }
 
-export function applyStepScopes(pages:StepPage[]):void{
+function stepDistance(a:string,b:string):number{
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const row=[i];for(let j=1;j<=b.length;j++)row.push(Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)));prev=row}
+ return prev[b.length]
+}
+function applyStepScopesLegacy(pages:StepPage[]):void{
  const ids=new Set(stepKeyInventory(pages).map(k=>k.test!));
  if(!ids.size)return;
  const topics=[...new Set([...ids].map(s=>s.split(':')[1]))].sort((a,b)=>b.length-a.length);
@@ -537,6 +542,63 @@ export function applyStepScopes(pages:StepPage[]):void{
   for(const s of p.shared??[])s.region.test=id;
   prior=id;priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0));
  }
+}
+
+export function applyStepScopes(pages:StepPage[]):void{
+ applyStepScopesLegacy(pages);
+ const ids=new Set(stepKeyInventory(pages).map(k=>k.test!));
+ if(!ids.size)return;
+ const topics=[...new Set([...ids].map(s=>s.split(':')[1]))].sort((a,b)=>b.length-a.length);
+ const unresolved=new Map<number,{step:string;suffix:string}>();
+ let prior:string|undefined,priorPage=-2,lastNumber=0;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if(!p.regions.length)continue;
+  const existing=[...new Set(p.regions.map(r=>r.test).filter(t=>t?.startsWith('step:')))];
+  if(existing.length===1&&p.regions.every(r=>r.test===existing[0])){prior=existing[0];priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0));continue}
+  const lines=p.text.split(/\r?\n/).slice(0,12).map(s=>s.trim()).filter(Boolean);
+  const stepLine=lines.findIndex(s=>/A\s*D\s*[Iİıi]\s*M/i.test(s));
+  const qIndex=lines.findIndex((s,j)=>j>stepLine&&/^\d{1,3}\s*[.)]\s+\p{L}/u.test(s));
+  const header=(qIndex>=0?lines.slice(0,qIndex):lines).join(' ');
+  const flat=stepNormalize(header),step=header.match(/([123])\s*\.\s*(?:TYT\s*|AYT\s*)?A\s*D\s*[Iİıi]\s*M(?:\s*-?\s*([AB])(?=\s|$))?/iu);
+  if(!step){prior=undefined;continue}
+  const tail=header.slice((step.index??0)+step[0].length).trim().replace(/\b20\d{2}\s*(?:TYT|AYT)\b/gi,'').trim();
+  const explicitSuffix=step[2]??tail.match(/\s*-\s*([AB])$/i)?.[1]??'';
+  const title=tail.replace(/\s*-\s*[AB]$/i,'').trim();
+  const titleVariants=[...new Set([stepNormalize(title),stepDecodedHeader(title)])].filter(t=>t.length>=10);
+  let topic=topics.find(t=>flat.includes(t))??topics.find(t=>stepDecodedHeader(header).includes(t));
+  if(!topic&&titleVariants.length){
+   const trailing=titleVariants[0].match(/(\d+)$/)?.[1];
+   const ranked=topics.filter(t=>t.length>=10&&(!trailing||t.endsWith(trailing))&&ids.has(makeScope(t,step[1],explicitSuffix))).map(t=>({t,d:Math.min(...titleVariants.map(v=>Math.abs(v.length-t.length)>3?99:stepDistance(v,t)))})).sort((a,b)=>a.d-b.d);
+   const best=ranked[0];
+   if(best&&best.d<=Math.min(3,Math.max(2,Math.floor(best.t.length*.075)))&&(ranked[1]?.d??99)>=best.d+2)topic=best.t
+  }
+  let id=topic?makeScope(topic,step[1],explicitSuffix):undefined;
+  if(id&&!ids.has(id)&&topic&&!explicitSuffix){
+   const options=['a','b'].map(s=>makeScope(topic!,step[1],s)).filter(s=>ids.has(s));
+   const titleTail=flat.slice(flat.indexOf(topic)+topic.length);
+   id=options.find(s=>titleTail===s.slice(-1));
+  }
+  const genericContinuation=lines.slice(0,4).some(l=>/^[\p{L}\s]+[123]\s*\.\s*A\s*D\s*[Iİıi]\s*M(?:\s*-?\s*[AB])?$/iu.test(l));
+  if(!id&&genericContinuation&&prior&&priorPage===i-1&&prior.split(':')[2][0]===step[1]&&(!explicitSuffix||prior.endsWith(explicitSuffix.toLowerCase()))&&(p.regions[0].number??0)>lastNumber&&!p.regions.some(r=>r.number===1))id=prior;
+  if(!id||!ids.has(id)){unresolved.set(i,{step:step[1],suffix:explicitSuffix});prior=undefined;continue}
+  for(const r of p.regions)r.test=id;
+  for(const s of p.shared??[])s.region.test=id;
+  prior=id;priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0));
+ }
+ const sourceIndex=buildTopicIndex(pages,topics,'step:',stepNormalize);
+ let previous:string|undefined,previousPage=-2,previousLast=0;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if(!p.regions.length)continue;
+  const existing=[...new Set(p.regions.map(r=>r.test).filter(t=>t?.startsWith('step:')))];
+  if(existing.length===1&&p.regions.every(r=>r.test===existing[0])){previous=existing[0];previousPage=i;previousLast=Math.max(...p.regions.map(r=>r.number??0));continue}
+  const u=unresolved.get(i),topic=sourceIndex.get(i);if(!u||!topic){previous=undefined;continue}
+  let id=makeScope(topic,u.step,u.suffix);
+  if(!ids.has(id)&&!u.suffix&&previous&&previousPage===i-1&&previous.split(':')[1]===topic&&previous.split(':')[2][0]===u.step&&(p.regions[0].number??0)>previousLast&&!p.regions.some(r=>r.number===1))id=previous;
+  if(!ids.has(id)){previous=undefined;continue}
+  for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id;
+  previous=id;previousPage=i;previousLast=Math.max(...p.regions.map(r=>r.number??0))
+ }
+
 }
 
 // A booklet identity is the printed exam number + explicitly labelled subject.
@@ -691,7 +753,7 @@ export function englishStepKeyInventory(pages:{text:string}[]):KeyCandidate[]{
   let topic='';
   for(const row of lines.slice(1)){
    if(/^(ST|ND|RD|TH)$/.test(row))continue;
-   const m=row.match(/^([123])\s+STEP(?:\s*-\s*([AB]))?\s+(.+)$/i);
+   const m=row.match(/^([123])\s+STEP(?:\s*-\s*([A-E]))?\s+(.+)$/i);
    if(m&&topic){
     const normalized=m[3].replace(/\b([1-9])\s+(\d)(?=\s*-\s*[A-E])/g,'$1$2');
     const pairs=[...normalized.matchAll(/(?:^|\s)(\d{1,2})\s*-\s*([A-E])(?=\s|$)/g)];
@@ -712,10 +774,10 @@ export function applyEnglishStepScopes(pages:StepPage[]):void{
  for(let i=0;i<pages.length;i++){
   const p=pages[i];if(!p.regions.length)continue;
   const rows=p.text.split(/\r?\n/).slice(0,6).map(x=>x.trim()).filter(Boolean);
-  const flat=rows.join(' '),m=flat.match(/\bENGLISH\s*(?:ST|ND|RD)?\s*([123])\s*STEP(?:\s*-\s*([AB]))?/i);
+  const flat=rows.join(' '),m=flat.match(/\bENGLISH\s*(?:ST|ND|RD)?\s*([123])\s*STEP(?:\s*-\s*([A-E]))?/i);
   if(!m){prior=undefined;continue}
   const topic=topics.find(t=>rows.some(l=>stepNormalize(l)===t));
-  const splitSuffix=rows.find(l=>l==='A'||l==='B');
+  const splitSuffix=rows.find(l=>/^[A-E]$/.test(l));
   const suffix=(m[2]??splitSuffix??'').toLowerCase();
   let id=topic?'engstep:'+topic+':'+m[1]+suffix:undefined;
   if(!id&&prior&&priorPage===i-1&&prior.split(':')[2][0]===m[1]&&(!suffix||prior.endsWith(suffix))&&(p.regions[0].number??0)>lastNumber&&!p.regions.some(r=>r.number===1))id=prior;
@@ -799,4 +861,47 @@ export function applyPastScopes(pages:StepPage[]):void{
   }
   prior=topic;lastPage=i;lastNumber=Math.max(...current.map(r=>r.number??0))
  }
+}
+
+/** Source contents index fallback. A page offset is inferred from printed
+ * footer numbers and cross-validated against already scoped pages. Unknown
+ * index titles remain boundaries and never inherit a neighboring topic. */
+export function buildTopicIndex(pages:StepPage[],topics:string[],prefix:'table:'|'step:',normalize:(s:string)=>string):Map<number,string>{
+ const indexEntries:{start:number;topic?:string}[]=[];
+ for(const p of pages.slice(0,15)){
+  const rows=p.text.split(/\r?\n/);
+  if(!rows.slice(0,3).some(r=>normalize(r)==='icindekiler'))continue;
+  for(const row of rows){
+   const m=row.trim().match(/^(.+?)\s*\.{5,}\s*(\d{1,4})\s*$/);
+   if(!m)continue;
+   const title=normalize(m[1].replace(/^\d{1,3}\.\s+/,''));
+   const matches=topics.filter(t=>t===title);
+   indexEntries.push({start:Number(m[2]),topic:matches.length===1?matches[0]:undefined})
+  }
+ }
+ if(indexEntries.filter(x=>x.topic).length<3||indexEntries.some((x,i)=>i>0&&x.start<=indexEntries[i-1].start))return new Map();
+ const footers=pages.map(p=>{
+  const last=p.text.split(/\r?\n/).filter(s=>s.trim()).slice(-1)[0]?.trim();
+  return last&&/^\d{1,4}$/.test(last)?Number(last):undefined
+ });
+ const votes=new Map<number,number>();
+ let eligible=0;
+ for(let i=10;i<pages.length;i++){
+  if(!pages[i].regions.length||footers[i]===undefined)continue;
+  const offset=i+1-footers[i]!;
+  if(Math.abs(offset)>10)continue;
+  eligible++;votes.set(offset,(votes.get(offset)??0)+1)
+ }
+ const best=[...votes.entries()].sort((a,b)=>b[1]-a[1])[0];
+ if(!best||best[1]<10||best[1]<eligible*.8)return new Map();
+ const result=new Map<number,string>();let matched=0,total=0;const distinct=new Set<string>();
+ for(let i=0;i<pages.length;i++){
+  if(footers[i]!==i+1-best[0])continue;
+  const item=[...indexEntries].reverse().find(x=>x.start<=footers[i]!);
+  if(!item?.topic)continue;
+  const scopes=[...new Set(pages[i].regions.map(r=>r.test).filter(t=>t?.startsWith(prefix)))];
+  if(scopes.length===1){total++;if(scopes[0]!.split(':')[1]===item.topic){matched++;distinct.add(item.topic)}}
+  result.set(i,item.topic)
+ }
+ return total>=8&&matched>=total*.95&&distinct.size>=3?result:new Map()
 }

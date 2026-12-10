@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {tableKeyCandidates,applyTableScopes} from '../src/tableKeys.ts';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(specifier,context,next){if(specifier.startsWith('.')&&!/\.[a-z]+$/i.test(specifier)){try{return next(specifier+'.ts',context)}catch{}}return next(specifier,context)}});
+const {tableKeyCandidates,applyTableScopes}=await import('../src/tableKeys.ts');
 const cell=(text,x,y,w=.01)=>({text,x,y,w,h:.01});
 const columns=Array.from({length:6},(_,i)=>cell(String(i+1),.3+i*.08,.15));
 const row=(n,y,letters,suffix='')=>[cell(n+'. TEST'+suffix,.05,y,.10),...letters.flatMap((l,i)=>l?[cell(l,.3+i*.08,y)]:[])];
@@ -27,3 +29,6 @@ console.log('PASS table C/D variant and optional hyphen without dropping followi
 const low=tableKeyCandidates([cell('ALT KONU',.05,.82,.2),...columns.map(c=>({...c,y:.86})),...row(1,.89,['A','B','C']),...row(2,.955,['D','C','B']),cell('123',.48,.985)],19);
 assert.equal(low.length,6);assert.equal(low.find(k=>k.test==='table:altkonu:2'&&k.number===3).letter,'B');
 console.log('PASS explicitly labelled final table row above footer');
+const spaced=[{text:'FİZİK\nT E S T\nŞiir Bilgisi 1\nC\n1. Soru',regions:[{}]},{text:'CEVAP ANAHTARI',regions:[],keyCandidates:variantKeys}];
+applyTableScopes(spaced);assert.equal(spaced[0].regions[0].test,'table:siirbilgisi:1c');
+console.log('PASS spaced TEST glyphs in page header');
