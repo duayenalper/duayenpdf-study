@@ -26,7 +26,7 @@ export function isKeyPage(s:string){
 /** Explicit numbered Tarama header can be fragmented by embedded fonts.
  * Only normalize the header prefix; never decode arbitrary answer content. */
 export function taramaTestId(s:string):string|undefined{
- const compact=fold(s.replace(/[\u0349-\u0352]/g,c=>String(c.charCodeAt(0)-0x349))).replace(/[\x13-\x1c]/g,c=>String.fromCharCode(c.charCodeAt(0)+29)).replace(/\x10/g,'-').replace(/\s+/g,'');
+ const compact=fold(s.replace(/[\u0349-\u0352]/g,c=>String(c.charCodeAt(0)-0x349)).replace(/[\u01fb-\u0204]/g,c=>String(c.charCodeAt(0)-0x1fb))).replace(/[\x13-\x1c]/g,c=>String.fromCharCode(c.charCodeAt(0)+29)).replace(/\x10/g,'-').replace(/\s+/g,'');
  const m=compact.match(/^(?:(?:tyt(?:\/ayt)?|ayt|ydt)taramatesti|taramatesti|t<tta5a0atesti)[-–—:]?(\d{1,3})(?!\d)/);
  return m&&+m[1]>0?'test-'+Number(m[1]):undefined;
 }

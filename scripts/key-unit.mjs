@@ -96,3 +96,6 @@ assert.deepEqual(testCoverage(unlabeled,explicit)[0].missingNumbers,[3]);
 assert.deepEqual(testCoverage(unlabeled,explicit)[0].duplicateNumbers,[2]);
 console.log('PASS validated keys cannot leak to unscoped questions');
 await import('./table-key-unit.mjs');
+assert.equal(taramaTestId('YDT TARAMA TESTİ-ǽȄ'),'test-29');
+assert.equal(taramaTestId('YDT TARAMA TESTİ-ǾȄ'),'test-39');
+console.log('PASS alternate embedded header font digit encoding');
