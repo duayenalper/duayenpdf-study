@@ -39,11 +39,15 @@ test('short landscape WebKit keeps the question visible above the optical contro
   await page.getByRole('button',{name:'Deneme başlat',exact:true}).click({timeout:45000});
   const optical=page.getByRole('radiogroup',{name:'Optik cevap'});
   await expect(optical).toBeVisible({timeout:30000});
-  const visible=await page.locator('.questionScroll').evaluate(scroll=>{
-   const r=scroll.getBoundingClientRect(),im=scroll.querySelector('img')!.getBoundingClientRect();
-   return Math.min(r.bottom,im.bottom)-Math.max(r.top,im.top);
-  });
-  expect(visible).toBeGreaterThan(80);
+  const question=page.locator('.questionScroll img').first();
+  await expect(question).toBeVisible();
+  // A loaded image must occupy real screen space above the optics, not
+  // merely exist in the DOM. Poll for image decoding/layout, not a fixed sleep.
+  await expect.poll(async()=>page.locator('.questionScroll').evaluate(scroll=>{
+   const r=scroll.getBoundingClientRect(),image=scroll.querySelector('img')!;
+   const im=image.getBoundingClientRect(),optics=document.querySelector('.optical')!.getBoundingClientRect();
+   return image.complete&&image.naturalHeight>0?Math.max(0,Math.min(r.bottom,im.bottom,optics.top,innerHeight)-Math.max(r.top,im.top,0)):0;
+  }),{message:'Decoded question remains visible above optics in short landscape'}).toBeGreaterThan(80);
   await expect(page.locator('.exam-chrome')).toBeVisible();
   await expect(page.getByRole('button',{name:'Koçuma sor',exact:true})).toHaveCount(0);
   await page.getByRole('radio',{name:'A',exact:true}).click();

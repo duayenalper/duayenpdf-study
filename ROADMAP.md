@@ -124,3 +124,7 @@ Deneme soru yüzeyinde tarayıcı metin seçimi, iOS dokunma bağlam menüsü ve
 
 ### Uzun YDT kitapçığı regresyonu (2026-12-10)
 240 fiziksel sayfa; 42 test (41 × 24 + 30 = 1.014 soru). Bulut ortamında PDF.js 5.6.205 ile önce 997, sonra 1.014 soru bölgesi; 1.014/1.014 basılı numara ve cevap harfi bağımsız Poppler çıktısıyla birebir, 54 ortak köklü soru. Dar sütun sınırı, bölünmüş sayı ve eksik noktalama için özgün sentetik regresyon eklendi; mevcut sentetik 120/225 ve dört/beş şık doğrulaması geçti. Bir boşluk doldurma yönergesinde basılı aralık hatalıydı; tam bağımsız boşluk numaralarıyla doğrulandı. Kaynak gerçek PDF/cevap anahtarı depoya eklenmedi. Uygulamanın kilitli PDF.js 4.10.38 sürümü, üretim tarayıcısı, fiziksel iPhone ve önceki iki gerçek dosyanın yeniden kabulü henüz doğrulanmadı. `scripts/pdf-text-regression.mjs` gerçek dosya yolunu dışarıdan alır; `scripts/real-pdf-regression.mjs` ile tarayıcı kabulü ayrıca yapılır.
+
+
+### WebKit yerleşim hataları (2026-12-10)
+Önceki ana dal ve PDF PR'ında aynı iki WebKit testi başarısızdı: program kartının iç `<header>` öğesi global sticky/z-index stilini alarak sabit menüye tıklamayı engelliyordu; kısa yatay görünümde soru görseli sıfır yükseklik raporluyordu. Üst çubuk stili yalnız `.top-app-bar` ile sınırlandı. Yatay soru/çizim yüzeyi grid'in ayrılmış alanına sabitlendi; iç içe flex yüzde boyutları ve boyut kapsaması kaldırıldı. Test görüntünün kodu çözülmüş ve optiğin üstünde görünen gerçek yüksekliğini ölçer; 80 px eşiği korunur. PDF ve veri şeması değişmedi; fiziksel iPhone kabulü ayrıca açıktır.
