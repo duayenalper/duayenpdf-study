@@ -1,6 +1,6 @@
 import {tableKeyCandidates} from './tableKeys';
 import {answerKeyHeadingLine,isKeyPage,pageTest,testId,taramaTestId} from './answerKey';
-import {analyzeColumns,questionStarts,columnKeys,sharedStems,questionRegions,type PositionedText} from './pdfLayout';
+import {analyzeColumns,analyzeColumnsRobust,questionStarts,columnKeys,sharedStems,questionRegions,type PositionedText} from './pdfLayout';
 
 /** PDF.js positions use baseline y, not top. Ignore glyphs wholly outside the visible page.
  * Keep partially visible fragments at their true anchor; region cropping remains normalized. */
@@ -14,12 +14,29 @@ export function visiblePositioned(items:PositionedText[]):PositionedText[]{
 
 /** The same pure analysis is used by the offline UI and corpus runner. */
 export function analyzePdfPage(input:PositionedText[],rawText:string,page:number,previousTest?:string){
- const positioned=visiblePositioned(input),columns=analyzeColumns(positioned);
+ const positioned=visiblePositioned(input);
  const table=tableKeyCandidates(positioned,page+1);
  const isAnswerKey=isKeyPage(rawText)||table.length>0;
  const heading=answerKeyHeadingLine(rawText)>=0?positioned.find(x=>answerKeyHeadingLine(x.text)>=0):undefined;
  const answerKeyStartY=!isAnswerKey&&heading?heading.y:undefined;
- const starts=questionStarts(positioned,columns).filter(s=>answerKeyStartY===undefined||s.y<answerKeyStartY-.005);
+ const questionItems=answerKeyStartY===undefined?positioned:positioned.filter(x=>x.y<answerKeyStartY);
+ const build=(columns:ReturnType<typeof analyzeColumns>)=>{
+  const starts=questionStarts(positioned,columns).filter(s=>answerKeyStartY===undefined||s.y<answerKeyStartY-.005);
+  const regions=isAnswerKey?[]:questionRegions(questionItems,starts,columns,page,undefined,'pdf');
+  const numbers=regions.map(r=>r.number).filter((n):n is number=>n!==undefined);
+  const distinct=new Set(numbers).size;
+  const consecutive=numbers.filter((n,i)=>i>0&&n===numbers[i-1]+1).length;
+  const reversals=numbers.filter((n,i)=>i>0&&n<numbers[i-1]).length;
+  const score=distinct*5+consecutive*2-(numbers.length-distinct)*5-reversals*3;
+  return {starts,regions,score,columns}
+ };
+ const columns=analyzeColumns(positioned),robust=analyzeColumnsRobust(positioned);
+ let chosen=build(columns);
+ if(!isAnswerKey&&(Math.abs(robust.gutterX-columns.gutterX)>.005||robust.isSingleColumn!==columns.isSingleColumn||Math.abs(robust.rightStart-columns.rightStart)>.005||Math.abs(robust.leftStart-columns.leftStart)>.005)){
+  const candidate=build(robust);
+  if(candidate.score>chosen.score)chosen=candidate
+ }
+ const {starts,regions}=chosen;
  let nextTest=previousTest;
  if(!isAnswerKey){
   const top=positioned.filter(x=>x.y<.18);
@@ -32,8 +49,7 @@ export function analyzePdfPage(input:PositionedText[],rawText:string,page:number
   if(detected)nextTest=detected;
   else if(starts.some(s=>s.number===1)&&typeof nextTest==='string')nextTest=undefined;
  }
- const questionItems=answerKeyStartY===undefined?positioned:positioned.filter(x=>x.y<answerKeyStartY);
- const regions=isAnswerKey?[]:questionRegions(questionItems,starts,columns,page,nextTest,'pdf');
- const shared=sharedStems(questionItems,starts,regions);
+ for(const r of regions)r.test=nextTest;
+ const shared=sharedStems(questionItems,starts,regions,chosen.columns);
  return {text:rawText,regions,shared,keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
 }

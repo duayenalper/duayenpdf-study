@@ -68,6 +68,42 @@ export function analyzeColumns(items:PositionedText[]):PageColumns{
  return {gutterX,isSingleColumn,leftStart,rightStart};
 }
 
+export function analyzeColumnsRobust(items:PositionedText[]):PageColumns{
+ // Header test numbers and outer-margin pagination cannot define a
+ // question column. The actual right-column anchor must stay right of
+ // the gutter, even if the gap just beyond it has lower text occupancy.
+ const anchors=markerItems(items).flatMap(i=>startNumber(i.text)&&i.y>=.07&&i.y<=.94&&i.x<.78?[i.x]:[]);
+ const leftCandidates=anchors.filter(x=>x<.38);
+ const rightCandidates=anchors.filter(x=>x>=.46&&x<.68);
+ const mode=(xs:number[],target:number)=>[...xs].sort((a,b)=>
+  xs.filter(x=>Math.abs(x-b)<.012).length-xs.filter(x=>Math.abs(x-a)<.012).length||
+  Math.abs(a-target)-Math.abs(b-target))[0];
+ const leftAnchor=mode(leftCandidates,.06);
+ const rightAnchor=leftCandidates.length&&rightCandidates.length?mode(rightCandidates,leftAnchor+.46):undefined;
+ const bins=32,occupancy=new Array<number>(bins).fill(0);
+ for(const item of items){
+  const width=item.w??Math.max(.004,item.text.length*.0045);
+  const from=Math.max(0,item.x),to=Math.min(1,from+Math.max(.004,width));
+  for(let bin=0;bin<bins;bin++){
+   const x=.42+(.16*(bin+.5)/bins);
+   if(x>=from&&x<=to)occupancy[bin]++;
+  }
+ }
+ let gutterX=.5,best=Infinity;
+ for(let bin=0;bin<bins;bin++){
+  const x=.42+(.16*(bin+.5)/bins);
+  // A gutter cannot sit on the right-hand question-number column.
+  const near=anchors.some(a=>Math.abs(a-x)<.012);
+  const score=occupancy[bin]+(near?1000:0)+(rightAnchor!==undefined&&x>=rightAnchor-.012?2000:0)+Math.abs(x-.5)*.0001;
+  if(score<best){best=score;gutterX=x}
+ }
+ const left=anchors.filter(x=>x<gutterX-.01),right=anchors.filter(x=>x>gutterX+.01);
+ const isSingleColumn=!left.length||!right.length;
+ const leftStart=isSingleColumn&&anchors.length?Math.min(...anchors):left.length?Math.min(...left):0;
+ const rightStart=right.length?Math.min(...right):gutterX;
+ return {gutterX,isSingleColumn,leftStart,rightStart};
+}
+
 const choiceTokens=(text:string):string[]=>{
  const t=text.trim();
  if(/^[A-E](?:\s|$)/.test(t))return [t[0]];
@@ -377,9 +413,8 @@ export type SharedStem={first:number;last:number;region:Region};
 
 // Only explicit consecutive question-range instructions with a shared-context
 // phrase are eligible. Alternative-subject directions are not shared stems.
-export function sharedStems(items:PositionedText[],starts:QuestionStart[],regions:Region[]):SharedStem[]{
+export function sharedStems(items:PositionedText[],starts:QuestionStart[],regions:Region[],columns=analyzeColumns(items)):SharedStem[]{
  const result:SharedStem[]=[];
- const columns=analyzeColumns(items);
  for(const i of items){
   // Numeric glyph escapes can affect the range as well as question markers.
   // Decode only the range prefix, not arbitrary prose.
@@ -426,4 +461,5 @@ export function groupPdfRegions(pages:{regions:Region[];shared?:SharedStem[]}[])
   return stem?[q,{...stem.region,number:q.number,test:q.test,shared:true as const}]:[q];
  }));
 }
+
 

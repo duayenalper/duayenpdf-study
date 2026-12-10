@@ -138,3 +138,18 @@ const clozeShared=sharedStems(clozeItems,clozeStarts,clozeRegions);
 assert.deepEqual(clozeShared.map(s=>[s.first,s.last]),[[4,6]]);
 assert.equal(sharedStems(clozeItems.filter(i=>!i.text.includes('(6)')),clozeStarts,clozeRegions).length,0);
 console.log('PASS narrow-column markers and shared cloze ranges');
+
+
+const {analyzePdfPage}=await import('../src/pdfPageAnalysis.ts');
+const anchors=[{text:'1.',x:.90,y:.035,w:.016,h:.012}];
+for(const [column,x] of [[0,.06],[1,.523]]){
+ for(let i=0;i<3;i++){
+  const y=.15+i*.27,number=column*3+i+1;
+  anchors.push({text:number+'.',x,y,w:.012,h:.012},{text:'A question stem with enough text',x:x+.03,y,w:.28,h:.012});
+  for(let j=0;j<5;j++)anchors.push({text:String.fromCharCode(65+j)+') option',x:x+.04,y:y+.035+j*.025,w:.15,h:.012});
+ }
+}
+const analyzed=analyzePdfPage(anchors,'TYT\n1. ADIM\nExample questions',0);
+assert.deepEqual(analyzed.regions.map(r=>r.number),[1,2,3,4,5,6]);
+assert.ok(analyzed.regions.every(r=>r.w<.55));
+console.log('PASS adaptive column detector ignores header marker and preserves six numbered questions');
