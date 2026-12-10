@@ -13,7 +13,12 @@ export function verticalCrop(yMin:number,yMax:number,padding=.008):{y:number;h:n
  return {y,h:Math.max(.025,yMax-y)};
 }
 
-const startNumber=(text:string)=>text.match(/^\s*(\d{1,3})[.)]/);
+// Some embedded fonts expose glyph IDs as C0 control characters instead of
+// Unicode. Recover only the unambiguous numeric-marker pattern, never prose.
+export function normalizeMarker(text:string):string{
+ return text.replace(/^[\x13-\x1c]{1,3}\x11(?=\s|$)/,m=>[...m].map(c=>String.fromCharCode(c.charCodeAt(0)+29)).join(''));
+}
+const startNumber=(text:string)=>normalizeMarker(text).match(/^\s*(\d{1,3})[.)]/);
 
 /** Find a normalized gutter from text occupancy, only treating the page as two-column
  * when question-number anchors occur on both sides of the candidate axis.
@@ -44,19 +49,30 @@ export function analyzeColumns(items:PositionedText[]):PageColumns{
 
 const choiceTokens=(text:string):string[]=>{
  const t=text.trim();
- if(/^[A-E]$/.test(t))return [t];
- if(!/^[A-E][.)]/.test(t))return [];
- return [...t.matchAll(/(?:^|\s)([A-E])[.)]/g)].map(m=>m[1]);
+ if(/^[A-E](?:\s|$)/.test(t))return [t[0]];
+ return [...t.matchAll(/(?:^|\s)([A-E])\s*[.)](?=\s|\S|$)/g)].map(m=>m[1]);
 };
 
-/** True when the band between this start and the next has at least two A–E choice markers. */
-export function hasQuestionChoices(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number):boolean{
- const letters=new Set<string>();
- for(const i of items){
-  if(i.y<=start.y+.004||i.y>=endY-.004||i.x<x0||i.x>=x1)continue;
-  for(const letter of choiceTokens(i.text))letters.add(letter);
+// Require an ordered, complete A–D or A–E sequence, not merely two letters.
+function optionSequence(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number){
+ const markers=items.filter(i=>i.y>=start.y-.002&&i.y<endY-.002&&i.x>=x0&&i.x<x1)
+  .sort((a,b)=>Math.abs(a.y-b.y)<.003?a.x-b.x:a.y-b.y)
+  .flatMap(i=>choiceTokens(i.text).map(letter=>({letter,item:i})));
+ // Try the last plausible complete sequence. Stray A/B labels inside
+ // diagrams or option text do not reset the already matched sequence.
+ for(const expected of ['ABCDE','ABCD']){
+  for(let j=markers.length-1;j>=0;j--){
+   if(markers[j].letter!=='A')continue;
+   const found=[markers[j]];
+   for(let i=j+1;i<markers.length&&found.length<expected.length;i++)
+    if(markers[i].letter===expected[found.length])found.push(markers[i]);
+   if(found.length===expected.length)return found;
+  }
  }
- return letters.size>=2;
+ return [];
+}
+export function hasQuestionChoices(items:PositionedText[],start:QuestionStart,endY:number,x0:number,x1:number):boolean{
+ return optionSequence(items,start,endY,x0,x1).length>=4;
 }
 
 /**
@@ -76,16 +92,20 @@ export function questionContentLeft(items:PositionedText[],start:QuestionStart,e
  return Math.max(x0,left-.015);
 }
 
-/** Crop floor just below the E choice in the band (null if it was not detected). */
+/** Crop floor below the final complete D/E choice, including wrapped text. */
 export function lastChoiceFloor(items:PositionedText[],y0:number,y1:number,x0:number,x1:number):number|null{
- let maxY=-1;
- for(const i of items){
-  if(i.y<=y0+.004||i.y>=y1-.002||i.x<x0||i.x>=x1)continue;
-  if(!choiceTokens(i.text).includes('E'))continue;
-  maxY=Math.max(maxY,i.y+(i.h??0));
+ const seq=optionSequence(items,{x:x0,y:y0,number:0},y1,x0,x1);
+ if(!seq.length)return null;
+ const last=seq[seq.length-1].item;
+ // Include wrapped final choices; the next verified anchor is a hard limit.
+ const following=items.filter(i=>i.x>=x0&&i.x<x1&&i.y>=last.y-.002&&i.y<y1-.002)
+  .sort((a,b)=>a.y-b.y);
+ let end=last.y+(last.h??.012);
+ for(const i of following){
+  if(i.y>end+.025||/^(?:Diğer sayfaya geçiniz|TEST BİTTİ|\d+\s*[.)]\s*$)/iu.test(i.text))break;
+  end=Math.max(end,i.y+(i.h??.012));
  }
- if(maxY<0)return null;
- return Math.min(y1,maxY+.038);
+ return Math.min(y1,end+.008);
 }
 
 // Exclude explicitly labelled booklet instructions. Numbered sub-items are
@@ -99,7 +119,7 @@ export function questionStarts(items:PositionedText[],columns=analyzeColumns(ite
   if(i.x<x0-.005||i.x-x0>width*.12)return [];
   return [{x:i.x,y:i.y,number:+m[1]}];
  });
- const ordered=[...starts].sort((a,b)=>Number(a.x>=columns.gutterX)-Number(b.x>=columns.gutterX)||a.y-b.y);
+ const ordered=[...starts].sort((a,b)=>(columns.isSingleColumn?0:Number(a.x>=columns.gutterX)-Number(b.x>=columns.gutterX))||a.y-b.y);
  // Keep every candidate unless the outlier is indented relative to the
  // other numbers in its column AND interrupts an otherwise consecutive run.
  return ordered.filter((s,i)=>{
@@ -116,23 +136,33 @@ export function questionStarts(items:PositionedText[],columns=analyzeColumns(ite
  });
 }
 
-/** Split only on detected anchors; numbered sub-items and OCR option failures are not grounds for deletion. */
-export function questionRegions(items:PositionedText[],starts:QuestionStart[],columns:PageColumns,page:number,test:string|undefined,source:'pdf'|'ocr',hasGraphics=false):Region[]{
+/** Build candidates only from a number plus an ordered four/five-choice group. */
+export function questionRegions(items:PositionedText[],starts:QuestionStart[],columns:PageColumns,page:number,test:string|undefined,source:'pdf'|'ocr',_hasGraphics=false):Region[]{
  const two=!columns.isSingleColumn,bottom=questionPageBottom(items,starts),regions:Region[]=[];
  for(const col of two?[0,1]:[0]){
   const x0=two?(col===0?0:columns.gutterX):0,x1=two?(col===0?columns.gutterX:1):1;
   const group=starts.filter(s=>!two||Number(s.x>=columns.gutterX)===col).sort((a,b)=>a.y-b.y);
   group.forEach((s,j)=>{
-   const next=group[j+1]?.y??bottom,endY=Math.max(s.y,next-.005);
-   const choices=hasQuestionChoices(items,s,next,x0,x1);
-   if(source==='pdf'&&!choices){
-    const band=items.filter(i=>i.x>=x0&&i.x<x1&&i.y>=s.y-.003&&i.y<endY);
-    const text=band.map(i=>i.text.replace(/^\s*\d{1,3}[.)]\s*/,'')).join(' ').trim();
-    if(!hasGraphics&&!(text.length>=3&&text.includes('?')))return;
+   // An internal numbered list is not a boundary unless it also owns a
+   // complete choice sequence. Search until a real following question.
+   let nextIndex=j+1;
+   while(nextIndex<group.length){
+    const candidate=group[nextIndex];
+    const candidateEnd=group[nextIndex+1]?.y??bottom;
+    if(candidate.x<=s.x+.019||hasQuestionChoices(items,candidate,candidateEnd,x0,x1))break;
+    nextIndex++;
    }
-   const floor=choices?lastChoiceFloor(items,s.y,next,x0,x1):null,end=floor==null?endY:Math.min(endY,floor);
-   const {y,h}=verticalCrop(s.y,end,source==='pdf'?.025:.012),x=Math.max(0,x0-.015);
-   regions.push({page,number:s.number,test,x,y,w:Math.min(1,x1+.015)-x,h});
+   const next=group[nextIndex]?.y??bottom;
+   // Do not let an interior anchor claim the options already owned by an earlier question.
+   if(regions.some(r=>r.page===page&&s.x>=r.x&&s.x<r.x+r.w&&s.y>=r.y&&s.y<r.y+r.h))return;
+   const choices=optionSequence(items,s,next,x0,x1);
+   if(choices.length<4)return;
+   const top=Math.max(0,s.y-(source==='pdf'?.022:.008));
+   const limit=Math.max(top,next-(source==='pdf'?.022:.008));
+   const floor=lastChoiceFloor(items,s.y,next,x0,x1);
+   const end=Math.min(limit,floor??limit);
+   if(end<=top)return;
+   regions.push({page,number:s.number,test,x:x0,y:top,w:x1-x0,h:end-top,choiceCount:choices.length as 4|5});
   });
  }
  return regions;

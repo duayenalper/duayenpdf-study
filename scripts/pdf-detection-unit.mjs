@@ -65,9 +65,10 @@ for(const [expected,style] of [[120,'inline'],[225,'vertical'],[120,'mixed'],[22
     regions=questionRegions(items,starts,columns,page-1,undefined,'pdf',true);
    }
    const first=(page-1)*4+1,expectedNumbers=Array.from({length:Math.min(4,expected-first+1)},(_,i)=>first+i);
-   assert.deepEqual(regions.map(region=>region.number),expectedNumbers,`PDF ${expected}, page ${page}: anchors ${starts.map(start=>start.number).join(',')}`);
+   const validNumbers=expectedNumbers.filter(number=>style==="inline"||style==="vertical"||style==="mixed"&&[0,1].includes(number%4));
+   assert.deepEqual(regions.map(region=>region.number),validNumbers,`PDF ${expected}, page ${page}: anchors ${starts.map(start=>start.number).join(',')}`);
    for(const [index,region] of regions.entries()){
-    const [x,y]=[[45,750],[45,480],[315,750],[315,480]][index];
+    const [x,y]=[[45,750],[45,480],[315,750],[315,480]][region.number-first];
     const layout=style==='mixed'?['inline','vertical','image','graphic'][region.number%4]:style;
     const bottomY=layout==='vertical'?y-135:layout==='inline'?y-75:y-120;
     assert.ok(region.y<=(842-y)/842&&region.y+region.h>=(842-bottomY)/842,`PDF ${expected}, ${layout}, question ${region.number}: vertical crop`);
@@ -75,7 +76,7 @@ for(const [expected,style] of [[120,'inline'],[225,'vertical'],[120,'mixed'],[22
    }
    found.push(...regions.map(region=>region.number));
   }
-  assert.deepEqual(found,Array.from({length:expected},(_,i)=>i+1));
+  assert.deepEqual(found,Array.from({length:expected},(_,i)=>i+1).filter(number=>style==="inline"||style==="vertical"||style==="mixed"&&[0,1].includes(number%4)));
   console.log(`PASS synthetic ${style} PDF: ${found.length}/${expected} questions and crop bounds`);
  }finally{await doc.destroy()}
 }
@@ -83,14 +84,23 @@ for(const [expected,style] of [[120,'inline'],[225,'vertical'],[120,'mixed'],[22
 const item=(text,x,y)=>({text,x,y});
 const scan=[item('1. Soru',.08,.1),item('görsel şıklar',.1,.3),item('2. Soru',.08,.5),item('görsel şıklar',.1,.7)];
 const scanColumns=analyzeColumns(scan),scanStarts=questionStarts(scan,scanColumns);
-assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'ocr').map(r=>r.number),[1,2]);
+assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'ocr').map(r=>r.number),[]);
 assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'pdf'),[]);
-assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'pdf',true).map(r=>r.number),[1,2]);
+assert.deepEqual(questionRegions(scan,scanStarts,scanColumns,0,undefined,'pdf',true).map(r=>r.number),[]);
 const lone=[item('7. Soru',.08,.1)],loneColumns=analyzeColumns(lone),loneStarts=questionStarts(lone,loneColumns);
 assert.deepEqual(questionRegions(lone,loneStarts,loneColumns,0,undefined,'pdf'),[]);
-assert.equal(questionRegions(lone,loneStarts,loneColumns,0,undefined,'pdf',true).length,1);
+assert.equal(questionRegions(lone,loneStarts,loneColumns,0,undefined,'pdf',true).length,0);
 const shared=[item('2 - 3. soruları aşağıdaki parçaya göre cevaplayın.',.56,.10),item('2.',.54,.48),item('3.',.54,.70)];
 const sharedColumns=analyzeColumns(shared),sharedStarts=questionStarts(shared,sharedColumns);
-const sharedRegions=questionRegions(shared,sharedStarts,sharedColumns,0,undefined,'ocr');
+const sharedRegions=sharedStarts.map(s=>({page:0,number:s.number,x:0,y:s.y-.025,w:1,h:.1}));
 assert.equal(sharedStems(shared,sharedStarts,sharedRegions).length,1);
 console.log('PASS OCR anchors and single-column shared stem');
+
+const broken=[item('7. Yönerge',.08,.05),item('\x14\x11',.08,.2),item('Soru',.12,.2),
+ item('A',.12,.3),item('B',.12,.34),item('C seçenek',.12,.38),item('D',.12,.42),item('E',.12,.46),
+ item('2. Dört şıklı soru',.08,.58),item('A) bir',.12,.65),item('B) iki',.12,.69),item('C) üç',.12,.73),item('D) dört',.12,.77)];
+const brokenColumns=analyzeColumns(broken);
+const checked=questionRegions(broken,questionStarts(broken,brokenColumns),brokenColumns,0,undefined,'pdf');
+assert.deepEqual(checked.map(r=>[r.number,r.choiceCount]),[[1,5],[2,4]]);
+assert.ok(checked[0].y+checked[0].h>.46&&checked[0].y+checked[0].h<checked[1].y);
+console.log('PASS malformed font and four/five option validation');

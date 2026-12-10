@@ -189,7 +189,7 @@ function App(){
  const scopes=source.map((p,pageIndex)=>{
   if(p.isAnswerKey||isKeyPage(p.text))return scope;
   const detected=pageTest(p.text);
-  const nums=sourceRegions[pageIndex].map(r=>r.number).filter((n):n is number=>typeof n==='number');
+  const nums=sourceRegions.flatMap(rs=>rs.filter(r=>!r.shared&&r.page===pageIndex)).map(r=>r.number).filter((n):n is number=>typeof n==='number');
   const restart=nums.includes(1)&&typeof prevNum==='number'&&prevNum>1;
   if(detected)scope=detected;
   else if(restart)scope=undefined;
@@ -229,7 +229,7 @@ function App(){
    if(recovered.size){
     workingRegions=workingRegions.map(rs=>[...rs]);
     for(const [pageIndex,boxes] of recovered)workingRegions.push(...boxes.map(r=>[r]));
-    workingRegions.sort((a,b)=>(a[0]?.page??0)-(b[0]?.page??0)||(a[0]?.y??0)-(b[0]?.y??0));
+    workingRegions.sort((a,b)=>(a[0]?.page??0)-(b[0]?.page??0)||(Number((a[0]?.x??0)>.4)-Number((b[0]?.x??0)>.4))||(a[0]?.y??0)-(b[0]?.y??0));
     setRegions(workingRegions);
     indexed=indexQuestions(pages,workingRegions);
     chosen=indexed.filter(({rs})=>rs.some(r=>!r.shared&&r.page+1>=bounds[0]&&r.page+1<=(bounds[1]??bounds[0])));
@@ -251,11 +251,14 @@ function App(){
  const images=await cropBatch(pages,ordered,(done,total)=>setBusy('Soru görselleri hazırlanıyor… '+done+'/'+total+' sayfa'));
  const questions=chosen.map((r,i):Question=>{
  const id=uid();const explicit=key.trim()&&manual[r.id]?.status!=='missing';const m=explicit?manual[r.id]:auto[r.id];
- const valid=m?.letter&&labels(count).includes(m.letter);
+ const questionLabels=labels(r.rs[0]?.choiceCount??count);
+ const valid=m?.letter&&questionLabels.includes(m.letter);
  matches[id]=valid?m:m?.status==='ambiguous'?m:{status:'missing'};
  const sourceTest=r.test;
- return {id,section:sourceTest?sourceTest.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest,labels:labels(count),images:images[i],regions:ordered[i],answer:valid&&m?m.letter:undefined};
+ return {id,section:sourceTest?sourceTest.replace('test-','Test ').replace('subject-',''):section,number:i+1,sourceNumber:r.number,sourceTest,labels:questionLabels,images:images[i],regions:ordered[i],answer:valid&&m?m.letter:undefined};
  });
+ const unkeyed=questions.filter(q=>!q.answer).length;
+ if(unkeyed)setError([retryError,report,unkeyed+" sorunun cevap anahtarı eksik veya belirsiz; bu sorular puanlanmayacak."].filter(Boolean).join(" "));
  const nextBank={id:uid(),title,questions};setKeyMatches(matches);setKeyReviewed(true);setPages([]);
  if(autoStart){setBank(null);start(nextBank);return}
  setBank(nextBank);

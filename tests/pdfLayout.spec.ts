@@ -101,7 +101,7 @@ test('regions without A-E choices are rejected; E floor shortens crop',()=>{
  expect(floor).not.toBeNull();
  expect(floor!).toBeLessThan(.80);
  expect(floor!).toBeGreaterThan(.63);
- expect(lastChoiceFloor(withChoices.filter(i=>i.text!=='E)'),.20,.97,0,1)).toBeNull();
+ expect(lastChoiceFloor(withChoices.filter(i=>i.text!=='E)'),.20,.97,0,1)).not.toBeNull();
 });
 test('crop padding preserves the requested bottom boundary',()=>{
  const crop=verticalCrop(.20,.70);
@@ -110,27 +110,27 @@ test('crop padding preserves the requested bottom boundary',()=>{
  expect(verticalCrop(.004,.70)).toMatchObject({y:0,h:.70});
 });
 test('numbered sub-items do not discard a question and three-digit anchors survive',()=>{
- const items=[item('99. Soru',.08,.1),item('1. iç madde',.12,.15),item('2. iç madde',.12,.2),item('A) bir',.1,.25),item('B) iki',.1,.3),item('E) beş',.1,.35),item('100. Diğer soru',.08,.5),item('A) bir',.1,.6),item('B) iki',.1,.7)];
+ const items=[item('99. Soru',.08,.1),item('1. iç madde',.12,.15),item('2. iç madde',.12,.2),item('A) bir',.1,.25),item('B) iki',.1,.3),item('C) üç',.1,.32),item('D) dört',.1,.34),item('E) beş',.1,.35),item('100. Diğer soru',.08,.5),item('A) bir',.1,.6),item('B) iki',.1,.7),item('C) üç',.1,.75),item('D) dört',.1,.8)];
  const columns=analyzeColumns(items);
  const starts=questionStarts(items,columns);
  expect(starts.map(s=>s.number)).toEqual([99,100]);
  const regions=questionRegions(items,starts,columns,0,'test-1','pdf');
  expect(regions.map(r=>r.number)).toEqual([99,100]);
- expect(regions[0].y).toBeCloseTo(.075);
+ expect(regions[0].y).toBeCloseTo(.078);
  expect(regions[0].y+regions[0].h).toBeLessThan(starts[1].y);
- const lastPage=[item('225. Soru',.08,.1),item('1. iç madde',.12,.15),item('2. iç madde',.12,.2),item('A) bir B) iki',.1,.3)];
+ const lastPage=[item('225. Soru',.08,.1),item('1. iç madde',.12,.15),item('2. iç madde',.12,.2),item('A) bir B) iki C) üç D) dört',.1,.3)];
  const lastColumns=analyzeColumns(lastPage);
  expect(questionRegions(lastPage,questionStarts(lastPage,lastColumns),lastColumns,1,'test-1','pdf').map(r=>r.number)).toEqual([225]);
 });
-test('OCR and mixed PDFs keep anchored questions when choices are not recognized',()=>{
+test('OCR and mixed PDFs reject unverified anchors without choices',()=>{
  const items=[item('1. Soru',.08,.1),item('görsel şıklar',.1,.3),item('2. Soru',.08,.5),item('görsel şıklar',.1,.7)];
  const columns=analyzeColumns(items),starts=questionStarts(items,columns);
- expect(questionRegions(items,starts,columns,0,undefined,'ocr').map(r=>r.number)).toEqual([1,2]);
+ expect(questionRegions(items,starts,columns,0,undefined,'ocr').map(r=>r.number)).toEqual([]);
  expect(questionRegions(items,starts,columns,0,undefined,'pdf')).toEqual([]);
- expect(questionRegions(items,starts,columns,0,undefined,'pdf',true).map(r=>r.number)).toEqual([1,2]);
+ expect(questionRegions(items,starts,columns,0,undefined,'pdf',true).map(r=>r.number)).toEqual([]);
  const single=[item('7. Soru',.08,.1)],singleColumns=analyzeColumns(single),singleStarts=questionStarts(single,singleColumns);
  expect(questionRegions(single,singleStarts,singleColumns,0,undefined,'pdf')).toEqual([]);
- expect(questionRegions(single,singleStarts,singleColumns,0,undefined,'pdf',true).map(r=>r.number)).toEqual([7]);
+ expect(questionRegions(single,singleStarts,singleColumns,0,undefined,'pdf',true).map(r=>r.number)).toEqual([]);
 });
 test('a PDF text item containing multiple choices is not discarded',()=>{
  const items=[item('1. Soru',.08,.1),item('A) bir B) iki C) üç D) dört E) beş',.1,.3)];
@@ -307,4 +307,23 @@ test('question crop starts at the text, leaving out the number and its hanging b
  const start={x:.08,y:.10,number:1};
  expect(questionContentLeft(items,start,.38,0,1)).toBeCloseTo(.165,3);
  expect(questionContentLeft([item('1. Miras kalan',.08,.125),item('A) Bencil',.18,.2)],start,.38,0,1)).toBeNull();
+});
+
+test('broken embedded numeric glyphs and bare option labels are recovered without accepting numbered prose',()=>{
+ const items=[item('7. Yönerge',.08,.05),item('\x14\x11',.08,.2),item('Soru',.12,.2),
+ item('A',.12,.3),item('B',.12,.34),item('C seçenek',.12,.38),item('D',.12,.42),item('E',.12,.46),
+ item('2. Dört şıklı soru',.08,.58),item('A) bir',.12,.65),item('B) iki',.12,.69),item('C) üç',.12,.73),item('D) dört',.12,.77)];
+ const columns=analyzeColumns(items);
+ const regions=questionRegions(items,questionStarts(items,columns),columns,0,undefined,'pdf');
+ expect(regions.map(r=>r.number)).toEqual([1,2]);
+ expect(regions[0].y+regions[0].h).toBeGreaterThan(.46);
+ expect(regions[0].y+regions[0].h).toBeLessThan(regions[1].y);
+});
+
+test('unlabelled restarted key sections match by printed numbers, never by answer position',()=>{
+ const keys=extractKeys([{text:'CEVAP ANAHTARI\n1-A 2-B 3-C\n1-D 2-E 3-A',regions:[]}]);
+ const qs=[{id:'a1',number:1},{id:'a3',number:3},{id:'b1',number:1},{id:'b2',number:2},{id:'b3',number:3}];
+ expect(matchKeys(qs,keys).a3).toMatchObject({status:'found',letter:'C'});
+ expect(matchKeys(qs,keys).b1).toMatchObject({status:'found',letter:'D'});
+ expect(testCoverage(qs,keys)[0].missingNumbers).toEqual([2]);
 });

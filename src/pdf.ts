@@ -2,22 +2,44 @@ import {readFileBytes} from './fileRead';
 import * as pdfjs from 'pdfjs-dist';
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type {Region} from './storage';
-import {answerKeyHeadingLine,isKeyPage,pageTest,type KeyCandidate} from './answerKey';
+import {answerKeyHeadingLine,isKeyPage,pageTest,testId,type KeyCandidate} from './answerKey';
 import {
  analyzeColumns,
- hasGraphicOperators,
  questionStarts,
  columnKeys,
  sharedStems,
- trimBeforeSequentialRun,
- hasQuestionChoices,
- questionContentLeft,
  questionRegions,
- prunePreambleRegions,
+ normalizeMarker,
+ type PositionedText,
  type SharedStem,
 } from './pdfLayout';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
 export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number};
+// Only remove an isolated printed number if the rendered strip contains no
+// other ink. That preserves diagrams and indented/wrapped content that text
+// geometry alone would otherwise cut off.
+function trimPrintedNumber(canvas:HTMLCanvasElement,region:Region,items:PositionedText[]){
+ const band=items.filter(i=>i.y>=region.y&&i.y<region.y+region.h&&i.x>=region.x&&i.x<region.x+region.w);
+ const n=band.find(i=>i.y<region.y+.04&&normalizeMarker(i.text).match(/^\d{1,3}[.)]$/)&&Number.parseInt(normalizeMarker(i.text))===region.number);
+ if(!n)return;
+ const content=band.filter(i=>i!==n);
+ if(!content.length)return;
+ const left=Math.min(...content.map(i=>i.x))-.012;
+ if(left<=n.x+(n.w??.015)||left<=region.x+.01)return;
+ const x=Math.floor(region.x*canvas.width),y=Math.floor(region.y*canvas.height);
+ const w=Math.floor(left*canvas.width)-x,h=Math.min(canvas.height-y,Math.ceil(region.h*canvas.height));
+ if(w<=0||h<=0)return;
+ const data=canvas.getContext('2d')!.getImageData(x,y,w,h).data;
+ const nx0=(n.x-.008)*canvas.width,nx1=(n.x+(n.w??.015)+.008)*canvas.width;
+ const ny0=(n.y-(n.h??.015)-.006)*canvas.height,ny1=(n.y+.008)*canvas.height;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  if(x+i>=nx0&&x+i<=nx1&&y+j>=ny0&&y+j<=ny1)continue;
+  const k=(j*w+i)*4;
+  if(data[k+3]>0&&Math.min(data[k],data[k+1],data[k+2])<220)return;
+ }
+ region.w=region.x+region.w-left;region.x=left;
+}
+
 export async function openPdf(file:File,progress?:(done:number,total:number)=>void):Promise<Page[]>{
  const doc=await pdfjs.getDocument({data:await readFileBytes(file),cMapUrl:import.meta.env.BASE_URL+'pdf/cmaps/',cMapPacked:true,standardFontDataUrl:import.meta.env.BASE_URL+'pdf/fonts/'}).promise;
  const pages:Page[]=[];
@@ -42,41 +64,30 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    const text=rows.sort((a,b)=>a.y-b.y).map(r=>r.items.sort((a,b)=>a.x-b.x).map(i=>i.text).join(' ')).join('\n');
    const positioned=items.filter(x=>x.str.trim()).map(x=>{
     const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);
-    return {text:x.str.trim(),x:px/v.width,y:py/v.height,w:Math.max(0,x.width*scale/v.width)};
+    return {text:x.str.trim(),x:px/v.width,y:py/v.height,w:Math.max(0,x.width*scale/v.width),h:Math.max(0,x.height*scale/v.height)};
    });
    const columns=analyzeColumns(positioned);
    const isAnswerKey=isKeyPage(text);
    const headingIndex=answerKeyHeadingLine(text);
-   const keyHeading=headingIndex>=0?positioned.find(x=>/(?:cevap|yanit)\s*anahtar|answer\s*key/i.test(x.text)):undefined;
+   const keyHeading=headingIndex>=0?positioned.find(x=>answerKeyHeadingLine(x.text)>=0):undefined;
    const answerKeyStartY=!isAnswerKey&&keyHeading?keyHeading.y:undefined;
-   const keyCandidates=columnKeys(positioned,i+1);
+   const keyCandidates=columnKeys(positioned,i);
    const rawStarts=questionStarts(positioned,columns)
     .filter(s=>answerKeyStartY===undefined||s.y<answerKeyStartY-.005);
-   const starts=trimBeforeSequentialRun(rawStarts);
+   const starts=rawStarts;
    if(!isAnswerKey){
-    const detected=pageTest(text);
+    const top=positioned.filter(x=>x.y<.18);
+    const detected=top.filter(x=>!x.text.includes("/")).map(x=>testId(x.text)).find(t=>t?.startsWith("subject-"))||top.map(x=>testId(x.text)).find(Boolean)||pageTest(text);
     if(detected)test=detected;
     else if(starts.some(s=>s.number===1)&&typeof test==='string'){
      // Numbering restarted without a new subject title — do not copy the previous test onto the next block.
      test=undefined;
     }
    }
-   const two=!columns.isSingleColumn;
-   let regions=questionRegions(positioned,starts,columns,i-1,test,'pdf');
-   if(!isAnswerKey&&regions.length<starts.length){
-    const ops=(await p.getOperatorList()).fnArray;
-    if(hasGraphicOperators(ops,pdfjs.OPS))regions=questionRegions(positioned,starts,columns,i-1,test,'pdf',true);
-   }
-   const shared=sharedStems(positioned,starts,regions);
-   // Narrow after shared stems are derived so they keep the full column width.
-   for(const r of regions){
-    const start=starts.find(s=>s.number===r.number&&s.y>=r.y&&s.y<r.y+r.h&&(!two||Number(s.x>=columns.gutterX)===Number(r.x>0)));
-    if(!start)continue;
-    const x0=two?(start.x>=columns.gutterX?columns.gutterX:0):0,x1=two?(x0?1:columns.gutterX):1;
-    if(!hasQuestionChoices(positioned,start,r.y+r.h+.005,x0,x1))continue;
-    const left=questionContentLeft(positioned,start,r.y+r.h,x0,x1);
-    if(left!=null&&left>r.x+.01){r.w=r.x+r.w-left;r.x=left}
-   }
+   const questionItems=answerKeyStartY===undefined?positioned:positioned.filter(x=>x.y<answerKeyStartY);
+   const regions=questionRegions(questionItems,starts,columns,i-1,test,'pdf');
+   const shared=sharedStems(questionItems,starts,regions);
+   for(const region of regions)trimPrintedNumber(c,region,questionItems);
    pages.push({
     image:c.toDataURL('image/png'),
     text,
@@ -91,7 +102,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    await new Promise<void>(resolve=>setTimeout(resolve,0));
   }
  }finally{await doc.destroy()}
- prunePreambleRegions(pages);
+
  return pages;
 }
 function cropDecoded(img:HTMLImageElement,r:Region){const c=document.createElement('canvas');c.width=Math.max(1,img.width*r.w);c.height=Math.max(1,img.height*r.h);c.getContext('2d')!.drawImage(img,img.width*r.x,img.height*r.y,c.width,c.height,0,0,c.width,c.height);// Trim empty margins while preserving every non-white pixel and a padding band.

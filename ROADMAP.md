@@ -116,3 +116,7 @@ Son kabul turu: bağlantısı kesilen üretim kaynağıyla WebKit çevrimdışı
 
 ## Kullanıcı kapsamı — denemede soru metni seçimini kapatma (2026-12)
 Deneme soru yüzeyinde tarayıcı metin seçimi, iOS dokunma bağlam menüsü ve görsel sürükleme kapalıdır; kalem çizimi ve yönlü soru kaydırma korunur. Kanıt: `tests/swipe-optic.spec.ts` seçim stili ve çizim girdisi kontrolü.
+
+
+## Kullanıcı kapsamı — gerçek PDF regresyonu (2026-12-10)
+120 soruluk KPSS ve 74 sayfalık 225 soruluk tarama kitapçığı ile lokal PDF.js/Poppler karşılaştırması: bozuk gömülü sayı glifleri, noktalaması eksik seçenekler, çelişen başlıklar, sıfırlanan anahtar serileri ve sayfa/soru indeks karışıklığı düzeltildi. Dört/beş şık kanıtı olmadan otomatik soru oluşturulmaz. Belirsiz cevap puanlanmaz. `scripts/real-pdf-regression.mjs` gerçek dosya yolunu dışarıdan alır (kitapçıklar depoya eklenmez); Chromium mobil görünümde çevrimdışı soru numarası, tüm cevap harfleri ve kırpım sayıları bağımsız Poppler ile doğrulanır. Fiziksel cihaz kabulü ve tüm kırpımların görsel denetimi ayrıca açıktır.

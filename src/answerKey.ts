@@ -25,7 +25,7 @@ export function isKeyPage(s:string){
 }
 export function testId(s:string):string|undefined{
  const t=fold(s);const m=t.match(/(?:^|\b)(?:testi?|deneme|bolum)(?:\s+|\s*[-:.]\s*)(\d{1,3}|[a-z])(?=\s|[.:–—-]|$)|(?:^|\b)(\d{1,3})\s*[.)-]?\s*(?:testi?|deneme|bolum)\b/);
- if(m)return 'test-'+(m[1]||m[2]);
+ if(m&&(/^\d+$/.test(m[1]||m[2])||/^(?:test|deneme|bolum)\s*[-:.]?\s*[a-z]\s*$/i.test(t.trim())))return 'test-'+(m[1]||m[2]);
  const code=t.match(/\b(?:tyt|ayt)\s*\/\s*(tur|sos|mat|tem|fen|tde-sb1|sb2)\b/);
  const codes:Record<string,string>={tur:'turkce',sos:'sosyal bilimler',mat:'matematik',tem:'matematik',fen:'fen bilimleri','tde-sb1':'turk dili ve edebiyati-sosyal bilimler-1',sb2:'sosyal bilimler-2'};
  if(code)return 'subject-'+codes[code[1]];
@@ -151,6 +151,16 @@ export function extractKeys(pages:KeyPage[]):KeyCandidate[]{
  return result;
 }
 
+function orderedUnscopedBlocks(blocks:KeyQuestion[][],series:KeyCandidate[][]):boolean{
+ if(!blocks.length||blocks.length!==series.length||series.some(run=>run.some(k=>k.test)))return false;
+ const exact=blocks.map((block,i)=>{
+  const qn=block.map(q=>q.number),kn=series[i].map(k=>k.number);
+  if(new Set(qn).size!==qn.length||new Set(kn).size!==kn.length||!qn.every(n=>n!==undefined&&kn.includes(n)))return -1;
+  return qn.length===kn.length?1:0;
+ });
+ return !exact.includes(-1)&&exact.filter(n=>n===0).length<=1;
+}
+
 /** Build a per-test key index without relying on candidate array positions. */
 export function keyTests(keys:KeyCandidate[],questions:KeyQuestion[]=[]):KeyTest[]{
  const series=keyTestSeries(keys),blocks=questionBlocks(questions);
@@ -163,7 +173,7 @@ export function keyTests(keys:KeyCandidate[],questions:KeyQuestion[]=[]):KeyTest
    if(letters.length===1&&/^[A-E]$/.test(letters[0]))answersMap[number]=letters[0] as 'A'|'B'|'C'|'D'|'E';
   }
   const matchingBlocks=blocks.filter(b=>b.some(q=>q.test===testId));
-  const matchingBlock=matchingBlocks.length?matchingBlocks.flat():!questions.some(q=>q.test)&&blocks.length===1?blocks[0]:[];
+  const matchingBlock=orderedUnscopedBlocks(blocks,series)?blocks[index]:matchingBlocks.length?matchingBlocks.flat():!questions.some(q=>q.test)&&blocks.length===1?blocks[0]:[];
   const questionPages=(matchingBlock||[]).map(q=>q.page).filter((p):p is number=>p!==undefined);
   const questionEndY=matchingBlock.filter(q=>q.page===Math.max(...questionPages)).reduce((max,q)=>Math.max(max,q.y??-1),-1);
   const keyPages=items.map(k=>k.page);
@@ -194,7 +204,7 @@ export function testCoverage(questions:KeyQuestion[],keys:KeyCandidate[]):TestCo
  return series.map((items,index)=>{
   const testId=items.find(k=>k.test)?.test||`test-${index+1}`;
   const explicit=blocks.filter(b=>b.some(q=>q.test===testId));
-  const block=explicit.length?explicit.flat():!questions.some(q=>q.test)&&blocks.length===1?blocks[0]:[];
+  const block=orderedUnscopedBlocks(blocks,series)?blocks[index]:explicit.length?explicit.flat():!questions.some(q=>q.test)&&blocks.length===1?blocks[0]:[];
   const keyNumbers=[...new Set(items.map(k=>k.number).filter(n=>n>0))];
   const expectedCount=keyNumbers.length?Math.max(...keyNumbers):0;
   const actual=new Set(block.map(q=>q.number).filter((n):n is number=>n!==undefined));
@@ -310,6 +320,7 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
   for(const q of qBlocks[blockIndex]){
    directQuestions.add(q.id);
    if(q.number==null){out[q.id]={status:'missing'};continue}
+   if(qBlocks[blockIndex].filter(other=>other.number===q.number).length!==1){out[q.id]={status:'ambiguous'};continue}
    const candidates=byNumber.get(q.number)??[];
    const letters=[...new Set(candidates.map(k=>k.letter))];
    if(letters.length===1)out[q.id]={status:'found',letter:letters[0],source:'PDF sayfa '+[...new Set(candidates.map(k=>k.page))].join(', ')};
@@ -318,6 +329,15 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
   }
  }
 
+ // Unlabelled repeated sections are safe only with a unique, complete
+ // document-order correspondence. A missing number must not shift the key.
+ if(orderedUnscopedBlocks(qBlocks,series)){
+  qBlocks.forEach((block,i)=>block.forEach(q=>{
+   const candidates=series[i].filter(k=>k.number===q.number);
+   const letters=[...new Set(candidates.map(k=>k.letter))];
+   if(letters.length===1){directQuestions.add(q.id);out[q.id]={status:'found',letter:letters[0],source:'PDF sayfa '+candidates[0].page}}
+  }));
+ }
  for(const q of questions){
   if(directQuestions.has(q.id))continue;
   if(!q.number){out[q.id]={status:'missing'};continue}

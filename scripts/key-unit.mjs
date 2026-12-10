@@ -62,3 +62,10 @@ const mergedM=matchKeys(dualQs,merged);
 assert.equal(mergedM.a.letter,'B');
 assert.equal(mergedM.d.letter,'A');
 console.log('PASS text cluster fills missing positional lower band');
+
+const repeated=extractKeys([p('CEVAP ANAHTARI\n1-A 2-B 3-C\n1-D 2-E 3-A')]);
+const missing=[{id:'a1',number:1},{id:'a3',number:3},{id:'b1',number:1},{id:'b2',number:2},{id:'b3',number:3}];
+assert.equal(matchKeys(missing,repeated).a3.letter,'C');
+assert.equal(matchKeys(missing,repeated).b1.letter,'D');
+assert.deepEqual(testCoverage(missing,repeated)[0].missingNumbers,[2]);
+console.log('PASS unlabelled repeated sections with a missing printed number');
