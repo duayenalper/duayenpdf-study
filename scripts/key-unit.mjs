@@ -165,3 +165,8 @@ assert.equal(buildTopicIndex(indexPages,['alpha','beta','gamma'],'table:',s=>s.t
 const invalidIndex=indexPages.map(p=>({...p,regions:p.regions.map(r=>({...r,test:'table:alpha:1'}))}));
 assert.equal(buildTopicIndex(invalidIndex,['alpha','beta','gamma'],'table:',s=>s.toLowerCase().trim()).size,0);
 console.log('PASS source contents index requires independent page offset and scope agreement');
+const longTopics=['firstindependenttopic','secondindependenttopic','thirdindependenttopic'];
+const fuzzyPages=indexPages.map((p,i)=>({...p,regions:p.regions.map(r=>({...r,test:r.test?'table:'+longTopics[i<12?0:i<22?1:2]+':1':undefined}))}));
+fuzzyPages[0]={text:'icindekiler\nfirstindependenttopic ........ 1\nsecondindependetopic ........ 11\nthirdindependenttopic ........ 21',regions:[]};
+assert.equal(buildTopicIndex(fuzzyPages,longTopics,'table:',s=>s.toLowerCase().trim()).get(15),longTopics[1]);
+console.log('PASS unique near-exact contents spelling still requires observed scope agreement');

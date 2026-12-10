@@ -111,11 +111,45 @@ export function applyTableScopes<T extends {text:string;regions:{test?:string;nu
   for(const r of p.regions)r.test=id;
   for(const s of p.shared??[])s.region.test=id;
  }
+ // A reversed label ("TEST 3") is a separate fallback, never allowed
+ // to override the original explicitly validated scope.
+ for(const [page,p] of pages.entries()){
+  if(!p.regions.length||p.regions.some(r=>r.test?.startsWith('table:')))continue;
+  const header=p.text.split(/\r?\n/)[0]?.trim()??'';
+  const m=header.match(/^(.*?)\s+T\s*E\s*S\s*T\s+(\d{1,2})(?:\s*-\s*([A-E]))?$/iu);
+  if(!m)continue;
+  const variants=[compact(m[1]),decodedHeader(m[1])];
+  const matches=topics.filter(t=>variants.some(v=>v.endsWith(t))&&validIds.has(scope(t,m[2],m[3]??'')));
+  if(matches.length!==1)continue;
+  const id=scope(matches[0],m[2],m[3]??'');
+  for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id;
+ }
  const sourceIndex=buildTopicIndex(pages,topics,'table:',compact);
  for(const u of unresolved){
   const topic=sourceIndex.get(u.page);if(!topic)continue;
   const id=scope(topic,u.number,u.suffix);if(!validIds.has(id))continue;
-  const p=pages[u.page];for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
+  const p=pages[u.page];if(p.regions.some(r=>r.test?.startsWith('table:')))continue;for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
+ }
+
+ // Continuation without a legible printed TEST label: require the same
+ // explicit title at the top, immediately adjacent page, and a complete
+ // consecutive tail ending at the last independently printed key number.
+ const maxNumbers=new Map<string,number>();
+ for(const k of pages.flatMap(p=>p.keyCandidates??[])){
+  if(k.test?.startsWith('table:'))maxNumbers.set(k.test,Math.max(maxNumbers.get(k.test)??0,k.number))
+ }
+ for(let i=1;i<pages.length;i++){
+  const p=pages[i],prev=pages[i-1];
+  if(!p.regions.length||!prev.regions.length||p.regions.some(r=>r.test?.startsWith('table:')))continue;
+  const scopes=[...new Set(prev.regions.map(r=>r.test))];
+  if(scopes.length!==1||!scopes[0]?.startsWith('table:'))continue;
+  const id=scopes[0],topic=id.split(':')[1];
+  const header=p.text.split(/\r?\n/).slice(0,3).filter(r=>!/^\s*\d+[.)]/.test(r)).join(' ');
+  if(/T\s*E\s*S\s*T|(?:Ç|C)ÖZÜMLÜ/i.test(header))continue;
+  if(![compact(header),decodedHeader(header)].some(t=>t.includes(topic)))continue;
+  const nums=p.regions.map(r=>r.number??0),last=Math.max(...prev.regions.map(r=>r.number??0));
+  if(!last||nums[0]!==last+1||nums.some((n,j)=>j>0&&n!==nums[j-1]+1)||nums[nums.length-1]!==maxNumbers.get(id))continue;
+  for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
  }
 
 }

@@ -557,7 +557,7 @@ export function applyStepScopes(pages:StepPage[]):void{
   if(existing.length===1&&p.regions.every(r=>r.test===existing[0])){prior=existing[0];priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0));continue}
   const lines=p.text.split(/\r?\n/).slice(0,12).map(s=>s.trim()).filter(Boolean);
   const stepLine=lines.findIndex(s=>/A\s*D\s*[Iİıi]\s*M/i.test(s));
-  const qIndex=lines.findIndex((s,j)=>j>stepLine&&/^\d{1,3}\s*[.)]\s+\p{L}/u.test(s));
+  const qIndex=lines.findIndex((s,j)=>j>stepLine&&/^\d{1,3}\s*[.)](?:\s|$)/u.test(s));
   const header=(qIndex>=0?lines.slice(0,qIndex):lines).join(' ');
   const flat=stepNormalize(header),step=header.match(/([123])\s*\.\s*(?:TYT\s*|AYT\s*)?A\s*D\s*[Iİıi]\s*M(?:\s*-?\s*([AB])(?=\s|$))?/iu);
   if(!step){prior=undefined;continue}
@@ -875,7 +875,14 @@ export function buildTopicIndex(pages:StepPage[],topics:string[],prefix:'table:'
    const m=row.trim().match(/^(.+?)\s*\.{5,}\s*(\d{1,4})\s*$/);
    if(!m)continue;
    const title=normalize(m[1].replace(/^\d{1,3}\.\s+/,''));
-   const matches=topics.filter(t=>t===title);
+   let matches=topics.filter(t=>t===title);
+   // Contents titles can differ by a single inflection or omitted punctuation.
+   // Only admit an unambiguous near-exact match; the document-wide offset
+   // and cross-validation below remain mandatory.
+   if(!matches.length&&title.length>=16){
+    const ranked=topics.filter(t=>Math.abs(t.length-title.length)<=3).map(t=>({t,d:stepDistance(t,title)})).sort((a,b)=>a.d-b.d);
+    if(ranked[0]&&ranked[0].d<=2&&(ranked[1]?.d??99)>=ranked[0].d+2)matches=[ranked[0].t]
+   }
    indexEntries.push({start:Number(m[2]),topic:matches.length===1?matches[0]:undefined})
   }
  }
