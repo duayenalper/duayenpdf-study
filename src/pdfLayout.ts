@@ -20,11 +20,30 @@ export function normalizeMarker(text:string):string{
 }
 const startNumber=(text:string)=>normalizeMarker(text).match(/^\s*(\d{1,3})[.)]/);
 
+/** Reassemble adjacent numeric glyph fragments, and accept an isolated
+ * number without punctuation only beside same-baseline question text. */
+function markerItems(items:PositionedText[]):PositionedText[]{
+ const result:PositionedText[]=[];
+ const consumed=new Set<PositionedText>();
+ for(const i of [...items].sort((a,b)=>a.x-b.x)){
+  if(consumed.has(i))continue;
+  if(!/^\d{1,3}$/.test(i.text)||i.y<.10||i.y>.88){result.push(i);continue}
+  const end=i.x+(i.w??.008*i.text.length);
+  const suffix=items.find(j=>j!==i&&!consumed.has(j)&&Math.abs(j.y-i.y)<.002&&j.x>=end-.002&&j.x<end+.004&&/^\d{0,2}[.)]$/.test(j.text)&&i.text.length+j.text.length<=4);
+  if(suffix){result.push({...i,text:i.text+suffix.text,w:suffix.x+(suffix.w??.008)-i.x});consumed.add(suffix);continue}
+  const stem=items.some(j=>Math.abs(j.y-i.y)<.002&&j.x>end+.007&&j.x<end+.045&&/^[\p{L}–—-]/u.test(j.text)&&j.text.length>=8);
+  const neighbor=items.some(j=>{const m=startNumber(j.text);return m&&Math.abs(j.x-i.x)<.012&&Math.abs(+m[1]-Number(i.text))===1});
+
+  result.push(stem&&neighbor?{...i,text:i.text+'.'}:i);
+ }
+ return result;
+}
+
 /** Find a normalized gutter from text occupancy, only treating the page as two-column
  * when question-number anchors occur on both sides of the candidate axis.
  */
 export function analyzeColumns(items:PositionedText[]):PageColumns{
- const anchors=items.flatMap(i=>startNumber(i.text)?[i.x]:[]);
+ const anchors=markerItems(items).flatMap(i=>startNumber(i.text)?[i.x]:[]);
  const bins=32,occupancy=new Array<number>(bins).fill(0);
  for(const item of items){
   const width=item.w??Math.max(.004,item.text.length*.0045);
@@ -37,7 +56,9 @@ export function analyzeColumns(items:PositionedText[]):PageColumns{
  let gutterX=.5,best=Infinity;
  for(let bin=0;bin<bins;bin++){
   const x=.42+(.16*(bin+.5)/bins);
-  const score=occupancy[bin]+Math.abs(x-.5)*.0001;
+  // A gutter cannot sit on the right-hand question-number column.
+  const near=anchors.some(a=>Math.abs(a-x)<.012);
+  const score=occupancy[bin]+(near?1000:0)+Math.abs(x-.5)*.0001;
   if(score<best){best=score;gutterX=x}
  }
  const left=anchors.filter(x=>x<gutterX-.01),right=anchors.filter(x=>x>gutterX+.01);
@@ -111,7 +132,7 @@ export function lastChoiceFloor(items:PositionedText[],y0:number,y1:number,x0:nu
 // Exclude explicitly labelled booklet instructions. Numbered sub-items are
 // removed only when a complete consecutive run exists on the same page.
 export function questionStarts(items:PositionedText[],columns=analyzeColumns(items)):QuestionStart[]{
- const starts=items.flatMap(i=>{
+ const starts=markerItems(items).flatMap(i=>{
   const m=startNumber(i.text);
   if(!m||/^\s*\d{1,3}[.)]\s*(?:Bu testte\b|Cevaplarınızı(?=\s|[,.:]))/iu.test(i.text))return [];
   const x0=columns.isSingleColumn?columns.leftStart:(i.x<columns.gutterX?columns.leftStart:columns.rightStart);
@@ -360,15 +381,38 @@ export function sharedStems(items:PositionedText[],starts:QuestionStart[],region
  const result:SharedStem[]=[];
  const columns=analyzeColumns(items);
  for(const i of items){
-  const m=i.text.match(/^\s*(\d{1,3})\s*[-–—]\s*(\d{1,3})\.\s*sorular[ıi]/iu);if(!m)continue;
-  const first=+m[1],last=+m[2];if(last<=first||last-first>9)continue;
+  // Numeric glyph escapes can affect the range as well as question markers.
+  // Decode only the range prefix, not arbitrary prose.
+  const m=i.text.match(/^\s*([\d\x13-\x1c]{1,3})[.\x11]?\s*[-–—\x10]\s*([\d\x13-\x1c]{1,3})[.\x11]?\s+(?:sorular[ıi]|sorularda)(?=\s|[,.:\x0f]|$)/iu);if(!m)continue;
+  const number=(s:string)=>Number(s.replace(/[\x13-\x1c]/g,c=>String.fromCharCode(c.charCodeAt(0)+29)));
+  let first=number(m[1]),last=number(m[2]);if(first<1||last<=first||last-first>9)continue;
   const col=i.x>=columns.gutterX;
   const nearby=items.filter(t=>t.y>=i.y-.003&&t.y<i.y+.045&&(columns.isSingleColumn||(t.x>=columns.gutterX)===col)).sort((a,b)=>a.y-b.y||a.x-b.x).map(t=>t.text).join(' ');
-  if(!/(?:parça|metin|metne|bilgi|görsel|durum|açıklama|grafik|tablo).*göre/iu.test(nearby))continue;
+  const passage=/(?:parça|metin|metne|bilgi|görsel|durum|açıklama|grafik|tablo).*göre/iu.test(nearby);
+  // The damaged font may leave Turkish "soruları" and "göre" readable,
+  // while the passage word is encoded. Require the explicit shared-root cue.
+  const damagedPassage=/[\x10-\x1c]/.test(m[0])&&/sorular[ıi].{0,45}Saroaya\s+göre/iu.test(nearby);
+  const cloze=/sorularda/i.test(nearby)&&/(?:parçada|Saroada)/iu.test(nearby)&&/numaralanm[ıi][şþ]\s+yerlere/iu.test(nearby);
+  if(!passage&&!damagedPassage&&!cloze)continue;
+  // A cloze instruction may itself have a misprinted range. Only repair it
+  // when the passage contains a complete independent sequence of numbered
+  // blanks and every number has a detected question on this page.
+  if(cloze&&!regions.some(r=>r.number===first)){
+   const firstQuestion=regions.filter(r=>r.y>i.y&&r.x<=i.x&&i.x<r.x+r.w).sort((a,b)=>a.y-b.y)[0];
+   if(firstQuestion){
+    const blanks=items.filter(t=>t.y>i.y&&t.y<firstQuestion.y+.01&&(columns.isSingleColumn||(t.x>=columns.gutterX)===col)).flatMap(t=>
+     [...t.text.matchAll(/(?:\(\s*(\d{1,3})\s*\)|^([\x13-\x1c]{1,3})\s*)\s*(?:-{3,}|\x10{3,})/g)].map(b=>number(b[1]||b[2])));
+    const unique=[...new Set(blanks)].sort((a,b)=>a-b);
+    if(unique.length===last-first+1&&unique.every((n,j)=>n===unique[0]+j&&regions.some(r=>r.number===n))){
+     first=unique[0];last=unique[unique.length-1];
+    }
+   }
+  }
   const start=starts.find(s=>s.number===first&&s.y>i.y&&(columns.isSingleColumn||(s.x>=columns.gutterX)===col));
-  const q=regions.find(r=>r.number===first&&start&&r.y<=start.y&&start.y-r.y<=.026);if(!q)continue;
+  const q=regions.find(r=>r.number===first&&start&&r.y<=start.y&&start.y-r.y<=.026);if(!q||!start)continue;
   const y=Math.max(0,i.y-.025);if(q.y-y<.035)continue;
-  const region:Region={...q,y,h:q.y-y};
+  const end=cloze?Math.max(q.y,start.y-.012):q.y;
+  const region:Region={...q,y,h:end-y};
   // Stop the previous question at the new shared root, rather than including it.
   for(const r of regions)if(r!==q&&r.x===region.x&&r.y<y&&r.y+r.h>y)r.h=y-r.y;
   result.push({first,last,region});
@@ -382,3 +426,4 @@ export function groupPdfRegions(pages:{regions:Region[];shared?:SharedStem[]}[])
   return stem?[q,{...stem.region,number:q.number,test:q.test,shared:true as const}]:[q];
  }));
 }
+

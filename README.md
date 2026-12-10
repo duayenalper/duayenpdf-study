@@ -93,3 +93,9 @@ Dosya okuma: `fileRead.ts` Blob API ve FileReader geri dönüşü, yerel dosya y
 Paket 14 son kabul: ÖSYM kitapçıklarının son soru kırpmasından basılı altbilgi ayrılır. Çentikli yatay görünümde içerik/alt menü yan güvenli alanı kullanır; Safari’nin kısa yatay görünümünde başlık ile deneme araçları aynı satırda kalır. Dokunmatik giriş alanları 16 px'tir. Koç notu ve durumunun bekleyen yazımı, aynı sekmede yenileme sırasında güncel IndexedDB kaydıyla çakışmıyorsa kurtarılır; veri/aktarım şemaları değişmez.
 
 `scripts/origin-outage.mjs`, üretim kaynağına bağlantıyı keserek önbellekten yeniden açılışı, yerel tarama PDF'si ve Türkçe OCR ile kayıt kalıcılığını sınar. `scripts/webkit-control.mjs`, Playwright emülasyonunun yerel dosya ve navigasyon davranışını uygulamadan bağımsız karşılaştırır. Komutlar ve fiziksel kabul durumu [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) dosyasındadır.
+
+### Uzun PDF / tekrarlanan test regresyonu
+Dar iki sütunlu sayfalarda sütun sınırı basılı soru numarasını kesmez; bölünmüş sayı glifleri ve noktalaması kayıp, komşu numarayla doğrulanan çapalar yeniden birleştirilir. Açık ortak kök aralıkları bozuk sayısal gliflerle de tanınır; boşluk doldurma yönergesinin aralığı hatalıysa yalnız eksiksiz bağımsız boşluk numaraları ve tespit edilmiş sorular birlikte doğruladığında kullanılır. Cevap eşleştirme ve veri şeması değişmedi.
+Metin katmanı kabulü (Node 22.15+ ve Poppler): `node scripts/pdf-text-regression.mjs /path/to/book.pdf 1014 234 239 54`. Son parametre ortak köklü soru sayısıdır. `PDF_KEY_TEXT` ile bağımsız `pdftotext -layout` çıktısı da verilebilir. Bu kontrol tarayıcıdaki tuval kırpımı, OCR ve kalıcılık testlerinin yerine geçmez.
+
+WebKit mobil yerleşimi: `.top-app-bar` dışındaki kart başlıkları sabit menünün üzerine yapışmaz. Kısa yatay denemede soru/çizim alanı ayrılan grid satırına sabitlenir, optik kontroller ayrı satırda kalır. Kabul: `tests/webkitOrigin.spec.ts` (fiziksel iOS yerine WebKit emülasyonu).
