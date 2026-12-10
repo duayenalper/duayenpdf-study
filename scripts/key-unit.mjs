@@ -69,3 +69,15 @@ assert.equal(matchKeys(missing,repeated).a3.letter,'C');
 assert.equal(matchKeys(missing,repeated).b1.letter,'D');
 assert.deepEqual(testCoverage(missing,repeated)[0].missingNumbers,[2]);
 console.log('PASS unlabelled repeated sections with a missing printed number');
+
+
+import {taramaTestId,taramaKeyInventory} from '../src/answerKey.ts';
+assert.equal(taramaTestId('T Y T TARAMA TESTİ - 12'),'test-12');
+const tarama=p('CEVAP ANAHTARI\nTYT TARAMA TESTİ - 1\nMATEMATİK\n1-A 2-C 3-E\nTYT TARAMA TESTİ - 2\n1-D 2-B');
+assert.equal(extractKeys([tarama,tarama]).length,5);
+assert.equal(matchKeys([{id:'q',number:2,test:'test-1'}],extractKeys([tarama])).q.letter,'C');
+const bad=p('TYT TARAMA TESTİ - 1\n1-A 1-B 3-E');
+assert.equal(taramaKeyInventory([bad]).issues[0].reason,'invalid_sequence');
+assert.equal(extractKeys([bad]).length,0);
+assert.equal(taramaKeyInventory([tarama,p('TYT TARAMA TESTİ - 1\n1-A 2-D 3-E')]).issues[0].reason,'conflict');
+console.log('PASS explicit tarama scope, repeated keys and original key defects');

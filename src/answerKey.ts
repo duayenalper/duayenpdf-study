@@ -23,7 +23,15 @@ export function isKeyPage(s:string){
  const scopedPairs=lines.some(l=>testId(l))&&lines.some(l=>pairs(l).length>=2);
  return !hasOptions&&(densePairs||scopedPairs);
 }
+/** Explicit numbered Tarama header can be fragmented by embedded fonts.
+ * Only normalize the header prefix; never decode arbitrary answer content. */
+export function taramaTestId(s:string):string|undefined{
+ const compact=fold(s.replace(/[\u0349-\u0352]/g,c=>String(c.charCodeAt(0)-0x349))).replace(/[\x13-\x1c]/g,c=>String.fromCharCode(c.charCodeAt(0)+29)).replace(/\x10/g,'-').replace(/\s+/g,'');
+ const m=compact.match(/^(?:tyt(?:\/ayt)?|ayt|ydt)taramatesti[-–—:]?(\d{1,3})(?!\d)/);
+ return m&&+m[1]>0?'test-'+Number(m[1]):undefined;
+}
 export function testId(s:string):string|undefined{
+ const explicit=taramaTestId(s);if(explicit)return explicit;
  const t=fold(s);const m=t.match(/(?:^|\b)(?:testi?|deneme|bolum)(?:\s+|\s*[-:.]\s*)(\d{1,3}|[a-z])(?=\s|[.:–—-]|$)|(?:^|\b)(\d{1,3})\s*[.)-]?\s*(?:testi?|deneme|bolum)\b/);
  if(m&&(/^\d+$/.test(m[1]||m[2])||/^(?:test|deneme|bolum)\s*[-:.]?\s*[a-z]\s*$/i.test(t.trim())))return 'test-'+(m[1]||m[2]);
  const code=t.match(/\b(?:tyt|ayt)\s*\/\s*(tur|sos|mat|tem|fen|tde-sb1|sb2)\b/);
@@ -114,7 +122,37 @@ function textKeysFromPage(text:string,page:number,carried?:string):{keys:KeyCand
  * Merge positional column keys with text extraction.
  * Positional may only catch the top band; text must still add the lower cluster.
  */
+export type TaramaKeyIssue={testId:string;reason:'invalid_sequence'|'conflict';pages:number[]};
+export function taramaKeyInventory(pages:KeyPage[]):{keys:KeyCandidate[];issues:TaramaKeyIssue[];recognized:boolean}{
+ const runs:{test:string;page:number;keys:KeyCandidate[];valid:boolean}[]=[];
+ for(let p=0;p<pages.length;p++){
+  let scope:string|undefined,cur:KeyCandidate[]=[],dense=false,continuations=0;
+  const finish=()=>{if(scope&&dense&&cur.length)runs.push({test:scope,page:p+1,keys:cur,valid:cur.every((k,i)=>k.number===i+1)});cur=[];dense=false};
+  const lines=pages[p].text.split(/\r?\n/);
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i].trim(),id=taramaTestId(line);
+   if(id){finish();scope=id;continuations=0;continue}
+   if(!scope||!line)continue;
+   const parsed=pairs(line);
+   if(parsed.length){dense||=parsed.length>=2;cur.push(...parsed.map(k=>({...k,test:scope,page:p+1,y:(i+.5)/lines.length})));continue}
+   if(!cur.length&&continuations<2&&line===line.toLocaleUpperCase('tr-TR')&&/\p{L}/u.test(line)){continuations++;continue}
+   finish();scope=undefined;
+  }
+  finish();
+ }
+ const keys:KeyCandidate[]=[],issues:TaramaKeyIssue[]=[];
+ const grouped=new Map<string,typeof runs>();
+ for(const r of runs){const group=grouped.get(r.test)??[];group.push(r);grouped.set(r.test,group)}
+ for(const [test,group] of grouped){
+  const first=group[0],same=group.every(r=>r.keys.length===first.keys.length&&r.keys.every((k,i)=>k.number===first.keys[i].number&&k.letter===first.keys[i].letter));
+  if(group.some(r=>!r.valid)||!same){issues.push({testId:test,reason:group.some(r=>!r.valid)?'invalid_sequence':'conflict',pages:[...new Set(group.map(r=>r.page))]});continue}
+  keys.push(...first.keys);
+ }
+ return {keys,issues,recognized:runs.length>0};
+}
 export function extractKeys(pages:KeyPage[]):KeyCandidate[]{
+ const strict=taramaKeyInventory(pages);
+ if(strict.recognized)return strict.keys;
  const result:KeyCandidate[]=[];let carried:string|undefined;
  for(let p=0;p<pages.length;p++){
   const page=pages[p];
@@ -380,3 +418,4 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
  return out;
 }
 export function manualKeys(text:string){return extractKeys([{text:'Cevap anahtarı\n'+text,regions:[]}])}
+

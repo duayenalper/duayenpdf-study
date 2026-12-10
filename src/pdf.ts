@@ -2,13 +2,9 @@ import {readFileBytes} from './fileRead';
 import * as pdfjs from 'pdfjs-dist';
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type {Region} from './storage';
-import {answerKeyHeadingLine,isKeyPage,pageTest,testId,type KeyCandidate} from './answerKey';
+import type {KeyCandidate} from './answerKey';
+import {analyzePdfPage} from './pdfPageAnalysis';
 import {
- analyzeColumns,
- questionStarts,
- columnKeys,
- sharedStems,
- questionRegions,
  normalizeMarker,
  type PositionedText,
  type SharedStem,
@@ -66,27 +62,8 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
     const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);
     return {text:x.str.trim(),x:px/v.width,y:py/v.height,w:Math.max(0,x.width*scale/v.width),h:Math.max(0,x.height*scale/v.height)};
    });
-   const columns=analyzeColumns(positioned);
-   const isAnswerKey=isKeyPage(text);
-   const headingIndex=answerKeyHeadingLine(text);
-   const keyHeading=headingIndex>=0?positioned.find(x=>answerKeyHeadingLine(x.text)>=0):undefined;
-   const answerKeyStartY=!isAnswerKey&&keyHeading?keyHeading.y:undefined;
-   const keyCandidates=columnKeys(positioned,i);
-   const rawStarts=questionStarts(positioned,columns)
-    .filter(s=>answerKeyStartY===undefined||s.y<answerKeyStartY-.005);
-   const starts=rawStarts;
-   if(!isAnswerKey){
-    const top=positioned.filter(x=>x.y<.18);
-    const detected=top.filter(x=>!x.text.includes("/")).map(x=>testId(x.text)).find(t=>t?.startsWith("subject-"))||top.map(x=>testId(x.text)).find(Boolean)||pageTest(text);
-    if(detected)test=detected;
-    else if(starts.some(s=>s.number===1)&&typeof test==='string'){
-     // Numbering restarted without a new subject title — do not copy the previous test onto the next block.
-     test=undefined;
-    }
-   }
-   const questionItems=answerKeyStartY===undefined?positioned:positioned.filter(x=>x.y<answerKeyStartY);
-   const regions=questionRegions(questionItems,starts,columns,i-1,test,'pdf');
-   const shared=sharedStems(questionItems,starts,regions);
+   const {regions,shared,keyCandidates,isAnswerKey,answerKeyStartY,nextTest,questionItems}=analyzePdfPage(positioned,text,i-1,test);
+   test=nextTest;
    for(const region of regions)trimPrintedNumber(c,region,questionItems);
    pages.push({
     image:c.toDataURL('image/png'),
