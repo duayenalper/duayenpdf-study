@@ -497,3 +497,17 @@ details[open]>summary:before{transform:rotate(90deg)}
  .exam-main .question-sheet.is-dragging,.exam-main .question-sheet.is-exiting{transform:none!important}
  .exam-main .question-sheet.is-under{visibility:hidden!important}
 }
+
+/* Buttons have default 3px margins; replacing Boş bırak with a status
+   span must not change the size of the optical heading. */
+.exam-main .optical-heading{height:44px;min-height:44px;flex:none}
+.exam-main .optical-heading .answer-status{margin-top:0;margin-bottom:0}
+@media(orientation:landscape) and (max-height:420px){
+ /* Keep genuine key warnings readable without surrendering the canvas. */
+ .exam-main>.notice[role=alert]{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  flex:none;margin:0;padding:0 8px;font-size:12px;line-height:1.25;
+  min-height:46px;max-height:46px;overflow:auto;border-radius:8px;
+ }
+ .exam-main>.notice[role=alert]>button{flex:none;margin:0;min-height:44px;padding:0 10px}
+}
