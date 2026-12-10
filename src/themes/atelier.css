@@ -930,3 +930,63 @@ details[open]>summary:before{transform:rotate(90deg)}
 @media(prefers-reduced-motion:reduce){.swipe-hint{animation:none}.optical-row{transition:none}}
 @media(max-width:340px){.swipe-option b{font-size:10px}.swipe-option span{font-size:20px}}
 @media(max-height:520px){.swipe-hint-title{display:none}.swipe-hint{padding:2px}.swipe-option{min-height:40px;grid-template-areas:'arrow emoji label';grid-template-columns:auto auto 1fr}.swipe-option b{margin:0}}
+
+/* Premium question stack: both cards use the exact same full-size surface.
+   The next card is already in its final layout; only compositing changes. */
+.exam-main .questionScroll{position:relative;isolation:isolate;background:var(--bg,#f8fafc)}
+.exam-main .questionScroll>.question-sheet{
+ position:absolute;inset:0;width:auto;height:auto;min-height:0;max-height:none;
+ transform-origin:top center;transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 260ms ease,border-radius 260ms ease;
+}
+.exam-main .question-sheet.is-front{z-index:2;background:#fff}
+.exam-main .question-sheet.is-under{
+ z-index:1;pointer-events:none;visibility:hidden;background:#fff;
+ transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 260ms ease,visibility 0s linear 260ms;
+}
+.exam-main .question-sheet.is-under.is-revealed{visibility:visible;transition-delay:0s}
+.exam-main .question-sheet.is-dragging{transition:none}
+.exam-main .question-sheet.is-front.is-dragging,.exam-main .question-sheet.is-front.is-exiting{border-radius:12px;box-shadow:0 6px 22px rgba(15,23,42,.11)}
+.exam-main .question-sheet.is-front.is-exiting{pointer-events:none}
+.exam-main .swipe-tool.is-reserved{visibility:hidden}
+/* Reserve one compact confidence strip; the optics and question never
+   change height just because a confidence hint appears or is dismissed. */
+.exam-main .optical>.swipe-slot{display:flex;align-items:center;gap:6px;height:66px;min-height:66px;grid-column:1/-1;min-width:0}
+.exam-main .swipe-slot .swipe-hint{flex:1;min-width:0;padding:0 2px;animation:none}
+.exam-main .swipe-slot .swipe-hint-title{font-size:11px;line-height:14px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-main .swipe-slot .swipe-hint-title span{font-size:10px}
+.exam-main .swipe-slot .swipe-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.exam-main .swipe-slot .swipe-option{
+ display:grid;grid-template-columns:auto 1fr;grid-template-areas:'arrow emoji' 'label label';align-items:center;justify-items:center;
+ margin:0;min-height:44px;height:44px;min-width:0;padding:2px 3px;gap:1px 3px;border-radius:12px;
+}
+.exam-main .swipe-slot .swipe-option i{font-size:16px;line-height:1}
+.exam-main .swipe-slot .swipe-option span{font-size:17px;line-height:1}
+.exam-main .swipe-slot .swipe-option b{font-size:10px;line-height:12px;margin:0}
+.exam-main .swipe-slot .swipe-option.swipe-up,.exam-main .swipe-slot .swipe-option[data-active=true]{transform:none}
+.exam-main .swipe-slot .swipe-idle{flex:1;text-align:center;color:var(--muted);font-size:11px;font-weight:550}
+.exam-main .swipe-slot .finish-inline{flex:none;width:auto;min-width:48px;padding:0 8px;border:1px solid var(--line);border-radius:12px}
+.exam-main .optical-row[data-swipe]{transform:none}
+@media(max-height:520px){
+ .exam-main .optical>.swipe-slot{height:48px;min-height:48px}
+ .exam-main .swipe-slot .swipe-hint-title{display:none}
+ .exam-main .swipe-slot .swipe-option{grid-template-areas:'arrow emoji label';grid-template-columns:auto auto 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .exam-main .questionScroll>.question-sheet{transition:none!important}
+ .exam-main .question-sheet.is-dragging,.exam-main .question-sheet.is-exiting{transform:none!important}
+ .exam-main .question-sheet.is-under{visibility:hidden!important}
+}
+
+/* Buttons have default 3px margins; replacing Boş bırak with a status
+   span must not change the size of the optical heading. */
+.exam-main .optical-heading{height:44px;min-height:44px;flex:none}
+.exam-main .optical-heading .answer-status{margin-top:0;margin-bottom:0}
+@media(orientation:landscape) and (max-height:420px){
+ /* Keep genuine key warnings readable without surrendering the canvas. */
+ .exam-main>.notice[role=alert]{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  flex:none;margin:0;padding:0 8px;font-size:12px;line-height:1.25;
+  min-height:46px;max-height:46px;overflow:auto;border-radius:8px;
+ }
+ .exam-main>.notice[role=alert]>button{flex:none;margin:0;min-height:44px;padding:0 10px}
+}

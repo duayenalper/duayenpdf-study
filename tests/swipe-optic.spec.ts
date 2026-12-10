@@ -61,8 +61,9 @@ test('one continuous drag from an answer marks it and slides to the next questio
  await page.mouse.move(x,y);await page.mouse.down();
  await expect(answer).toHaveAttribute('aria-checked','true');
  await page.mouse.move(x-24,y,{steps:2});
- await expect(page.locator('.question-sheet')).toHaveClass(/is-dragging/);
- await expect(page.locator('.questionScroll')).toHaveCSS('background-image',/data:image/);
+ await expect(page.locator('.question-sheet.is-front')).toHaveClass(/is-dragging/);
+ await expect(page.locator('.question-sheet.is-under')).toBeVisible();
+ await expect(page.locator('.questionScroll')).toHaveCSS('background-image','none');
  await page.mouse.move(x-120,y,{steps:4});await page.mouse.up();
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
  await page.getByRole('button',{name:'← Önceki'}).click();
@@ -74,9 +75,10 @@ test('swipe animation also runs before instant-answer feedback',async({page})=>{
  await startExam(page,true);
  await page.getByRole('radio',{name:'B',exact:true}).click();
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
- const sheet=page.locator('.question-sheet');
+ const sheet=page.locator('.question-sheet.is-front');
  await expect(sheet).toHaveClass(/is-exiting/);
- await expect(page.locator('.questionScroll')).toHaveCSS('background-image',/data:image/);
+ await expect(page.locator('.question-sheet.is-under')).toBeVisible();
+ await expect(page.locator('.questionScroll')).toHaveCSS('background-image','none');
  await expect(page.getByRole('dialog',{name:'Cevap geri bildirimi'})).toBeVisible();
  await expect(sheet).toHaveClass(/is-exiting/);
  await page.getByRole('button',{name:'Devam et'}).click();
@@ -107,7 +109,7 @@ test('immediate reload after confidence selection commits the next question',asy
  await startExam(page);
  await page.getByRole('radio',{name:'B',exact:true}).click();
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
- // Do not wait for the 240ms animation: pagehide must flush the accepted action.
+ // Do not wait for the 260ms animation: pagehide must flush the accepted action.
  await page.reload();
  await page.getByRole('button',{name:/Devam et/}).first().click();
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
@@ -115,4 +117,61 @@ test('immediate reload after confidence selection commits the next question',asy
  await page.getByRole('button',{name:'← Önceki'}).click();
  await expect(page.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');
  await expect(page.getByRole('button',{name:/Eminim: sağa kaydır/})).toHaveAttribute('aria-pressed','true');
+});
+
+
+test('the next real card is promoted without any second layout or image reposition',async({page})=>{
+ await startExam(page);
+ const frame=page.locator('.questionScroll');
+ const current=page.locator('[data-card-role="current"]');
+ const next=page.locator('[data-card-role="next"]');
+ const initialFrame=(await frame.boundingBox())!;
+ const optical=(await page.locator('.optical').boundingBox())!;
+ const toolbar=(await page.locator('.exam-chrome').boundingBox())!;
+ const original=(await current.boundingBox())!;
+ const nextId=await next.getAttribute('data-card-id');
+ const nextNode=(await next.elementHandle())!;
+ const nextImage=(await next.locator('img').first().elementHandle())!;
+ await expect(next).toBeHidden();
+ await page.getByRole('radio',{name:'B',exact:true}).click();
+ const afterMark=(await frame.boundingBox())!;
+ expect(Math.abs(afterMark.height-initialFrame.height)).toBeLessThan(2);
+ const x=afterMark.x+afterMark.width/2,y=afterMark.y+afterMark.height/2;
+ // A short drag cancels and returns the very same question to its resting position.
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-24,y,{steps:3});await page.mouse.up();
+ await expect(page.locator('.question-counter').first()).toContainText('1 /');
+ await expect.poll(async()=>Math.abs((await current.boundingBox())!.width-original.width)).toBeLessThan(2);
+ await expect(next).toBeHidden();
+ // A full drag shrinks the front card; the underneath card reaches its final
+ // position before release. Capture its actual DOM nodes and image geometry.
+ const dx=Math.min(170,afterMark.width/2-10);
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-dx,y,{steps:6});
+ await expect(current).toHaveClass(/is-dragging/);
+ await expect(next).toBeVisible();
+ const shrunk=(await current.boundingBox())!;
+ expect(shrunk.width).toBeLessThan(original.width*.96);
+ const preview=(await next.locator('img').first().boundingBox())!;
+ await page.mouse.up();
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
+ await expect(current).toHaveAttribute('data-card-id',nextId!);
+ expect(await current.evaluate((el,previous)=>el===previous,nextNode)).toBeTruthy();
+ expect(await current.locator('img').first().evaluate((el,previous)=>el===previous,nextImage)).toBeTruthy();
+ const promoted=(await current.locator('img').first().boundingBox())!;
+ // At 320px the drag may be fractionally below the full reveal threshold.
+ for(const key of ['x','y','width','height'] as const)expect(Math.abs(promoted[key]-preview[key])).toBeLessThan(5);
+ for(const [before,after] of [[initialFrame,(await frame.boundingBox())!],[optical,(await page.locator('.optical').boundingBox())!],[toolbar,(await page.locator('.exam-chrome').boundingBox())!]]){
+  for(const key of ['x','y','width','height'] as const)expect(Math.abs(after[key]-before[key])).toBeLessThan(2);
+ }
+ await expect(current.locator('svg[aria-label="Çizim alanı"]')).toHaveCount(1);
+ await expect(page.locator('[data-card-role="next"] svg')).toHaveCount(0);
+});
+
+test('reduced motion commits a swipe without an animated card',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await startExam(page);
+ await page.getByRole('radio',{name:'B',exact:true}).click();
+ await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
+ await expect(page.locator('.question-sheet.is-exiting')).toHaveCount(0);
+ await expect(page.locator('[data-card-role="next"]')).toBeHidden();
 });
