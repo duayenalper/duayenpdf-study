@@ -126,3 +126,14 @@ export async function cropBatch(pages:Page[],regions:Region[][],progress?:(done:
  await Promise.all(Array.from({length:Math.min(2,jobs.length)},worker));
  return result;
 }
+
+/** Exact untrimmed source crop for OCR coordinate mapping; display trimming
+ * is intentionally disabled here. The original page image stays local. */
+export async function cropForRegionalOCR(page:Page,box:Pick<Region,'x'|'y'|'w'|'h'>):Promise<string>{
+ const img=new Image();img.src=page.image;await img.decode();
+ try{
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*box.w));canvas.height=Math.max(1,Math.round(img.height*box.h));
+  canvas.getContext('2d')!.drawImage(img,img.width*box.x,img.height*box.y,img.width*box.w,img.height*box.h,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/png')
+ }finally{img.src=''}
+}

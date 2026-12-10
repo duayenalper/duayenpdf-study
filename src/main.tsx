@@ -3,9 +3,9 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {read,save,mutate,mutateMany,mutateAttempt,readMany,uid,download,type Attempt,type Bank,type Question,type Region,type Stroke,type QuestionReflection} from './storage';
 import {QuestionFeedback} from './QuestionFeedback';
-import {openPdf,cropBatch,type Page} from './pdf';
+import {openPdf,cropBatch,cropForRegionalOCR,type Page} from './pdf';
 import {orderCompleteScopes} from './pdfSequence';
-import {suggestMissingRegions,insertReviewedRegion,validateReviewOCRBox,type ReviewProposal} from './pdfReview';
+import {suggestMissingRegions,insertReviewedRegion,validateReviewOCRBox,canAutoRetryReview,type ReviewProposal} from './pdfReview';
 import {groupPdfRegions} from './pdfLayout';
 import * as ocr from './ocr';
 import {exportBank,importBank} from './pack';
@@ -228,15 +228,27 @@ function App(){
  let retryError='';
  const gaps=coverage.filter(t=>t.missingNumbers.length&&t.startPage!==undefined&&t.endPage!==undefined);
  const strictKeys=extracted.length>0&&extracted.every(k=>k.validatedScope);
- const targetProposals=strictKeys?suggestMissingRegions(pages,extracted,workingRegions.flat()).filter(r=>!reviewDismissed.includes(r.id)&&(r.kind==='anchor'||r.pageOptions.length===1)):[];
+ const targetProposals=strictKeys?suggestMissingRegions(pages,extracted,workingRegions.flat()).filter(r=>!reviewDismissed.includes(r.id)&&canAutoRetryReview(r,workingRegions.flat())):[];
  if((strictKeys?targetProposals.length:gaps.length)&&await ocr.ready()){
   const retryPages=[...new Set((strictKeys?targetProposals.map(r=>r.page):gaps.flatMap(t=>Array.from({length:t.endPage!-t.startPage!+1},(_,i)=>t.startPage!-1+i))).filter(p=>p>=bounds[0]-1&&p<=(bounds[1]??bounds[0])-1))].sort((a,b)=>a-b);
   if(retryPages.length){
    setBusy('Eksik soru numaraları için '+retryPages.length+' sayfa yeniden taranıyor…');
    const recovered=new Map<number,Region[]>();
    try{
-    await ocr.recognize(retryPages.map(i=>pages[i].image),(text,offset,boxes)=>{
-     const pageIndex=retryPages[offset];
+    if(strictKeys){
+     const regional=targetProposals.filter(r=>r.kind==='anchor'&&retryPages.includes(r.page));
+     if(regional.length){
+      setBusy('Eksik soru bölgeleri çevrimdışı taranıyor… 0/'+regional.length);
+      try{
+       await ocr.recognizeRegional(regional,r=>cropForRegionalOCR(pages[r.page],r),workingRegions.flat(),r=>{
+        const list=recovered.get(r.page)??[];list.push(r);recovered.set(r.page,list)
+       },(done,total)=>setBusy('Eksik soru bölgeleri çevrimdışı taranıyor… '+done+'/'+total))
+      }catch(e){retryError='Bölgesel OCR tamamlanamadı: '+errorText(e)}
+     }
+    }
+    const remainingPages=strictKeys?retryPages.filter(page=>targetProposals.some(r=>r.page===page&&!(recovered.get(page)??[]).some(q=>q.test===r.test&&q.number===r.number))):retryPages;
+    if(remainingPages.length)await ocr.recognize(remainingPages.map(i=>pages[i].image),(text,offset,boxes)=>{
+     const pageIndex=remainingPages[offset];
      const localGaps=gaps.filter(t=>pageIndex+1>=t.startPage!&&pageIndex+1<=t.endPage!);
      for(const box of boxes){
       if(strictKeys){

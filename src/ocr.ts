@@ -1,4 +1,6 @@
 import {createWorker,PSM} from 'tesseract.js';
+import {confirmRegionalOCR,type ReviewProposal} from './pdfReview';
+import type {Region} from './storage';
 import {isKeyPage,pageTest,answerKeyHeadingLine} from './answerKey';
 import {analyzeColumns,questionRegions,questionStarts} from './pdfLayout';
 const base=new URL(import.meta.env.BASE_URL,location.origin);
@@ -25,6 +27,27 @@ export async function recognize(images:string[],onPage:(text:string,i:number,box
    const questionStartsOnPage=isKeyPage(data.text)?[]:starts.filter(s=>keyStart===undefined||s.y<keyStart-.005);
    const boxes=questionRegions(keyStart===undefined?items:items.filter(i=>i.y<keyStart),questionStartsOnPage,columns,i,pageTest(data.text),'ocr');
    onPage(data.text,i,boxes);
+  }
+ }finally{await worker.terminate()}
+}
+
+/** Scan only bounded source crops, reusing one local worker. No image is uploaded. */
+export async function recognizeRegional(proposals:ReviewProposal[],imageFor:(proposal:ReviewProposal)=>Promise<string>,accepted:Region[],onRecovered:(region:Region)=>void,onProgress:(done:number,total:number)=>void){
+ if(!await ready())throw Error('Türkçe OCR paketini indirin');
+ const worker=await createWorker('tur',1,{workerPath:new URL('worker.min.js',root).href,corePath:root.href,langPath:root.href,cacheMethod:'none',gzip:false,workerBlobURL:false});
+ const recovered:Region[]=[];
+ try{
+  for(let i=0;i<proposals.length;i++){
+   const proposal=proposals[i],image=await imageFor(proposal);
+   const img=new Image();img.src=image;await img.decode();
+   for(const mode of [PSM.SPARSE_TEXT,PSM.SINGLE_BLOCK]){
+    await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
+    const {data}=await worker.recognize(image,{}, {blocks:true});
+    const words=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words))).map(w=>({text:w.text,x:w.bbox.x0/img.width,y:w.bbox.y0/img.height,w:(w.bbox.x1-w.bbox.x0)/img.width,h:(w.bbox.y1-w.bbox.y0)/img.height}));
+    const verified=confirmRegionalOCR(proposal,words,accepted.concat(recovered));
+    if(verified){recovered.push(verified);onRecovered(verified);break}
+   }
+   img.src='';onProgress(i+1,proposals.length)
   }
  }finally{await worker.terminate()}
 }

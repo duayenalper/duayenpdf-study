@@ -4,7 +4,7 @@ import {normalizeMarker,questionPageBottom,type PositionedText,type QuestionStar
 
 export type ReviewAnchor={number:number;page:number;x:number;y:number;w:number;h:number;anchorX:number;anchorY:number};
 export type ReviewProposal=ReviewAnchor&{test:string;id:string;kind:'anchor'|'page';pageOptions:number[]};
-type ReviewPage={regions:Region[];reviewAnchors?:ReviewAnchor[];isAnswerKey?:boolean};
+type ReviewPage={regions:Region[];reviewAnchors?:ReviewAnchor[];isAnswerKey?:boolean;practiceHeader?:boolean};
 const identity=(test:string,n:number)=>JSON.stringify([test,n]);
 const order=(r:{page:number;x:number;y:number})=>[r.page,Number(r.x>.4),r.y] as const;
 const compare=(a:{page:number;x:number;y:number},b:{page:number;x:number;y:number})=>{const x=order(a),y=order(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]};
@@ -67,6 +67,8 @@ export function suggestMissingRegions(pages:ReviewPage[],keys:KeyCandidate[],acc
  const acceptedByIdentity=new Map<string,Region[]>(),acceptedByScope=new Map<string,Region[]>();
  for(const r of accepted){if(r.shared||!r.test||r.number===undefined)continue;const k=identity(r.test,r.number);const a=acceptedByIdentity.get(k)??[];a.push(r);acceptedByIdentity.set(k,a);const scope=acceptedByScope.get(r.test)??[];scope.push(r);acceptedByScope.set(r.test,scope)}
  const offered=new Set(result.map(r=>r.id));
+ const maxByScope=new Map<string,number>();
+ for(const k of keys)if(k.validatedScope&&k.test)maxByScope.set(k.test,Math.max(maxByScope.get(k.test)??0,k.number));
  for(const k of keys){
   if(!k.validatedScope||!k.test)continue;
   const id=identity(k.test,k.number);
@@ -75,8 +77,22 @@ export function suggestMissingRegions(pages:ReviewPage[],keys:KeyCandidate[],acc
   const unique=scope.filter(r=>acceptedByIdentity.get(identity(k.test!,r.number!))?.length===1);
   const before=unique.filter(r=>r.number!<k.number).sort((a,b)=>b.number!-a.number!)[0];
   const after=unique.filter(r=>r.number!>k.number).sort((a,b)=>a.number!-b.number!)[0];
-  if(!before||!after||after.number!-before.number!>7||after.page-before.page>2||compare(before,after)>=0)continue;
-  const options=Array.from({length:after.page-before.page+1},(_,j)=>before.page+j).filter(page=>!pages[page]?.isAnswerKey&&!(byPage.get(page)??[]).some(r=>r.test&&r.test!==k.test));
+  let possible:number[]=[];
+  if(before&&after){
+   if(after.number!-before.number!>7||after.page-before.page>2||compare(before,after)>=0)continue;
+   possible=Array.from({length:after.page-before.page+1},(_,j)=>before.page+j)
+  }else if(!before&&after&&after.number!<=3&&k.number<after.number!){
+   // Boundary suggestions stay manual: require two consecutive unique
+   // accepted numbers and show at most the adjacent source page.
+   const next=unique.find(r=>r.number===after.number!+1);
+   if(!next||compare(after,next)>=0||next.page-after.page>1)continue;
+   possible=[after.page-1,after.page]
+  }else if(before&&!after&&k.number-before.number!<=2&&k.number<= (maxByScope.get(k.test)??0)){
+   const prev=unique.find(r=>r.number===before.number!-1);
+   if(!prev||compare(prev,before)>=0||before.page-prev.page>1||maxByScope.get(k.test)!-before.number!>2)continue;
+   possible=[before.page,before.page+1]
+  }else continue;
+  const options=possible.filter(page=>page>=0&&page<pages.length&&!pages[page]?.isAnswerKey&&!pages[page]?.practiceHeader&&!(byPage.get(page)??[]).some(r=>r.test&&r.test!==k.test));
   if(!options.length)continue;
   result.push({id,test:k.test,number:k.number,page:options[0],x:0,y:0,w:0,h:0,anchorX:0,anchorY:0,kind:'page',pageOptions:options});offered.add(id)
  }
@@ -112,4 +128,38 @@ export function validateReviewOCRBox(proposal:ReviewProposal,box:OCRBox,accepted
   if(earlier.length!==1||later.length!==1||compare(earlier[0],region)>=0||compare(region,later[0])>=0)return
  }
  return region
+}
+
+/** A bounded anchor crop is already supported by printed source geometry.
+ * OCR supplies independent number and option-marker evidence. Preserve the
+ * entire source crop (including diagrams), never shrink it to OCR text. */
+export function confirmRegionalOCR(proposal:ReviewProposal,words:PositionedText[],accepted:Region[]):Region|undefined{
+ if(proposal.kind!=='anchor'||proposal.w<=0||proposal.h<=0)return;
+ const valid=words.filter(i=>Number.isFinite(i.x)&&Number.isFinite(i.y)&&Number.isFinite(i.w)&&Number.isFinite(i.h)&&i.x>=0&&i.y>=0&&i.x+(i.w??0)<=1.001&&i.y+(i.h??0)<=1.001);
+ // Join only explicit adjacent punctuation glyphs, not bare letters in diagrams.
+ const tokens=valid.map(i=>{
+  const text=i.text.trim();
+  if(!/^(?:[A-E]|\d{1,3})$/.test(text))return {...i,text};
+  const suffix=valid.find(j=>j!==i&&/^[.)]$/.test(j.text.trim())&&Math.abs(j.y-i.y)<.015&&j.x>=i.x+(i.w??0)-.004&&j.x<=i.x+(i.w??0)+.015);
+  return {...i,text:text+(suffix?.text.trim()??'')}
+ });
+ const near=tokens.filter(i=>/^\d{1,3}[.)]$/.test(i.text)&&Math.abs(proposal.x+i.x*proposal.w-proposal.anchorX)<.025&&Math.abs(proposal.y+(i.y+(i.h??0))*proposal.h-proposal.anchorY)<.028);
+ if(near.length!==1||Number(near[0].text.slice(0,-1))!==proposal.number)return;
+ const anchor=near[0];
+ const labels=tokens.filter(i=>/^[A-E][.)]$/.test(i.text)&&i.y>=anchor.y-.015)
+  .sort((a,b)=>Math.abs(a.y-b.y)<.018?a.x-b.x:a.y-b.y).map(i=>i.text[0]);
+ const joined=labels.join('');
+ if(joined!=='ABCD'&&joined!=='ABCDE')return;
+ if(joined==='ABCD'){
+  const neighbors=accepted.filter(r=>r.test===proposal.test&&Math.abs((r.number??-999)-proposal.number)===1);
+  if(!neighbors.some(r=>r.choiceCount===4)||neighbors.some(r=>r.choiceCount===5))return
+ }
+ return validateReviewOCRBox(proposal,{x:proposal.x,y:proposal.y,w:proposal.w,h:proposal.h,number:proposal.number,choiceCount:joined==='ABCDE'?5:4},accepted)
+}
+
+/** Page-only boundary suggestions deliberately remain manual. */
+export function canAutoRetryReview(proposal:ReviewProposal,accepted:Region[]):boolean{
+ if(proposal.kind==='anchor')return true;
+ if(proposal.pageOptions.length!==1)return false;
+ return [-1,1].every(delta=>accepted.filter(r=>!r.shared&&r.test===proposal.test&&r.page===proposal.page&&r.number===proposal.number+delta).length===1);
 }
