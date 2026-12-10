@@ -104,3 +104,37 @@ const checked=questionRegions(broken,questionStarts(broken,brokenColumns),broken
 assert.deepEqual(checked.map(r=>[r.number,r.choiceCount]),[[1,5],[2,4]]);
 assert.ok(checked[0].y+checked[0].h>.46&&checked[0].y+checked[0].h<checked[1].y);
 console.log('PASS malformed font and four/five option validation');
+
+ 
+// A narrow right-column margin must not be mistaken for the gutter. Recover
+// split digits and punctuation-less isolated anchors only with layout evidence.
+const tight=[
+ {text:'1.',x:.08,y:.15,w:.015},{text:'Example question',x:.12,y:.15,w:.23},
+ {text:'2',x:.08,y:.5,w:.009},{text:'Example question',x:.12,y:.5,w:.23},
+ {text:'3',x:.506,y:.15,w:.009},{text:'.',x:.515,y:.15,w:.004},{text:'Example question',x:.546,y:.15,w:.23},
+ {text:'4.',x:.506,y:.50,w:.015},{text:'Example question',x:.546,y:.50,w:.23},
+ ...[.12,.546].flatMap(x=>[.15,.5].flatMap(y=>['A','B','C','D','E'].map((l,j)=>({text:l+') option',x,y:y+.04+j*.025,w:.1})))),
+];
+const tightCols=analyzeColumns(tight);
+assert.equal(tightCols.isSingleColumn,false);
+assert.ok(tightCols.gutterX<.496);
+assert.deepEqual(questionRegions(tight,questionStarts(tight,tightCols),tightCols,0,undefined,'pdf').map(r=>r.number),[1,2,3,4]);
+const isolated=[{text:'12',x:.08,y:.2,w:.02},{text:'Unrelated text',x:.12,y:.2,w:.2}];
+assert.deepEqual(questionStarts(isolated),[]);
+
+// Shared-root ranges with broken numeric glyphs and a mistyped cloze label.
+// The independently numbered blanks, not the incorrect header, determine
+// the corrected range. No incomplete blank sequence is accepted.
+const glyph=(n)=>String(n).split('').map(d=>String.fromCharCode(+d+19)).join('');
+const clozeItems=[
+ item(glyph(1)+'\x11 \x10 '+glyph(3)+'\x11 sorularda\x0f aþaāıdaki Saroada',.1,.15),
+ item('numaralanmıþ yerlere uygun',.1,.17),
+ item('Text (4)---- example (5)----',.1,.22),item('(6)---- text',.1,.27),
+ item('4.',.08,.4),item('5.',.08,.6),item('6.',.08,.8)
+];
+const clozeStarts=questionStarts(clozeItems).filter(s=>s.number>=4);
+const clozeRegions=clozeStarts.map(s=>({page:0,number:s.number,x:0,y:s.y-.022,w:1,h:.1}));
+const clozeShared=sharedStems(clozeItems,clozeStarts,clozeRegions);
+assert.deepEqual(clozeShared.map(s=>[s.first,s.last]),[[4,6]]);
+assert.equal(sharedStems(clozeItems.filter(i=>!i.text.includes('(6)')),clozeStarts,clozeRegions).length,0);
+console.log('PASS narrow-column markers and shared cloze ranges');
