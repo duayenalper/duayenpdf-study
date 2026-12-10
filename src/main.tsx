@@ -482,7 +482,8 @@ function App(){
   });
  }
  const secondsField=<label>Soru başı süre (saniye)<input type="number" min="0" aria-label="Soru başı süre (saniye)" value={secondsPerQuestion} onChange={e=>setSecondsPerQuestion(Math.max(0,+e.target.value))}/><small>{secondsPerQuestion>0?'Toplam süre, soru sayısı × '+secondsPerQuestion+' sn olarak hesaplanır.':'0 = süresiz deneme.'}</small></label>;
- const reviewProposals=useMemo(()=>pages.length?suggestMissingRegions(pages,extractKeys(pages),regions.flat()):[],[pages,regions]);
+ const reviewKeys=useMemo(()=>pages.length?extractKeys(pages):[],[pages]);
+ const reviewProposals=useMemo(()=>pages.length?suggestMissingRegions(pages,reviewKeys,regions.flat()):[],[pages,regions,reviewKeys]);
  const availableReviews=reviewProposals.filter(r=>!reviewDismissed.includes(r.id));
  function openReview(proposal:ReviewProposal){reviewDrag.current=null;setReviewHint('');setReviewSelection({proposal,box:{x:proposal.x,y:proposal.y,w:proposal.w,h:proposal.h},choiceCount:5})}
  function confirmReview(){if(!reviewSelection)return;const {proposal,box,choiceCount}=reviewSelection;const next=insertReviewedRegion(regions,proposal,box,choiceCount);if(next===regions){setReviewHint('Kutuyu yalnızca ilgili soruyu kapsayacak şekilde yeniden çiz.');return}setRegions(next);setReviewSelection(null)}
@@ -495,12 +496,14 @@ function App(){
    const image=hasBox?(await cropBatch(pages,[[{...box,page:proposal.page,number:proposal.number,test:proposal.test}]]))[0]?.[0]:pages[proposal.page]?.image;
    if(!image)throw Error('Soru görseli açılamadı.');
    let found=false;
-   await ocr.recognize([image],(_text,_i,boxes)=>{
+   const onRecognition:Parameters<typeof ocr.recognize>[1]=(_text,_i,boxes)=>{
     const matches=boxes.filter(b=>b.number===proposal.number&&(b.choiceCount===4||b.choiceCount===5));
     if(matches.length!==1)return;
     const b=matches[0];found=true;
     setReviewSelection(old=>old?.proposal.id===proposal.id?{...old,choiceCount:b.choiceCount!,box:hasBox?old.box:{x:b.x,y:b.y,w:b.w,h:b.h}}:old)
-   },'retry');
+   };
+   await ocr.recognize([image],onRecognition,'retry');
+   if(!found)await ocr.recognize([image],onRecognition,'normal');
    setReviewHint(found?'OCR soru numarasını ve şıkları buldu. Görseli kontrol edip onayla.':'OCR bu bölgede güvenilir şık dizisini bulamadı; kutuyu elle kontrol edebilirsin.');
   }catch(e){setReviewHint('OCR kontrolü tamamlanamadı: '+errorText(e))}finally{setBusy('')}
  }

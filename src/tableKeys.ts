@@ -1,8 +1,8 @@
 import type {KeyCandidate} from './answerKey';
 import type {PositionedText} from './pdfLayout';
 const compact=(s:string)=>s.replace(/þ/g,'ş').replace(/Þ/g,'Ş').replace(/ā/g,'ğ').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
-const decodedHeader=(s:string)=>compact(s.replace(/ğ/g,'i').replace(/Ğ/g,'İ').replace(/Ö(?=[a-zçğıöşü]|\s|$)/g,'ı').replace(/ā/g,'ğ'));
-const label=(s:string)=>s.trim().match(/^(\d{1,2})\s*\.\s*TEST(?:\s*-\s*([AB]))?$/iu);
+const decodedHeader=(s:string)=>compact(s.replace(/ğ/g,'i').replace(/Ğ/g,'İ').replace(/Ö(?=[a-zçğıöşü]|\s|$)/g,'ı').replace(/ā|Ā/g,'ğ').replace(/İ(?=[a-zçğıöşü])/g,'Ş'));
+const label=(s:string)=>s.trim().match(/^(\d{1,2})\s*\.\s*TEST(?:\s*-?\s*([A-E]))?$/iu);
 const scope=(topic:string,n:string,suffix='')=>'table:'+topic+':'+Number(n)+suffix.toLowerCase();
 const center=(i:PositionedText)=>i.x+(i.w??0)/2;
 
@@ -11,7 +11,7 @@ const center=(i:PositionedText)=>i.x+(i.w??0)/2;
 export function tableKeyCandidates(items:PositionedText[],page:number):KeyCandidate[]{
  const rows:PositionedText[][]=[];
  for(const i of [...items].sort((a,b)=>a.y-b.y)){
-  if(i.y<.04||i.y>.94)continue;
+  if(i.y<.04||i.y>.97)continue;
   const last=rows[rows.length-1];
   if(last&&Math.abs(last[0].y-i.y)<.003)last.push(i);else rows.push([i]);
  }
@@ -51,14 +51,15 @@ export function tableKeyCandidates(items:PositionedText[],page:number):KeyCandid
 }
 
 export function applyTableScopes<T extends {text:string;regions:{test?:string;number?:number}[];shared?:{region:{test?:string}}[];keyCandidates?:KeyCandidate[]}>(pages:T[]):void{
- const topics=[...new Set(pages.flatMap(p=>p.keyCandidates??[]).filter(k=>k.test?.startsWith('table:')).map(k=>k.test!.split(':')[1]))].sort((a,b)=>b.length-a.length);
+ const validIds=new Set(pages.flatMap(p=>p.keyCandidates??[]).filter(k=>k.test?.startsWith('table:')).map(k=>k.test!));
+ const topics=[...new Set([...validIds].map(k=>k.split(':')[1]))].sort((a,b)=>b.length-a.length);
  if(!topics.length)return;
  for(const p of pages){
   if(!p.regions.length)continue;
   const first=p.text.split(/\r?\n/).slice(0,6).map(s=>s.trim());
   const qIndex=first.findIndex(s=>/^\d{1,3}\s*[.)]\s+\p{L}/u.test(s)&&!/^\d{1,2}\s*\.\s*T\s*EST/i.test(s));
   const lines=(qIndex>=0?first.slice(0,qIndex):first).filter(Boolean);
-  const header=lines.join(' '),embedded=header.match(/(?:^|\s)(\d{1,2})\s*\.\s*T\s*EST(?:\s*-\s*([AB]))?(?:\s|$)/iu);
+  const header=lines.join(' '),embedded=header.match(/(?:^|\s)(\d{1,2})\s*\.?\s*T\s*EST(?:\s*-?\s*([A-E]))?(?:\s|$)/iu);
   let number=embedded?.[1],suffix=embedded?.[2]??'';
   if(!number){
    const testIndex=lines.findIndex(s=>/T\s*EST$/iu.test(s));
@@ -67,18 +68,22 @@ export function applyTableScopes<T extends {text:string;regions:{test?:string;nu
    const tail=lines.slice(testIndex+1, testIndex+4);
    const numeric=tail.map((s,i)=>({m:s.match(/(?:^|\s)(\d{1,2})$/),i})).find(x=>x.m);
    if(!numeric?.m)continue;
-   number=numeric.m[1];suffix=/^[AB]$/.test(tail[numeric.i+1]??'')?tail[numeric.i+1]:'';
+   number=numeric.m[1];suffix=/^[A-E]$/i.test(tail[numeric.i+1]??'')?tail[numeric.i+1]:'';
   }
   const normalized=compact(header.replace(/T\s*EST/giu,''));
   const stripped=normalized.replace(/(?:matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)/g,'');
   const decoded=decodedHeader(header.replace(/T\s*EST/giu,''));
   const decodedStripped=decoded.replace(/(?:matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)/g,'');
-  const topic=topics.find(t=>normalized.includes(t))??topics.find(t=>stripped.includes(t))??topics.find(t=>decoded.includes(t))??topics.find(t=>decodedStripped.includes(t));
+  const direct=topics.find(t=>normalized.includes(t))??topics.find(t=>stripped.includes(t))??topics.find(t=>decoded.includes(t))??topics.find(t=>decodedStripped.includes(t));
+  // Key and question heading may use singular vs plural before "ve".
+  // Only a single unambiguous known title with the exact test suffix qualifies.
+  const plural=topics.filter(t=>[normalized,stripped,decoded,decodedStripped].some(h=>h.includes(t.replace(/(?:ler|lar)(?=ve)/g,'')))&&validIds.has(scope(t,number!,suffix)));
+  const topic=direct??(plural.length===1?plural[0]:undefined);
   if(!topic)continue;
   const id=scope(topic,number,suffix);
   // Scope must actually exist in the key inventory; printed solved examples
   // and appendix questions stay separate.
-  if(!pages.some(other=>other.keyCandidates?.some(k=>k.test===id)))continue;
+  if(!validIds.has(id))continue;
   for(const r of p.regions)r.test=id;
   for(const s of p.shared??[])s.region.test=id;
  }
