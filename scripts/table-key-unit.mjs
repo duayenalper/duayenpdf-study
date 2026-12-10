@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {tableKeyCandidates,applyTableScopes} from '../src/tableKeys.ts';
+const cell=(text,x,y,w=.01)=>({text,x,y,w,h:.01});
+const columns=Array.from({length:6},(_,i)=>cell(String(i+1),.3+i*.08,.15));
+const row=(n,y,letters,suffix='')=>[cell(n+'. TEST'+suffix,.05,y,.10),...letters.flatMap((l,i)=>l?[cell(l,.3+i*.08,y)]:[])];
+const input=[cell('1. SİNİR SİSTEMİ',.05,.1,.2),...columns,...row(1,.2,['A','B','E','D']),...row(2,.25,['C','D','B']),...row(3,.3,['A',null,'C','D'])];
+const keys=tableKeyCandidates(input,19);
+assert.equal(keys.length,7);
+assert.equal(keys.find(k=>k.test==='table:sinirsistemi:1'&&k.number===3).letter,'E');
+assert.ok(!keys.some(k=>k.test==='table:sinirsistemi:3'));
+const pages=[{text:'BİYOLOJİ\nT EST\nSinir Sistemi 1\n1. Bir soru',regions:[{}]},{text:'BİYOLOJİ Sinir Sistemi 2. TEST\n4. Soru',regions:[{}]},{text:'BİYOLOJİ Sinir Sistemi ÇÖZÜMLÜ SORULAR',regions:[{}]},{text:'CEVAP ANAHTARI',regions:[],keyCandidates:keys}];
+applyTableScopes(pages);
+assert.equal(pages[0].regions[0].test,'table:sinirsistemi:1');
+assert.equal(pages[1].regions[0].test,'table:sinirsistemi:2');
+assert.equal(pages[2].regions[0].test,undefined);
+console.log('PASS positional table, internal blank is not shifted, explicit topic and test scope');

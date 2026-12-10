@@ -1,3 +1,4 @@
+import {tableKeyCandidates} from './tableKeys';
 import {answerKeyHeadingLine,isKeyPage,pageTest,testId,taramaTestId} from './answerKey';
 import {analyzeColumns,questionStarts,columnKeys,sharedStems,questionRegions,type PositionedText} from './pdfLayout';
 
@@ -14,7 +15,8 @@ export function visiblePositioned(items:PositionedText[]):PositionedText[]{
 /** The same pure analysis is used by the offline UI and corpus runner. */
 export function analyzePdfPage(input:PositionedText[],rawText:string,page:number,previousTest?:string){
  const positioned=visiblePositioned(input),columns=analyzeColumns(positioned);
- const isAnswerKey=isKeyPage(rawText);
+ const table=tableKeyCandidates(positioned,page+1);
+ const isAnswerKey=isKeyPage(rawText)||table.length>0;
  const heading=answerKeyHeadingLine(rawText)>=0?positioned.find(x=>answerKeyHeadingLine(x.text)>=0):undefined;
  const answerKeyStartY=!isAnswerKey&&heading?heading.y:undefined;
  const starts=questionStarts(positioned,columns).filter(s=>answerKeyStartY===undefined||s.y<answerKeyStartY-.005);
@@ -33,5 +35,5 @@ export function analyzePdfPage(input:PositionedText[],rawText:string,page:number
  const questionItems=answerKeyStartY===undefined?positioned:positioned.filter(x=>x.y<answerKeyStartY);
  const regions=isAnswerKey?[]:questionRegions(questionItems,starts,columns,page,nextTest,'pdf');
  const shared=sharedStems(questionItems,starts,regions);
- return {text:rawText,regions,shared,keyCandidates:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
+ return {text:rawText,regions,shared,keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
 }

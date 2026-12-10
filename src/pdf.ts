@@ -4,6 +4,7 @@ import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type {Region} from './storage';
 import type {KeyCandidate} from './answerKey';
 import {analyzePdfPage} from './pdfPageAnalysis';
+import {applyTableScopes} from './tableKeys';
 import {
  normalizeMarker,
  type PositionedText,
@@ -80,6 +81,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
   }
  }finally{await doc.destroy()}
 
+ applyTableScopes(pages);
  return pages;
 }
 function cropDecoded(img:HTMLImageElement,r:Region){const c=document.createElement('canvas');c.width=Math.max(1,img.width*r.w);c.height=Math.max(1,img.height*r.h);c.getContext('2d')!.drawImage(img,img.width*r.x,img.height*r.y,c.width,c.height,0,0,c.width,c.height);// Trim empty margins while preserving every non-white pixel and a padding band.

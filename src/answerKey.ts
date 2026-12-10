@@ -1,11 +1,11 @@
 /** Conservative answer-key extraction: only key sections, never question options. */
 export type KeyPage={text:string;regions:{number?:number;test?:string}[];keyCandidates?:KeyCandidate[];isAnswerKey?:boolean};
-export type KeyCandidate={number:number;letter:string;test?:string;page:number;cluster?:number;y?:number};
+export type KeyCandidate={number:number;letter:string;test?:string;page:number;cluster?:number;y?:number;validatedScope?:true};
 export type KeyMatch={letter?:string;status:'found'|'missing'|'ambiguous';source?:string;choices?:string[]};
 export type KeyQuestion={id:string;number?:number;test?:string;page?:number;y?:number};
 export type KeyTest={testId:string;expectedCount:number;answersMap:Record<number,'A'|'B'|'C'|'D'|'E'>;keyStartPage:number;keyEndPage:number;questionStartPage?:number;questionEndPage?:number;kind:'booklet-end'|'test-end'|'unknown'};
 export type KeySchema={tests:KeyTest[];totalExpected:number};
-export type TestCoverage={testId:string;expectedCount:number;extractedCount:number;missingNumbers:number[];startPage?:number;endPage?:number};
+export type TestCoverage={testId:string;expectedCount:number;extractedCount:number;missingNumbers:number[];duplicateNumbers?:number[];unexpectedNumbers?:number[];outOfOrder?:boolean;startPage?:number;endPage?:number};
 const fold=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
 export function answerKeyHeadingLine(s:string):number{
  return s.split(/\r?\n/).findIndex(line=>/\b(?:cevap\s*anahtar(?:i|lari)?|yanit\s*anahtar(?:i|lari)?|answer\s*key)\b/.test(fold(line)));
@@ -27,7 +27,7 @@ export function isKeyPage(s:string){
  * Only normalize the header prefix; never decode arbitrary answer content. */
 export function taramaTestId(s:string):string|undefined{
  const compact=fold(s.replace(/[\u0349-\u0352]/g,c=>String(c.charCodeAt(0)-0x349))).replace(/[\x13-\x1c]/g,c=>String.fromCharCode(c.charCodeAt(0)+29)).replace(/\x10/g,'-').replace(/\s+/g,'');
- const m=compact.match(/^(?:tyt(?:\/ayt)?|ayt|ydt)taramatesti[-–—:]?(\d{1,3})(?!\d)/);
+ const m=compact.match(/^(?:(?:tyt(?:\/ayt)?|ayt|ydt)taramatesti|taramatesti|t<tta5a0atesti)[-–—:]?(\d{1,3})(?!\d)/);
  return m&&+m[1]>0?'test-'+Number(m[1]):undefined;
 }
 export function testId(s:string):string|undefined{
@@ -146,13 +146,19 @@ export function taramaKeyInventory(pages:KeyPage[]):{keys:KeyCandidate[];issues:
  for(const [test,group] of grouped){
   const first=group[0],same=group.every(r=>r.keys.length===first.keys.length&&r.keys.every((k,i)=>k.number===first.keys[i].number&&k.letter===first.keys[i].letter));
   if(group.some(r=>!r.valid)||!same){issues.push({testId:test,reason:group.some(r=>!r.valid)?'invalid_sequence':'conflict',pages:[...new Set(group.map(r=>r.page))]});continue}
-  keys.push(...first.keys);
+  keys.push(...first.keys.map(k=>({...k,validatedScope:true as const})));
  }
  return {keys,issues,recognized:runs.length>0};
 }
 export function extractKeys(pages:KeyPage[]):KeyCandidate[]{
  const strict=taramaKeyInventory(pages);
  if(strict.recognized)return strict.keys;
+ const table=pages.flatMap(p=>p.keyCandidates??[]).filter(k=>k.test?.startsWith("table:"));
+ if(table.length){
+  const grouped=new Map<string,KeyCandidate[]>();
+  for(const k of table){const a=grouped.get(k.test!)??[];a.push(k);grouped.set(k.test!,a)}
+  return [...grouped.values()].filter(a=>a.every((k,i)=>k.number===i+1)).flat().map(k=>({...k,validatedScope:true as const}));
+ }
  const result:KeyCandidate[]=[];let carried:string|undefined;
  for(let p=0;p<pages.length;p++){
   const page=pages[p];
@@ -242,13 +248,17 @@ export function testCoverage(questions:KeyQuestion[],keys:KeyCandidate[]):TestCo
  return series.map((items,index)=>{
   const testId=items.find(k=>k.test)?.test||`test-${index+1}`;
   const explicit=blocks.filter(b=>b.some(q=>q.test===testId));
-  const block=orderedUnscopedBlocks(blocks,series)?blocks[index]:explicit.length?explicit.flat():!questions.some(q=>q.test)&&blocks.length===1?blocks[0]:[];
+  const block=items.every(k=>k.validatedScope)?questions.filter(q=>q.test===testId):orderedUnscopedBlocks(blocks,series)?blocks[index]:explicit.length?explicit.flat():!questions.some(q=>q.test)&&blocks.length===1?blocks[0]:[];
   const keyNumbers=[...new Set(items.map(k=>k.number).filter(n=>n>0))];
   const expectedCount=keyNumbers.length?Math.max(...keyNumbers):0;
   const actual=new Set(block.map(q=>q.number).filter((n):n is number=>n!==undefined));
   const missingNumbers=Array.from({length:expectedCount},(_,i)=>i+1).filter(n=>!actual.has(n));
+  const sequence=block.map(q=>q.number).filter((n):n is number=>n!==undefined);
+  const duplicateNumbers=[...actual].filter(n=>sequence.filter(v=>v===n).length>1);
+  const unexpectedNumbers=[...actual].filter(n=>!keyNumbers.includes(n));
+  const outOfOrder=sequence.some((n,i)=>i>0&&n<sequence[i-1]);
   const pages=block.map(q=>q.page).filter((p):p is number=>p!==undefined);
-  return {testId,expectedCount,extractedCount:actual.size,missingNumbers,startPage:pages.length?Math.min(...pages)+1:undefined,endPage:pages.length?Math.max(...pages)+1:undefined};
+  return {testId,expectedCount,extractedCount:actual.size,missingNumbers,duplicateNumbers,unexpectedNumbers,outOfOrder,startPage:pages.length?Math.min(...pages)+1:undefined,endPage:pages.length?Math.max(...pages)+1:undefined};
  });
 }
 
@@ -339,6 +349,34 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
  const qBlocks=questionBlocks(questions);
  const multiBlocks=qBlocks.length>1;
  const directQuestions=new Set<string>();
+ // A validated explicit key run remains usable when geometry finds a false
+ // restart inside its question block. Duplicate identities themselves stay
+ // unresolved, as do scopes that recur after another scope.
+ const scopedQuestions=new Map<string,KeyQuestion[]>();
+ const repeatedScopes=new Set<string>();let lastScope:string|undefined;
+ for(const q of questions){
+  if(!q.test)continue;
+  if(q.test!==lastScope&&scopedQuestions.has(q.test))repeatedScopes.add(q.test);
+  const list=scopedQuestions.get(q.test)??[];list.push(q);scopedQuestions.set(q.test,list);lastScope=q.test;
+ }
+ const validated=new Map<string,KeyCandidate[]>();
+ for(const k of keys){if(!k.validatedScope||!k.test)continue;const list=validated.get(k.test)??[];list.push(k);validated.set(k.test,list)}
+ for(const [scope,run] of validated){
+  if(repeatedScopes.has(scope))continue;
+  const block=scopedQuestions.get(scope)??[];
+  for(const q of block){
+   directQuestions.add(q.id);
+   const candidates=run.filter(k=>k.number===q.number);
+   if(block.filter(x=>x.number===q.number).length>1){out[q.id]={status:'ambiguous'};continue}
+   if(candidates.length===1)out[q.id]={status:'found',letter:candidates[0].letter,source:'PDF sayfa '+candidates[0].page};
+   else out[q.id]={status:'missing'};
+  }
+ }
+
+ if(keys.length&&keys.every(k=>k.validatedScope)){
+  for(const q of questions)if(!out[q.id])out[q.id]={status:'missing'};
+  return out;
+ }
  const questionBlocksByTest=new Map<string,number[]>();
  qBlocks.forEach((block,index)=>{
   const tests=[...new Set(block.map(q=>q.test).filter(Boolean) as string[])];
@@ -356,6 +394,7 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
   const byNumber=new Map<number,KeyCandidate[]>();
   for(const key of run){const list=byNumber.get(key.number)??[];list.push(key);byNumber.set(key.number,list)}
   for(const q of qBlocks[blockIndex]){
+   if(directQuestions.has(q.id))continue;
    directQuestions.add(q.id);
    if(q.number==null){out[q.id]={status:'missing'};continue}
    if(qBlocks[blockIndex].filter(other=>other.number===q.number).length!==1){out[q.id]={status:'ambiguous'};continue}

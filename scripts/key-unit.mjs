@@ -81,3 +81,18 @@ assert.equal(taramaKeyInventory([bad]).issues[0].reason,'invalid_sequence');
 assert.equal(extractKeys([bad]).length,0);
 assert.equal(taramaKeyInventory([tarama,p('TYT TARAMA TESTİ - 1\n1-A 2-D 3-E')]).issues[0].reason,'conflict');
 console.log('PASS explicit tarama scope, repeated keys and original key defects');
+
+assert.equal(taramaTestId('TARAMA TESTİ-6 TÜRKÇE'),'test-6');
+assert.equal(taramaTestId('T<T TA5A0A TESTİ-2 FİZİK'),'test-2');
+const explicit=extractKeys([p('TYT TARAMA TESTİ-1\n1-A 2-B 3-C 4-D')]);
+const falseRestart=[{id:'a',number:1,test:'test-1'},{id:'b',number:2,test:'test-1'},{id:'c',number:2,test:'test-1'},{id:'d',number:4,test:'test-1'}];
+assert.equal(matchKeys(falseRestart,explicit).a.letter,'A');
+assert.equal(matchKeys(falseRestart,explicit).b.status,'ambiguous');
+assert.equal(matchKeys(falseRestart,explicit).d.letter,'D');
+console.log('PASS explicit scope with duplicate printed identity; only duplicate remains ambiguous');
+const unlabeled=[...falseRestart,{id:'e',number:3}];
+assert.equal(matchKeys(unlabeled,explicit).e.status,'missing');
+assert.deepEqual(testCoverage(unlabeled,explicit)[0].missingNumbers,[3]);
+assert.deepEqual(testCoverage(unlabeled,explicit)[0].duplicateNumbers,[2]);
+console.log('PASS validated keys cannot leak to unscoped questions');
+await import('./table-key-unit.mjs');
