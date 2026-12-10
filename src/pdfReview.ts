@@ -44,18 +44,29 @@ export function suggestMissingRegions(pages:ReviewPage[],keys:KeyCandidate[],acc
  for(const r of accepted){if(r.shared)continue;const a=byPage.get(r.page)??[];a.push(r);byPage.set(r.page,a)}
  const proposals=new Map<string,ReviewProposal[]>();
  for(let i=0;i<pages.length;i++){
-  const p=pages[i];if(p.isAnswerKey)continue;
+  const p=pages[i];if(p.isAnswerKey||p.practiceHeader)continue;
   const local=byPage.get(i)??[];
   const scopes=[...new Set(local.map(r=>r.test).filter(Boolean))];
-  if(scopes.length!==1)continue;
-  const test=scopes[0]!;
+  let test:string|undefined=scopes.length===1?scopes[0]:undefined;
+  let bracket:{before:number;after:number}|undefined;
+  if(!test&&local.length===0){
+   // Entirely missing page: both immediately adjacent pages must carry
+   // one identical explicit scope and bracket a small numbered gap.
+   const prev=byPage.get(i-1)??[],next=byPage.get(i+1)??[];
+   const surrounding=[...new Set([...prev,...next].map(r=>r.test))];
+   if(prev.length&&next.length&&surrounding.length===1&&surrounding[0]){
+    const before=Math.max(...prev.map(r=>r.number??0)),after=Math.min(...next.map(r=>r.number??Infinity));
+    if(before>0&&after>before+1&&after-before<=7){test=surrounding[0];bracket={before,after}}
+   }
+  }
+  if(!test)continue;
   const nearby=[...(byPage.get(i-1)??[]),...local,...(byPage.get(i+1)??[])].filter(r=>r.test===test);
   for(const a of p.reviewAnchors??[]){
    const id=identity(test,a.number);
    if(!allowed.has(id)||existing.has(id))continue;
    const before=nearby.some(r=>r.number===a.number-1&&compare(r,a)<0);
    const after=nearby.some(r=>r.number===a.number+1&&compare(r,a)>0);
-   if(!before&&!after)continue;
+   if(bracket?!(a.number>bracket.before&&a.number<bracket.after):!before&&!after)continue;
    const proposal:ReviewProposal={...a,test,id,kind:'anchor',pageOptions:[a.page]};
    const group=proposals.get(id)??[];group.push(proposal);proposals.set(id,group);
   }

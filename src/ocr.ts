@@ -1,4 +1,5 @@
 import {createWorker,PSM} from 'tesseract.js';
+import {regionalUpscaleSize,contrastStretchRGBA} from './ocrPreprocess';
 import {confirmRegionalOCR,type ReviewProposal} from './pdfReview';
 import type {Region} from './storage';
 import {isKeyPage,pageTest,answerKeyHeadingLine} from './answerKey';
@@ -40,12 +41,32 @@ export async function recognizeRegional(proposals:ReviewProposal[],imageFor:(pro
   for(let i=0;i<proposals.length;i++){
    const proposal=proposals[i],image=await imageFor(proposal);
    const img=new Image();img.src=image;await img.decode();
-   for(const mode of [PSM.SPARSE_TEXT,PSM.SINGLE_BLOCK]){
-    await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
-    const {data}=await worker.recognize(image,{}, {blocks:true});
-    const words=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words))).map(w=>({text:w.text,x:w.bbox.x0/img.width,y:w.bbox.y0/img.height,w:(w.bbox.x1-w.bbox.x0)/img.width,h:(w.bbox.y1-w.bbox.y0)/img.height}));
-    const verified=confirmRegionalOCR(proposal,words,accepted.concat(recovered));
-    if(verified){recovered.push(verified);onRecovered(verified);break}
+   let found=false;
+   // Original first; measured variants only for unresolved anchors.
+   for(const variant of ['original','upscale','contrast'] as const){
+    if(found)break;
+    let canvas:HTMLCanvasElement|undefined;
+    let source:string|HTMLCanvasElement=image,width=img.width,height=img.height;
+    if(variant!=='original'){
+     if(variant==='upscale'){
+      const size=regionalUpscaleSize(width,height);if(!size)continue;
+      width=size.width;height=size.height;
+     }
+     canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+     const ctx=canvas.getContext('2d')!;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+     ctx.drawImage(img,0,0,width,height);
+     if(variant==='contrast'){const pixels=ctx.getImageData(0,0,width,height);contrastStretchRGBA(pixels.data);ctx.putImageData(pixels,0,0)}
+     source=canvas
+    }
+    try{
+     for(const mode of [PSM.SPARSE_TEXT,PSM.SINGLE_BLOCK]){
+      await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
+      const {data}=await worker.recognize(source,{}, {blocks:true});
+      const words=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words))).map(w=>({text:w.text,x:w.bbox.x0/width,y:w.bbox.y0/height,w:(w.bbox.x1-w.bbox.x0)/width,h:(w.bbox.y1-w.bbox.y0)/height}));
+      const verified=confirmRegionalOCR(proposal,words,accepted.concat(recovered));
+      if(verified){recovered.push(verified);onRecovered(verified);found=true;break}
+     }
+    }finally{if(canvas){canvas.width=0;canvas.height=0}}
    }
    img.src='';onProgress(i+1,proposals.length)
   }
