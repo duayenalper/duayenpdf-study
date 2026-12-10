@@ -159,6 +159,7 @@ export function extractKeys(pages:KeyPage[]):KeyCandidate[]{
   for(const k of table){const a=grouped.get(k.test!)??[];a.push(k);grouped.set(k.test!,a)}
   return [...grouped.values()].filter(a=>a.every((k,i)=>k.number===i+1)).flat().map(k=>({...k,validatedScope:true as const}));
  }
+ const steps=stepKeyInventory(pages);if(steps.length)return steps;
  const result:KeyCandidate[]=[];let carried:string|undefined;
  for(let p=0;p<pages.length;p++){
   const page=pages[p];
@@ -458,3 +459,77 @@ export function matchKeys(questions:KeyQuestion[],keys:KeyCandidate[]):Record<st
 }
 export function manualKeys(text:string){return extractKeys([{text:'Cevap anahtarı\n'+text,regions:[]}])}
 
+
+const stepNormalize=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+const stepLabel=(s:string)=>stepNormalize(s).match(/^([123])adim([ab])?$/);
+const makeScope=(topic:string,n:string,suffix='')=>'step:'+topic+':'+n+suffix.toLowerCase();
+type StepPage={text:string;regions:{number?:number;test?:string}[];shared?:{region:{test?:string}}[]};
+
+export function stepKeyInventory(pages:{text:string}[]):KeyCandidate[]{
+ const groups=new Map<string,KeyCandidate[][]>();
+ for(let i=0;i<pages.length;i++){
+  const rows=pages[i].text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!rows[0]||!stepNormalize(rows[0]).includes('cevapanahtari')||rows.filter(r=>stepLabel(r)).length<2)continue;
+  let topic='',scope:string|undefined,pending:KeyCandidate[]=[];
+  const finish=()=>{
+   if(topic&&scope&&pending.length>=2&&pending.every((k,j)=>k.number===j+1)){
+    const run=pending.map(k=>({...k,test:scope,validatedScope:true as const}));
+    const a=groups.get(scope)??[];a.push(run);groups.set(scope,a);
+   }
+   scope=undefined;pending=[];
+  };
+  for(const row of rows.slice(1)){
+   const label=stepLabel(row);
+   if(label){if(topic&&pending.length&&!scope)scope=makeScope(topic,label[1],label[2]);else{finish();scope=undefined}continue}
+   const matches=[...row.matchAll(/(?:^|\s)(\d{1,3})\s*-\s*([A-E])(?=\s|$)/g)];
+   if(matches.length&&row.replace(/(?:^|\s)\d{1,3}\s*-\s*[A-E](?=\s|$)/g,'').trim()===''){
+    if(matches[0][1]==='1'&&pending.length)finish();
+    for(const m of matches){
+     const k={number:+m[1],letter:m[2],page:i+1};
+     const last=pending[pending.length-1];
+     if(last?.number===k.number&&last.letter===k.letter)continue;
+     pending.push(k);
+    }
+    continue;
+   }
+   finish();
+   if(/\p{L}/u.test(row)&&row.length<190&&!stepNormalize(row).includes('cevapanahtari'))topic=stepNormalize(row);else topic='';
+  }
+  finish();
+ }
+ const keys:KeyCandidate[]=[];
+ for(const runs of groups.values()){
+  if(runs.every(run=>run.length===runs[0].length&&run.every((k,j)=>k.letter===runs[0][j].letter)))keys.push(...runs[0]);
+ }
+ return keys;
+}
+
+export function applyStepScopes(pages:StepPage[]):void{
+ const ids=new Set(stepKeyInventory(pages).map(k=>k.test!));
+ if(!ids.size)return;
+ const topics=[...new Set([...ids].map(s=>s.split(':')[1]))].sort((a,b)=>b.length-a.length);
+ let prior:string|undefined,priorPage=-2,lastNumber=0;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if(!p.regions.length)continue;
+  const lines=p.text.split(/\r?\n/).slice(0,8).map(s=>s.trim()).filter(Boolean);
+  const qIndex=lines.findIndex(s=>/^\d{1,3}\s*[.)]\s+\p{L}/u.test(s));
+  const header=(qIndex>=0?lines.slice(0,qIndex):lines).join(' ');
+  const flat=stepNormalize(header),step=header.match(/([123])\s*\.\s*(?:TYT\s*|AYT\s*)?A\s*D\s*[Iİıi]\s*M(?:\s*-\s*([AB]))?/iu);
+  if(!step){prior=undefined;continue}
+  const topic=topics.find(t=>flat.includes(t));
+  let id=topic?makeScope(topic,step[1],step[2]):undefined;
+  // A/B can be printed at the end of the topic instead of near ADIM.
+  if(id&&!ids.has(id)&&topic){
+   const options=['a','b'].map(s=>makeScope(topic,step[1],s)).filter(s=>ids.has(s));
+   const titleTail=flat.slice(flat.indexOf(topic)+topic.length);
+   id=options.find(s=>titleTail===s.slice(-1));
+  }
+  // Continuation requires exact step number, adjacency and printed sequence.
+  const genericContinuation=/^[\p{L}\s]+[123]\s*\.\s*A\s*D\s*[Iİıi]\s*M(?:\s*-\s*[AB])?$/iu.test(lines[0]??'');
+  if(!id&&genericContinuation&&prior&&priorPage===i-1&&prior.split(':')[2][0]===step[1]&&(!step[2]||prior.endsWith(step[2].toLowerCase()))&&(p.regions[0].number??0)>lastNumber&&!p.regions.some(r=>r.number===1))id=prior;
+  if(!id||!ids.has(id)){prior=undefined;continue}
+  for(const r of p.regions)r.test=id;
+  for(const s of p.shared??[])s.region.test=id;
+  prior=id;priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0));
+ }
+}
