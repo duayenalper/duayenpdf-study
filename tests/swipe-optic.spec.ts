@@ -195,12 +195,16 @@ test('wrong answer notification offers optional reflection and truthful solution
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
  const card=page.getByRole('dialog',{name:'Cevap geri bildirimi'});
  await expect(card.getByText('Doğru cevap: B')).toBeVisible();
+ await expect(card.getByRole('button',{name:'Devam et'})).toBeInViewport();
  await card.getByRole('button',{name:'Tekrar çalışmalıyım'}).click();
  await card.getByRole('button',{name:'Hata nedenini belirt (isteğe bağlı)'}).click();
  await card.getByRole('button',{name:'Dikkat hatası'}).click();
  await expect(card.getByRole('button',{name:'Dikkat hatası'})).toHaveAttribute('aria-pressed','true');
- await card.getByText('Çözümü incele',{exact:true}).click();
- await expect(card.getByText('Bu soru için açıklamalı çözüm bulunmuyor.')).toBeVisible();
+ const solution=card.getByRole('button',{name:'Çözümü incele — çözüm yok'});
+ await expect(solution).toBeDisabled();
+ await expect(solution.getByText('Yok',{exact:true})).toBeVisible();
+ await expect(card.locator('.feedback-solution-content')).toHaveCount(0);
+ await expect(card.getByRole('button',{name:'Devam et'})).toBeInViewport();
  await card.getByRole('button',{name:'Devam et'}).click();
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
  await expect.poll(()=>page.evaluate(async()=>{
@@ -208,4 +212,33 @@ test('wrong answer notification offers optional reflection and truthful solution
   const rows=await new Promise<any[]>((resolve,reject)=>{const r=db.transaction('attempts','readonly').objectStore('attempts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
   db.close();return rows.some(a=>Object.values(a.reflections||{}).some((r:any)=>r.reason==='attention'&&r.understanding==='review'))
  })).toBeTruthy();
+});
+
+
+test('available solution is indicated upfront and long content never hides continue',async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await enterStudent(page);
+ const {default:JSZip}=await import('jszip');
+ const zip=new JSZip();
+ zip.file('q.png','iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X3ioAAAAASUVORK5CYII=',{base64:true});
+ const question={id:'q1',section:'Test',number:1,labels:['A','B','C','D'],images:['q.png'],answer:'B',solution:'Açıklamalı çözüm. '.repeat(150)};
+ zip.file('manifest.json',JSON.stringify({version:1,id:'compact-feedback-bank',title:'Çözüm testi',questions:[question,{...question,id:'q2',number:2}]}));
+ await page.locator('input[accept*=".zip"]').first().setInputFiles({name:'cozum.zip',mimeType:'application/zip',buffer:await zip.generateAsync({type:'nodebuffer'})});
+ await page.getByLabel('Her soru tamamlanınca').check();
+ await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
+ await page.getByRole('radio',{name:'C',exact:true}).click();
+ await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
+ const card=page.getByRole('dialog',{name:'Cevap geri bildirimi'});
+ const solution=card.getByRole('button',{name:'Çözümü incele — çözüm mevcut'});
+ const proceed=card.getByRole('button',{name:'Devam et'});
+ await expect(solution.getByText('Var',{exact:true})).toBeVisible();
+ await expect(solution).toHaveAttribute('aria-expanded','false');
+ await expect(proceed).toBeInViewport();
+ await solution.click();
+ await expect(card.locator('.feedback-solution-content')).toContainText('Açıklamalı çözüm.');
+ await expect(proceed).toBeInViewport();
+ const box=(await card.boundingBox())!,button=(await proceed.boundingBox())!;
+ expect(button.y+button.height).toBeLessThanOrEqual(box.y+box.height+1);
+ await proceed.click();
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
 });

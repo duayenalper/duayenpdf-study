@@ -135,3 +135,6 @@ Arka plan resmi yerine aynı yerleşim ve kararlı kimlikli iki gerçek soru kar
 
 ### Kullanıcı kapsamı — aynı ekranda soru değerlendirmesi
 Anlık geri bildirim mevcut soru/çizim yüzeyini değiştirmeden açılan küçültülebilir, karartmasız kart. Doğru/yanlış/boş/anahtarsız durumları, mevcut çözüm ve isteğe bağlı hata nedeni/anlama durumu; bilgiler cihazda denemeye bağlı saklanır. Devam premium kart geçişini başlatır. Video üretimi veya aktarımı bu kapsamda yoktur.
+
+### Değerlendirme kartı yoğunluğu
+Kapalı hata nedeni ve çözüm kontrolleri aynı satırda, çözüm var/yok durumu açıkça görünür. Açıklama uzadığında yalnız kart gövdesi kayar; devam düğmesi sabit kalır. 320 px kısa ekran ve çözümü olan/olmayan kayıtlar için regresyon eklenmiştir.
