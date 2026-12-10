@@ -101,3 +101,18 @@ test('boş soruda bir dakika sonra yön ipuçları görünür',async({page})=>{
  await page.clock.runFor(60000);
  await expect(page.getByRole('group',{name:/neden boş/i})).toBeVisible();
 });
+
+
+test('immediate reload after confidence selection commits the next question',async({page})=>{
+ await startExam(page);
+ await page.getByRole('radio',{name:'B',exact:true}).click();
+ await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
+ // Do not wait for the 240ms animation: pagehide must flush the accepted action.
+ await page.reload();
+ await page.getByRole('button',{name:/Devam et/}).first().click();
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
+ await expect(page.getByRole('radio',{checked:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'← Önceki'}).click();
+ await expect(page.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');
+ await expect(page.getByRole('button',{name:/Eminim: sağa kaydır/})).toHaveAttribute('aria-pressed','true');
+});

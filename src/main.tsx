@@ -87,7 +87,19 @@ function App(){
  const [lastBackupAt,setLastBackupAt]=useState<number|null>(()=>{try{const v=localStorage.getItem('duayen-last-backup-at');return v&&Number.isFinite(+v)?+v:null}catch{return null}});
  const [slideOut,setSlideOut]=useState<{dir:SwipeDir;dx:number;dy:number}|null>(null);
  const slideTimer=useRef<number|null>(null);
- useEffect(()=>()=>{if(slideTimer.current!==null)window.clearTimeout(slideTimer.current)},[]);
+ const pendingSwipe=useRef<(()=>void)|null>(null);
+ function flushSwipe(){
+  if(slideTimer.current!==null){window.clearTimeout(slideTimer.current);slideTimer.current=null}
+  const commit=pendingSwipe.current;pendingSwipe.current=null;commit?.();
+ }
+ // The swipe animation is only presentation. A pagehide/reload must commit
+ // the user's accepted confidence and question position before the timer
+ // disappears; persist() journals the state synchronously for recovery.
+ useEffect(()=>{
+  const onHide=()=>flushSwipe();
+  window.addEventListener('pagehide',onHide);
+  return()=>{window.removeEventListener('pagehide',onHide);if(slideTimer.current!==null)window.clearTimeout(slideTimer.current)};
+ },[]);
  const [programs,setPrograms]=useState<ProgramData>(emptyPrograms),[materialPlan,setMaterialPlan]=useState<string|null>(null),[selectedPlan,setSelectedPlan]=useState('');
  const [coachQuestions,setCoachQuestions]=useState<CoachQuestion[]>([]);
  const coachRef=useRef<CoachQuestion[]>([]),archiveRef=useRef<Archive>({});
@@ -343,7 +355,7 @@ function App(){
   persist(next);
  };
  function go(i:number){accrue();update({index:i});setZoom(1);setSlideOut(null);setMode(m=>m==='swipe'?'pen':m);document.querySelector('.questionScroll')?.scrollTo(0,0);window.scrollTo(0,0)}
- function back(){setTransition(null);setSlideOut(null);accrue();current.current=null;setActive(null);setReview(false)}
+ function back(){flushSwipe();setTransition(null);setSlideOut(null);accrue();current.current=null;setActive(null);setReview(false)}
  function setPromptPreference(v:boolean){setPrompt(v);void trackWrite(save('emojiPrompt',v)).catch(e=>setError(errorText(e)));if(current.current&&!current.current.finished)update({prompt:v})}
  function markArchive(id:string,state:'archived'|'hidden'|null){const next={...archiveRef.current};if(state)next[id]=state;else delete next[id];changeArchive(next)}
  function finish(){accrue();if(current.current&&!current.current.finished)update({finished:Date.now()});setTransition(null);setReview(false)}
@@ -386,7 +398,13 @@ function App(){
   if(target<0){afterCode(target,option.code);return}
   setSlideOut({dir,...offset});
   if(slideTimer.current!==null)window.clearTimeout(slideTimer.current);
-  slideTimer.current=window.setTimeout(()=>{slideTimer.current=null;if(attempt.feedback!=='instant'||attempt.checked?.[item.id])setSlideOut(null);afterCode(target,option.code)},240);
+  pendingSwipe.current=()=>{
+   const live=current.current;
+   if(!live||live.id!==attempt.id||live.index!==attempt.index||live.finished){setSlideOut(null);return}
+   if(live.feedback!=='instant'||live.checked?.[item.id])setSlideOut(null);
+   afterCode(target,option.code);
+  };
+  slideTimer.current=window.setTimeout(flushSwipe,240);
  }
  const swipeBody=useSwipe(mode==='swipe'&&(swipeReady||!!(active&&(active.finished||review))),applySwipe,answer=>{if(answer)markAnswer(answer)});
  const swipeOptic=useSwipe(!!active&&!active.finished&&!review&&!transition||!!(active&&(active.finished||review)),applySwipe,answer=>{if(answer)markAnswer(answer)});

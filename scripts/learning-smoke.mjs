@@ -11,6 +11,11 @@ await p.getByLabel('Her soru tamamlanınca').check();
 await p.getByText('İsteğe bağlı cevap anahtarı').click();
 await p.getByLabel(/Doğrulanmış cevap anahtarı/).fill('1-B 2-D');
 await p.getByRole('button',{name:'Deneme başlat'}).click();
+// The deliberately partial manual key must warn about the two unscored
+// questions. Dismiss that exact notice; never confuse it with exam settings.
+const missingKeyNotice=p.getByRole('alert').filter({hasText:'2 sorunun cevap anahtarı eksik veya belirsiz'});
+await missingKeyNotice.waitFor();
+await missingKeyNotice.getByRole('button',{name:'Kapat',exact:true}).click();
 await p.getByRole('radio',{name:'C',exact:true}).click();
 const dialog=p.getByRole('dialog');await p.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
 await dialog.getByText('Doğru cevap: B').waitFor();
@@ -21,7 +26,7 @@ await dialog.getByText('Doğru cevap: D').waitFor();
 await dialog.getByRole('button',{name:'Devam et'}).click();
 await p.getByRole('button',{name:'Deneme ayarları'}).click();
 await p.getByLabel('Cevap işaretlenince eminliğini sor').uncheck();
-await p.getByRole('button',{name:'Kapat',exact:true}).click();
+await p.locator('.exam-preferences').getByRole('button',{name:'Kapat',exact:true}).click();
 await p.getByRole('button',{name:'Sonraki →'}).click();
 await dialog.getByText('Bu soru için doğrulanmış cevap anahtarı yok.').waitFor();
 await dialog.getByRole('button',{name:'Devam et'}).click();
