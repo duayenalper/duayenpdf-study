@@ -102,3 +102,5 @@ WebKit mobil yerleşimi: `.top-app-bar` dışındaki kart başlıkları sabit me
 
 ### Soru kartı geçişi
 Deneme yüzeyi en fazla iki gerçek soru kartını aynı yerleşimde tutar. Sürüklenen kart döndürülmeden küçülür; önceden yerleşmiş sonraki kart %96→%100 ölçeğinde netleşir ve aynı DOM düğümü etkin soruya dönüşür. 260 ms geçiş, iptal dönüşü ve azaltılmış hareket tercihi desteklenir. Optik ve araç çubuğu için sabit ölçüler ayrılır; izinli hareket/cevap kodları, kalem, anlık geri bildirim ve kayıt kurtarma korunur.
+
+Anlık soru değerlendirmesi aynı soru üzerinde karartmasız ve küçültülebilir bildirim kartı olarak görünür. Sonraki karta geçiş yalnız devam ile yapılır. Hata nedeni ve anlama durumu isteğe bağlı yerel deneme verisi; açıklamalı çözüm yalnız mevcutsa gösterilir, yoksa açıkça belirtilir. Yedek v4 eski kayıtlarla uyumludur.
