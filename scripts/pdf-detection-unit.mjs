@@ -257,3 +257,14 @@ const conflictPages=[{headerConflict:true,regions:[{...rq1,test:'test-4'}]},{hea
 splitHeaderConflicts(conflictPages,[{number:1,letter:'A',test:'exam:4:mat',page:5,validatedScope:true}]);
 assert.equal(conflictPages[0].regions.length,0);assert.equal(conflictPages[0].headerConflictRegions.length,1);assert.equal(conflictPages[1].regions.length,1);
 console.log('PASS conflicting explicit booklet headers isolate only unkeyed candidates');
+const {visibleBookletScope,visibleBookletCandidates,reconcileVisibleBookletPasses,uniqueVisibleBookletRecovery}=await import('../src/pdfConflictRecovery.ts');
+const bookKey=[{number:1,test:'exam:4:mat',letter:'A',validatedScope:true,page:20}];
+assert.equal(visibleBookletScope('YKS DENEMELERİ\n4. DENEME','AYT • MATEMATİK TESTİ',[1,4],bookKey),'exam:4:mat');
+assert.equal(visibleBookletScope('1. DENEME\n4. DENEME','AYT • MATEMATİK TESTİ',[1,4],bookKey),undefined);
+assert.equal(visibleBookletScope('4. DENEME','AYT • FEN BİLİMLERİ TESTİ',[1,4],bookKey),undefined);
+const conflict1={...rq1,test:'exam:4:mat'},conflict2={...conflict1,y:conflict1.y+.002,h:conflict1.h-.002};
+assert.equal(reconcileVisibleBookletPasses([conflict1],[conflict2],[]).length,1);
+assert.equal(reconcileVisibleBookletPasses([conflict1],[{...conflict2,y:.8}],[]).length,0);
+assert.equal(reconcileVisibleBookletPasses([conflict1],[conflict2],[conflict1]).length,0);
+assert.equal(uniqueVisibleBookletRecovery([conflict1,{...conflict2,page:1}]).length,0);
+console.log('PASS visible booklet scope requires exact raster header/footer and independent OCR boxes');

@@ -202,11 +202,30 @@ function App(){
  function resume(a:Attempt){setSettings(false);setTransition(null);setSlideOut(null);tick.current=Date.now();setReview(false);persist(a.end&&a.end<=Date.now()&&!a.finished?{...a,finished:a.end}:a)}
  function start(b:Bank,extra:Partial<Attempt>={}){setPages([]);setBank(null);resume({id:uid(),bank:{...b,questions:b.questions.map(q=>q.answer===''?{...q,answer:undefined}:q)},index:0,answers:{},ink:{},flags:{},times:{},feedback,prompt,checked:{},start:Date.now(),end:secondsPerQuestion>0?Date.now()+b.questions.length*secondsPerQuestion*1000:null,...extra})}
  async function open(file:File){setConflictPage(null);setDuplicatePage(null);setPracticePage(null);setReviewSelection(null);setReviewDismissed([]);setPdfNotice(null);setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'));setPages(p);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(orderCompleteScopes(groupPdfRegions(p),extractKeys(p)));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange('1-'+p.length);if(p.some(x=>!x.text.trim())&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
+ async function recoverConflictRegions(source:Page[],groups:Region[][],first:number,last:number){
+  const jobs=source.flatMap((p,i)=>i>=first&&i<=last&&p.headerConflictRegions?.length&&!p.headerRecoveryAttempted&&p.headerBooklets?.length?[{page:i,image:p.image,allowed:p.headerBooklets}]:[]);
+  if(!jobs.length||!await ocr.ready())return groups;
+  setBusy('Çakışan PDF katmanları görüntüden okunuyor… 0/'+jobs.length);
+  const keys=extractKeys(source);
+  const result=await ocr.recognizeConflictingPages(jobs,keys,groups.flat(),(done,total)=>setBusy('Çakışan PDF katmanları görüntüden okunuyor… '+done+'/'+total));
+  const next=[...groups,...result.regions.map(r=>[r])].sort((a,b)=>(a[0]?.page??0)-(b[0]?.page??0)||(Number((a[0]?.x??0)>.4)-Number((b[0]?.x??0)>.4))||(a[0]?.y??0)-(b[0]?.y??0));
+  const ordered=orderCompleteScopes(next,keys);
+  setPages(old=>old.map((p,i)=>result.attempted.includes(i)?{...p,headerRecoveryAttempted:true,headerRecoveredCount:result.regions.filter(r=>r.page===i).length}:p));
+  if(result.regions.length)setRegions(ordered);
+  return ordered
+ }
+ async function reviewConflictRecovery(){
+  if(busy)return;
+  setError('');
+  try{await recoverConflictRegions(pages,regions,0,pages.length-1)}catch(e){setError('Görüntüden kurtarma tamamlanamadı: '+errorText(e))}finally{setBusy('')}
+ }
  async function prepare(autoStart=false){
  setBusy('Soru görselleri hazırlanıyor…');try{
  const bounds=range.split('-').map(Number);
  if(!bounds[0]||bounds[0]<1||bounds[0]>(bounds[1]??bounds[0])||(bounds[1]??bounds[0])>pages.length)throw Error('Geçerli bir sayfa aralığı girin.');
  let workingRegions=regions;
+ let conflictRetryError='';
+ try{workingRegions=await recoverConflictRegions(pages,workingRegions,bounds[0]-1,(bounds[1]??bounds[0])-1)}catch(e){conflictRetryError='Görüntüden kurtarma tamamlanamadı: '+errorText(e)}
  const indexQuestions=(source:Page[],sourceRegions:Region[][])=>{
  let scope:string|undefined;let prevNum:number|undefined;
  const scopes=source.map((p,pageIndex)=>{
@@ -226,7 +245,7 @@ function App(){
  if(!chosen.length)throw Error('Belirtilen aralıkta soru bulunamadı.');
  let extracted=extractKeys(pages);
  let coverage=testCoverage(indexed,extracted);
- let retryError='';
+ let retryError=conflictRetryError;
  const gaps=coverage.filter(t=>t.missingNumbers.length&&t.startPage!==undefined&&t.endPage!==undefined);
  const strictKeys=extracted.length>0&&extracted.every(k=>k.validatedScope);
  const targetProposals=strictKeys?suggestMissingRegions(pages,extracted,workingRegions.flat()).filter(r=>!reviewDismissed.includes(r.id)&&canAutoRetryReview(r,workingRegions.flat())):[];
@@ -574,9 +593,14 @@ function App(){
  </details>;
  const conflictPages=useMemo(()=>pages.flatMap((p,i)=>p.headerConflictRegions?.length?[i]:[]),[pages]);
  const conflictCount=conflictPages.reduce((n,i)=>n+(pages[i].headerConflictRegions?.length??0),0);
+ const conflictRecovered=conflictPages.reduce((n,i)=>n+(pages[i].headerRecoveredCount??0),0);
+ const conflictPending=conflictPages.some(i=>!pages[i].headerRecoveryAttempted);
  const conflictPanel=conflictCount>0&&<details className="card" aria-label="Çakışan PDF katmanları">
   <summary><b>{conflictPages.length} sayfada çakışan test başlığı</b></summary>
   <p>Bu PDF sayfalarında birden fazla deneme başlığı okundu. {conflictCount} belirsiz soru adayı puanlamaya eklenmedi. Algılanan diğer sorularla devam edebilir, kaynak sayfalarını inceleyebilirsin.</p>
+  {conflictRecovered>0&&<p role="status">{conflictRecovered} soru görüntüden yeniden algılandı.</p>}
+  {conflictPending&&<button type="button" disabled={!ocrReady||!!busy} onClick={()=>reviewConflictRecovery()}>Görüntüden kurtar</button>}
+  {!ocrReady&&<small>Görüntüden kurtarma için çevrimdışı OCR paketi gerekir.</small>}
   {conflictPage===null?<button type="button" onClick={()=>setConflictPage(conflictPages[0])}>Kaynak sayfaları incele</button>:<>
    <label>PDF sayfası<select value={conflictPage} onChange={e=>setConflictPage(Number(e.target.value))}>{conflictPages.map(i=><option key={i} value={i}>PDF sayfa {i+1}</option>)}</select></label>
    <img src={pages[conflictPage]?.image} alt={'Çakışan katmanlar · PDF sayfa '+(conflictPage+1)} style={{display:'block',maxWidth:'100%',height:'auto',margin:'auto'}}/>
@@ -593,7 +617,7 @@ function App(){
   </div>
   <section className="card auto-summary prep-summary" aria-label="Deneme özeti">
    <div><span className="eyebrow">{brand.autoDetectEyebrow}</span><h2>{regions.length} soru bulundu</h2><p>{regions.length?'Tahmini süre '+examDurationLabel(regions.length):'Sorular bulunamadı; PDF’yi OCR ile okumayı deneyin.'}</p></div>
-   <button type="button" className="primary" aria-label="Deneme başlat" disabled={!regions.length||!!busy||!!progress} onClick={()=>prepare(true)}>Başlat</button>
+   <button type="button" className="primary" aria-label="Deneme başlat" disabled={(!regions.length&&!(ocrReady&&conflictPending))||!!busy||!!progress} onClick={()=>prepare(true)}>Başlat</button>
    {pages.some(p=>!p.text.trim())&&<div className="prep-ocr"><span>Taranmış sorular mı?</span><button type="button" disabled={!ocrReady||!!busy} onClick={()=>runOCR()}>OCR ile oku</button></div>}
   </section>
   {reviewPanel}

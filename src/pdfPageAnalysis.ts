@@ -58,5 +58,5 @@ export function analyzePdfPage(input:PositionedText[],rawText:string,page:number
  for(const r of regions)r.test=nextTest;
  const reviewAnchors=isAnswerKey?[]:collectReviewAnchors(questionItems,starts,chosen.columns,regions,page);
  const shared=sharedStems(questionItems,starts,regions,chosen.columns);
- return {text:rawText,regions,shared,reviewAnchors,headerConflict,practiceHeader:!isAnswerKey&&solvedHeader(rawText,positioned),keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
+ return {text:rawText,regions,shared,reviewAnchors,headerConflict,headerBooklets,practiceHeader:!isAnswerKey&&solvedHeader(rawText,positioned),keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
 }

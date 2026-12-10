@@ -14,7 +14,7 @@ import {
  type SharedStem,
 } from './pdfLayout';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
-export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number;reviewAnchors?:ReviewAnchor[];practiceHeader?:boolean;practiceRegions?:Region[];practiceShared?:SharedStem[];rejectedDuplicateRegions?:Region[];headerConflict?:boolean;headerConflictRegions?:Region[];headerConflictShared?:SharedStem[]};
+export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number;reviewAnchors?:ReviewAnchor[];practiceHeader?:boolean;practiceRegions?:Region[];practiceShared?:SharedStem[];rejectedDuplicateRegions?:Region[];headerConflict?:boolean;headerBooklets?:number[];headerRecoveryAttempted?:boolean;headerRecoveredCount?:number;headerConflictRegions?:Region[];headerConflictShared?:SharedStem[]};
 // Only remove an isolated printed number if the rendered strip contains no
 // other ink. That preserves diagrams and indented/wrapped content that text
 // geometry alone would otherwise cut off.
@@ -66,7 +66,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
     const [px,py]=v.convertToViewportPoint(x.transform[4],x.transform[5]);
     return {text:x.str.trim(),x:px/v.width,y:py/v.height,w:Math.max(0,x.width*scale/v.width),h:Math.max(0,x.height*scale/v.height)};
    });
-   const {regions,shared,keyCandidates,isAnswerKey,answerKeyStartY,nextTest,questionItems,reviewAnchors,practiceHeader,headerConflict}=analyzePdfPage(positioned,text,i-1,test);
+   const {regions,shared,keyCandidates,isAnswerKey,answerKeyStartY,nextTest,questionItems,reviewAnchors,practiceHeader,headerConflict,headerBooklets}=analyzePdfPage(positioned,text,i-1,test);
    test=nextTest;
    for(const region of regions)trimPrintedNumber(c,region,questionItems);
    pages.push({
@@ -80,6 +80,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
     reviewAnchors:reviewAnchors.length?reviewAnchors:undefined,
     practiceHeader,
     headerConflict,
+    headerBooklets,
    });
    c.width=0;c.height=0;p.cleanup();
    progress?.(i,doc.numPages);
