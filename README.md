@@ -99,3 +99,6 @@ Dar iki sütunlu sayfalarda sütun sınırı basılı soru numarasını kesmez; 
 Metin katmanı kabulü (Node 22.15+ ve Poppler): `node scripts/pdf-text-regression.mjs /path/to/book.pdf 1014 234 239 54`. Son parametre ortak köklü soru sayısıdır. `PDF_KEY_TEXT` ile bağımsız `pdftotext -layout` çıktısı da verilebilir. Bu kontrol tarayıcıdaki tuval kırpımı, OCR ve kalıcılık testlerinin yerine geçmez.
 
 WebKit mobil yerleşimi: `.top-app-bar` dışındaki kart başlıkları sabit menünün üzerine yapışmaz. Kısa yatay denemede soru/çizim alanı ayrılan grid satırına sabitlenir, optik kontroller ayrı satırda kalır. Kabul: `tests/webkitOrigin.spec.ts` (fiziksel iOS yerine WebKit emülasyonu).
+
+### Soru kartı geçişi
+Deneme yüzeyi en fazla iki gerçek soru kartını aynı yerleşimde tutar. Sürüklenen kart döndürülmeden küçülür; önceden yerleşmiş sonraki kart %96→%100 ölçeğinde netleşir ve aynı DOM düğümü etkin soruya dönüşür. 260 ms geçiş, iptal dönüşü ve azaltılmış hareket tercihi desteklenir. Optik ve araç çubuğu için sabit ölçüler ayrılır; izinli hareket/cevap kodları, kalem, anlık geri bildirim ve kayıt kurtarma korunur.
