@@ -159,6 +159,10 @@ export function extractKeys(pages:KeyPage[]):KeyCandidate[]{
   for(const k of table){const a=grouped.get(k.test!)??[];a.push(k);grouped.set(k.test!,a)}
   return [...grouped.values()].filter(a=>a.every((k,i)=>k.number===i+1)).flat().map(k=>({...k,validatedScope:true as const}));
  }
+ const booklets=bookletKeyInventory(pages);if(booklets.length)return booklets;
+ const stepBooklets=stepBookletKeyInventory(pages);if(stepBooklets.length)return stepBooklets;
+ const englishSteps=englishStepKeyInventory(pages);if(englishSteps.length)return englishSteps;
+ const past=pastKeyInventory(pages);if(past.length)return past;
  const steps=stepKeyInventory(pages);if(steps.length)return steps;
  const result:KeyCandidate[]=[];let carried:string|undefined;
  for(let p=0;p<pages.length;p++){
@@ -463,7 +467,7 @@ export function manualKeys(text:string){return extractKeys([{text:'Cevap anahtar
 const stepNormalize=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
 const stepLabel=(s:string)=>stepNormalize(s).match(/^([123])adim([ab])?$/);
 const makeScope=(topic:string,n:string,suffix='')=>'step:'+topic+':'+n+suffix.toLowerCase();
-type StepPage={text:string;regions:{number?:number;test?:string}[];shared?:{region:{test?:string}}[]};
+type StepPage={text:string;regions:{number?:number;test?:string;x?:number;y?:number}[];shared?:{first?:number;last?:number;region:{test?:string;x?:number;y?:number}}[]};
 
 export function stepKeyInventory(pages:{text:string}[]):KeyCandidate[]{
  const groups=new Map<string,KeyCandidate[][]>();
@@ -531,5 +535,267 @@ export function applyStepScopes(pages:StepPage[]):void{
   for(const r of p.regions)r.test=id;
   for(const s of p.shared??[])s.region.test=id;
   prior=id;priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0));
+ }
+}
+
+// A booklet identity is the printed exam number + explicitly labelled subject.
+// The source column order, never the number of detected questions, determines keys.
+const examCompact=(s:string)=>fold(s).replace(/[^a-z0-9.]/g,'');
+const examSubjects=[
+ ['turkce','turkce',40],['sosyalbilimler1','edebiyat',40],['sosyalbilimler2','sosyal2',46],
+ ['sosyalbilimler','sosyal',25],['matematik','mat',40],['fenbilimleri','fen',40],['ingilizce','ing',80]
+] as const;
+type ExamSubject=typeof examSubjects[number];
+function examSubjectList(header:string):ExamSubject[]{
+ const h=examCompact(header);
+ const found: {s:ExamSubject;at:number}[]=[];
+ for(const s of examSubjects){
+  if(s[1]==='sosyal'&&/sosyalbilimler[12]/.test(h))continue;
+  const at=h.indexOf(s[0]);if(at>=0)found.push({s,at});
+ }
+ return found.sort((a,b)=>a.at-b.at).map(x=>x.s);
+}
+function examScope(n:string,subject:string){return 'exam:'+Number(n)+':'+subject}
+export function bookletKeyInventory(pages:{text:string}[]):KeyCandidate[]{
+ const result=new Map<string,KeyCandidate[][]>();
+ for(let p=0;p<pages.length;p++){
+  const lines=pages[p].text.split(/\r?\n/);
+  const keyIndex=lines.slice(0,5).findIndex(s=>/^\d{1,3}\.denemecevapanahtari$/.test(examCompact(s)));
+  if(keyIndex<0)continue;
+  const n=examCompact(lines[keyIndex]).match(/^(\d+)/)![1];
+  const exam=examCompact(lines.slice(0,keyIndex).join(' '));
+  if(!/(?:tyt|ayt|ydt)/.test(exam))continue;
+  const header=lines.slice(keyIndex+1,keyIndex+4).join(' ');
+  const subjects=examSubjectList(header);
+  if(!subjects.length)continue;
+  const count=(s:ExamSubject)=>s[1]==='sosyal'?25:s[1]==='fen'&&exam.includes('tyt')?20:s[2];
+  const rows=lines.slice(keyIndex+1).map(l=>l.trim()).filter(l=>/^\d{1,3}\.\s*[A-E](?:\s+\d{1,3}\.\s*[A-E])*$/i.test(l));
+  const runs=subjects.map(()=>[] as KeyCandidate[]);
+  const max=Math.max(...subjects.map(count));
+  // YDT prints two 40-row columns, not two tests.
+  if(subjects.length===1&&subjects[0][1]==='ing'){
+   if(rows.length!==40)continue;
+   let valid=true;const run:KeyCandidate[]=[];
+   rows.forEach((row,i)=>{const a=[...row.matchAll(/(\d+)\.\s*([A-E])/g)];if(a.length!==2||+a[0][1]!==i+1||+a[1][1]!==i+41)valid=false;else for(const m of a)run.push({number:+m[1],letter:m[2],test:examScope(n,'ing'),page:p+1})});
+   if(valid){run.sort((a,b)=>a.number-b.number);const k=run[0].test!;const old=result.get(k)??[];old.push(run);result.set(k,old)}continue
+  }
+  if(rows.length!==max)continue;
+  let valid=true;
+  for(let i=0;i<rows.length;i++){
+   const active=subjects.map((s,j)=>({s,j})).filter(({s})=>i<count(s));
+   const a=[...rows[i].matchAll(/(\d+)\.\s*([A-E])/g)];
+   if(a.length!==active.length||a.some(m=>+m[1]!==i+1)){valid=false;break}
+   a.forEach((m,k)=>{const {s,j}=active[k];runs[j].push({number:i+1,letter:m[2],test:examScope(n,s[1]),page:p+1})});
+  }
+  if(valid)for(const run of runs){const k=run[0].test!;const old=result.get(k)??[];old.push(run);result.set(k,old)}
+ }
+ return [...result.values()].filter(r=>r.every(a=>a.length===r[0].length&&a.every((k,i)=>k.letter===r[0][i].letter))).flatMap(r=>r[0].map(k=>({...k,validatedScope:true as const})));
+}
+export function applyBookletScopes(pages:StepPage[]):void{
+ const keys=bookletKeyInventory(pages),ids=new Set(keys.map(k=>k.test));
+ if(!ids.size)return;
+ let prior:string|undefined,priorPage=-2;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if(!p.regions.length)continue;
+  const rows=p.text.split(/\r?\n/).slice(0,8);
+  const head=rows.map(examCompact);
+  const title=rows.slice(0,3).find(s=>/^[a-z0-9]+testi$/.test(examCompact(s))&&examSubjectList(s).length===1);
+  const generic=/(?:yks|ydt)denemeleri/.test(head[0]??'');
+  const n=(title?head:generic?head.slice(0,1):[]).map(s=>s.match(/(?:^|[^0-9])(\d{1,3})\.deneme/)).find(Boolean)?.[1];
+  if(!n){prior=undefined;continue}
+  const first=title?examSubjectList(title):[];
+  let scope=first.length===1?examScope(n,first[0][1]):undefined;
+  if(!scope&&prior&&priorPage===i-1&&prior.startsWith('exam:'+Number(n)+':')&&generic)scope=prior;
+  if(!scope||!ids.has(scope)){prior=undefined;continue}
+  for(const q of p.regions)q.test=scope;
+  for(const stem of p.shared??[])stem.region.test=scope;
+  prior=scope;priorPage=i;
+ }
+}
+
+function stepExamScope(step:string,n:string,subject:string){return 'examstep:'+step+':'+Number(n)+':'+subject}
+export function stepBookletKeyInventory(pages:{text:string}[]):KeyCandidate[]{
+ const groups=new Map<string,KeyCandidate[][]>();
+ for(let p=0;p<pages.length;p++){
+  const lines=pages[p].text.split(/\r?\n/).map(x=>x.trim());
+  const heading=examCompact(lines[0]??'').match(/^(tyt|ayt|ydt)cevapanahtari(?:([123])\.adim)?$/);
+  if(!heading)continue;
+  const [,exam,printedStep]=heading;
+  const blocks:{subject:ExamSubject;lines:string[]}[]=[];
+  for(const row of lines.slice(1)){
+   const list=examSubjectList(row);
+   if(list.length===1&&(examCompact(row).replace(/temel/,'')===list[0][0]||examCompact(row)==='turkdiliveedebiyatisosyalbilimler1'))blocks.push({subject:list[0],lines:[]});
+   else if(blocks.length)blocks[blocks.length-1].lines.push(row)
+  }
+  if(!blocks.length)continue;
+  const first=blocks[0].subject[1];
+  let group:typeof blocks=[];
+  const finish=()=>{
+   if(!group.length)return;
+   const markers=group.flatMap(b=>b.lines.flatMap(l=>{const m=l.match(/^\s*(\d{1,2})\.(?:\s|$)/);return m&& !/ADIM/i.test(l)?[m[1]]:[]}));
+   const ids=[...new Set(markers)];
+   if(ids.length!==1){group=[];return}
+   const n=ids[0];
+   const stepIds=[...new Set(group.flatMap(b=>b.lines.flatMap(l=>{const m=l.match(/^\s*([123])\.\s*ADIM(?:\s|$)/i);return m?[m[1]]:[]})))];
+   const step=printedStep|| (stepIds.length===1?stepIds[0]:undefined);
+   if(!step||stepIds.some(x=>x!==step)){group=[];return}
+   for(const b of group){
+    const expected=b.subject[1]==='fen'&&exam==='tyt'?20:b.subject[2];
+    let pending:number[]=[];const run:KeyCandidate[]=[];let valid=true;
+    for(let l of b.lines){
+     l=l.replace(/^\s*(?:DENEME|[123]\.\s*ADIM|(?:TYT|AYT|YDT)|\d{1,2}\.|•)\s*/iu,'').replace(/^\s*•\s*/,'').trim();
+     if(!l)continue;
+     if(/^\d+(?:\s+\d+)+$/.test(l)){
+      if(pending.length){valid=false;break}
+      pending=l.split(/\s+/).map(Number);continue
+     }
+     if(/^[A-E](?:\s+[A-E])+$/.test(l)){
+      const letters=l.split(/\s+/);
+      if(pending.length!==letters.length){valid=false;break}
+      letters.forEach((letter,i)=>run.push({number:pending[i],letter,test:stepExamScope(step,n,b.subject[1]),page:p+1}));
+      pending=[];
+     }
+    }
+    if(valid&&!pending.length&&run.length===expected&&run.every((k,i)=>k.number===i+1)){
+     const k=run[0].test!;const old=groups.get(k)??[];old.push(run);groups.set(k,old)
+    }
+   }
+   group=[]
+  };
+  for(const b of blocks){if(b.subject[1]===first&&group.length)finish();group.push(b)}finish()
+ }
+ return [...groups.values()].filter(r=>r.every(a=>a.length===r[0].length&&a.every((k,i)=>k.letter===r[0][i].letter))).flatMap(r=>r[0].map(k=>({...k,validatedScope:true as const})));
+}
+export function applyStepBookletScopes(pages:StepPage[]):void{
+ const ids=new Set(stepBookletKeyInventory(pages).map(k=>k.test));
+ if(!ids.size)return;
+ const codes:Record<string,string>={tur:'turkce',sos:'sosyal',tem:'mat',mat:'mat',fen:'fen',fb:'fen','tde-sb1':'edebiyat',sb2:'sosyal2',ingilizce:'ing'};
+ for(const p of pages){
+  if(!p.regions.length)continue;
+  const rows=p.text.split(/\r?\n/).slice(0,3);
+  const m=rows.map(l=>fold(l).match(/^\s*(?:tyt|ayt|ydt)\s*•\s*(tur|sos|tem|mat|fen|fb|tde-sb1|sb2|ingilizce)\b.*?([123])\.\s*adim\s*•\s*(\d{1,2})\.\s*deneme/)).find(Boolean);
+  if(!m)continue;
+  const scope=stepExamScope(m[2],m[3],codes[m[1]]);
+  if(!ids.has(scope))continue;
+  for(const q of p.regions)q.test=scope;
+  for(const stem of p.shared??[])stem.region.test=scope;
+ }
+}
+
+export function englishStepKeyInventory(pages:{text:string}[]):KeyCandidate[]{
+ const groups=new Map<string,KeyCandidate[][]>();
+ for(let p=0;p<pages.length;p++){
+  const lines=pages[p].text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(examCompact(lines[0]??'')!=='answerkey')continue;
+  let topic='';
+  for(const row of lines.slice(1)){
+   if(/^(ST|ND|RD|TH)$/.test(row))continue;
+   const m=row.match(/^([123])\s+STEP(?:\s*-\s*([AB]))?\s+(.+)$/i);
+   if(m&&topic){
+    const normalized=m[3].replace(/\b([1-9])\s+(\d)(?=\s*-\s*[A-E])/g,'$1$2');
+    const pairs=[...normalized.matchAll(/(?:^|\s)(\d{1,2})\s*-\s*([A-E])(?=\s|$)/g)];
+    if(pairs.length<2||pairs.some((v,i)=>+v[1]!==i+1)||normalized.replace(/(?:^|\s)\d{1,2}\s*-\s*[A-E](?=\s|$)/g,'').trim())continue;
+    const scope='engstep:'+topic+':'+m[1]+(m[2]??'').toLowerCase();
+    const run=pairs.map(v=>({number:+v[1],letter:v[2],test:scope,page:p+1,validatedScope:true as const}));
+    const a=groups.get(scope)??[];a.push(run);groups.set(scope,a);continue
+   }
+   if(/^[\p{L}][\p{L}\p{N}\s()–-]+$/u.test(row)&&row.length<120)topic=stepNormalize(row);else topic=''
+  }
+ }
+ return [...groups.values()].filter(rs=>rs.every(r=>r.length===rs[0].length&&r.every((k,i)=>k.letter===rs[0][i].letter))).flatMap(rs=>rs[0]);
+}
+export function applyEnglishStepScopes(pages:StepPage[]):void{
+ const ids=new Set(englishStepKeyInventory(pages).map(k=>k.test!)),topics=[...new Set([...ids].map(s=>s.split(':')[1]))].sort((a,b)=>b.length-a.length);
+ if(!ids.size)return;
+ let prior:string|undefined,priorPage=-2,lastNumber=0;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if(!p.regions.length)continue;
+  const rows=p.text.split(/\r?\n/).slice(0,6).map(x=>x.trim()).filter(Boolean);
+  const flat=rows.join(' '),m=flat.match(/\bENGLISH\s*(?:ST|ND|RD)?\s*([123])\s*STEP(?:\s*-\s*([AB]))?/i);
+  if(!m){prior=undefined;continue}
+  const topic=topics.find(t=>rows.some(l=>stepNormalize(l)===t));
+  const splitSuffix=rows.find(l=>l==='A'||l==='B');
+  const suffix=(m[2]??splitSuffix??'').toLowerCase();
+  let id=topic?'engstep:'+topic+':'+m[1]+suffix:undefined;
+  if(!id&&prior&&priorPage===i-1&&prior.split(':')[2][0]===m[1]&&(!suffix||prior.endsWith(suffix))&&(p.regions[0].number??0)>lastNumber&&!p.regions.some(r=>r.number===1))id=prior;
+  if(!id||!ids.has(id)){prior=undefined;continue}
+  for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id;
+  prior=id;priorPage=i;lastNumber=Math.max(...p.regions.map(r=>r.number??0))
+ }
+}
+
+const pastTopics=['turkce','matematik','fizik','kimya','biyoloji','tarih','tarih1','tarih2','cografya','cografya1','cografya2','felsefe','psikoloji','sosyoloji','mantik','turkdiliveedebiyati','dinkulturuveahlakbilgisi','vocabulary','grammar','clozetest','sentencecompletion','paragraphcomprehension','dialoguecompletion','restatement','situation','paragraphcompletion','translationengtur','translationtureng','irrelevantsentence'].sort((a,b)=>b.length-a.length);
+const pastTopic=(s:string)=>stepNormalize(s.replace(/[.]/g,''));
+export function pastKeyInventory(pages:{text:string}[]):KeyCandidate[]{
+ if(!pages.slice(0,10).some(p=>/^(?:yks|tyt|ayt|ydt)?cikmissorular$/.test(examCompact(p.text.split(/\r?\n/)[0]??''))))return [];
+ const groups=new Map<string,KeyCandidate[][]>();
+ for(let p=0;p<pages.length;p++){
+  const rows=pages[p].text.split(/\r?\n/);
+  if(!rows.slice(0,18).some(r=>/cevap\s*anahtari/.test(fold(r))))continue;
+  let topic='',run:KeyCandidate[]=[];
+  const finish=()=>{
+   if(topic&&run.length>=3&&run[0].number===1&&run.every((k,i)=>i===0||k.number>run[i-1].number)){
+    const a=groups.get(topic)??[];a.push(run);groups.set(topic,a)
+   }
+   run=[]
+  };
+  for(const row of rows){
+   const id=pastTopic(row);
+   if(pastTopics.includes(id)){finish();topic=id;continue}
+   if(!topic)continue;
+   const dotted=[...row.matchAll(/(?:^|\s)(\d{1,3})\s*\.\s*([A-E])(?=\s|$)/g)];
+   const pairs=dotted.length>=3?[...row.matchAll(/(?:^|\s)(\d{1,3})(?:\s*\.\s*|\s+)([A-E])(?=\s|$)/g)]:dotted;
+   if(pairs.length)run.push(...pairs.map(m=>({number:+m[1],letter:m[2],test:'past:'+topic,page:p+1,validatedScope:true as const})));
+   else if(run.length&&row.trim()){finish();topic=''}
+  }
+  finish()
+ }
+ return [...groups.values()].filter(rs=>rs.every(r=>r.length===rs[0].length&&r.every((k,i)=>k.number===rs[0][i].number&&k.letter===rs[0][i].letter))).flatMap(rs=>rs[0])
+}
+export function applyPastScopes(pages:StepPage[]):void{
+ const keys=pastKeyInventory(pages),topics=[...new Set(keys.map(k=>k.test!.slice(5)))].sort((a,b)=>b.length-a.length);
+ if(!topics.length)return;
+ const english=topics.includes('vocabulary');
+ let prior:string|undefined,lastPage=-2,lastNumber=0;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if(!p.regions.length)continue;
+  const rows=p.text.split(/\r?\n/).slice(0,20).map(s=>s.trim()).filter(Boolean);
+  let topic=rows.map(pastTopic).find(id=>topics.includes(id));
+  if(!topic&&!english){
+   const header=rows.slice(0,16).filter(r=>r===r.toLocaleUpperCase('tr-TR')&&!/^\d+\s*\./.test(r));
+   for(const r of header){
+    const id=pastTopic(r);
+    const hits=topics.filter(t=>id.includes(t)).filter(t=>!topics.some(other=>other!==t&&other.includes(t)&&id.includes(other)));
+    if(hits.length===1){topic=hits[0];break}
+   }
+  }
+  if(!topic&&english&&prior&&lastPage===i-1&&rows.slice(0,2).some(r=>pastTopic(r)==='ingilizce')&&!p.regions.some(r=>r.number===1)&&Math.max(...p.regions.map(r=>r.number??0))>lastNumber)topic=prior;
+  if(!topic){prior=undefined;continue}
+  let current=p.regions;
+  if(english&&prior&&prior!==topic&&lastPage===i-1){
+   // Two topics may share a page: the old final questions occupy the
+   // left column and the new title/restart the right. Never copy the new
+   // topic onto the older question regions.
+   const restarts=p.regions.map((r,j)=>r.number===1?j:-1).filter(j=>j>=0);
+   if(restarts.length!==1){prior=topic;lastPage=i;lastNumber=0;continue}
+   const split=restarts[0],old=p.regions.slice(0,split);
+   const priorMax=Math.max(...keys.filter(k=>k.test==='past:'+prior).map(k=>k.number));
+   if(old.length&&old.every((r,j)=>r.number!==undefined&&r.number<=priorMax&&(j===0||r.number!>old[j-1].number!))){
+    for(const r of old)r.test='past:'+prior
+   }
+   current=p.regions.slice(split);
+   // Shared roots on mixed pages have ambiguous scope; only tag roots
+   // on homogeneous pages (the existing geometry remains intact).
+  }else for(const s of p.shared??[])s.region.test='past:'+topic;
+  for(const r of current)r.test='past:'+topic;
+  if(english&&prior&&prior!==topic&&lastPage===i-1){
+   for(const s of p.shared??[]){
+    if(s.first===undefined||s.last===undefined||s.region.x===undefined)continue;
+    const candidates=p.regions.filter(r=>r.test?.startsWith('past:')&&r.number!==undefined&&r.number>=s.first!&&r.number<=s.last!&&r.x!==undefined&&Math.abs(r.x-s.region.x!)<.05);
+    const scopes=[...new Set(candidates.map(r=>r.test))];
+    if(scopes.length===1)s.region.test=scopes[0]
+   }
+  }
+  prior=topic;lastPage=i;lastNumber=Math.max(...current.map(r=>r.number??0))
  }
 }
