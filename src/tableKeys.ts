@@ -154,6 +154,37 @@ export function applyTableScopes<T extends {text:string;regions:{test?:string;nu
   if(matches.length!==1)continue;
   const id=scope(matches[0],number,suffix);for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
  }
+ // Recompute index agreement after explicit alternate labels are resolved.
+ // The index may establish the topic, but the test number and variant
+ // must still appear in the header.
+ const verifiedIndex=buildTopicIndex(pages,topics,'table:',compact);
+ for(const [i,p] of pages.entries()){
+  if(!p.regions.length||p.regions.some(r=>r.test?.startsWith('table:')))continue;
+  const topic=verifiedIndex.get(i);if(!topic)continue;
+  const rows=p.text.split(/\r?\n/).slice(0,7).map(r=>r.trim());
+  const end=rows.findIndex(r=>/^\d{1,3}[.)](?:\s|$)/.test(r)&&!/^\d{1,2}\.\s*T\s*E\s*S\s*T/i.test(r));
+  const headerRows=end<0?rows:rows.slice(0,end),head=headerRows.join(' ').replace(/[\x13-\x1c](?=\.\s*T\s*E\s*S\s*T)/g,c=>String.fromCharCode(c.charCodeAt(0)+29));
+  if(/(?:Ç|C)ÖZÜMLÜ|(?:Ç|C)OZUMLU/i.test(head))continue;
+  const forward=[...head.matchAll(/(?:^|\s)(\d{1,2})\s*\.\s*T\s*E\s*S\s*T(?:\s*-\s*([A-E]))?(?=\s|$)/giu)];
+  const reverse=[...head.matchAll(/(?:^|\s)T\s*E\s*S\s*T\s+(\d{1,2})(?:\s*-\s*([A-E]))?(?=\s|$)/giu)];
+  const labels=forward.length?forward:reverse;
+  let number:string|undefined,suffix='';
+  if(labels.length){
+   if(new Set(labels.map(m=>m[1]+(m[2]??''))).size!==1)continue;
+   number=labels[0][1];suffix=labels[0][2]??'';
+  }else{
+   const ti=headerRows.findIndex(r=>/T\s*E\s*S\s*T$/i.test(r));
+   if(ti<0)continue;
+   const tail=headerRows.slice(ti+1,ti+4);
+   const numeric=tail.map((r,j)=>({m:r.match(/(?:^|\s)(\d{1,2})$/),j})).filter(v=>v.m);
+   if(numeric.length!==1)continue;
+   number=numeric[0].m![1];suffix=/^[A-E]$/i.test(tail[numeric[0].j+1]??'')?tail[numeric[0].j+1]:'';
+  }
+  const variant=head.match(/\bTest\s+([A-E])(?=\s|$)/i)?.[1];
+  if(suffix&&variant&&suffix.toLowerCase()!==variant.toLowerCase())continue;
+  const id=scope(topic,number!,suffix||variant||'');if(!validIds.has(id))continue;
+  for(const r of p.regions)r.test=id;for(const s of p.shared??[])s.region.test=id
+ }
  // Continuation without a legible printed TEST label: require the same
  // explicit title at the top, immediately adjacent page, and a complete
  // consecutive tail ending at the last independently printed key number.

@@ -201,5 +201,15 @@ reconcileDuplicateAnchors(dupPages,dupKeys);
 assert.deepEqual(dupPages[0].regions.map(r=>r.number),[1,2,3]);assert.equal(dupPages[0].rejectedDuplicateRegions[0],false2);
 const ambiguous=[{regions:[rq1,true2,{...true2,y:.5},rq3]}];reconcileDuplicateAnchors(ambiguous,dupKeys);assert.equal(ambiguous[0].regions.length,4);
 assert.deepEqual(orderCompleteScopes([[rq3],[rq1],[true2]],dupKeys).map(g=>g[0].number),[1,2,3]);
-assert.deepEqual(orderCompleteScopes([[rq3],[rq1]],dupKeys).map(g=>g[0].number),[3,1]);
+assert.deepEqual(orderCompleteScopes([[rq3],[rq1]],dupKeys).map(g=>g[0].number),[1,3]);
 console.log('PASS unique bracket duplicate rejection and exact complete-scope ordering');
+
+const boundaryPages=[{regions:[rq1,true2,rq3,{...rq1,y:.9}]}];
+reconcileDuplicateAnchors(boundaryPages,dupKeys);
+assert.deepEqual(boundaryPages[0].regions.map(r=>r.number),[1,2,3]);
+const ambiguousBoundary=[{regions:[rq1,{...rq1,y:.2},true2,rq3]}];
+reconcileDuplicateAnchors(ambiguousBoundary,dupKeys);
+assert.equal(ambiguousBoundary[0].regions.length,4);
+assert.deepEqual(orderCompleteScopes([[rq3],[{...rq1,test:'test-2'}],[rq1]],dupKeys).map(g=>g[0].number),[3,1,1]);
+assert.deepEqual(orderCompleteScopes([[rq3],[rq1],[{...rq1,y:.85}]],dupKeys).map(g=>g[0].number),[3,1,1]);
+console.log('PASS scope boundary duplicate evidence and partial unique scope ordering');

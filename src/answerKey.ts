@@ -897,7 +897,7 @@ export function buildTopicIndex(pages:StepPage[],topics:string[],prefix:'table:'
   const rows=p.text.split(/\r?\n/);
   if(!rows.slice(0,3).some(r=>normalize(r)==='icindekiler'))continue;
   for(const row of rows){
-   const m=row.trim().match(/^(.+?)\s*\.{5,}\s*(\d{1,4})\s*$/);
+   const m=row.trim().match(/^(.+?)\s*\.{5,}\s*(\d(?:\s*\d){0,3})\s*$/);
    if(!m)continue;
    const title=normalize(m[1].replace(/^\d{1,3}\.\s+/,''));
    let matches=topics.filter(t=>t===title);
@@ -908,7 +908,7 @@ export function buildTopicIndex(pages:StepPage[],topics:string[],prefix:'table:'
     const ranked=topics.filter(t=>Math.abs(t.length-title.length)<=3).map(t=>({t,d:stepDistance(t,title)})).sort((a,b)=>a.d-b.d);
     if(ranked[0]&&ranked[0].d<=2&&(ranked[1]?.d??99)>=ranked[0].d+2)matches=[ranked[0].t]
    }
-   indexEntries.push({start:Number(m[2]),topic:matches.length===1?matches[0]:undefined})
+   indexEntries.push({start:Number(m[2].replace(/\s/g,'')),topic:matches.length===1?matches[0]:undefined})
   }
  }
  if(indexEntries.filter(x=>x.topic).length<3||indexEntries.some((x,i)=>i>0&&x.start<=indexEntries[i-1].start))return new Map();

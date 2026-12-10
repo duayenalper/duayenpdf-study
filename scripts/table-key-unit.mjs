@@ -48,3 +48,14 @@ applyTableScopes(alternate);assert.equal(alternate[0].regions[0].test,'table:sii
 const corrupt=[{text:'BİYOLOJİ Sinir Sistemi \x15. TEST\n1. Soru',regions:[{number:1}]},{text:'CEVAP ANAHTARI',regions:[],keyCandidates:keys}];
 applyTableScopes(corrupt);assert.equal(corrupt[0].regions[0].test,'table:sinirsistemi:2');
 console.log('PASS explicit alternate title suffix and numeric embedded-font marker');
+const indexedTopics=['alpha','beta','gamma'];
+const indexedPages=Array.from({length:31},(_,i)=>{
+ const t=indexedTopics[i<12?0:i<22?1:2];
+ return {text:t+' 1. TEST\n1. Soru\n'+(i-1),regions:[{number:1}]}
+});
+indexedPages[0]={text:'İÇİNDEKİLER\nalpha ........ 1\nbeta ........ 1 1\ngamma ........ 2 1',regions:[]};
+indexedPages[15]={text:'Unreadable title \x14. TEST\n1. Soru\n14',regions:[{number:1}]};
+indexedPages[16]={text:'Unreadable title\n1. Soru\n15',regions:[{number:1}]};
+indexedPages.push({text:'CEVAP ANAHTARI',regions:[],keyCandidates:indexedTopics.map(t=>({number:1,letter:'A',test:'table:'+t+':1'}))});
+applyTableScopes(indexedPages);assert.equal(indexedPages[15].regions[0].test,'table:beta:1');assert.equal(indexedPages[16].regions[0].test,undefined);
+console.log('PASS verified source index recovers explicit damaged TEST label, not absent label');

@@ -174,3 +174,7 @@ const yearKey=p('CEVAP ANAHTARI\nUzun Örnek Konu Başlığı-1\n1-A 2-B 3-C\n3.
 const yearPages=[{text:'FİZİK\n3.\nAYT\nADIM\nUzun Örnek Konu\nBaşlığı-1 - A\n2020 AYT 1. x = 3',regions:[{number:1}]},{text:'FİZİK 3. ADIM\n2. Soru',regions:[{number:2},{number:3}]},yearKey];
 applyStepScopes(yearPages);assert.equal(yearPages[0].regions[0].test,'step:uzunornekkonubasligi1:3a');assert.equal(yearPages[1].regions[0].test,'step:uzunornekkonubasligi1:3a');
 console.log('PASS explicit topic suffix before printed exam citation');
+
+const spacedIndex=indexPages.map((p,i)=>i===0?{...p,text:'icindekiler\nalpha ........ 1\nbeta ........ 1 1\ngamma ........ 2 1'}:p);
+assert.equal(buildTopicIndex(spacedIndex,['alpha','beta','gamma'],'table:',s=>s.toLowerCase().trim()).get(15),'beta');
+console.log('PASS contents number split into glyph fragments');
