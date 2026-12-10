@@ -17,6 +17,10 @@ export function visiblePositioned(items:PositionedText[]):PositionedText[]{
 /** The same pure analysis is used by the offline UI and corpus runner. */
 export function analyzePdfPage(input:PositionedText[],rawText:string,page:number,previousTest?:string){
  const positioned=visiblePositioned(input);
+ const headerBooklets=[...new Set(positioned.filter(i=>i.y<.13).flatMap(i=>{
+  const m=i.text.trim().match(/^(\d{1,3})\.\s*DENEME$/iu);return m?[Number(m[1])]:[]
+ }))];
+ const headerConflict=headerBooklets.length>1;
  const table=tableKeyCandidates(positioned,page+1);
  const isAnswerKey=isKeyPage(rawText)||table.length>0;
  const heading=answerKeyHeadingLine(rawText)>=0?positioned.find(x=>answerKeyHeadingLine(x.text)>=0):undefined;
@@ -54,5 +58,5 @@ export function analyzePdfPage(input:PositionedText[],rawText:string,page:number
  for(const r of regions)r.test=nextTest;
  const reviewAnchors=isAnswerKey?[]:collectReviewAnchors(questionItems,starts,chosen.columns,regions,page);
  const shared=sharedStems(questionItems,starts,regions,chosen.columns);
- return {text:rawText,regions,shared,reviewAnchors,practiceHeader:!isAnswerKey&&solvedHeader(rawText,positioned),keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
+ return {text:rawText,regions,shared,reviewAnchors,headerConflict,practiceHeader:!isAnswerKey&&solvedHeader(rawText,positioned),keyCandidates:table.length?table:columnKeys(positioned,page+1),isAnswerKey,answerKeyStartY,nextTest,questionItems,filteredCount:input.length-positioned.length};
 }

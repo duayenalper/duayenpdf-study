@@ -29,3 +29,18 @@ export function splitPracticePages(pages:PracticePage[],keys:KeyCandidate[]):voi
   p.regions=[];p.shared=[];p.reviewAnchors=[];
  }
 }
+
+type HeaderConflictPage=PracticePage&{headerConflict?:boolean;headerConflictRegions?:Region[];headerConflictShared?:SharedStem[]};
+/** Contradictory explicit booklet numbers indicate overlapping text layers.
+ * Retain the source page for manual review, but do not mix unkeyed region
+ * candidates into a validated booklet's question bank. */
+export function splitHeaderConflicts(pages:HeaderConflictPage[],keys:KeyCandidate[]):void{
+ if(!keys.some(k=>k.validatedScope&&k.test?.startsWith('exam:')))return;
+ const valid=new Set(keys.filter(k=>k.validatedScope&&k.test).map(k=>JSON.stringify([k.test,k.number])));
+ for(const p of pages){
+  if(!p.headerConflict||p.isAnswerKey||!p.regions.length)continue;
+  if(p.regions.some(r=>r.test&&r.number!==undefined&&valid.has(JSON.stringify([r.test,r.number]))))continue;
+  p.headerConflictRegions=p.regions;p.headerConflictShared=p.shared;
+  p.regions=[];p.shared=[];p.reviewAnchors=[]
+ }
+}

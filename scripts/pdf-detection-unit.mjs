@@ -246,3 +246,14 @@ assert.equal(emptyPageProposal[0]?.kind,'anchor');assert.equal(emptyPageProposal
 const practiceEmpty=suggestMissingRegions([{regions:[rq1]},{regions:[],practiceHeader:true,reviewAnchors:[emptyPageAnchor]},{regions:[{...rq3,page:2}]}],reviewKeys);
 assert.ok(practiceEmpty.every(r=>r.kind==='page'));
 console.log('PASS empty-page anchors require two adjacent same-scope pages and exclude practice');
+const attachedOptionWords=ocrWords.map((w,i)=>i===2?{...w,text:'B)23'}:w);
+assert.equal(confirmRegionalOCR(rp,attachedOptionWords,[rq1,rq3])?.choiceCount,5);
+assert.equal(confirmRegionalOCR(rp,ocrWords.map((w,i)=>i===2?{...w,text:'B)arbitrary'}:w),[rq1,rq3]),undefined);
+console.log('PASS OCR numeric option value attached to explicit letter marker');
+const {splitHeaderConflicts}=await import('../src/pdfPractice.ts');
+const conflicting=analyzePdfPage([{text:'4. DENEME',x:.05,y:.075,w:.15,h:.02},{text:'1. DENEME',x:.05,y:.075,w:.15,h:.02}], '4. DENEME 1. DENEME',0);
+assert.equal(conflicting.headerConflict,true);
+const conflictPages=[{headerConflict:true,regions:[{...rq1,test:'test-4'}]},{headerConflict:true,regions:[{...rq1,test:'exam:4:mat'}]}];
+splitHeaderConflicts(conflictPages,[{number:1,letter:'A',test:'exam:4:mat',page:5,validatedScope:true}]);
+assert.equal(conflictPages[0].regions.length,0);assert.equal(conflictPages[0].headerConflictRegions.length,1);assert.equal(conflictPages[1].regions.length,1);
+console.log('PASS conflicting explicit booklet headers isolate only unkeyed candidates');

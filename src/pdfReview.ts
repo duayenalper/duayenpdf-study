@@ -157,7 +157,7 @@ export function confirmRegionalOCR(proposal:ReviewProposal,words:PositionedText[
  const near=tokens.filter(i=>/^\d{1,3}[.)]$/.test(i.text)&&Math.abs(proposal.x+i.x*proposal.w-proposal.anchorX)<.025&&Math.abs(proposal.y+(i.y+(i.h??0))*proposal.h-proposal.anchorY)<.028);
  if(near.length!==1||Number(near[0].text.slice(0,-1))!==proposal.number)return;
  const anchor=near[0];
- const labels=tokens.filter(i=>/^[A-E][.)]$/.test(i.text)&&i.y>=anchor.y-.015)
+ const labels=tokens.filter(i=>/^[A-E][.)](?:$|[^\p{L}])/u.test(i.text)&&i.y>=anchor.y-.015)
   .sort((a,b)=>Math.abs(a.y-b.y)<.018?a.x-b.x:a.y-b.y).map(i=>i.text[0]);
  const joined=labels.join('');
  if(joined!=='ABCD'&&joined!=='ABCDE')return;
