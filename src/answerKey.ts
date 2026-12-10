@@ -465,6 +465,7 @@ export function manualKeys(text:string){return extractKeys([{text:'Cevap anahtar
 
 
 const stepNormalize=(s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+const stepDecodedHeader=(s:string)=>stepNormalize(s.replace(/þ/g,'ş').replace(/Þ/g,'Ş').replace(/ğ/g,'i').replace(/Ğ/g,'İ').replace(/Ö(?=[a-zçğıöşü]|\s|$)/g,'ı').replace(/ā/g,'ğ'));
 const stepLabel=(s:string)=>stepNormalize(s).match(/^([123])adim([ab])?$/);
 const makeScope=(topic:string,n:string,suffix='')=>'step:'+topic+':'+n+suffix.toLowerCase();
 type StepPage={text:string;regions:{number?:number;test?:string;x?:number;y?:number}[];shared?:{first?:number;last?:number;region:{test?:string;x?:number;y?:number}}[]};
@@ -520,7 +521,7 @@ export function applyStepScopes(pages:StepPage[]):void{
   const header=(qIndex>=0?lines.slice(0,qIndex):lines).join(' ');
   const flat=stepNormalize(header),step=header.match(/([123])\s*\.\s*(?:TYT\s*|AYT\s*)?A\s*D\s*[Iİıi]\s*M(?:\s*-\s*([AB]))?/iu);
   if(!step){prior=undefined;continue}
-  const topic=topics.find(t=>flat.includes(t));
+  const topic=topics.find(t=>flat.includes(t))??topics.find(t=>stepDecodedHeader(header).includes(t));
   let id=topic?makeScope(topic,step[1],step[2]):undefined;
   // A/B can be printed at the end of the topic instead of near ADIM.
   if(id&&!ids.has(id)&&topic){

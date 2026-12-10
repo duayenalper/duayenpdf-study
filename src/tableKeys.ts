@@ -1,6 +1,7 @@
 import type {KeyCandidate} from './answerKey';
 import type {PositionedText} from './pdfLayout';
 const compact=(s:string)=>s.replace(/þ/g,'ş').replace(/Þ/g,'Ş').replace(/ā/g,'ğ').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+const decodedHeader=(s:string)=>compact(s.replace(/ğ/g,'i').replace(/Ğ/g,'İ').replace(/Ö(?=[a-zçğıöşü]|\s|$)/g,'ı').replace(/ā/g,'ğ'));
 const label=(s:string)=>s.trim().match(/^(\d{1,2})\s*\.\s*TEST(?:\s*-\s*([AB]))?$/iu);
 const scope=(topic:string,n:string,suffix='')=>'table:'+topic+':'+Number(n)+suffix.toLowerCase();
 const center=(i:PositionedText)=>i.x+(i.w??0)/2;
@@ -70,7 +71,9 @@ export function applyTableScopes<T extends {text:string;regions:{test?:string;nu
   }
   const normalized=compact(header.replace(/T\s*EST/giu,''));
   const stripped=normalized.replace(/(?:matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)/g,'');
-  const topic=topics.find(t=>normalized.includes(t))??topics.find(t=>stripped.includes(t));
+  const decoded=decodedHeader(header.replace(/T\s*EST/giu,''));
+  const decodedStripped=decoded.replace(/(?:matematik|matematgk|kimya|kgmya|biyoloji|fizik|fgzgk|tarih|cografya|felsefe|turkce|edebiyat)/g,'');
+  const topic=topics.find(t=>normalized.includes(t))??topics.find(t=>stripped.includes(t))??topics.find(t=>decoded.includes(t))??topics.find(t=>decodedStripped.includes(t));
   if(!topic)continue;
   const id=scope(topic,number,suffix);
   // Scope must actually exist in the key inventory; printed solved examples
