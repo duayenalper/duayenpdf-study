@@ -132,3 +132,6 @@ Deneme soru yüzeyinde tarayıcı metin seçimi, iOS dokunma bağlam menüsü ve
 
 ### Kullanıcı kapsamı — rafine soru kartı geçişi (2026-12-10)
 Arka plan resmi yerine aynı yerleşim ve kararlı kimlikli iki gerçek soru kartı. Ön kart sürüklemede küçülür, sonraki kart %96→%100 ölçeğinde görünür, döndürme ve ikinci yerleşim yok. Optik alanı sabit; 260 ms, iptal dönüşü, azaltılmış hareket ve ani yenilemede kaydetme. `tests/swipe-optic.spec.ts` düğüm kimliği, konum, boyut ve hareket tercihlerini sınar. Veri ve PDF ayrıştırma şemaları değişmedi.
+
+### Kullanıcı kapsamı — aynı ekranda soru değerlendirmesi
+Anlık geri bildirim mevcut soru/çizim yüzeyini değiştirmeden açılan küçültülebilir, karartmasız kart. Doğru/yanlış/boş/anahtarsız durumları, mevcut çözüm ve isteğe bağlı hata nedeni/anlama durumu; bilgiler cihazda denemeye bağlı saklanır. Devam premium kart geçişini başlatır. Video üretimi veya aktarımı bu kapsamda yoktur.

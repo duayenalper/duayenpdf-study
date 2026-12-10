@@ -71,17 +71,23 @@ test('one continuous drag from an answer marks it and slides to the next questio
  await expect(page.getByRole('button',{name:/Tahmin ettim/})).toHaveAttribute('aria-pressed','true');
 });
 
-test('swipe animation also runs before instant-answer feedback',async({page})=>{
+test('instant feedback overlays the same question and animates only on continue',async({page})=>{
  await startExam(page,true);
+ const sheet=page.locator('.question-sheet.is-front');
+ const original=await sheet.getAttribute('data-card-id');
  await page.getByRole('radio',{name:'B',exact:true}).click();
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
- const sheet=page.locator('.question-sheet.is-front');
- await expect(sheet).toHaveClass(/is-exiting/);
- await expect(page.locator('.question-sheet.is-under')).toBeVisible();
- await expect(page.locator('.questionScroll')).toHaveCSS('background-image','none');
- await expect(page.getByRole('dialog',{name:'Cevap geri bildirimi'})).toBeVisible();
- await expect(sheet).toHaveClass(/is-exiting/);
- await page.getByRole('button',{name:'Devam et'}).click();
+ const feedback=page.getByRole('dialog',{name:'Cevap geri bildirimi'});
+ await expect(feedback).toBeVisible();
+ await expect(sheet).toHaveAttribute('data-card-id',original!);
+ await expect(sheet).not.toHaveClass(/is-exiting/);
+ await expect(sheet.locator('img').first()).toBeVisible();
+ await expect(page.locator('.transition-overlay')).toHaveCount(0);
+ await expect(page.locator('.question-counter').first()).toContainText('1 /');
+ await feedback.getByRole('button',{name:'Soruyu incele'}).click();
+ await expect(feedback).toHaveClass(/is-collapsed/);
+ await feedback.getByRole('button',{name:'Değerlendirmeyi aç'}).click();
+ await feedback.getByRole('button',{name:'Devam et'}).click();
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
  await expect(sheet).not.toHaveClass(/is-exiting/);
 });
@@ -174,4 +180,32 @@ test('reduced motion commits a swipe without an animated card',async({page})=>{
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
  await expect(page.locator('.question-sheet.is-exiting')).toHaveCount(0);
  await expect(page.locator('[data-card-role="next"]')).toBeHidden();
+});
+
+
+test('wrong answer notification offers optional reflection and truthful solution availability',async({page})=>{
+ await enterStudent(page);
+ await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+ await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();
+ await page.getByLabel('Her soru tamamlanınca').check();
+ await page.getByText('İsteğe bağlı cevap anahtarı').click();
+ await page.getByLabel(/Doğrulanmış cevap anahtarı/).fill('1-B');
+ await page.getByRole('button',{name:'Deneme başlat'}).click();
+ await page.getByRole('radio',{name:'C',exact:true}).click();
+ await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
+ const card=page.getByRole('dialog',{name:'Cevap geri bildirimi'});
+ await expect(card.getByText('Doğru cevap: B')).toBeVisible();
+ await card.getByRole('button',{name:'Tekrar çalışmalıyım'}).click();
+ await card.getByRole('button',{name:'Hata nedenini belirt (isteğe bağlı)'}).click();
+ await card.getByRole('button',{name:'Dikkat hatası'}).click();
+ await expect(card.getByRole('button',{name:'Dikkat hatası'})).toHaveAttribute('aria-pressed','true');
+ await card.getByText('Çözümü incele',{exact:true}).click();
+ await expect(card.getByText('Bu soru için açıklamalı çözüm bulunmuyor.')).toBeVisible();
+ await card.getByRole('button',{name:'Devam et'}).click();
+ await expect(page.locator('.question-counter').first()).toContainText('2 /');
+ await expect.poll(()=>page.evaluate(async()=>{
+  const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  const rows=await new Promise<any[]>((resolve,reject)=>{const r=db.transaction('attempts','readonly').objectStore('attempts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  db.close();return rows.some(a=>Object.values(a.reflections||{}).some((r:any)=>r.reason==='attention'&&r.understanding==='review'))
+ })).toBeTruthy();
 });

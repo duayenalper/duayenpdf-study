@@ -4,7 +4,9 @@ export type Question={id:string,section:string,number:number,sourceNumber?:numbe
 export type Bank={id:string,title:string,questions:Question[]};
 export type Point=[number,number];
 export type Stroke={part:number,points:Point[]};
-export type Attempt={id:string,bank:Bank,index:number,answers:Record<string,string>,ink:Record<string,Stroke[]>,flags:Record<string,string[]>,times:Record<string,number>,start:number,end:number|null,finished?:number,reviewedDay?:string,feedback?:'instant'|'end',prompt?:boolean,checked?:Record<string,boolean>,programId?:string,taskId?:string,dailyDay?:string,previousWrong?:string[],activity?:Record<string,QuestionActivity>};
+export type ReflectionReason='concept'|'attention'|'calculation'|'interpretation'|'time'|'other';
+export type QuestionReflection={reason?:ReflectionReason;understanding?:'understood'|'review'};
+export type Attempt={id:string,bank:Bank,index:number,answers:Record<string,string>,ink:Record<string,Stroke[]>,flags:Record<string,string[]>,times:Record<string,number>,start:number,end:number|null,finished?:number,reviewedDay?:string,feedback?:'instant'|'end',prompt?:boolean,checked?:Record<string,boolean>,reflections?:Record<string,QuestionReflection>,programId?:string,taskId?:string,dailyDay?:string,previousWrong?:string[],activity?:Record<string,QuestionActivity>};
 export const uid=()=>crypto.randomUUID();
 import {INDEX,PROGRAMS,equal,fingerprint,stableJson,withoutBank,sameAttempt,type AttemptIndex,type StoredAttempt,type StoredProgram,type StoredPrograms} from './storageCodec';
 import type {Program,ProgramData} from './program';
