@@ -58,6 +58,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: node --experimental-strip-types scripts/key-unit.mjs
+      - run: node --experimental-strip-types scripts/pdf-detection-unit.mjs
       - name: Playwright regression
         run: npx playwright test --grep-invert "otomatik çevrimdışı OCR"
       - name: OCR acceptance (non-blocking)
