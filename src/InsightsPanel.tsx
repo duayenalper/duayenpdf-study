@@ -1,6 +1,6 @@
+import {download,exportSummaryPDF} from './fileTransfer';
 import React,{useState} from 'react';
 import type {Attempt} from './storage';
-import {download} from './storage';
 import {struggleHeat,type CoachQuestion,type TopicStats} from './insights';
 
 function meetingSummary(items:CoachQuestion[]){
@@ -12,18 +12,23 @@ export function CoachQuestionPanel({items,attempts,edit}:{items:CoachQuestion[];
  const [notice,setNotice]=useState('');
  const open=items.filter(x=>x.state==='open'),resolved=items.filter(x=>x.state==='resolved');
  const visible=showResolved?resolved:open;
- const exportList=()=>{download(new Blob([meetingSummary(open)],{type:'text/plain;charset=utf-8'}),'kocuma-sor.txt')};
+ const exportList=()=>{void download(new Blob([meetingSummary(open)],{type:'text/plain;charset=utf-8'}),'kocuma-sor.txt').catch(e=>setNotice(String(e)))};
  const copySummary=async()=>{
   try{
    await navigator.clipboard.writeText(meetingSummary(open));
    setNotice('Görüşme özeti panoya kopyalandı.');
   }catch{setNotice('Kopyalama desteklenmiyor; PDF veya listeyi indir.');}
  };
- const pdfSummary=()=>{
+ const pdfSummary=async()=>{
   const body=open.map(x=>`<article><h2>${escapeHtml(x.bankTitle+' · '+x.number+'. soru')}</h2><p>${escapeHtml(x.subject+' — '+x.topic)}</p>${x.note?`<p><strong>Not:</strong> ${escapeHtml(x.note)}</p>`:''}<p><small>${escapeHtml(x.questionId)}</small></p></article>`).join('');
   const html=`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Görüşme özeti</title><style>body{font-family:system-ui,sans-serif;margin:28px;line-height:1.45;color:#111}h1{font-size:1.3rem}article{margin:18px 0;padding-bottom:12px;border-bottom:1px solid #ddd}h2{font-size:1rem;margin:0 0 6px}</style></head><body><h1>Koçuma sor — görüşme özeti</h1><p>${open.length} bekleyen soru</p>${body}<script>window.onload=function(){window.print()}<\/script></body></html>`;
-  const w=window.open('','_blank','noopener,noreferrer');
+  if(import.meta.env.MODE==='ios'){
+   await exportSummaryPDF(html).catch(e=>setNotice(String(e)));
+   return;
+  }
+  const w=window.open('','_blank');
   if(!w){setNotice('PDF penceresi engellendi; tarayıcı izinlerini kontrol et.');return}
+  w.opener=null;
   w.document.write(html);w.document.close();
  };
  return <section className="card insights-card"><h2>Koçuma sor</h2><p>Takıldığın soruları biriktir, not ekle ve koçunla görüştüğünde çözüldü olarak işaretle.</p><div className="plan-nav"><button aria-pressed={!showResolved} onClick={()=>setShowResolved(false)}>Bekleyen ({open.length})</button><button aria-pressed={showResolved} onClick={()=>setShowResolved(true)}>Çözülen ({resolved.length})</button></div>

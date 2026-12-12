@@ -212,7 +212,7 @@ export function FloatingFocusPill({clock}:{clock:FocusClock}){
 export function useFocusDocumentTitle(clock:FocusClock,baseTitle:string){
  useEffect(()=>{
   if(!clock.active){document.title=baseTitle;return}
-  document.title=`(${formatClock(clock.displaySeconds)}) Duayen pdf`;
+  document.title=`(${formatClock(clock.displaySeconds)}) Duayen Study`;
   return ()=>{document.title=baseTitle};
  },[clock.active,clock.displaySeconds,baseTitle]);
 }

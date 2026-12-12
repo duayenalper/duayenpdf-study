@@ -1,5 +1,6 @@
 import {readFileBytes} from './fileRead';
 import JSZip from 'jszip';
-import {type Bank,download} from './storage';
-export async function exportBank(bank:Bank){const zip=new JSZip();const questions=bank.questions.map(q=>({...q,regions:undefined,images:q.images.map((img,i)=>{const path='images/'+q.id+'-'+i+'.png';zip.file(path,img.split(',')[1],{base64:true});return path})}));zip.file('manifest.json',JSON.stringify({version:1,...bank,questions},null,2));download(await zip.generateAsync({type:'blob'}),bank.title+'.zip')}
+import {type Bank} from './storage';
+import {download} from './fileTransfer';
+export async function exportBank(bank:Bank){const zip=new JSZip();const questions=bank.questions.map(q=>({...q,regions:undefined,images:q.images.map((img,i)=>{const path='images/'+q.id+'-'+i+'.png';zip.file(path,img.split(',')[1],{base64:true});return path})}));zip.file('manifest.json',JSON.stringify({version:1,...bank,questions},null,2));await download(await zip.generateAsync({type:'blob'}),bank.title+'.zip')}
 export async function importBank(file:File):Promise<Bank>{const zip=await JSZip.loadAsync(await readFileBytes(file));const m=JSON.parse(await zip.file('manifest.json')!.async('string'));if(m.version!==1||typeof m.title!=='string'||!Array.isArray(m.questions)||!m.questions.length)throw Error('Geçersiz paket');const ids=new Set();for(const q of m.questions){if(typeof q.id!=='string'||ids.has(q.id)||!Array.isArray(q.labels)||!Array.isArray(q.images)||!q.images.length)throw Error('Geçersiz soru');ids.add(q.id);q.images=await Promise.all(q.images.map(async(p:string)=>'data:image/png;base64,'+await zip.file(p)!.async('base64')))}return {id:m.id,title:m.title,questions:m.questions}}

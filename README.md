@@ -1,4 +1,4 @@
-# Duayenpdf (PDF’den Denemeye)
+# Duayen Study (PDF’den Denemeye)
 Türkçe, yerel verili, statik soru çözme uygulaması.
 
 Tema: üst çubukta **açık / gece** toggle (tek tasarım sistemi). Profil’de alan/hedef etiketleri, OCR fayda kartı ve tek tıkla yedek. Site Bugün’de açılır; ilk ziyarette rol + alan pop-up’ı çıkar. Birleşik UI adımları: [UI-UNIFY-PROGRESS.md](UI-UNIFY-PROGRESS.md) (`devam`). M3E kuyruğu: [M3E-PROGRESS.md](M3E-PROGRESS.md).
@@ -8,6 +8,19 @@ Node 22+ ile `npm install`, `npm run build`, `npm run preview`.
 Üretim adresi yerelde /duayenpdf-study/ altındadır. GitHub Pages kaynağı GitHub Actions
 olmalıdır. Ana dalda derleme ve Pages yayını testlerden ayrı koşar; site build biter
 bitmez güncellenir, Playwright/OCR regresyonları paralel raporlanır.
+
+## iOS Release
+
+Node 22+, Xcode 26+, iOS SDK 26+ gerekir. `npm ci` ardından `npm run ios:sync` ile
+`dist-ios/` paketini oluştur ve `ios/App/App.xcodeproj` projesini aç. `App` şemasında
+iPhone hedefini seç. Uygulama iOS 17.4 ve üstünü destekleyecek şekilde yapılandırıldı.
+PDF işleyicisi ve Türkçe OCR iOS paketinde hazırdır. Web üretim çıktısı `npm run build`
+ile ayrı olarak `dist/` altında oluşturulur. Özel alan adında kök derlemesi için
+`VITE_DEPLOY_ROOT=1 npm run build` kullanılır.
+
+Öğrenci verisi kurulumlar arasında JSON yedeğiyle taşınır. iOS, web tarayıcısından
+ayrı bir yerel depolama alanına sahiptir. App Store metinleri ve inceleme dosyaları
+[`ios-release/app-store/`](ios-release/app-store/) dizinindedir.
 
 ## Kullanım alanları (Paket 13)
 - **Öğrenci:** Bugün (hızlı PDF/ZIP, günlük hedef, aktif program özeti, tekrar ve devam eden denemeler); Program (yükleme, tüm görevler, haftalık öğrenci raporu); Çöz (PDF/ZIP ve deneme geçmişi); Gelişim (öğrenme, konu analizi, koçuma sor, videolar); Profil (OCR, ayarlar ve kişisel yedek).

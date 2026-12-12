@@ -14,6 +14,15 @@ import {
  type SharedStem,
 } from './pdfLayout';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
+let packagedWorker:Promise<string>|undefined;
+
+function iosWorkerUrl(){
+ // WKWebView serves bundled resources to the document, but cannot import them from a worker.
+ return packagedWorker??=fetch(worker).then(async response=>{
+  if(!response.ok)throw Error('Yerel PDF işleyicisi açılamadı.');
+  return URL.createObjectURL(new Blob([await response.text()],{type:'text/javascript'}));
+ }).catch(error=>{packagedWorker=undefined;throw error});
+}
 export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number};
 // Only remove an isolated printed number if the rendered strip contains no
 // other ink. That preserves diagrams and indented/wrapped content that text
@@ -41,6 +50,7 @@ function trimPrintedNumber(canvas:HTMLCanvasElement,region:Region,items:Position
 }
 
 export async function openPdf(file:File,progress?:(done:number,total:number)=>void):Promise<Page[]>{
+ if(import.meta.env.MODE==='ios')pdfjs.GlobalWorkerOptions.workerSrc=await iosWorkerUrl();
  const doc=await pdfjs.getDocument({data:await readFileBytes(file),cMapUrl:import.meta.env.BASE_URL+'pdf/cmaps/',cMapPacked:true,standardFontDataUrl:import.meta.env.BASE_URL+'pdf/fonts/'}).promise;
  const pages:Page[]=[];
  let test:string|undefined;

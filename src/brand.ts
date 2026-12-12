@@ -50,11 +50,11 @@ export type BrandCopy = {
 const light: BrandCopy = {
   id: 'light',
   label: 'Açık',
-  product: 'Duayenpdf',
+  product: 'Duayen Study',
   markPrimary: 'Duayen',
-  markAccent: 'pdf',
+  markAccent: 'Study',
   tagline: 'Sade. Yerel. Net.',
-  documentTitle: 'Duayenpdf — Bugün netleş',
+  documentTitle: 'Duayen Study — Bugün netleş',
   themeColor: '#1d4ed8',
   todayEyebrow: day => `Bugün · ${day}`,
   todayHeadline: 'Bugün ',
@@ -93,7 +93,7 @@ const night: BrandCopy = {
   ...light,
   id: 'night',
   label: 'Gece',
-  documentTitle: 'Duayenpdf — Gece odak',
+  documentTitle: 'Duayen Study — Gece odak',
   themeColor: '#0f172a',
   todaySupport: 'Gece çalış: düşük parlaklık, aynı akış.',
 };

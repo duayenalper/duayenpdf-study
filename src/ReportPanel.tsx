@@ -1,8 +1,8 @@
 import React,{useState} from 'react';
 import {buildReport,parseReport,mergeReports,reportAnalysis,type StudentReport,type ReportAnalysis} from './report';
-import {shareFile} from './fileTransfer';
+import {download,shareFile} from './fileTransfer';
 import type {ProgramData} from './program';
-import {type Attempt,uid,download} from './storage';
+import {type Attempt,uid} from './storage';
 import type {FocusSession} from './focusSessions';
 
 function fmtMinutes(ms:number){
@@ -40,12 +40,12 @@ export function ReportPanel({data,attempts,change,error,focusSessions=[]}:{data:
   await shareFile(file,'Haftalık öğrenci raporu');
  };
  const loadReport=(f:File)=>run(async()=>{try{setIncoming(await parseReport(f));setSelected('')}catch(e){setIncoming(null);throw e}});
- if(data.role==='student')return active?<section className="card"><h2>Haftalık öğrenci raporu</h2><p>Programdaki çalışmalarını koçunla paylaş. Kişisel soru görselleri veya cevap şıkları gönderilmez.</p><label>Öğrenci adı veya rumuzu<input value={name} placeholder={active.student||'İsteğe bağlı'} onChange={e=>{setName(e.target.value);setPreview(null)}}/></label><button onClick={()=>setPreview(buildReport(active,attempts,data.completions,name.trim()||active.student,uid(),Date.now(),focusSessions))}>Rapor oluştur</button>{preview&&preview.programId===active.id&&<><ReportView r={preview}/><button className="primary" disabled={busy} onClick={()=>run(()=>share(preview))}>Raporu paylaş</button><button onClick={()=>download(new Blob([JSON.stringify(preview)],{type:'application/json'}),'duayen-'+preview.start+'-rapor.duayenreport')}>Raporu indir</button><button onClick={()=>setPreview(null)}>Kapat</button></>}</section>:null;
+ if(data.role==='student')return active?<section className="card"><h2>Haftalık öğrenci raporu</h2><p>Programdaki çalışmalarını koçunla paylaş. Kişisel soru görselleri veya cevap şıkları gönderilmez.</p><label>Öğrenci adı veya rumuzu<input value={name} placeholder={active.student||'İsteğe bağlı'} onChange={e=>{setName(e.target.value);setPreview(null)}}/></label><button onClick={()=>setPreview(buildReport(active,attempts,data.completions,name.trim()||active.student,uid(),Date.now(),focusSessions))}>Rapor oluştur</button>{preview&&preview.programId===active.id&&<><ReportView r={preview}/><button className="primary" disabled={busy} onClick={()=>run(()=>share(preview))}>Raporu paylaş</button><button onClick={()=>run(async()=>{await download(new Blob([JSON.stringify(preview)],{type:'application/json'}),'duayen-'+preview.start+'-rapor.duayenreport')})}>Raporu indir</button><button onClick={()=>setPreview(null)}>Kapat</button></>}</section>:null;
  const selectedReport=reports.find(r=>r.id===selected);
  return <section className="card coach-reports"><h2>Öğrenci raporları</h2><p>Rapor dosyasını bırakınca haftalık özet analiz otomatik açılır.</p>
  <label className={'report-drop'+(dropOver?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(false)} onDrop={e=>{e.preventDefault();setDropOver(false);const f=e.dataTransfer.files?.[0];if(f)loadReport(f)}}>
   Dosya seç veya buraya sürükle
-  <input type="file" disabled={busy} aria-label="Öğrenci raporunu yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];if(!f)return;void loadReport(f).finally(()=>{input.value=''})}}/>
+  <input type="file" accept={import.meta.env.MODE==='ios'?'.duayenreport,application/json':undefined} disabled={busy} aria-label="Öğrenci raporunu yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];if(!f)return;void loadReport(f).finally(()=>{input.value=''})}}/>
  </label>
  {incoming&&<><ReportView r={incoming}/><p>{data.drafts.some(p=>p.id===incoming.programId)?'Program kimliği cihazdaki bir taslakla eşleşiyor.':'Bu program cihazdaki taslaklarda bulunamadı.'}</p><button className="primary" disabled={busy} onClick={()=>run(async()=>{await change({...data,reports:mergeReports(reports,[incoming])});setSelected(incoming.id);setIncoming(null)})}>Raporu kaydet</button><button onClick={()=>setIncoming(null)}>İptal</button></>}
  <h3>Kayıtlı raporlar ({reports.length})</h3>{[...reports].sort((a,b)=>b.createdAt-a.createdAt).map(r=><button className="result" key={r.id} onClick={()=>setSelected(r.id)}>{r.student||'Öğrenci'} · {r.title} · {r.start}</button>)}

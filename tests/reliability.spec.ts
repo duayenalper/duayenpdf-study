@@ -22,6 +22,11 @@ test('legacy empty answer key is normalized; concurrent independent records surv
  const other={...a,id:'other'};expect(patchAttempt(undefined,other,[a]).map(x=>x.id)).toEqual(['other','a']);
  expect(()=>patchAttempt(a,{...a,answers:{q:'A'}},[{...a,answers:{q:'B'}}])).toThrow(ConcurrentEditError);
 });
+test('personal backup preserves continuous and legacy pen strokes',()=>{
+ const ink={[q.id]:[{part:0,points:[[0.2,0.3],[0.4,0.5]]},{part:-1,points:[[0.5,0.6],[0.8,0.9]]}]} satisfies Attempt['ink'];
+ const backup=makeBackup({attempts:[{...a,ink}],archive:{},emojiPrompt:true,dailyGoal:null});
+ expect(parseBackup(JSON.stringify(backup)).attempts[0].ink).toEqual(ink);
+});
 test('self-generated backup with cleared answer key opens in a fresh profile',async({page,browser})=>{
  await enterStudent(page);
  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');

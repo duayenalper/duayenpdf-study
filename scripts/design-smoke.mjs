@@ -11,7 +11,7 @@ for(const width of [320,390,1280]){
  await p.locator('.role-modal-backdrop').waitFor({state:'hidden',timeout:15000}).catch(()=>{});
  await p.getByRole('heading',{name:/Bugün netleş/}).waitFor();
  // Student entry auto-starts the chronometer, which prefixes the tab title.
- assert.match(await p.title(),/^(\(\d+:\d{2}\) Duayen pdf|Duayenpdf — Bugün netleş)$/);
+ assert.match(await p.title(),/^(\(\d+:\d{2}\) Duayen Study|Duayen Study — Bugün netleş)$/);
  assert.equal(await p.locator('html').getAttribute('data-visual'),'light');
  const family=await p.evaluate(()=>getComputedStyle(document.body).fontFamily);
  assert(/Plus Jakarta Sans/i.test(family),family);

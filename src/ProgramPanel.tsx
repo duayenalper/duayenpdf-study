@@ -4,8 +4,7 @@ import {RevisionPanel} from './RevisionPanel';
 import {previewRevision} from './revision';
 import {type ProgramData,type Program,type Task,taskProgress,receive,validProgram,youtube} from './program';
 import {decodeProgram,prepareProgramFile} from './programPack';
-import {supportsFileShare,shareFile} from './fileTransfer';
-import {download} from './storage';
+import {download,supportsFileShare,shareFile} from './fileTransfer';
 import {type Attempt,uid} from './storage';
 import {localDay} from './learning';
 import {createTemplate,templates} from './templates';
@@ -24,7 +23,7 @@ function weekDates(anchor:string){
 function loadCoachName(){try{return localStorage.getItem(COACH_NAME_KEY)||''}catch{return ''}}
 function rememberCoachName(name:string){try{const v=name.trim();if(v)localStorage.setItem(COACH_NAME_KEY,v)}catch{}}
 function whatsappShareText(p:Program){
- return `${p.title}\nKoç: ${p.coach||'—'}\nÖğrenci: ${p.student||'—'}\n${p.start} – ${p.end}\n${p.tasks.length} görev · ${p.materials.length} materyal\n\nEkteki .duayenplan dosyasını Duayenpdf → Program → Koçumun programını yükle ile aç.`;
+ return `${p.title}\nKoç: ${p.coach||'—'}\nÖğrenci: ${p.student||'—'}\n${p.start} – ${p.end}\n${p.tasks.length} görev · ${p.materials.length} materyal\n\nEkteki .duayenplan dosyasını Duayen Study → Program → Koçumun programını yükle ile aç.`;
 }
 function deviceShareAvailable(){
  return typeof navigator!=='undefined'&&typeof navigator.share==='function';
@@ -176,24 +175,24 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
  const downloadProgram=()=>p&&run(async()=>{
   setShareNotice('');
   const file=await buildProgramFile();
-  download(file,file.name);
+  if(!await download(file,file.name))return;
   setShareNotice('Program indirildi: '+file.name+' — öğrencinin Program sekmesinden yüklemesini iste.');
  });
  const shareOnDevice=()=>p&&run(async()=>{
   setShareNotice('');
   const fresh=await buildProgramFile();
   if(supportsFileShare(fresh)){
-   await shareFile(fresh,p.title);
+   if(!await shareFile(fresh,p.title))return;
    setShareNotice('Dosya sistem paylaşımına gönderildi.');
    return;
   }
-  download(fresh,fresh.name);
+  if(!await download(fresh,fresh.name))return;
   setShareNotice('Bu cihazda dosya paylaşımı yok; program indirildi. WhatsApp sohbetine dosya olarak ekle.');
  });
  const copyWhatsAppHint=()=>p&&run(async()=>{
   setShareNotice('');
   const file=await buildProgramFile();
-  download(file,file.name);
+  if(!await download(file,file.name))return;
   const text=whatsappShareText(p);
   try{
    await navigator.clipboard.writeText(text);
@@ -252,7 +251,7 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
   </section>;
  })();
  return <div className="plan-area">{data.role==='student'?<><section className="card student-program-card"><h2>Eğitim programım</h2>
- <label className={'plan-drop'+(planDrop?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setPlanDrop(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setPlanDrop(false)} onDrop={e=>{e.preventDefault();setPlanDrop(false);const f=e.dataTransfer.files?.[0];setIncoming(null);if(f)loadProgramFile(f)}}>Dosya seç veya buraya sürükle<input type="file" disabled={busy} aria-label="Koçumun programını yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];setIncoming(null);if(!f)return;void decodeProgram(f).then(setIncoming,err=>error(String(err))).finally(()=>{input.value=''})}}/></label>
+ <label className={'plan-drop'+(planDrop?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setPlanDrop(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setPlanDrop(false)} onDrop={e=>{e.preventDefault();setPlanDrop(false);const f=e.dataTransfer.files?.[0];setIncoming(null);if(f)loadProgramFile(f)}}>Dosya seç veya buraya sürükle<input type="file" accept={import.meta.env.MODE==='ios'?'.duayenplan,application/zip':undefined} disabled={busy} aria-label="Koçumun programını yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];setIncoming(null);if(!f)return;void decodeProgram(f).then(setIncoming,err=>error(String(err))).finally(()=>{input.value=''})}}/></label>
  {incoming&&revision&&<div className="plan-task">{summary(incoming)}<RevisionPanel revision={revision} attempts={attempts} completions={data.completions}/><button className="primary" disabled={busy||revision.status==='conflict'} onClick={()=>run(async()=>{const next=receive(data,incoming);if(next!==data)await change(next);setIncoming(null)})}>Programı yükle</button><button onClick={()=>setIncoming(null)}>İptal</button></div>}
  {!!data.received.length&&<label>Aktif program<select value={data.activeId??''} disabled={busy} onChange={e=>run(()=>change({...data,activeId:e.target.value||null}))}><option value="">Program seç</option>{data.received.map(plan=><option key={plan.id} value={plan.id}>{plan.title}</option>)}</select></label>}
  {!active&&!incoming&&<div className="self-plan-cta"><p>Koçun yoksa hızlı bir şablonla kendi haftalık planını oluşturabilirsin.</p><button type="button" className="primary" disabled={busy} onClick={()=>{setSelfPlan(true);setTemplateStart(day)}}>Kendi haftalık planını oluştur</button></div>}
