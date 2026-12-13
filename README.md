@@ -106,3 +106,7 @@ Deneme yüzeyi en fazla iki gerçek soru kartını aynı yerleşimde tutar. Sür
 Anlık soru değerlendirmesi aynı soru üzerinde karartmasız ve küçültülebilir bildirim kartı olarak görünür. Sonraki karta geçiş yalnız devam ile yapılır. Hata nedeni ve anlama durumu isteğe bağlı yerel deneme verisi; açıklamalı çözüm yalnız mevcutsa gösterilir, yoksa açıkça belirtilir. Yedek v4 eski kayıtlarla uyumludur.
 
 Değerlendirme kartında hata nedeni ve çözüm kontrolleri tek kompakt satırdadır; çözüm durumu Var/Yok işaretlidir, olmayan çözüm açılmaz. Uzun açıklamalar yalnız kartın gövdesini kaydırır; Devam et her zaman görünür.
+
+
+## Native iOS örnek deneme 1.0
+Kullanıcı kapsamı (13 Aralık 2026): [`ios-native/`](ios-native/README.md) SwiftUI örnek deneme uygulaması. 120 özgün yapay zekâ sorusu, tam/branş süreleri, mevcut optik yönlerinin Swift portu, yerel sonuç/yanlış sınıflandırma. Bu native pilot, web/PDF/OCR kapsamını ve Paket 14 fiziksel kabul durumunu değiştirmez. Destek/gizlilik `public/ios-study/` altında.

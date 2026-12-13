@@ -1,0 +1,28 @@
+import Foundation
+func check(_ x:Bool,_ name:String){ if !x {fatalError(name)}; print("PASS",name) }
+let bank = try Bank.load(data:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1])))
+check(bank.count==120,"120 unique original questions")
+for k in ExamKind.allCases {check(k.questions(in:bank).count==k.count,"\(k.rawValue) count");let a=ExamAttempt(kind:k,now:Date(timeIntervalSince1970:100));check(a.remaining(now:a.started)==k.minutes*60,"\(k.rawValue) timer");check(a.remaining(now:a.deadline.addingTimeInterval(1))==0,"\(k.rawValue) expiry")}
+check(SwipeCode.direction(dx:60,dy:1) == .right,"right")
+check(SwipeCode.direction(dx:-60,dy:1) == .left,"left")
+check(SwipeCode.direction(dx:0,dy:-60) == .up,"up")
+check(SwipeCode.direction(dx:0,dy:60)==nil,"down ignored")
+check(SwipeCode.direction(dx:20,dy:10)==nil,"small ignored")
+check(SwipeCode.code(.right,answered:true) == .sure,"answered sure")
+check(SwipeCode.code(.left,answered:true) == .guess,"answered guess")
+check(SwipeCode.code(.right,answered:false) == .time,"blank time")
+check(SwipeCode.code(.left,answered:false) == .unknown,"blank unknown")
+var a=ExamAttempt(kind:.turkish,now:Date(timeIntervalSince1970:100));let qs=a.kind.questions(in:bank)
+a.select(qs[0].answer,for:qs[0]);a.classify(qs[0],as:.sure)
+a.select((qs[1].answer+1)%5,for:qs[1]);a.classify(qs[1],as:.sure)
+a.classify(qs[2],as:.unknown)
+let s=Stats(a,qs)
+check(s.correct==1 && s.wrong==1 && s.blank==38 && s.net==0.75,"correct/wrong/blank/net")
+var state=StudyData(active:a);check(state.complete(now:a.deadline) != nil,"finish");check(state.complete()==nil && state.history.count==1,"no duplicate finish")
+let roundtrip=try JSONDecoder().decode(StudyData.self,from:JSONEncoder().encode(state));check(roundtrip.history.count==1 && roundtrip.history[0].answers==a.answers,"persist roundtrip")
+check(roundtrip.weak(bank:bank).count==39,"latest weak list")
+var b=ExamAttempt(kind:.turkish,now:a.deadline.addingTimeInterval(10))
+b.select(qs[0].answer,for:qs[0]);b.select(qs[1].answer,for:qs[1]);state.active=b
+_ = state.complete(now:b.deadline)
+check(state.weak(bank:bank).count==38,"latest result replaces older attempts")
+state.understood.insert(qs[2].id);check(state.weak(bank:bank).count==37,"archive understood")

@@ -138,3 +138,7 @@ Anlık geri bildirim mevcut soru/çizim yüzeyini değiştirmeden açılan küç
 
 ### Değerlendirme kartı yoğunluğu
 Kapalı hata nedeni ve çözüm kontrolleri aynı satırda, çözüm var/yok durumu açıkça görünür. Açıklama uzadığında yalnız kart gövdesi kayar; devam düğmesi sabit kalır. 320 px kısa ekran ve çözümü olan/olmayan kayıtlar için regresyon eklenmiştir.
+
+
+## Kullanıcı kapsamı — native iOS hızlı deneme (2026-12-13)
+Ayrı native ürün yüzeyi `ios-native/`: 120 özgün örnek soru, 165/50/25 dk, optik ve güven kaydırma portu, kalem/geri al/zoom, sonuçlar, yanlışlar, hata nedeni, cihazda kaydet/yeniden aç. Swift saf motor testleri geçti; web/PDF ve Paket 14/15 durumu korunur. App Store gönderimi ve fiziksel iPhone kabulü ayrı raporlanır.
