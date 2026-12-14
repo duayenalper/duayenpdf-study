@@ -44,7 +44,7 @@ test('İnceleme kontrolleri tek ekranda kalır ve kayıtlar arasında geçilir',
  await check()
  await dialog.getByText('Dikkat',{exact:true}).click()
  await expect(dialog.getByText('Dikkat',{exact:true})).toHaveAttribute('aria-pressed','true')
- if(info.project.name==='mobile')for(const [width,height] of [[390,730],[320,568],[667,375],[568,320],[390,844]]){
+ if(info.project.name==='mobile')for(const [width,height] of [[375,667],[430,932],[768,1024],[390,730],[320,568],[667,375],[568,320],[390,844]]){
   await page.setViewportSize({width,height})
   await check()
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/inspect'+width+'.png'})

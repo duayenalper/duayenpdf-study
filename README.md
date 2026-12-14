@@ -157,3 +157,7 @@ Değerlendirme kartında hata nedeni ve çözüm kontrolleri tek kompakt satırd
 
 ## Native iOS örnek deneme 1.0
 Kullanıcı kapsamı (13 Aralık 2026): [`ios-native/`](ios-native/README.md) SwiftUI örnek deneme uygulaması. 120 özgün yapay zekâ sorusu, tam/branş süreleri, mevcut optik yönlerinin Swift portu, yerel sonuç/yanlış sınıflandırma. Bu native pilot, web/PDF/OCR kapsamını ve Paket 14 fiziksel kabul durumunu değiştirmez. Destek/gizlilik `public/ios-study/` altında.
+
+## G01 · Akademik veri
+
+Ortak kararlar src/learning.ts içinde. Günlük kayıtları src/activity.ts, tekrar zamanlarını src/spacedRepetition.ts, raporu src/report.ts yönetir. [Doğrulama ve veri sözleşmesi](docs/g-series/G01.md) · [G serisi](G-SERIES.md).

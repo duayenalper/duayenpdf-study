@@ -2,9 +2,9 @@ import React,{useMemo} from 'react'
 import {ArrowRight,BookOpen,ChevronDown,ChevronRight,Clock3,RotateCcw,Search} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import type {ProgramData} from './program'
-import {type Row,explicitBlank} from './Study'
+import {type Row} from './Study'
 import {topicIndex} from './insights'
-import {codeOf,localDay} from './learning'
+import {codeOf,localDay,submitted,outcome} from './learning'
 import {FocusHistory} from './FocusHistory'
 import type {FocusSession} from './focusSessions'
 import './growth.css'
@@ -21,9 +21,9 @@ const groups=['Doğru','Yanlış','Boş','Anahtarsız']
 function counts(items:Entry[]){
  const n=[0,0,0,0]
  for(const {a,q} of items){
-  const answer=a.answers[q.id]
-  if(answer)n[!q.answer?3:answer===q.answer?0:1]++
-  else if(explicitBlank(a,q))n[2]++
+  const result=outcome(a,q)
+  const index=result==='Anahtar yok'?3:groups.indexOf(result)
+  if(index>=0)n[index]++
  }
  return n
 }
@@ -41,7 +41,7 @@ function summary(pool:Attempt[],programs:ProgramData,rows:Row[],all:Attempt[]){
   if(!days.has(day))days.set(day,new Set())
   for(const q of a.bank.questions){
    ms+=a.times[q.id]||0
-   if(!a.answers[q.id]&&!explicitBlank(a,q))continue
+   if(!submitted(a,q))continue
    days.get(day)!.add(q.id)
    if(!latest.has(q.id))latest.set(q.id,{a,q})
   }
@@ -118,8 +118,8 @@ export function Growth({attempts,rows,programs,day,sessions,state,setState,retry
  {topics.map(t=>{
   const scores=counts(t.items)
   const expanded=topic===t.id
-  const unsure=t.items.filter(({a,q})=>q.answer&&a.answers[q.id]===q.answer&&['guess','unsure'].includes(codeOf(a,q)?.id||'')).length
-  const traps=t.items.filter(({a,q})=>q.answer&&a.answers[q.id]&&a.answers[q.id]!==q.answer&&codeOf(a,q)?.id==='sure').length
+  const unsure=t.items.filter(({a,q})=>outcome(a,q)==='Doğru'&&['guess','unsure'].includes(codeOf(a,q)?.id||'')).length
+  const traps=t.items.filter(({a,q})=>outcome(a,q)==='Yanlış'&&codeOf(a,q)?.id==='sure').length
   return <section className="g-panel g-topic" key={t.id}>
    <button aria-expanded={expanded} onClick={()=>update({topic:expanded?'':t.id})}>
     <span><strong>{t.name}</strong><small>{t.subject===t.name?'':t.subject+' · '}{t.items.length} soru</small></span>

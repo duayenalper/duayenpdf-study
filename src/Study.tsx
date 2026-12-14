@@ -3,7 +3,7 @@ import {download} from './storage'
 import React,{useEffect,useRef,useState} from 'react'
 import {RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
-import {localDay,codeOf} from './learning'
+import {localDay,codeOf,outcome,explicitBlank,submitted,reviewGroup,isOpen} from './learning'
 
 export function Sheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
@@ -40,15 +40,8 @@ export function Today({title,info,action,go,library,reviews,plan,count}:{title:s
 }
 export const categories=['Yanlışlarım','Boşlarım','Emin olmadığım doğrular']
 export type Row={a:Attempt;q:Question;id:string;group:number;origin?:string;older?:boolean;day:string;current:boolean}
-export function explicitBlank(a:Attempt,q:Question){
- const code=codeOf(a,q)?.id
- return !a.answers[q.id]&&(code==='time'||code==='unknown'||(code!=='skip'&&a.answers[q.id]===''))
-}
-export function unanswered(a:Attempt,q:Question){
- if(explicitBlank(a,q))return 'Boş'
- if(codeOf(a,q)?.id==='skip')return 'Atlandı'
- return a.activity?.[q.id]||a.times[q.id]?'Yanıtlanmadı':'Kayıt yok'
-}
+export {explicitBlank}
+export const unanswered=outcome
 export function records(attempts:Attempt[],archive:Record<string,string>){
  const rows:Row[]=[]
  const origins=new Map<string,string>()
@@ -56,12 +49,12 @@ export function records(attempts:Attempt[],archive:Record<string,string>){
  for(const a of ordered)for(const q of a.bank.questions)if(!a.dailyDay&&a.bank.title!=='Defterim')origins.set(q.id,a.bank.title)
  const seen=new Set<string>()
  for(const a of ordered)for(const q of a.bank.questions){
-  const choice=a.answers[q.id],code=codeOf(a,q)?.id
+  if(!submitted(a,q))continue
   const fresh=!seen.has(q.id)
-  if(choice||explicitBlank(a,q))seen.add(q.id)
-  const group=!choice?(explicitBlank(a,q)?1:-1):!q.answer?-1:choice!==q.answer?0:code==='guess'||code==='unsure'?2:-1
+  seen.add(q.id)
+  const group=reviewGroup(a,q)
   if(group<0||archive[q.id]==='hidden')continue
-  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished!)),group,origin:origins.get(q.id),older:!fresh,current:fresh&&!archive[q.id]&&!a.reflections?.[q.id]?.pdfArchived&&a.reflections?.[q.id]?.understanding!=='understood'})
+  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished!)),group,origin:origins.get(q.id),older:!fresh,current:fresh&&isOpen(a,q,archive)})
  }
  return rows.sort((x,y)=>y.a.finished!-x.a.finished!)
 }
@@ -114,8 +107,8 @@ const timeLabel=(ms:number)=>{
  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 }
 function grade(a:Attempt,q:Question){
- const answer=a.answers[q.id]
- return !answer?explicitBlank(a,q)?'Boş':unanswered(a,q):!q.answer?'Anahtarsız':answer===q.answer?'Doğru':'Yanlış'
+ const result=outcome(a,q)
+ return result==='Anahtar yok'?'Anahtarsız':result
 }
 function TableHead(){
  return <div className="exam-line labels"><span>No</span><span>Cevabım</span><span>Anahtar</span><span>Eminlik</span><span>Süre</span><span/></div>
@@ -140,8 +133,7 @@ export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>v
  const options=['Doğru','Yanlış','Boş','Yanıtsız','Anahtarsız']
  const group=(status:string)=>options.includes(status)?status:'Yanıtsız'
  const list=entries.filter(x=>!filter||group(x.status)===filter)
- const practice=entries.filter(({q,status})=>status==='Yanlış'||status==='Boş'||
-  (status==='Doğru'&&['guess','unsure'].includes(codeOf(a,q)?.id||''))).map(x=>x.q)
+ const practice=entries.filter(({q})=>reviewGroup(a,q)>=0).map(x=>x.q)
  const duration=entries.reduce((sum,{q})=>sum+(a.times[q.id]||0),0)
  return <section className="paper-report">
  <div className="report-head"><h1>{a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
@@ -156,11 +148,11 @@ export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>v
  </section>
 }
 
-export function ReviewActions({next,last,coach,understood,saving,asked,done,label='Anladım'}:{
- next:()=>void;last:boolean;coach:()=>void;understood:()=>void;saving?:boolean;asked?:boolean;done?:boolean;label?:string
+export function ReviewActions({next,last,coach,understood,saving,asked,coachDisabled,done,label='Anladım'}:{
+ next:()=>void;last:boolean;coach:()=>void;understood:()=>void;saving?:boolean;asked?:boolean;coachDisabled?:boolean;done?:boolean;label?:string
 }){
  return <div className="inspect-actions" role="group" aria-label="Soru işlemleri">
-  <button disabled={saving||asked} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>
+  <button disabled={saving||asked||coachDisabled} title={coachDisabled?'Örnek çalışma koç listesine eklenmez':undefined} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>
   <button disabled={saving||done} onClick={understood}>{label==='Geri al'?<RotateCcw aria-hidden/>:<CheckCircle2 aria-hidden/>}{label}</button>
   <button disabled={saving} onClick={next}>{last?<Check aria-hidden/>:<ArrowRight aria-hidden/>}{last?'Bitir':'Sonraki soru'}</button>
  </div>

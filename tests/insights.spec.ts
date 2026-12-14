@@ -5,7 +5,7 @@ import {makeBackup,parseBackup,mergeBackup} from '../src/backup';
 import type {Attempt,Question} from '../src/storage';
 const q=(id:string,answer?:string,objective='Fonksiyon'):Question=>({id,section:'Matematik',number:1,labels:['A','B'],images:['data:image/png;base64,AA=='],answer,objective});
 const a=(id:string,questions:Question[],answers:Record<string,string>,flags:Record<string,string[]>,finished:number):Attempt=>({id,bank:{id:'b',title:'Örnek',questions},index:0,answers,flags,ink:{},times:{},start:1,end:null,finished});
-const first=a('a',[q('wrong','A'),q('guess','A'),q('unknown'),q('blank','B')],{wrong:'B',guess:'A',unknown:'A'},{wrong:['sure'],guess:['guess']},2);
+const first=a('a',[q('wrong','A'),q('guess','A'),q('unknown'),q('blank','B')],{wrong:'B',guess:'A',unknown:'A',blank:''},{wrong:['sure'],guess:['guess']},2);
 test('topic metrics use distinct latest results, isolate missing keys and retain markers in backup',()=>{
  const stats=buildTopicStats([first])[0];
  expect(stats).toMatchObject({total:4,correct:1,wrong:1,blank:1,unknown:1,missingKey:1,uncertainCorrect:1,confidentWrong:1,eligible:3,struggling:3});
@@ -30,7 +30,7 @@ test('topic metrics use distinct latest results, isolate missing keys and retain
 });
 test('offline coach question mark, note, resolve, reopen and independent topic stats',async({page,context})=>{
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
- await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},first);
+ await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},{...first,answers:{wrong:'B',guess:'A',unknown:'A'}});
  await page.reload();await context.setOffline(true);
  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await page.getByLabel('Dönem').selectOption('3')
  await page.getByText('Konular',{exact:true}).click()

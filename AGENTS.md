@@ -19,3 +19,7 @@ Gerçek kitapçık ve büyük PDF, bağımsız cihaz profili, WebKit otomasyonu 
 
 
 Paket 14 çevrimdışı kabulünde üretim kaynağına bağlantıyı kesen WebKit testi ile `setOffline(true)` emülasyon tanısını ayrı tut. Uygulamasız WebKit kontrolü, emülasyondaki Blob/FileReader ve yeniden yüklemeyi uygulamadan ayırır; hiçbir masaüstü koşucusu veya iOS Simulator, fiziksel uçak modu ya da AirDrop kanıtı değildir. Gerçek kitapçıkları ve telifli kırpma örneklerini depoya kaydetme.
+
+## G serisi
+
+Kullanıcının verdiği G paketlerinde [G-SERIES.md](G-SERIES.md) standardını ve durum tablosunu izle. Görev kapsamını sonraki paketlere genişletme.

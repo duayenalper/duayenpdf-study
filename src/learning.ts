@@ -10,10 +10,31 @@ export const codes=[
 export type Code=typeof codes[number]['id'];
 export const legacy:Record<string,Code>={'Hallettim':'sure','Favori':'unsure','Direkt geç':'skip','Fikrim yok':'unknown','Zaman alır':'time'};
 export const codeOf=(a:Attempt,q:Question)=>codes.find(c=>c.id===(legacy[a.flags[q.id]?.[0]]||a.flags[q.id]?.[0]));
-export function outcome(a:Attempt,q:Question){const answer=a.answers[q.id];return !answer?'Boş':!q.answer?'Anahtar yok':answer===q.answer?'Doğru':'Yanlış'}
+export function answerResult(answer:string,key?:string){
+ return !key?'Anahtar yok':answer===key?'Doğru':'Yanlış';
+}
+// Absence of an answer alone is not evidence of an intentional blank.
+export function outcome(a:Attempt,q:Question){
+ const answer=a.answers[q.id];
+ if(answer)return answerResult(answer,q.answer);
+ const code=codeOf(a,q)?.id;
+ if(code==='skip')return 'Atlandı';
+ if(answer===''||code==='time'||code==='unknown')return 'Boş';
+ return a.activity?.[q.id]||a.times[q.id]?'Yanıtlanmadı':'Kayıt yok';
+}
+export const explicitBlank=(a:Attempt,q:Question)=>outcome(a,q)==='Boş';
+export const submitted=(a:Attempt,q:Question)=>!!a.answers[q.id]||explicitBlank(a,q);
+export function reviewGroup(a:Attempt,q:Question){
+ const result=outcome(a,q),code=codeOf(a,q)?.id;
+ return result==='Yanlış'?0:result==='Boş'?1:result==='Doğru'&&(code==='guess'||code==='unsure')?2:-1;
+}
+export function isOpen(a:Attempt,q:Question,archive:Record<string,string>){
+ const r=a.reflections?.[q.id];
+ return !archive[q.id]&&!r?.pdfArchived&&r?.understanding!=='understood';
+}
 export function priority(a:Attempt,q:Question){const c=codeOf(a,q)?.id;return c==='skip'?0:c==='time'?1:c==='unsure'?2:c==='guess'?3:c==='unknown'?4:c==='sure'?6:!a.answers[q.id]?0:5}
 export type Entry={a:Attempt,q:Question};
-export function latestQuestions(attempts:Attempt[]):Entry[]{const seen=new Set<string>();return attempts.filter(a=>a.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id)).flatMap(a=>a.bank.questions.flatMap(q=>{if(seen.has(q.id))return [];seen.add(q.id);return [{a,q}]}))}
+export function latestQuestions(attempts:Attempt[]):Entry[]{const seen=new Set<string>();return attempts.filter(a=>a.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id)).flatMap(a=>a.bank.questions.flatMap(q=>{if(!submitted(a,q)||seen.has(q.id))return [];seen.add(q.id);return [{a,q}]}))}
 
 export const smartFilters=['Eminim ama yanlış','Tahmin ettim ama doğru'] as const;
 
@@ -34,7 +55,7 @@ function dailyRank(entry:Entry){
 }
 
 export function dailyQuestions(entries:Entry[],archive:Record<string,string>){
- return entries.filter(e=>!archive[e.q.id]&&Number.isFinite(dailyRank(e)))
+ return entries.filter(e=>isOpen(e.a,e.q,archive)&&Number.isFinite(dailyRank(e)))
   .sort((a,b)=>dailyRank(a)-dailyRank(b)).slice(0,5);
 }
 

@@ -187,3 +187,7 @@ Kapalı hata nedeni ve çözüm kontrolleri aynı satırda, çözüm var/yok dur
 
 ## Kullanıcı kapsamı — native iOS hızlı deneme (2026-12-13)
 Ayrı native ürün yüzeyi `ios-native/`: 120 özgün örnek soru, 165/50/25 dk, optik ve güven kaydırma portu, kalem/geri al/zoom, sonuçlar, yanlışlar, hata nedeni, cihazda kaydet/yeniden aç. Swift saf motor testleri geçti; web/PDF ve Paket 14/15 durumu korunur. App Store gönderimi ve fiziksel iPhone kabulü ayrı raporlanır.
+
+## G serisi · 14 Aralık 2026
+
+[G-SERIES.md](G-SERIES.md) paket sırasını, durumları ve kabul standardını tutar. [G01 teslimi](docs/g-series/G01.md) mevcut özellikleri ve veri sözleşmesini belgeler. G02–G12 başlatılmadı.

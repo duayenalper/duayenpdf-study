@@ -1,5 +1,5 @@
 import type {Attempt} from './storage';
-import {codeOf,outcome,localDay,type Entry} from './learning';
+import {codeOf,outcome,submitted,isOpen,localDay,type Entry} from './learning';
 
 export const intervals=[1,3,7,14,30] as const;
 export type ReviewState={questionId:string;stage:number;due:string;lastDay:string;lastAttemptId:string;status:'learning'|'review'};
@@ -13,7 +13,7 @@ export function buildReviewSchedule(attempts:Attempt[]):Map<string,ReviewState>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z')))continue;
   const seen=new Set<string>();
   for(const q of a.bank.questions){
-   if(seen.has(q.id))continue;seen.add(q.id);
+   if(!submitted(a,q)||seen.has(q.id))continue;seen.add(q.id);
    const outcomeValue=outcome(a,q),confidence=codeOf(a,q)?.id;
    if(outcomeValue==='Anahtar yok')continue;
    const old=result.get(q.id);
@@ -41,7 +41,7 @@ function rank(e:Entry){
  return 6;
 }
 export function eligibleReviews(entries:Entry[],archive:Record<string,string>,schedule:Map<string,ReviewState>){
- return entries.filter(e=>!archive[e.q.id]&&schedule.has(e.q.id)&&outcome(e.a,e.q)!=='Anahtar yok');
+ return entries.filter(e=>isOpen(e.a,e.q,archive)&&submitted(e.a,e.q)&&schedule.has(e.q.id)&&outcome(e.a,e.q)!=='Anahtar yok');
 }
 export function dueReviews(entries:Entry[],archive:Record<string,string>,schedule:Map<string,ReviewState>,day:string){
  return eligibleReviews(entries,archive,schedule).filter(e=>schedule.get(e.q.id)!.due<=day)

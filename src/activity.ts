@@ -1,5 +1,5 @@
 import type {Attempt,Question} from './storage';
-import {localDay,outcome,codeOf} from './learning';
+import {localDay,codeOf,explicitBlank,answerResult} from './learning';
 
 export type DailyAnswer={timestamp:number;answer?:string;result:'Doğru'|'Yanlış'|'Boş'|'Anahtar yok';confidence?:string};
 // One record per attempt/question; each local day has its own final snapshot.
@@ -33,7 +33,7 @@ export function splitTime(start:number,end:number):Record<string,number>{
 function snapshot(a:Attempt,q:Question,at:number):DailyAnswer{
  const answer=a.answers[q.id];
  const confidence=codeOf(a,q)?.id;
- return {timestamp:at,result:outcome(a,q),...(answer?{answer}:{}),...(confidence?{confidence}:{})};
+ return {timestamp:at,result:answer?answerResult(answer,q.answer):'Boş',...(answer?{answer}:{}),...(confidence?{confidence}:{})};
 }
 function snapshots(a:Attempt,q:Question,r:QuestionActivity):Record<string,DailyAnswer>{
  if(r.days)return r.days;
@@ -65,10 +65,14 @@ export function trackQuestion(a:Attempt,questionId:string,at:number,interval?:[n
  if(!q)return a;
  const day=localDay(new Date(at)),answered=!!a.answers[questionId];
  const days={...(existing?snapshots(a,q,existing):{})};
- const record:QuestionActivity={firstSeen:existing?.firstSeen??at,lastSeen:at,milliseconds:{...existing?.milliseconds},answerDay:existing?.answerDay,blankDay:existing?.blankDay,days};
+ const record:QuestionActivity={firstSeen:existing?.firstSeen??at,lastSeen:at,milliseconds:{...existing?.milliseconds},days};
+ if(existing?.answerDay)record.answerDay=existing.answerDay;
+ if(existing?.blankDay)record.blankDay=existing.blankDay;
  // An explicit choice/clear is a new action. Navigation and confidence clicks
  // only update today's snapshot or record an actually blank question.
- if(mark===true||mark==='answer'||(mark&&(days[day]||!answered))){
+ if(mark&&!answered&&!explicitBlank(a,q)){
+  if(mark==='answer'){delete days[day];if(record.answerDay===day)delete record.answerDay}
+ }else if(mark===true||mark==='answer'||(mark&&(days[day]||(!answered&&mark==='confidence')))){
   days[day]=snapshot(a,q,days[day]?.timestamp??at);
   if(answered){record.answerDay??=day;if(record.blankDay===day)delete record.blankDay}
   else{if(record.answerDay===day)delete record.answerDay;record.blankDay??=day}
@@ -85,7 +89,11 @@ export function dailyRecords(attempts:Attempt[],day:string):ActivityRecord[]{
   if(!r){if(a.answers[q.id]&&a.finished&&localDay(new Date(a.finished))<day)prior.add(q.id);continue}
   const history=snapshots(a,q,r);
   if(Object.entries(history).some(([d,s])=>d<day&&!!s.answer))prior.add(q.id);
-  const s=history[day],milliseconds=r.milliseconds[day]||0;
+  // Preserve legacy snapshots on disk. A legacy navigation-only blank
+  // without a matching submission is not a scored result.
+  const raw=history[day];
+  const s=raw?.result==='Boş'&&(raw.confidence==='skip'||(!explicitBlank(a,q)&&!Object.keys(history).some(d=>d>day)))?undefined:raw;
+  const milliseconds=r.milliseconds[day]||0;
   if(s||milliseconds)records.push({
    id:JSON.stringify([a.id,q.id,day]),attemptId:a.id,programId:a.programId,taskId:a.taskId,questionId:q.id,materialId:a.bank.id,
    section:q.section,objective:q.objective,day,timestamp:s?.timestamp??r.firstSeen,
@@ -98,8 +106,10 @@ export function dailyRecords(attempts:Attempt[],day:string):ActivityRecord[]{
  return records;
 }
 
-export function dailyStats(attempts:Attempt[],day:string){
- const records=dailyRecords(attempts,day);
+export function dailyStats(attempts:Attempt[],day:string,scope:'activity'|'completed'='activity'){
+ const activity=dailyRecords(attempts,day);
+ const completed=new Set(attempts.filter(a=>a.finished).map(a=>a.id));
+ const records=scope==='activity'?activity:activity.filter(r=>completed.has(r.attemptId));
  const answers=records.filter(r=>r.answer);
  return {
   unique:new Set(answers.map(r=>r.questionId)).size,
@@ -108,6 +118,6 @@ export function dailyStats(attempts:Attempt[],day:string){
   wrong:answers.filter(r=>r.result==='Yanlış').length,
   unknown:answers.filter(r=>r.result==='Anahtar yok').length,
   blank:records.filter(r=>r.result==='Boş').length,
-  milliseconds:records.reduce((sum,r)=>sum+r.milliseconds,0)
+  milliseconds:activity.reduce((sum,r)=>sum+r.milliseconds,0)
  };
 }

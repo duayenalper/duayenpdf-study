@@ -24,24 +24,16 @@ function metrics(rows:RecordRow[]):Metrics{
 }
 function topicHeat(rows:RecordRow[],tasks:ReportTask[]):ReportTopicHeat[]{
  const groups=new Map<string,ReportTopicHeat>();
- for(const t of tasks){
-  if(t.kind!=='questions'||!t.target)continue;
-  const key=JSON.stringify([t.subject,t.topic||'Konu belirtilmemiş']);
-  const g=groups.get(key)??{subject:t.subject,topic:t.topic||'Konu belirtilmemiş',struggling:0,eligible:0};
-  g.eligible+=t.target;
-  g.struggling+=Math.max(0,t.target-t.answered);
-  groups.set(key,g);
- }
- if(!groups.size){
-  for(const r of rows){
-   if(!r.answer||r.result==='Anahtar yok')continue;
-   const subject=r.section||'Ders belirtilmemiş',topic=r.objective||'Konu belirtilmemiş';
+ // Scheduled but untouched questions are not learning failures.
+ for(const r of rows){
+   if(!r.result||r.result==='Anahtar yok')continue;
+   const task=tasks.find(t=>t.id===r.taskId);
+   const subject=task?.subject||r.section||'Ders belirtilmemiş',topic=r.objective||task?.topic||'Konu belirtilmemiş';
    const key=JSON.stringify([subject,topic]);
    const g=groups.get(key)??{subject,topic,struggling:0,eligible:0};
    g.eligible++;
    if(r.result==='Yanlış'||r.result==='Boş'||(r.result==='Doğru'&&(r.confidence==='guess'||r.confidence==='unsure')))g.struggling++;
    groups.set(key,g);
-  }
  }
  return [...groups.values()].sort((a,b)=>(b.eligible?b.struggling/b.eligible:0)-(a.eligible?a.struggling/a.eligible:0)||b.struggling-a.struggling||a.subject.localeCompare(b.subject,'tr')).slice(0,3);
 }
@@ -72,7 +64,7 @@ export function buildReport(p:Program,attempts:Attempt[],completions:Completion[
  const linked=attempts.filter(a=>a.programId===p.id);
  const dates=new Set<string>();
  for(const a of linked)for(const d of activityDays(a))if(d>=p.start&&d<=p.end)dates.add(d);
- const days=[...dates].sort().map(day=>({day,rows:dailyRecords(linked,day)}));
+ const days=[...dates].sort().map(day=>({day,rows:dailyRecords(linked.filter(a=>a.finished),day)}));
  const rows=days.flatMap(d=>d.rows);
  const tasks=p.tasks.map(t=>{
   const allowed=new Set(t.questionIds??[]);
