@@ -42,6 +42,9 @@ test('offline coach question mark, note, resolve, reopen and independent topic s
  await page.getByLabel('Defterim sekmesi').click()
  await page.locator('.record').first().click()
  await page.getByRole('dialog').getByText('Koçuma sor').click()
+ await expect(page.getByRole('dialog')).toBeVisible()
+ await page.getByRole('dialog').getByLabel('Kapat').click()
+ await page.locator('#coach-list summary').first().click()
  await expect(page.getByRole('button',{name:'Bekleyen (1)'})).toBeVisible();
  await page.getByLabel('Soru notu').fill('Neden bu şık?');
  await page.reload();await page.locator('#coach-list summary').first().click();await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');

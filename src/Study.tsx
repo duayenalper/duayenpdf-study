@@ -1,6 +1,7 @@
+import {useReviewSwipe} from './swipeCode'
 import {download} from './storage'
 import React,{useEffect,useRef,useState} from 'react'
-import {ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
+import {RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import {localDay,codeOf} from './learning'
 
@@ -153,25 +154,30 @@ export function ReviewActions({repeat,coach,understood,saving,asked,done,label='
  repeat:()=>void;coach:()=>void;understood:()=>void;saving?:boolean;asked?:boolean;done?:boolean;label?:string
 }){
  return <div className="inspect-actions" role="group" aria-label="Soru işlemleri">
-  <button disabled={saving} onClick={repeat}>Yeniden çöz</button>
-  <button disabled={saving||asked} onClick={coach}>{asked?'Eklendi ✓':'Koçuma sor'}</button>
-  <button disabled={saving||done} onClick={understood}>{done?'Anladım ✓':label}</button>
+  <button disabled={saving} onClick={repeat}><RotateCcw aria-hidden/>Yeniden çöz</button>
+  <button disabled={saving||asked} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>
+  <button disabled={saving||done} onClick={understood}>{label==='Geri al'?<RotateCcw aria-hidden/>:<CheckCircle2 aria-hidden/>}{label}</button>
  </div>
 }
 
-function Inspection({entry,close,change,saving,err,repeat,coach,adjacent,move}:{
+function Inspection({entry,close,change,saving,err,repeat,coach,asked,adjacent,move}:{
  entry:Row;close:()=>void;change:(v:Parameters<Edit>[1])=>Promise<void>;saving:boolean;err:string
- repeat:(q:Question[])=>void;coach:(r:Row)=>void;adjacent:(Row|undefined)[];move:(r:Row)=>void
+ repeat:(q:Question[])=>void;coach:()=>void;asked:boolean;adjacent:(Row|undefined)[];move:(r:Row)=>void
 }){
  const dialog=useRef<HTMLDialogElement>(null)
  const [mode,setMode]=useState<'question'|'zoom'>('question')
  const {q,a}=entry,choice=a.answers[q.id],flag=codeOf(a,q)
  const status=grade(a,q),reason=a.reflections?.[q.id]?.reason
+ const swipe=useReviewSwipe(!saving&&mode==='question',step=>{
+  const row=adjacent[step===1?1:0]
+  if(row)move(row)
+ })
  const title=entry.origin||a.bank.title
  const back=()=>mode==='question'?close():setMode('question')
  useEffect(()=>{
   const el=dialog.current!
   el.showModal()
+  el.focus({preventScroll:true})
   return ()=>el.close()
  },[])
  return <dialog ref={dialog} className="inspect" aria-label="Soruyu incele"
@@ -183,7 +189,7 @@ function Inspection({entry,close,change,saving,err,repeat,coach,adjacent,move}:{
    {adjacent.map((r,i)=><button key={i} disabled={!r||saving} aria-label={i?'Sonraki soru':'Önceki soru'} onClick={()=>r&&move(r)}>{i?<ChevronRight/>:<ChevronLeft/>}</button>)}
    <button aria-label="Kapat" onClick={close}><X/></button>
   </div>
-  <div className="inspect-stage" data-mode={mode} key={mode}>
+  <div {...swipe} className="inspect-stage" data-mode={mode} key={mode}>
    <button className="inspect-image" aria-label={mode==='zoom'?'Soruyu sığdır':'Soruyu büyüt'} onClick={()=>setMode(mode==='zoom'?'question':'zoom')}>
     <Images q={q}/>
    </button>
@@ -201,15 +207,15 @@ function Inspection({entry,close,change,saving,err,repeat,coach,adjacent,move}:{
       <button disabled={saving} aria-pressed={reason===id} key={id} onClick={()=>change({reason:id})}>{['Bilgi','İşlem','Dikkat','Yorum','Süre','Diğer'][i]}</button>)}
    </div>
    {err&&<div role="alert">{err}</div>}
-   <ReviewActions saving={saving} repeat={()=>repeat([q])} coach={()=>{close();coach(entry)}}
-    done={entry.older&&a.reflections?.[q.id]?.understanding==='understood'} label={entry.current||entry.older?'Anladım':'Geri al'}
+   <ReviewActions saving={saving} repeat={()=>repeat([q])} coach={coach} asked={asked}
+    done={(entry.older||entry.current)&&a.reflections?.[q.id]?.understanding==='understood'} label={entry.current||entry.older?'Anladım':'Geri al'}
     understood={()=>change({understanding:entry.current||entry.older?'understood':'review'})}/>
   </section>
  </div></dialog>
 }
 
-export function Reviews({rows,output,repeat,scope,initial,edit,coach,tools}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>void;tools:React.ReactNode}){
- const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[entry,view]=useState<Row>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
+export function Reviews({rows,output,repeat,scope,initial,edit,coach,asked,tools}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
+ const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[session,begin]=useState<Row[]>([]),[entryId,view]=useState<string>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false),[err,fail]=useState(''),[saving,wait]=useState(false)
  const [filters,refine]=useState(false)
@@ -222,11 +228,27 @@ export function Reviews({rows,output,repeat,scope,initial,edit,coach,tools}:{row
  const reset=()=>{select([]);choose(false)}
  const clear=()=>{reset();set(['','']);s('');t('');g(-1)}
  const filtered=from||to||source||subject
- const change=async(v:Parameters<Edit>[1])=>{
-  if(!entry)return
+ // Keep the opening order even when an understood row leaves the current list.
+ const live=new Map(rows.map(r=>[r.id,r]))
+ const index=session.findIndex(r=>r.id===entryId)
+ const at=(i:number)=>{
+  const row=session[i]
+  return row&&{...row,a:live.get(row.id)?.a??row.a}
+ }
+ const entry=at(index)
+ const close=()=>{view(undefined);begin([]);fail('')}
+ const apply=async(v?:Parameters<Edit>[1])=>{
+  if(!entry||saving)return
   wait(true);fail('')
-  try{await edit([entry],v);if(v.understanding)view(undefined);else view(active=>active?.id===entry.id?{...entry,a:{...entry.a,reflections:{...entry.a.reflections,[entry.q.id]:{...entry.a.reflections?.[entry.q.id],...v}}}}:active)}
-  catch{fail('Değişiklik kaydedilemedi. Yeniden dene.')}finally{wait(false)}
+  try{
+   if(v)await edit([entry],v)
+   else if(!await coach(entry))throw new Error()
+   if(v?.understanding==='review')close()
+   else if(!v||v.understanding==='understood'){
+    const next=session[index+1]
+    if(next)view(id=>id===entry.id?next.id:id)
+   }
+  }catch{fail('Değişiklik kaydedilemedi. Yeniden dene.')}finally{wait(false)}
  }
  const bySource=new Map<string,Row[]>()
  for(const r of list){
@@ -234,8 +256,6 @@ export function Reviews({rows,output,repeat,scope,initial,edit,coach,tools}:{row
   if(!bySource.has(key))bySource.set(key,[])
   bySource.get(key)!.push(r)
  }
- const order=entry?[...bySource.values()].flat():[]
- const index=order.findIndex(r=>r.id===entry?.id)
  return <div className="notebook compact-notes">
  <div className="note-tabs">{['Güncel','Geçmiş'].map((name,i)=><button key={name} aria-pressed={history===!!i} onClick={()=>{h(!!i);clear()}}>{name}</button>)}</div>
  {(!rows.some(r=>history||r.current)&&!filtered)?<section className="ds panel quiet"><BookOpen/><h2>{history?'Henüz geçmiş kaydın yok':'İncelenecek soru yok'}</h2><p>Yanlışların, boşların ve emin olmadan doğru yanıtladığın sorular burada toplanır.</p></section>:<>
@@ -257,11 +277,11 @@ export function Reviews({rows,output,repeat,scope,initial,edit,coach,tools}:{row
  return <section className="note-source" key={key}>
  <header><h2>{title}</h2><small>{history?new Date(a.finished!).toLocaleString('tr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):items.length+' soru'}</small></header>
  <div className="answer-sheet"><TableHead/>{items.map(r=><QuestionLine key={r.id} a={r.a} q={r.q} num={r.q.sourceNumber||r.q.number} selected={choosing?ids.includes(r.id):undefined}
- open={()=>{fail('');choosing?select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]):view(r)}}/>)}</div></section>
+ open={()=>{fail('');if(choosing)select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]);else{begin([...bySource.values()].flat());view(r.id)}}}/>)}</div></section>
  })}</>}
  {tools}
- {entry&&<Inspection key={entry.id} {...{entry,change,saving,err,repeat,coach}} close={()=>view(undefined)}
-  adjacent={[order[index-1],order[index+1]]} move={row=>{fail('');view(row)}}/>}</div>
+ {entry&&<Inspection key={entry.id} {...{entry,saving,err,repeat,close}} change={apply} coach={()=>apply()} asked={asked(entry.q)}
+  adjacent={[at(index-1),at(index+1)]} move={row=>{fail('');view(row.id)}}/>}</div>
 }
 function pdfPrefs(){
  try{

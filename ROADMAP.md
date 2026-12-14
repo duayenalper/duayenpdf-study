@@ -1,5 +1,9 @@
 # Duayen PDF Study — Yol haritası
 
+### Kesintisiz inceleme · 14 Aralık 2026
+
+- [x] Defterim ve denemede yatay dokunma hareketleri, otomatik ilerleme ve üç ikonlu işlem düğmesi. Seçili kayıtlar cihazda aynı biçimde saklanır.
+
 ### Deneme sonrası tekrar · 14 Aralık 2026
 
 - [x] Deneme özetinde tek tekrar oturumu ve iki inceleme ekranında ortak üç düğmeli satır. Optik incelemeden üst okla özete dönülür. Kayıt biçimi değişmedi.

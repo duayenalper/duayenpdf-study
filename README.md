@@ -1,5 +1,9 @@
 # Duayen Study
 
+## Soru inceleme akışı
+
+Defterim ve deneme incelemesinde soru görselini sola sürükleyerek sonraki soruya, sağa sürükleyerek önceki soruya geçilir. Kalem, silgi veya yakınlaştırma kullanırken hareket soru değiştirmez. Denemede Kaydır ile gezinmeye dönülür. Koçuma sor ve Anladım sonraki soruya ilerler. Son soruda ekran açık kalır. Defterim oturumu açılış sırasını korur.
+
 ## Deneme tekrarı ve soru inceleme
 
 Study.tsx içindeki ResultSheet, seçili sonuç filtresinden bağımsız olarak yanlışları, açıkça boş bırakılanları ve tahminle veya kararsız cevaplanan doğruları deneme sırasıyla tek oturumda açar. main.tsx ve Defterim aynı ReviewActions satırını kullanır. Koçuma sor, soruyu cihazdaki görüşme listesine ekler. Anladım işlemi ilgili deneme kaydını günceller.

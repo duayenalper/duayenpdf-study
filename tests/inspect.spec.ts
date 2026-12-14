@@ -1,5 +1,13 @@
-import {test,expect} from '@playwright/test'
+import {test,expect,type Page} from '@playwright/test'
 import {enterStudent} from './helpers'
+async function swipe(page:Page,selector:string,step:number){
+ const box=(await page.locator(selector).first().boundingBox())!
+ const x=box.x+box.width/2,y=box.y+Math.min(90,box.height/2)
+ const cdp=await page.context().newCDPSession(page)
+ for(let i=0;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:i===0?'touchStart':'touchMove',touchPoints:[{x:x+(2-i)*step*26,y}]})
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await cdp.detach()
+}
 test('İnceleme kontrolleri tek ekranda kalır ve kayıtlar arasında geçilir',async({page},info)=>{
  await enterStudent(page)
  await page.evaluate(async()=>{
@@ -51,9 +59,24 @@ test('İnceleme kontrolleri tek ekranda kalır ve kayıtlar arasında geçilir',
  await check()
  await dialog.getByLabel('Önceki soru').click()
  await expect(dialog.getByText('Dikkat',{exact:true})).toHaveAttribute('aria-pressed','true')
+ if(info.project.name==='mobile'){
+  await swipe(page,'.inspect-image',1)
+  await expect(dialog.getByText('Soru 7',{exact:true})).toBeVisible()
+  await swipe(page,'.inspect-image',-1)
+  await expect(dialog.getByText('Soru 6',{exact:true})).toBeVisible()
+ }
+ await dialog.getByText('Koçuma sor').click()
+ await expect(dialog.getByText('Soru 7',{exact:true})).toBeVisible()
+ await dialog.getByLabel('Önceki soru').click()
+ await expect(dialog.getByText('Eklendi')).toBeDisabled()
  await dialog.getByText('Anladım').click()
  await expect(page.locator('.record')).toHaveCount(1)
- await page.locator('.record').click()
+ await expect(dialog.getByText('Soru 7',{exact:true})).toBeVisible()
+ await dialog.getByText('Anladım').click()
+ await expect(dialog.getByText('Anladım')).toBeDisabled()
+ await expect(page.locator('.record')).toHaveCount(0)
+ await dialog.getByLabel('Önceki soru').click()
+ await expect(dialog.getByText('Soru 6',{exact:true})).toBeVisible()
  await dialog.getByText('Yeniden çöz').click()
  await expect(page.locator('.question-counter')).toContainText('1 / 1')
 })
@@ -83,9 +106,15 @@ test('Deneme özeti tüm tekrarları tek oturumda ve soru sırasıyla açar',asy
  expect(await row.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().top===bs[0].getBoundingClientRect().top&&b.getBoundingClientRect().bottom<=innerHeight&&b.scrollWidth<=b.clientWidth))).toBeTruthy()
  if(process.env.SHOTS)await page.screenshot({path:'/tmp/'+info.project.name+'review11.png'})
  await row.nth(1).click()
- await expect(row.nth(1)).toBeDisabled()
+ await expect(page.locator('.question-counter')).toContainText('2 / 8')
+ if(info.project.name==='mobile'){
+  await swipe(page,'.questionScroll',-1)
+  await expect(row.nth(1)).toBeDisabled()
+  await swipe(page,'.questionScroll',1)
+  await expect(page.locator('.question-counter')).toContainText('2 / 8')
+ }
  await row.nth(2).click()
- await expect(row.nth(2)).toBeDisabled()
+ await expect(page.locator('.question-counter')).toContainText('3 / 8')
  await page.getByLabel('Özete dön').click()
  await page.locator('.scores button').nth(1).click()
  await page.getByText('Tekrar çöz · 4 soru').click()
@@ -97,7 +126,7 @@ test('Deneme özeti tüm tekrarları tek oturumda ve soru sırasıyla açar',asy
    const req=tx.objectStore('attempts').getAll()
    req.onsuccess=()=>{
     const trial=req.result.find(a=>a.id==='exam')
-    if(trial.reflections?.q0?.understanding!=='understood')return reject(Error('Anladım kaydı eksik'))
+    if(trial.reflections?.q1?.understanding!=='understood')return reject(Error('Anladım kaydı eksik'))
     const bank=tx.objectStore('banks').get(req.result.find(a=>!a.finished).bankRef)
     bank.onsuccess=()=>resolve(bank.result.questions.map((q:{id:string})=>q.id))
    }

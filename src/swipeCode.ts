@@ -43,3 +43,38 @@ export function useSwipe(enabled:boolean,onSwipe:(d:SwipeDir,offset:SwipeOffset)
   onClickCapture:(e:ReactMouseEvent<HTMLElement>)=>{if(selectedOnPointerDown.current||moved.current){selectedOnPointerDown.current=false;moved.current=false;e.preventDefault();e.stopPropagation()}}
  },offset};
 }
+
+// Review gestures must never grade an answer or turn a pinch into a page change.
+export function useReviewSwipe(enabled:boolean,move:(step:-1|1)=>void){
+ const start=useRef<{id:number;x:number;y:number}|null>(null)
+ const dragged=useRef(false)
+ return {
+  onPointerDown:(e:PointerEvent<HTMLElement>)=>{
+   dragged.current=false
+   start.current=enabled&&e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+  },
+  onPointerMove:(e:PointerEvent<HTMLElement>)=>{
+   const p=start.current
+   if(!p||p.id!==e.pointerId||dragged.current)return
+   if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>12){
+    dragged.current=true
+    if(e.currentTarget.hasPointerCapture(e.pointerId)===false&&e.buttons)e.currentTarget.setPointerCapture(e.pointerId)
+   }
+  },
+  onPointerUp:(e:PointerEvent<HTMLElement>)=>{
+   const p=start.current
+   start.current=null
+   if(!enabled||!p||p.id!==e.pointerId)return
+   const dx=e.clientX-p.x,dy=e.clientY-p.y
+   if(Math.abs(dx)>=THRESHOLD&&Math.abs(dx)>Math.abs(dy)*1.4){
+    dragged.current=true
+    move(dx<0?1:-1)
+   }
+  },
+  onPointerCancel:()=>{start.current=null},
+  onClickCapture:(e:ReactMouseEvent<HTMLElement>)=>{
+   if(dragged.current&&e.detail){e.preventDefault();e.stopPropagation()}
+   dragged.current=false
+  }
+ }
+}
