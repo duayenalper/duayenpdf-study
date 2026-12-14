@@ -241,7 +241,7 @@ body:has(.study-library){overflow:hidden;padding-bottom:0}
  #root main.home-main:has(.study-library) .workspace-nav{position:relative;flex:none;inset:auto;transform:none;margin:0}
 }
 @media(max-width:358px){
+ #root .top-app-bar{padding-inline:10px;gap:4px}
+ #root .brand-lockup .brand-icon{display:none}
  #root .brand-lockup .brand{font-size:15px;letter-spacing:-.6px}
- #root .brand-lockup{gap:5px}
- #root .brand-lockup .brand-icon{width:25px;height:25px}
 }
