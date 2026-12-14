@@ -5,7 +5,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {History,RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import {historyIndex,describeAttempt,historySummary} from "./questionHistory"
-import {type Entry,localDay,codeOf,outcome,explicitBlank,submitted,reviewGroup,isOpen} from './learning'
+import {type Entry,localDay,codeOf,outcome,explicitBlank,reviewGroup,type Row} from './learning'
 
 export function Sheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
@@ -41,27 +41,11 @@ export function Today({title,info,action,go,library,reviews,plan,count}:{title:s
  {action==='Kitabını ekle'&&<button className="example-link" onClick={reviews}>Örnek soruları dene <ArrowRight/></button>}</div>
 }
 export const categories=['Yanlışlarım','Boşlarım','Emin olmadığım doğrular']
-export type Row={a:Attempt;q:Question;id:string;group:number;origin?:string;older?:boolean;day:string;current:boolean}
+export {records,type Row} from './learning'
 export {explicitBlank}
 export const unanswered=outcome
-export function records(attempts:Attempt[],archive:Record<string,string>){
- const rows:Row[]=[]
- const origins=new Map<string,string>()
- const ordered=attempts.filter(a=>a.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id))
- for(const a of ordered)for(const q of a.bank.questions)if(!a.dailyDay&&a.bank.title!=='Defterim')origins.set(q.id,a.bank.title)
- const seen=new Set<string>()
- for(const a of ordered)for(const q of a.bank.questions){
-  if(!submitted(a,q))continue
-  const fresh=!seen.has(q.id)
-  seen.add(q.id)
-  const group=reviewGroup(a,q)
-  if(group<0||archive[q.id]==='hidden')continue
-  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished!)),group,origin:origins.get(q.id),older:!fresh,current:fresh&&isOpen(a,q,archive)})
- }
- return rows.sort((x,y)=>y.a.finished!-x.a.finished!)
-}
 export const printable=(r:Row)=>r.a.reflections?.[r.q.id]?.understanding!=='understood'
-const reasons={concept:'Bilgi',attention:'Dikkat',calculation:'İşlem',interpretation:'Yorum',time:'Süre',other:'Diğer'}
+export const reasons={concept:'Bilgi',attention:'Dikkat',calculation:'İşlem',interpretation:'Yorum',time:'Süre',other:'Diğer'}
 function meta({a,q}:Row){
  const s=Math.round((a.times[q.id]||0)/1000)
  const reason=a.reflections?.[q.id]?.reason
@@ -102,7 +86,7 @@ export function Output({pack,close,edit}:{pack:Pack;close:()=>void;edit:Edit}){
  <button onClick={close}>Değişiklik yapmadan kapat</button></>}
  {error&&<p role="alert">{error}</p>}</Sheet>
 }
-function Images({q}: {q:Question}){return <>{q.images.map((src,i)=><img key={i} src={src} loading="lazy" alt={'Soru bölümü '+(i+1)}/>)}</>}
+export function Images({q}: {q:Question}){return <>{q.images.map((src,i)=><img key={i} src={src} loading="lazy" alt={'Soru bölümü '+(i+1)}/>)}</>}
 export type Scope={from:string;to:string;source:string;subject:string}
 const timeLabel=(ms:number)=>{
  const n=Math.max(0,Math.floor(ms/1000))
@@ -266,7 +250,7 @@ function Inspection({entries,entry,close,change,saving,err,coach,asked,adjacent,
  {showHistory&&<HistoryPanel entries={entries} close={()=>toggleHistory(false)}/>}</>
 }
 
-export function Reviews({checkLearning,attempts,rows,output,repeat,scope,initial,edit,coach,asked,tools}:{checkLearning:(items:Row[])=>void;attempts:Attempt[];rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
+export function Reviews({request,checkLearning,attempts,rows,output,repeat,scope,initial,edit,coach,asked,tools}:{request:React.ReactNode;checkLearning:(items:Row[])=>void;attempts:Attempt[];rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
  const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[session,begin]=useState<Row[]>([]),[entryId,view]=useState<string>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false),[err,fail]=useState(''),[saving,wait]=useState(false)
@@ -322,6 +306,7 @@ export function Reviews({checkLearning,attempts,rows,output,repeat,scope,initial
  <button disabled={!pdfRows.length} onClick={()=>output({rows:pdfRows,scope:history?'Geçmiş':'Güncel',exact:choosing||group!==-1})}><FileText/>PDF oluştur</button>
  {controls.length&&controls.length===unique.length?<button className="go-again" onClick={()=>checkLearning(controls)}>Öğrendim mi?</button>:<button disabled={!unique.length} className="go-again" onClick={()=>repeat(unique)}>Tekrar · {unique.length}</button>}
  </div>
+ {!history&&!choosing&&request}
  {!!controls.length&&controls.length!==unique.length&&<button className="learning-check" onClick={()=>checkLearning(controls)}><RotateCcw aria-hidden/>Öğrendim mi? · {controls.length} soru<ChevronRight aria-hidden/></button>}
  {history&&chosen.length>pdfRows.length&&<small className="pdf-exclusion">Anladım olarak işaretlenen {chosen.length-pdfRows.length} soru PDF’ye eklenmez.</small>}
  {filters&&<Sheet title="Filtrele"  close={()=>refine(false)}><Dates {...{from,to}} set={v=>{set(v);reset()}}/>

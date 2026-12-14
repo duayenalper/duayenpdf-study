@@ -32,7 +32,7 @@ export function buildReviewSchedule(attempts:Attempt[]):Map<string,ReviewState>{
  }
  return result;
 }
-function validReview({a,q}:Entry){
+export function validReview({a,q}:Entry){
  if(!q||typeof q.id!=='string'||!q.id.trim()||typeof a.id!=='string'||!a.id.trim()||!a.answers||!a.flags)return false;
  const answer=a.answers[q.id];
  return !!a.finished&&Number.isInteger(q.number)&&q.number>0&&

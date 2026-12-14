@@ -70,3 +70,21 @@ export function dailyBreakdown(entries:Entry[]){
 export function localDay(date:Date){
  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
+
+export type Row={a:Attempt;q:Question;id:string;group:number;origin?:string;originId?:string;older?:boolean;day:string;current:boolean}
+export function records(attempts:Attempt[],archive:Record<string,string>){
+ const rows:Row[]=[]
+ const origins=new Map<string,Attempt['bank']>()
+ const ordered=attempts.filter(a=>a.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id))
+ for(const a of ordered)for(const q of a.bank.questions)if(!a.dailyDay&&!a.checkOf&&a.bank.title!=='Defterim')origins.set(q.id,a.bank)
+ const seen=new Set<string>()
+ for(const a of ordered)for(const q of a.bank.questions){
+  if(!submitted(a,q))continue
+  const fresh=!seen.has(q.id)
+  seen.add(q.id)
+  const group=reviewGroup(a,q)
+  if(group<0||archive[q.id]==='hidden')continue
+  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished!)),group,origin:origins.get(q.id)?.title,originId:origins.get(q.id)?.id,older:!fresh,current:fresh&&isOpen(a,q,archive)})
+ }
+ return rows.sort((x,y)=>y.a.finished!-x.a.finished!)
+}

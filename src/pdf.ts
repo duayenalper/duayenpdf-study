@@ -139,3 +139,8 @@ export async function cropBatch(pages:Page[],regions:Region[][],progress?:(done:
  await Promise.all(Array.from({length:Math.min(2,jobs.length)},worker));
  return result;
 }
+
+// Preview an on-device export without re-running question extraction.
+export function previewDocument(data:ArrayBuffer){
+ return pdfjs.getDocument({data})
+}

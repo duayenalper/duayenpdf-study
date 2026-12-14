@@ -1,8 +1,13 @@
 import {PDFDocument} from 'pdf-lib'
 import type {Row} from './Study'
 
+type RequestOptions={
+ day:string;groups:string;subjects:string[];key:boolean
+ describe:(r:Row)=>{source:string;subject:string;topic:string}
+}
+
 // Draw Turkish text and source fragments locally. Keep one canvas in memory.
-export async function notebookPdf(rows:Row[],retry:boolean,meta:(r:Row)=>string){
+export async function notebookPdf(rows:Row[],retry:boolean,meta:(r:Row)=>string,request?:RequestOptions){
  const doc=await PDFDocument.create()
  const canvas=document.createElement('canvas')
  canvas.width=1240;canvas.height=1754
@@ -14,7 +19,7 @@ export async function notebookPdf(rows:Row[],retry:boolean,meta:(r:Row)=>string)
  }
  function begin(){
   ctx.fillStyle='white';ctx.fillRect(0,0,1240,1754);y=96
-  line('Duayen Study   /   Soru defterim',36,'#2050bc');y+=35
+  line(request?'Duayen Study   /   Özel Deneme Talebi':'Duayen Study   /   Soru defterim',36,'#2050bc');y+=35
  }
  async function end(){
   y=1698;line('Duayen Study    ·    '+(doc.getPageCount()+1),22,'#506782')
@@ -22,23 +27,54 @@ export async function notebookPdf(rows:Row[],retry:boolean,meta:(r:Row)=>string)
   doc.addPage([595,842]).drawImage(jpg,{x:0,y:0,width:595,height:842})
  }
  begin()
+ if(request){
+  doc.setTitle('Duayen Study – Özel Deneme Talebi')
+  line(request.day+'   ·   '+rows.length+' soru   ·   '+request.groups,27)
+  let names=''
+  for(const entry of request.subjects){
+   if(names&&(names.length+entry.length)>64){
+    line(names,24,'#475d79');names=''
+    if(y>1550){await end();begin()}
+   }
+   names+=(names?'   ·   ':'')+entry
+  }
+  line(names,24,'#475d79');y+=20
+ }
+ async function decode(src:string){
+  const img=new Image()
+  img.src=src
+  await img.decode()
+  return img
+ }
  for(const [i,r] of rows.entries()){
-  if(y>1150){await end();begin()}
-  line((i+1)+'.  '+r.a.bank.title+'   /   Soru '+(r.q.sourceNumber||r.q.number),30)
-  line(r.day+'   ·   '+r.q.section+(retry?'':'   ·   '+meta(r)),24,'#475d79')
   if(!r.q.images.length)throw Error('Eksik görsel')
-  for(const src of r.q.images){
-   const img=new Image();img.src=src;await img.decode()
-   const k=Math.min(1090/img.width,1250/img.height)
-   if(y+img.height*k>1610){await end();begin();line((i+1)+'. soru · devam')}
+  const first=await decode(r.q.images[0])
+  const height=Math.min(1090*first.height/first.width,1250)
+  // Keep the label with the first image. Move it before shrinking a tall question.
+  if(y>1150||(request&&y+94+height>1610&&y>350)){await end();begin()}
+  const detail=request?.describe(r)
+  if(detail){
+   line((i+1)+'.  '+[detail.source,'Soru '+(r.q.sourceNumber||r.q.number)].filter(Boolean).join('   /   '),30)
+   line([detail.subject,detail.topic,meta(r)].filter(Boolean).join('   ·   '),24,'#475d79')
+  }else{
+   line((i+1)+'.  '+r.a.bank.title+'   /   Soru '+(r.q.sourceNumber||r.q.number),30)
+   line(r.day+'   ·   '+r.q.section+(retry?'':'   ·   '+meta(r)),24,'#475d79')
+  }
+  for(const [part,src] of r.q.images.entries()){
+   const img=part===0?first:await decode(src)
+   const maxHeight=request&&part===0?Math.min(1250,1610-y):1250
+   const k=Math.min(1090/img.width,maxHeight/img.height)
+   if(y+img.height*k>1610.001){await end();begin();line((i+1)+'. soru · devam')}
    ctx.drawImage(img,75,y,img.width*k,img.height*k);y+=img.height*k+32
   }
   y+=55
  }
- await end();begin();line('Cevap anahtarı',34)
- for(const [i,r] of rows.entries()){
-  if(y>1590){await end();begin()}
-  line((i+1)+'.   '+(r.q.answer||'Anahtar yok')+(retry?'    /    '+meta(r):''),26)
+ if(!request||request.key){
+  await end();begin();line('Cevap anahtarı',34)
+  for(const [i,r] of rows.entries()){
+   if(y>1590){await end();begin()}
+   line((i+1)+'.   '+(r.q.answer||'Anahtar yok')+(retry&&!request?'    /    '+meta(r):''),26)
+  }
  }
  await end()
  return new Blob([new Uint8Array(await doc.save())],{type:'application/pdf'})

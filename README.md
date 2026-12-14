@@ -173,3 +173,9 @@ Defterim → Geçmiş → Öğrendim mi? ile anahtarı olan ve Anladım dediğin
 ### [G04 · Günün Beşi](docs/g-series/G04.md)
 
 Bugün ekranından zamanı gelen en fazla beş farklı soruyu yeniden çözebilirsin. Yarım kalırsa Tekrara devam et ile aynı oturuma dönersin. Gece yarısını geçersen bitirdiğin gün de ikinci bir liste açılmaz. Sonuçta önceki yanlışlarından kaçını doğru cevapladığını görebilirsin. Anladım kayıtlarının isteğe bağlı kontrolü Defterim'de kalır.
+
+### [G05 · Kişisel Deneme Talebi](docs/g-series/G05.md)
+
+Defterim → Güncel → Özel deneme iste yolundan soru türlerini, dersleri, dönemi ve kaynağı seç. Soruları inceleyip tek tek çıkarabilir, cevap anahtarı ve hata nedenlerini isteğe bağlı ekleyebilirsin. PDF’yi önizledikten sonra indir veya talep metniyle paylaş. Bu işlem kayıtlarını arşivlemez. Otomatik deneme üretimi yoktur.
+
+Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geldiğinde `src/examRequest.ts` içindeki `requestRecipient` değerini güncelle ve yeniden derle. E-posta eki elle eklenir. Dosya paylaşımını destekleyen cihazlarda alıcıyı öğrenci seçer.

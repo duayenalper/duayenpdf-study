@@ -473,3 +473,25 @@ html:has(.inspect[open]),body:has(.inspect[open]){overflow:hidden;overscroll-beh
 }
 #root .compact-notes .learning-check{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--accent);background:var(--tint);min-height:44px;border:none;border-radius:12px;font-size:14px}
 #root .learning-check svg{width:18px;height:18px}
+
+#root .compact-notes .ask-exam{display:flex;align-items:center;gap:8px;min-height:44px;width:100%;color:var(--accent);background:var(--tint);border:0;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:650}
+#root .ask-exam svg{width:18px;height:18px}
+#root .ask-exam svg:last-child{margin-left:auto}
+#root .exam-request fieldset{border:0;min-width:0;margin:0;padding:0}
+#root .exam-request :is(legend,summary){color:var(--ink);font-weight:700}
+#root .exam-request summary{cursor:pointer;padding:12px 0;min-height:44px}
+#root .exam-request label{min-height:44px;flex-wrap:wrap;margin:0}
+#root .exam-request label b{margin-left:auto}
+#root .exam-request :is(select,textarea){min-width:0;max-width:100%;min-height:44px;margin:4px 0 4px auto;font-size:16px}
+#root .exam-request :is(textarea,canvas){display:block;width:100%;height:auto}
+#root .exam-request details>*:not(summary){margin-block:7px}
+#root .exam-request details button{width:100%}
+#root .exam-request .request-summary{padding:12px;border-radius:12px;background:var(--tint);margin:8px 0}
+@media(max-width:600px){
+ #root .sheet:has(.exam-request){width:100vw;max-width:100vw;margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+}
+#root .request-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding-top:8px}
+#root .request-filters label{display:block;min-width:0}
+#root .request-footer{position:sticky;bottom:0;background:var(--card);padding:8px 0}
+#root .request-footer button{width:100%}
+#root .exam-request canvas{border:1px solid var(--edge);border-radius:8px}

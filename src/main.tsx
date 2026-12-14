@@ -1,3 +1,4 @@
+import {ExamRequest} from './ExamRequestPanel';
 import {reflect,firstMark} from './learningChecks'
 import {Books,type BookRequest} from './LibraryShelf';
 import {formatClock} from './focusSessions';
@@ -641,7 +642,7 @@ function App(){
  const checkLearning=(items:Row[])=>start({id:uid(),title:'Defterim',questions:items.map(r=>r.q)},{
   end:null,feedback:'end',prompt:true,checkOf:Object.fromEntries(items.map(r=>[r.q.id,r.a.id]))
  })
- const solveDesk=<><h1>Defterim</h1><Reviews checkLearning={checkLearning} attempts={attempts} rows={rows} output={output} repeat={retry} edit={editRows}
+ const solveDesk=<><h1>Defterim</h1><Reviews request={<ExamRequest {...{attempts,rows,programs,day}}/>} checkLearning={checkLearning} attempts={attempts} rows={rows} output={output} repeat={retry} edit={editRows}
  coach={r=>askCoach(r.a,r.q)} asked={q=>coachQuestions.some(x=>x.questionId===q.id&&x.state==='open')}
  tools={<details id="coach-list" className="extra"><summary>Koçuma sor</summary>{coachPanel}</details>}/></>
  const growth=<Growth attempts={attempts} programs={programs} rows={rows} day={day} sessions={focusSessions}
