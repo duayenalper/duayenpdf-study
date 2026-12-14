@@ -14,7 +14,7 @@ import {
  type SharedStem,
 } from './pdfLayout';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
-export type Page={image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number};
+export type Page={skipped?:boolean;image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number};
 // Only remove an isolated printed number if the rendered strip contains no
 // other ink. That preserves diagrams and indented/wrapped content that text
 // geometry alone would otherwise cut off.
@@ -40,12 +40,17 @@ function trimPrintedNumber(canvas:HTMLCanvasElement,region:Region,items:Position
  region.w=region.x+region.w-left;region.x=left;
 }
 
-export async function openPdf(file:File,progress?:(done:number,total:number)=>void):Promise<Page[]>{
+export async function openPdf(file:File,progress?:(done:number,total:number)=>void,selection?:{from:number;to:number}):Promise<Page[]>{
  const doc=await pdfjs.getDocument({data:await readFileBytes(file),cMapUrl:import.meta.env.BASE_URL+'pdf/cmaps/',cMapPacked:true,standardFontDataUrl:import.meta.env.BASE_URL+'pdf/fonts/'}).promise;
  const pages:Page[]=[];
  let test:string|undefined;
  try{
   for(let i=1;i<=doc.numPages;i++){
+   // Preserve original page indices without rasterising an entire large book.
+   if(selection&&doc.numPages>30&&(i<selection.from||i>selection.to)){
+    pages.push({image:'',text:'',regions:[],skipped:true});
+    continue;
+   }
    const p=await doc.getPage(i);
    const base=p.getViewport({scale:1});
    const scale=Math.min(2,Math.sqrt(4_000_000/(base.width*base.height)),4096/Math.max(base.width,base.height));

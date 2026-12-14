@@ -1,5 +1,9 @@
 # Duayen PDF Study — Yol haritası
 
+### Library entegrasyonu · 14 Aralık 2026
+
+Study içinde orijinal örnek kitaplık, kişisel raf, PDF kataloğu, belge yönetimi, arşiv aktarımı, okuyucu, kalem, notlar, yer imleri ve Study sınav hazırlığı bağlandı. Çalışma kartları kapsam dışında. Konu anlatımı ve çözümlü soru modları önceki sürümdeki gibi kapalı. Bağımsız sitedeki veriler otomatik taşınmaz.
+
 ### V2 arayüzü · 14 Aralık 2026
 
 İkinci geçişte ders gruplu Kitaplık demosu, kişisel kaynaklar, isteğe bağlı Odak, Plan altında videolar, Gelişim filtreleri ve açık tekrarlar uygulandı. Solve e-posta çağrısı ana akıştan çıkarıldı. En son değerlendirilebilir yanıtı emin ve doğru olan soruların eski hataları geçmişte incelenir. Yanıtsız ve atlanmış kayıtlar Güncel içindeki boşlara eklenmez. Eski sürümde boş olarak kaydedilen bir hareketin niyeti sonradan kesinleştirilemez.

@@ -3,10 +3,18 @@
 ## V2 öğrenci arayüzü
 
 - Bugün tek bir başlangıç eylemi önerir. Öncelik yarım oturum, bugünkü görev, açık tekrar ve son olarak kaynak seçimidir. Yeni öğrenciler geçici mini testle başlayabilir.
-- Kitaplık için `src/LibraryShelf.tsx` cihazdaki soru bankalarını derslere ayırır. `/#demo` yedi küçük örnek içerir. Oku, Test ve Deneme oturumu geçicidir. Özgün PDF ve kalemli okuma ayrı Library sitesinde kalır.
+- Kitaplık sekmesi ve `/#demo` orijinal Library rafını açar. Yedi örnekle yapılan sınavlar geçicidir. Kendi PDF’lerinle yapılan oturumlar Study'de saklanır. Kişisel raf için alt kısımdan **Kitaplığıma dön** seçilir.
 - Çöz ve Gelişim için `src/Study.tsx` tekrarları, dönem filtrelerini ve A4 önizlemesini içerir. Seçilen tarih, ders ve kaynak incelemeye taşınır. PDF çıktısı veya otomatik arşivleme yapılmaz.
 - Plan görevleri, ikincil video listesini, hedefleri ve tekrar düzenini içerir. Profil sağ üsttedir. Koç menüsü ayrıdır.
 - `src/main.tsx` çalışma akışlarını bağlar. `src/study.css` mobil alt menü ve masaüstü kenar çubuğunu biçimlendirir. `src/focusClock.tsx` yalnızca kullanıcının başlattığı Odak oturumlarını sürdürür. Eski açık sayaç geçen süreyle duraklatılır. Deneme süresi bağımsızdır.
+
+### Kitaplık entegrasyonu
+
+`kitaplik/index.html` ikinci Vite girişidir. `kitaplik/vendor/` altında Library'nin yayınlanmış arayüz modülleri (index-CK7PpER1, Reader-DncgZNJT, Transfer-BGs69R5B ve stilleri) yer alır. React, PDF.js, işçi dosyası ve fontlar Study derlemesinden gelir. Yeni Library sürümü otomatik çekilmez. Güncellerken oturum, çizim, belge ve arşiv şemalarını kontrol edin. Çalışma kartı ekranı ve kart oluşturma kapalıdır. Arşiv uyumluluğu için kart bağlantılarını doğrulayan yardımcı modül korunur.
+
+`kitaplik/host.js` aynı kaynaktaki çerçeveyi Study'nin üst çubuğu ve gezinmesiyle birleştirir. Okuyucu ve modallar açıldığında tam ekran kullanır. `src/LibraryShelf.tsx` kaynak ve pencereyi doğrular. Kitap, sayfa aralığı, ders ve geri bildirim seçimi `library.start` ile Study'ye aktarılır. Soru tespiti, hazırlık, çözüm ve kişisel sonuçlar Study'de yürütülür. 30 sayfadan büyük kitaplarda yalnız seçilen sayfalar görüntüye çevrilir. Aralık dışındaki anahtarlar yoksa hazırlıkta elle anahtar girilebilir.
+
+PDF’ler, işaretler ve notlar bu alan adına ait yerel depodadır. Önceki alan adındaki belgeleri almak için orada **Kitaplığı taşı** ile arşivi indirin. Study Kitaplık altında **Kitaplığıma dön → Kitaplığı taşı** ile içe aktarın. Study'nin çalışma yedeği ile PDF arşivi ayrı kalır.
 
 Odaklı kabul için `npm run build && npx playwright test tests/study-v2.spec.ts tests/navigation.spec.ts` çalıştırın.
 

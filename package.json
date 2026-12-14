@@ -11,6 +11,7 @@
     "test:smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "5.2.5",
     "@fontsource/jetbrains-mono": "^5.2.5",
     "@fontsource/plus-jakarta-sans": "^5.2.5",
     "@tesseract.js-data/tur": "1.0.0",
