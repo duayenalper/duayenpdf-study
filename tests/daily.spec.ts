@@ -25,11 +25,11 @@ test('daily review from independent completed attempts survives offline reload',
  await page.getByRole('radio',{name:'A',exact:true}).click();
  await page.getByRole('button',{name:'Sonraki →'}).click();
  await page.reload();
- await page.locator('.hero').getByRole('button',{name:'Devam et'}).click();
+ await page.locator('.hero').getByRole('button',{name:'Tekrara devam et',exact:true}).click();
  await expect(page.locator('.question-counter')).toContainText('2 / 3');
- await page.getByRole('radio',{name:'A',exact:true}).click();
- await page.getByRole('button',{name:'Sonraki →'}).click();
  await page.getByRole('radio',{name:'B',exact:true}).click();
+ await page.getByRole('button',{name:'Sonraki →'}).click();
+ await page.getByRole('radio',{name:'A',exact:true}).click();
  await page.getByRole('button',{name:'Denemeyi bitir'}).click();
  await page.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
  await expect(page.getByRole('heading',{name:'Bugünün tekrar özeti'})).toBeVisible();

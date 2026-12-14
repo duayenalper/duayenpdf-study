@@ -45,18 +45,26 @@ export function matchesFilter({a,q}:Entry,filter:string){
  return filter==='Tümü'||result===filter||confidence===filter;
 }
 
-function dailyRank(entry:Entry){
- const {a,q}=entry, result=outcome(a,q), confidence=codeOf(a,q)?.id;
- if(result==='Yanlış')return confidence==='sure'?0:confidence==='unsure'?1:2;
- if(result==='Doğru'&&confidence==='guess')return 3;
- if(result==='Boş')return 4;
+export function dailyRank({a,q}:Entry){
+ const result=outcome(a,q), confidence=codeOf(a,q)?.id;
+ if(result==='Yanlış')return confidence==='sure'?0:confidence==='unsure'||confidence==='guess'?1:2;
+ if(result==='Boş')return 3;
+ if(result==='Doğru'&&confidence==='guess')return 4;
  if(result==='Doğru'&&confidence==='unsure')return 5;
  return Infinity;
 }
 
-export function dailyQuestions(entries:Entry[],archive:Record<string,string>){
- return entries.filter(e=>isOpen(e.a,e.q,archive)&&Number.isFinite(dailyRank(e)))
-  .sort((a,b)=>dailyRank(a)-dailyRank(b)).slice(0,5);
+// Preserve the due-date order from dueReviews. Confident successes stay
+// in the calendar for inspection only, never in the automatic set.
+export function dailyQuestions(due:Entry[],archive:Record<string,string>){
+ return due.filter(e=>isOpen(e.a,e.q,archive)&&Number.isFinite(dailyRank(e))).slice(0,5);
+}
+
+export function dailyBreakdown(entries:Entry[]){
+ const counts=[0,0,0];
+ for(const {a,q} of entries)counts[reviewGroup(a,q)]++;
+ return [entries.length+' soru',...['yanlış','boş','şüpheli doğru'].map((label,i)=>
+  counts[i]?counts[i]+' '+label:'')].filter(Boolean).join(' · ');
 }
 
 export function localDay(date:Date){

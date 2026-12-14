@@ -26,7 +26,7 @@ import {
 } from './studyTrack';
 import {extractKeys,matchKeys,manualKeys,isKeyPage,pageTest,testCoverage,type KeyMatch} from './answerKey';
 import {ANSWERED_SWIPES,BLANK_SWIPES,BLANK_HINT_MS,useReviewSwipe,useSwipe,type SwipeDir} from './swipeCode';
-import {codes,codeOf,outcome,priority,latestQuestions,smartFilters,matchesFilter,localDay,type Code} from './learning';
+import {codes,codeOf,outcome,priority,dailyQuestions,dailyBreakdown,latestQuestions,smartFilters,matchesFilter,localDay,type Code} from './learning';
 import {dailyStats,trackQuestion} from './activity';
 import {makeBackup,mergeBackup,parseBackup,normalizeAttempts,type PersonalBackup,type PersonalData,type Archive} from './backup';
 import {emptyPrograms,type ProgramData,type Program,type Task} from './program';
@@ -40,7 +40,7 @@ import {rememberCoachChange,forgetCoachChanges,pendingCoachChanges,recoverCoachC
 import {CoachQuestionPanel} from './InsightsPanel';
 import {VideoPanel} from './VideoPanel';
 import {buildTopicStats,topicIndex,topicFor,markQuestion,editCoachQuestion,type CoachQuestion} from './insights';
-import {buildReviewSchedule,dueReviews,reviewSummary} from './spacedRepetition';
+import {dailySession,buildReviewSchedule,dueReviews,reviewSummary} from './spacedRepetition';
 import {FocusHero} from './FocusHero';
 import {FocusHistory} from './FocusHistory';
 import {ThemeToggle} from './ThemeToggle';
@@ -484,12 +484,12 @@ function App(){
  const topicStats=useMemo(()=>buildTopicStats(attempts,programs),[attempts,programs]);
  const day=localDay(new Date(now));
  const stats=dailyStats(attempts,day,'completed');
- const daily=attempts.find(a=>a.dailyDay===day);
+ const daily=dailySession(attempts,day);
  const schedule=useMemo(()=>buildReviewSchedule(attempts),[attempts]);
  const scheduleSnapshot=JSON.stringify([...schedule.values()]);
  useEffect(()=>{if(loaded)save('reviewSchedule',JSON.parse(scheduleSnapshot)).catch(e=>setError(String(e)))},[loaded,scheduleSnapshot]);
  const summary=reviewSummary(entries,archive,schedule,day);
- const candidates=dueReviews(eligible,archive,schedule,day).slice(0,5);
+ const candidates=dailyQuestions(dueReviews(eligible,archive,schedule,day),archive);
  function launchTask(p:Program,t:Task){
   const material=p.materials.find(b=>b.id===t.bankId);if(!material)return;
   const questions=material.questions.filter(q=>t.questionIds?.includes(q.id)).map(q=>({...q,section:t.subject||q.section,objective:q.objective||t.topic||undefined}));
@@ -502,10 +502,10 @@ function App(){
   try{await changePrograms({...d,drafts:d.drafts.map(x=>x.id===p.id?{...p,version:p.version+1,materials:[...p.materials.filter(m=>m.id!==b.id),{...b,questions:b.questions.map(q=>({...q,answer:q.answer||undefined}))}]}:x)});setBank(null);setMaterialPlan(null)}catch(e){setError(String(e))}
  }
  function launchDaily(){
-  const existing=all.current.find(a=>a.dailyDay===day);
+  const existing=dailySession(all.current,day);
   if(existing){resume(existing);return}
   if(!candidates.length)return;
-  start({id:uid(),title:'Bugünün 5 Sorusu',questions:candidates.map(e=>e.q)},{
+  start({id:uid(),title:brand.dailyTitle,questions:candidates.map(e=>e.q)},{
    dailyDay:day,end:null,feedback:'end',
    previousWrong:candidates.filter(e=>outcome(e.a,e.q)==='Yanlış').map(e=>e.q.id)
   });
@@ -567,10 +567,19 @@ function App(){
  const focusTodayMs=focusMsForDay(focusSessions,day);
  const studiedMs=stats.milliseconds+focusTodayMs;
  const goalPanel=<><section className="card goal-card"><div className="goal-head"><h2>{brand.goalTitle}</h2><div className="goal-value"><strong>{stats.unique}</strong>{dailyGoal!==null?' / '+dailyGoal+' soru':' farklı soru'}</div></div>{dailyGoal!==null&&<><progress max={dailyGoal} value={Math.min(stats.unique,dailyGoal)} aria-label="Günlük hedef ilerlemesi"/><p>%{Math.round(stats.unique/dailyGoal*100)} tamamlandı</p></>}<div className="goal-chips" role="group" aria-label="Hedef seçimi">{goalChips.map(n=><button key={n} type="button" aria-pressed={dailyGoal===n} aria-label={n+' soru'} onClick={()=>applyGoal(n)}>{n}</button>)}<button type="button" aria-pressed={goalCustom||(dailyGoal!==null&&!goalChips.includes(dailyGoal as 20|40|60|100))} onClick={()=>{setGoalCustom(true);setGoalDraft(dailyGoal&&!goalChips.includes(dailyGoal as 20|40|60|100)?String(dailyGoal):'')}}>Özel</button><button type="button" aria-pressed={dailyGoal===null&&!goalCustom} onClick={()=>applyGoal(null)}>Yok</button></div>{goalCustom&&<div className="goal-custom"><label>Özel hedef<input aria-label="Günlük soru hedefi" type="number" min="1" max="10000" value={goalDraft} placeholder="örn. 35" onChange={e=>setGoalDraft(e.target.value)}/></label><button type="button" onClick={()=>applyGoal()}>Kaydet</button></div>}</section></>;
- const dailyEmpty=!daily&&!candidates.length;
- const dailyPanel=<><section className={'card daily-card'+(dailyEmpty?' is-empty':'')}><div className="daily-copy"><div className="daily-title-row"><h2>{brand.dailyTitle}</h2><button type="button" className="info-chip" aria-expanded={reviewInfo} aria-controls="review-info" aria-label="Aralıklı tekrar bilgisi" onClick={()=>setReviewInfo(v=>!v)}>?</button></div>{reviewInfo&&<p id="review-info" className="review-info">Doğru cevaplar 1, 3, 7, 14 ve 30 günlük aralıklarla yeniden gelir. Yanlış, boş veya kararsız cevaplar öğrenme aşamasına döner. Arşivlenen sorular tekrar listesinde yer almaz.</p>}{dailyEmpty?<div className="daily-empty"><span className="daily-empty-art" aria-hidden="true">◎</span><div><strong>Akıllı takvim seni bekliyor</strong><p>İlk PDF’ni çözdüğünde yapamadığın sorular burada akıllı takvime girecek.</p></div></div>:<><p>{daily?daily.finished?'Bugünkü tekrar tamamlandı.':Object.values(daily.answers).filter(Boolean).length+' / '+daily.bank.questions.length+' cevaplandı':candidates.length+' soru tekrar için hazır.'}</p><small>{summary.due} zamanı gelen · {summary.future} planlanan{summary.next?' · Sonraki: '+summary.next:''}</small></>}</div>{!dailyEmpty&&<button className="primary" disabled={!daily&&!candidates.length} onClick={launchDaily}>{daily?.finished?'Sonuçları gör':daily?'Devam et':'Tekrarı başlat'}</button>}</section></>;
+ const dailyPanel=<section className="card daily-card">
+  <div className="daily-copy">
+   <div className="daily-title-row"><h2>{brand.dailyTitle}</h2>
+    <button type="button" className="info-chip" aria-expanded={reviewInfo} aria-controls="review-info" aria-label="Aralıklı tekrar bilgisi" onClick={()=>setReviewInfo(v=>!v)}>?</button>
+   </div>
+   {reviewInfo&&<p id="review-info" className="review-info">Zamanı gelen yanlışlar, açık boşlar ve şüpheli doğrular arasından en fazla beş soru seçilir. Emin doğrular yalnızca inceleme takviminde kalır.</p>}
+   <p>{daily?.finished?'Bugünkü tekrar tamamlandı.':dailyBreakdown(candidates)}</p>
+   <small>İnceleme takvimi · {summary.due} zamanı gelen · {summary.future} planlanan{summary.next?' · Sonraki: '+summary.next:''}</small>
+  </div>
+  <button className="primary" onClick={launchDaily}>{daily?.finished?'Sonuçları gör':'Tekrarı başlat'}</button>
+ </section>;
  const pdfCards=<><div className="cards drop-cards"><label className={'card pick pick-pdf'+(dropOver==='pdf'?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver('pdf')}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(null)} onDrop={e=>{e.preventDefault();setDropOver(null);acceptDrop('pdf',e.dataTransfer.files)}}><div className="pick-top"><span className="pick-symbol"><BrandIcon name="pdf"/></span><span className="pick-tag">PDF</span></div><h2>{brand.pdfTitle}</h2><p>{brand.pdfBody}</p><span className="pick-cta">{brand.pdfCta} · sürükle-bırak <BrandIcon name="arrow"/></span><input type="file" accept="application/pdf" onChange={e=>e.target.files?.[0]&&open(e.target.files[0])}/></label><label className={'card pick pick-zip'+(dropOver==='zip'?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver('zip')}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(null)} onDrop={e=>{e.preventDefault();setDropOver(null);acceptDrop('zip',e.dataTransfer.files)}}><div className="pick-top"><span className="pick-symbol"><BrandIcon name="zip"/></span><span className="pick-tag">ZIP</span></div><h2>{brand.zipTitle}</h2><p>{brand.zipBody}</p><span className="pick-cta">{brand.zipCta} · sürükle-bırak <BrandIcon name="arrow"/></span><input type="file" accept=".zip,application/zip" onChange={async e=>{try{if(e.target.files?.[0]){setKeyMatches({});setKeyReviewed(true);setBank(await importBank(e.target.files[0]))}}catch(e){setError(String(e))}}}/></label></div></>;
- const ongoingPanel=<><div className="section-intro"><div><span className="eyebrow">{brand.focusEyebrow}</span><h2>{brand.focusTitle}</h2></div></div>{attempts.filter(a=>!a.finished).map(a=><button className="result" key={a.id} onClick={()=>resume(a)}>{a.bank.title} · {a.index+1}/{a.bank.questions.length} · Devam et →</button>)}{!attempts.some(a=>!a.finished)&&<div className="empty-state"><span aria-hidden="true">◎</span><div><strong>{brand.emptyOngoingTitle}</strong><p>{brand.emptyOngoingBody}</p></div></div>}</>;
+ const ongoingPanel=<><div className="section-intro"><div><span className="eyebrow">{brand.focusEyebrow}</span><h2>{brand.focusTitle}</h2></div></div>{attempts.filter(a=>!a.finished).map(a=><button className="result" key={a.id} onClick={()=>resume(a)}>{a.dailyDay?brand.dailyTitle:a.bank.title} · {a.index+1}/{a.bank.questions.length} · {a.dailyDay?'Tekrara devam et':'Devam et'} →</button>)}{!attempts.some(a=>!a.finished)&&<div className="empty-state"><span aria-hidden="true">◎</span><div><strong>{brand.emptyOngoingTitle}</strong><p>{brand.emptyOngoingBody}</p></div></div>}</>;
  const coachPanel=<CoachQuestionPanel items={coachQuestions} attempts={attempts} edit={(id,patch)=>changeCoachQuestions(editCoachQuestion(coachRef.current,id,patch,Date.now()))} resolve={async item=>{
   await editRows([{id:item.attemptId+'/'+item.questionId}],{understanding:'understood'},item)
  }}/>;
@@ -581,9 +590,9 @@ function App(){
  const mini=()=>setSample(true), library=()=>navigate('library'),addBook=()=>{library();setAdding(true)},plan=()=>navigate('program');
  const resumable=unfinished.find(a=>a.end)||unfinished[0];
  const task=todayProgram&&todayTasks.find(t=>!taskProgress(todayProgram,t,attempts,programs.completions).done);
- const next=resumable?{title:resumable.bank.title,info:'Kaldığın yerden · '+(resumable.index+1)+' / '+resumable.bank.questions.length,action:'Devam et',go:()=>resume(resumable)}:
+ const next=resumable?{title:resumable.dailyDay?brand.dailyTitle:resumable.bank.title,info:'Kaldığın yerden · '+(resumable.index+1)+' / '+resumable.bank.questions.length,action:resumable.dailyDay?'Tekrara devam et':'Devam et',go:()=>resume(resumable)}:
  task?{title:task.title,info:'Bugünkü görev · '+task.subject,action:'Görevi aç',go:()=>todayProgram&&task.kind==='questions'&&task.questionIds?.length&&todayProgram.materials.some(m=>m.id===task.bankId)?launchTask(todayProgram,task):plan()}:
- candidates.length&&!daily?{title:'Bugünkü tekrarın hazır',info:candidates.length+' soru',action:'Tekrarı başlat',go:launchDaily}:
+ candidates.length&&!daily?{title:brand.dailyTitle,info:dailyBreakdown(candidates),action:'Tekrarı başlat',go:launchDaily}:
  attempts.length?{title:'Kaynağını seç',info:'Kitaplık · Yeni çalışma',action:'Kitaplığı aç',go:library}:
  {title:'PDF’inden test çöz',info:'İlk çalışman',action:'Kitabını ekle',go:addBook};
  const profile=<div className="stack profile-list"><h1>Profil</h1>
@@ -666,12 +675,12 @@ function App(){
  <div className="study-day">
  <div className="ds between date"><h1>Bugün</h1><small><CalendarDays/>{new Date().toLocaleDateString('tr',{weekday:'long',day:'numeric',month:'long'})}</small>{homeScreen&&programs.role==='student'&&<button className={'focus-trigger'+(focusClock.active?' timing':'')} aria-label="Odak" title="Odak" aria-expanded={focusOpen} onClick={()=>focus(!focusOpen)}><Timer size={18}/><span>{focusClock.active?formatClock(focusClock.displaySeconds):'Odak'}</span></button>}</div>
  <Today {...next} {...{library:addBook,plan,count:reviewCount}} reviews={mini}/>
-{unfinished.length>1&&<section className="ds panel stack"><h2>Diğer çalışmalar</h2>{unfinished.filter(a=>a!==resumable).map(a=><button className="item" key={a.id} onClick={()=>resume(a)}>{a.bank.title} · {a.index+1}/{a.bank.questions.length} · Devam et →</button>)}</section>}
+{unfinished.length>1&&<section className="ds panel stack"><h2>Diğer çalışmalar</h2>{unfinished.filter(a=>a!==resumable).map(a=><button className="item" key={a.id} onClick={()=>resume(a)}>{a.dailyDay?brand.dailyTitle:a.bank.title} · {a.index+1}/{a.bank.questions.length} · {a.dailyDay?'Tekrara devam et':'Devam et'} →</button>)}</section>}
 {todayTasks.some(t=>resumable||t!==task)&&<><section className="ds panel stack agenda today-plan">
 <div className="between"><h2>Günün planı</h2><button aria-label={todayProgram?'Programı aç':undefined} onClick={plan}>{todayProgram?'Tüm hafta':'Plan oluştur'} <ChevronRight/></button></div>
 {todayProgram&&todayTasks.length?<><small>{todayProgram.title} · {todayDone}/{todayTasks.length} tamamlandı</small><progress value={todayDone} max={todayTasks.length}/>
 {todayTasks.filter(t=>resumable||t!==task).slice(0,3).map(t=><button className="item" key={t.id} onClick={()=>t.kind==='questions'&&todayProgram.materials.some(m=>m.id===t.bankId)&&t.questionIds?.length?launchTask(todayProgram,t):plan()}><span>{t.title}<small>{t.subject} · {taskProgress(todayProgram,t,attempts,programs.completions).done?'Tamamlandı':t.minutes?t.minutes+' dk':'Planlandı'}</small></span><ChevronRight/></button>)}</>:<p>Bugün için görev yok.</p>}</section></>}
-{(daily?.finished||resumable&&!resumable.dailyDay||task&&!resumable)&&!dailyEmpty&&dailyPanel}
+{(daily?.finished||(!daily&&candidates.length>0&&(resumable||task)))&&dailyPanel}
  {!!dueSessions.length&&<div className="ds"><button className="item" onClick={()=>{
   if(dueSessions.length===1)resume(dueSessions[0])
   else{setGrowthState({...defaultGrowth,tab:2,period:3});navigate('progress')}

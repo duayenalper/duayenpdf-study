@@ -1,5 +1,5 @@
 import type {Attempt} from './storage';
-import {codeOf,outcome,submitted,isOpen,localDay,type Entry} from './learning';
+import {dailyRank,codeOf,outcome,submitted,isOpen,localDay,type Entry} from './learning';
 
 export const intervals=[1,3,7,14,30] as const;
 export type ReviewState={questionId:string;stage:number;due:string;lastDay:string;lastAttemptId:string;status:'learning'|'review'};
@@ -13,7 +13,7 @@ export function buildReviewSchedule(attempts:Attempt[]):Map<string,ReviewState>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z')))continue;
   const seen=new Set<string>();
   for(const q of a.bank.questions){
-   if(!submitted(a,q)||seen.has(q.id))continue;seen.add(q.id);
+   if(!validReview({a,q})||!submitted(a,q)||seen.has(q.id))continue;seen.add(q.id);
    const outcomeValue=outcome(a,q),confidence=codeOf(a,q)?.id;
    if(outcomeValue==='Anahtar yok')continue;
    const old=result.get(q.id);
@@ -32,20 +32,33 @@ export function buildReviewSchedule(attempts:Attempt[]):Map<string,ReviewState>{
  }
  return result;
 }
-function rank(e:Entry){
- const value=outcome(e.a,e.q),confidence=codeOf(e.a,e.q)?.id;
- if(value==='Yanlış')return confidence==='sure'?0:confidence==='unsure'?1:2;
- if(value==='Doğru'&&confidence==='guess')return 3;
- if(value==='Boş')return 4;
- if(value==='Doğru'&&confidence==='unsure')return 5;
- return 6;
+function validReview({a,q}:Entry){
+ if(!q||typeof q.id!=='string'||!q.id.trim()||typeof a.id!=='string'||!a.id.trim()||!a.answers||!a.flags)return false;
+ const answer=a.answers[q.id];
+ return !!a.finished&&Number.isInteger(q.number)&&q.number>0&&
+  !!q.answer&&Array.isArray(q.labels)&&q.labels.length>=2&&q.labels.every(x=>typeof x==='string'&&x.trim())&&
+  new Set(q.labels).size===q.labels.length&&q.labels.includes(q.answer)&&(!answer||q.labels.includes(answer))&&
+  Array.isArray(q.images)&&q.images.length>0&&q.images.every(img=>typeof img==='string'&&/^data:image\/[^,]+,.+/.test(img.slice(0,128)));
 }
+
+export function dailySession(attempts:Attempt[],day:string){
+ // A session carried over midnight also consumes its completion day.
+ return attempts.find(a=>a.dailyDay&&!a.finished)??attempts.find(a=>a.dailyDay&&
+  (a.dailyDay===day||(a.reviewedDay??localDay(new Date(a.finished!)))===day));
+}
+
 export function eligibleReviews(entries:Entry[],archive:Record<string,string>,schedule:Map<string,ReviewState>){
- return entries.filter(e=>isOpen(e.a,e.q,archive)&&submitted(e.a,e.q)&&schedule.has(e.q.id)&&outcome(e.a,e.q)!=='Anahtar yok');
+ const seen=new Set<string>();
+ return entries.filter(({a,q})=>{
+  if(seen.has(q.id)||schedule.get(q.id)?.lastAttemptId!==a.id||
+     !validReview({a,q})||!isOpen(a,q,archive)||!submitted(a,q))return false;
+  seen.add(q.id);
+  return true;
+ });
 }
 export function dueReviews(entries:Entry[],archive:Record<string,string>,schedule:Map<string,ReviewState>,day:string){
  return eligibleReviews(entries,archive,schedule).filter(e=>schedule.get(e.q.id)!.due<=day)
- .sort((a,b)=>schedule.get(a.q.id)!.due.localeCompare(schedule.get(b.q.id)!.due)||rank(a)-rank(b)||a.q.id.localeCompare(b.q.id));
+ .sort((a,b)=>schedule.get(a.q.id)!.due.localeCompare(schedule.get(b.q.id)!.due)||dailyRank(a)-dailyRank(b)||a.q.id.localeCompare(b.q.id));
 }
 export function reviewSummary(entries:Entry[],archive:Record<string,string>,schedule:Map<string,ReviewState>,day:string){
  const eligible=eligibleReviews(entries,archive,schedule);

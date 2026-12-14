@@ -25,12 +25,13 @@ test('local day split, distinct counts and backup validation/merge',()=>{
 
 test('legacy backup and goal work offline, duplicate import preserves data',async({page,context,browser})=>{
  await enterStudent(page);await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
- await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();
+ await page.getByLabel('Ayarlar',{exact:true}).click();
+ await page.locator('summary').filter({hasText:'Hedefim'}).click();
  await page.getByRole('button',{name:'20 soru',exact:true}).click();
  await expect(page.locator('.goal-value')).toContainText('0 / 20');
  await expect(page.getByRole('button',{name:'20 soru',exact:true})).toHaveAttribute('aria-pressed','true');
  await context.setOffline(true);
- await page.getByRole('button',{name:'Ayarlar'}).click();
+ await page.locator('summary').filter({hasText:'Verilerim'}).click();
  const legacy=JSON.stringify({version:2,attempts:[fixture],archive:{},emojiPrompt:false});
  const input=page.getByLabel('Yedek dosyası seç');
  await input.setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(legacy)});
@@ -42,16 +43,23 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
  await expect(page.getByText('0 deneme eklendi, 1 mevcut deneme korundu.')).toBeVisible();
  await input.setInputFiles({name:'broken.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await expect(page.getByRole('alert')).toContainText('Geçersiz');
- await page.reload();await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
+ await page.reload();await page.getByLabel('Ayarlar',{exact:true}).click();
+ await page.locator('summary').filter({hasText:'Hedefim'}).click();
  await expect(page.locator('.goal-value')).toContainText('0 / 20');
+ await page.getByLabel('Bugün sekmesi').click();
  await page.getByRole('button',{name:'Tekrarı başlat'}).click();
  await page.getByRole('radio',{name:'B',exact:true}).click();
  await page.getByRole('radio',{name:'A',exact:true}).click();
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+ await page.getByText('Tekrara devam et',{exact:true}).click();
+ await expect(page.getByRole('radio',{name:'A',exact:true})).toBeChecked();
+ await page.getByRole('button',{name:'Denemeyi bitir'}).click();
+ await page.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
+ await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.locator('.goal-value')).toContainText('1 / 20');
  await expect(page.locator('.answer-count')).toContainText('1');
  const downloadPromise=page.waitForEvent('download');
- await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();
+ await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.locator('summary').filter({hasText:'Verilerim'}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();
  const download=await downloadPromise;
  const path=await download.path();
  const other=await browser.newContext();
@@ -59,6 +67,7 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
   const p=await other.newPage();await p.goto(page.url());
   await chooseRole(p,'student');
   await p.getByRole('button',{name:'Ayarlar',exact:true}).click();
+  await p.locator('summary').filter({hasText:'Verilerim'}).click();
   await p.getByLabel('Yedek dosyası seç').setInputFiles(path!);
   await p.getByRole('button',{name:'Geri yükle'}).click();
   await p.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await expect(p.locator('.goal-value')).toContainText('1 / 20');
@@ -69,9 +78,10 @@ test('midnight and hidden time do not inflate the daily goal',async({page})=>{
  await page.clock.install({time:new Date(2026,10,30,23,59,40)});
  await enterStudent(page);
  await page.getByRole('button',{name:'Ayarlar'}).click();
+ await page.locator('summary').filter({hasText:'Verilerim'}).click();
  await page.getByLabel('Yedek dosyası seç').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:2,attempts:[fixture],archive:{},emojiPrompt:false}))});
  await page.getByRole('button',{name:'Geri yükle'}).click();
- await page.getByRole('button',{name:'Ayarlar'}).click();
+ await page.getByLabel('Bugün sekmesi').click();
  await page.clock.setSystemTime(new Date(2026,10,30,23,59,55));
  await page.getByRole('button',{name:'Tekrarı başlat'}).click();
  await page.getByRole('radio',{name:'A',exact:true}).click();

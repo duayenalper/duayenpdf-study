@@ -86,7 +86,7 @@ const light: BrandCopy = {
   coachTitle: 'Programlar',
   reportsTitle: 'Raporlar',
   goalTitle: 'Bugünkü çalışman',
-  dailyTitle: 'Bugünün 5 Sorusu',
+  dailyTitle: 'Günün Beşi',
 };
 
 const night: BrandCopy = {

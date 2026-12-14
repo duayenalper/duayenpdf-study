@@ -51,7 +51,7 @@ Durumlar pending, in-progress, verified, blocked. Kanıt olmadan verified kullan
 | [G01](docs/g-series/G01.md) | Sistem ve veri doğruluğu | verified |
 | [G02](docs/g-series/G02.md) | Soru geçmişi | verified |
 | [G03](docs/g-series/G03.md) | Öğrenme takibi | verified |
-| G04 | Akıllı tekrar | pending |
+| [G04](docs/g-series/G04.md) | Akıllı tekrar | verified |
 | G05 | Kişisel denemeler | pending |
 | G06 | Gelişim analizleri | pending |
 | G07 | Akıllı kitaplık | pending |

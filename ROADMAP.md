@@ -197,3 +197,7 @@ Ayrı native ürün yüzeyi `ios-native/`: 120 özgün örnek soru, 165/50/25 dk
 [Defterim soru geçmişi](docs/g-series/G02.md) mevcut girişimleri kullanır. [G serisi durum tablosu](G-SERIES.md) günceldir. G03–G12 bekliyor.
 
 - [G03 · Öğrenme kontrolü](docs/g-series/G03.md) tamamlandı. Tarihli öz değerlendirme, isteğe bağlı temiz kontrol oturumu ve farklı soru bazlı Tekrar başarım listeleri eklendi. Günlük tekrar planı değişmedi.
+
+## G04 · 14 Aralık 2026
+
+[Günün Beşi](docs/g-series/G04.md) günlük seçim, öncelik, gece yarısından sonra devam ve sonuç özetini mevcut tekrar altyapısında birleştirir. [G serisi durum tablosu](G-SERIES.md) geçerlidir. G05 ve sonrası başlatılmadı.

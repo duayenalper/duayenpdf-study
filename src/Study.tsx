@@ -143,6 +143,7 @@ export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>v
   const n=entries.filter(x=>group(x.status)===name).length
   return i>2&&!n?null:<button key={name} disabled={!n} data-grade={name} aria-pressed={filter===name} onClick={()=>set(filter===name?'':name)}><b>{n}</b>{name}</button>
  })}</div>
+ {a.dailyDay&&<p>{entries.filter(x=>a.answers[x.q.id]).length} soru cevaplandı · {practice.length} soru tekrar gerektiriyor.</p>}
  {a.dailyDay&&<p>{entries.filter(x=>a.previousWrong?.includes(x.q.id)&&x.status==='Doğru').length} önceki yanlışını bu kez doğru cevapladın.</p>}
  {!!practice.length&&<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>}
  <div className="report-actions">{filter?<button onClick={()=>set('')}>Tümünü göster</button>:<span>Cevaplar</span>}{actions}</div>
