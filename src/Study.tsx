@@ -289,27 +289,3 @@ export function Privacy(){
  {categories.slice(1).map((x,i)=><label key={x}><input type="checkbox" checked={prefs.groups.includes(i+1)} onChange={e=>change({...prefs,groups:e.target.checked?[...prefs.groups,i+1]:prefs.groups.filter(n=>n!==i+1)})}/>{x}</label>)}
  <label><input type="checkbox" checked={prefs.retry} onChange={e=>change({...prefs,retry:e.target.checked})}/>İlk yanıtları en sonda göster</label>{error&&<p>Tercih kaydedilemedi.</p>}</details></div>
 }
-export function Growth({attempts,rows,retry,history,topics,extras}:{attempts:Attempt[];rows:Row[];retry:(q:Question[])=>void;history:(a:Attempt[])=>React.ReactNode;topics:(a:Attempt[])=>React.ReactNode;extras:React.ReactNode}){
- const [tab,show]=useState(0),[period,filter]=useState(1)
- const now=new Date(),day=localDay(now)
- const from=[day,localDay(new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7)),day.slice(0,8)+'01',''][period]
- const pool=attempts.filter(a=>!!a.finished&&localDay(new Date(a.finished!))>=from)
- const all=pool.flatMap(a=>a.bank.questions.map(q=>({q,a})))
- const answered=all.filter(({a,q})=>a.answers[q.id]),rated=answered.filter(({q})=>q.answer)
- const correct=rated.filter(({a,q})=>a.answers[q.id]===q.answer).length
- const weak=new Map<string,Map<string,Question>>()
- for(const r of rows)if(r.current&&r.day>=from){const k=r.q.objective||r.q.section||r.a.bank.title;if(!weak.has(k))weak.set(k,new Map());weak.get(k)!.set(r.q.id,r.q)}
- const top=[...weak].sort((a,b)=>b[1].size-a[1].size)[0]
- const seconds=Math.round(all.reduce((sum,{q,a})=>sum+(a.times[q.id]||0),0)/1000)
- return <div className="ds stack growth">
- <div className="row switcher">{['Genel bakış','Konular','Geçmiş'].map((x,i)=><button key={i} aria-pressed={tab===i} onClick={()=>show(i)}>{x}</button>)}</div>
- <div className="row periods">{['Bugün','Bu hafta','Bu ay','Tümü'].map((x,i)=><button key={i} aria-pressed={period===i} onClick={()=>filter(i)}>{x}</button>)}</div>
- {!pool.length?<div className="panel quiet"><p>{attempts.some(a=>a.finished)?'Bu dönemde tamamlanmış çalışma yok.':'İlk çalışmanı bitirdiğinde sonuçlarını ve tekrar önerilerini burada göreceksin.'}</p></div>:tab===2?history(pool):tab===1?topics(pool):<>
- {top&&<section className="panel stack insight"><small>Tekrar önerisi</small><h2>{top[0]}</h2><p>Bu dönemde {top[1].size} soru inceleme bekliyor.</p><button className="solid" onClick={()=>retry([...top[1].values()].slice(0,5))}>{Math.min(top[1].size,5)} soruyla tekrara başla</button></section>}
- <section className="panel stack"><h2>Çalışma özeti</h2><div className="metrics">
- <div><b>{new Set(answered.map(({q})=>q.id)).size}</b><small>Farklı soru</small></div>
- {!!rated.length&&<div><b>%{Math.round(correct/rated.length*100)}</b><small>Doğruluk</small></div>}
- {!!seconds&&<div><b>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</b><small>Soru süresi · dk/sn</small></div>}</div>
- <small>{correct} doğru · {rated.length-correct} yanlış · {all.filter(({a,q})=>explicitBlank(a,q)).length} boş{answered.length>rated.length?' · '+(answered.length-rated.length)+' anahtarsız':''}</small></section></>}
- {tab===0&&extras}</div>
-}

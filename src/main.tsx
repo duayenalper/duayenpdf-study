@@ -1,7 +1,8 @@
 import {Books,type BookRequest} from './LibraryShelf';
 import {formatClock} from './focusSessions';
 import {Timer,ChevronRight,ShieldCheck} from 'lucide-react';
-import {ResultSheet,Growth,Privacy,explicitBlank,unanswered,Today,Mini,Reviews,Output,type Row,hasBook,records} from './Study';
+import {Growth,defaultGrowth} from './Growth';
+import {ResultSheet,Privacy,explicitBlank,unanswered,Today,Mini,Reviews,Output,type Row,hasBook,records} from './Study';
 import {UserRound,CalendarDays,FileText,RotateCcw} from 'lucide-react';
 import {readFileText} from './fileRead';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
@@ -35,9 +36,9 @@ import {taskProgress} from './taskProgress';
 import {patchPrograms,patchCoachQuestions,patchArchive,ConcurrentEditError} from './dataMerge';
 import {rememberAttempt,forgetAttempt,pendingAttempts,clearRecovered,recoverAttempts} from './attemptRecovery';
 import {rememberCoachChange,forgetCoachChanges,pendingCoachChanges,recoverCoachChanges} from './coachRecovery';
-import {CoachQuestionPanel,TopicPanel} from './InsightsPanel';
+import {CoachQuestionPanel} from './InsightsPanel';
 import {VideoPanel} from './VideoPanel';
-import {buildTopicStats,entriesForTopic,topicIndex,topicFor,markQuestion,editCoachQuestion,type CoachQuestion} from './insights';
+import {buildTopicStats,topicIndex,topicFor,markQuestion,editCoachQuestion,type CoachQuestion} from './insights';
 import {buildReviewSchedule,dueReviews,reviewSummary} from './spacedRepetition';
 import {FocusHero} from './FocusHero';
 import {FocusHistory} from './FocusHistory';
@@ -144,7 +145,7 @@ function App(){
  }
  const [dailyGoal,setDailyGoal]=useState<number|null>(null),[goalDraft,setGoalDraft]=useState(''),[backup,setBackup]=useState<PersonalBackup|null>(null),[restoreBusy,setRestoreBusy]=useState(false),[dataNotice,setDataNotice]=useState('');
  const [goalCustom,setGoalCustom]=useState(false),[dropOver,setDropOver]=useState<'pdf'|'zip'|null>(null),[reviewInfo,setReviewInfo]=useState(false);
- const [solveQuery,setSolveQuery]=useState(''),[solveSubject,setSolveSubject]=useState('Tümü');
+ const [growthState,setGrowthState]=useState(defaultGrowth);
  const [focusSessions,setFocusSessions]=useState<FocusSession[]>([]);
  const goalChips=[20,40,60,100] as const;
  const abort=useRef<AbortController|null>(null), current=useRef<Attempt|null>(null), all=useRef<Attempt[]>([]), tick=useRef(Date.now());
@@ -561,14 +562,6 @@ function App(){
  const videoPanel=<><VideoPanel data={programs} stats={topicStats} day={day} change={next=>changePrograms(next,programs)} error={setError}/></>;
  const unfinished=attempts.filter(a=>!a.finished);
  const finishedAttempts=attempts.filter(a=>a.finished);
- const solveSubjects=['Tümü',...[...new Set(finishedAttempts.flatMap(a=>a.bank.questions.map(q=>q.section)))].sort((a,b)=>a.localeCompare(b,'tr'))];
- const solveHistory=finishedAttempts.filter(a=>{
-  const q=solveQuery.trim().toLowerCase();
-  const titleOk=!q||a.bank.title.toLowerCase().includes(q)||a.bank.questions.some(x=>x.section.toLowerCase().includes(q));
-  const subjectOk=solveSubject==='Tümü'||a.bank.questions.some(x=>x.section===solveSubject);
-  return titleOk&&subjectOk;
- });
- function attemptScore(a:Attempt){const scored=a.bank.questions.filter(q=>q.answer);const correct=scored.filter(q=>a.answers[q.id]===q.answer).length;return {correct,total:scored.length,pct:scored.length?Math.round(correct/scored.length*100):null}}
  const showReviews=()=>navigate('solve');
  const mini=()=>setSample(true), library=()=>navigate('library'),addBook=()=>{library();setAdding(true)},plan=()=>navigate('program');
  const resumable=unfinished.find(a=>a.end)||unfinished[0];
@@ -610,14 +603,9 @@ function App(){
  book={r=>{library();setTarget('book='+encodeURIComponent(hasBook(r)!))}}
  coach={r=>{askCoach(r.a,r.q);const panel=document.querySelector<HTMLDetailsElement>('#coach-list');if(panel){panel.open=true;requestAnimationFrame(()=>panel.scrollIntoView())}}}
  tools={<details id="coach-list" className="extra"><summary>Koçuma sor</summary>{coachPanel}</details>}/></>
- const growth=<><h1>Gelişim</h1><Growth attempts={attempts} rows={rows} retry={retry} history={pool=>{
- const matches=solveHistory.filter(a=>pool.includes(a))
- return  <section className="solve-section solve-archive" aria-label="Deneme geçmişi"><div className="section-intro"><div><span className="eyebrow">{brand.historyEyebrow}</span><h2>Deneme geçmişi</h2></div></div>
-  <div className="solve-filters"><label className="solve-search">Ara<input value={solveQuery} onChange={e=>setSolveQuery(e.target.value)} placeholder="Başlık veya ders" aria-label="Deneme ara"/></label><div className="solve-subjects" role="group" aria-label="Ders filtresi">{solveSubjects.map(s=><button type="button" key={s} aria-pressed={solveSubject===s} onClick={()=>setSolveSubject(s)}>{s}</button>)}</div></div>
-  {!matches.length&&<p className="solve-empty-history">{finishedAttempts.length?'Filtreye uyan deneme yok.':'Tamamlanan deneme yok; ilk sonucun burada listelenir.'}</p>}
-  {matches.map(a=>{const score=attemptScore(a);const subjects=[...new Set(a.bank.questions.map(q=>q.section))].slice(0,2).join(' · ');return <button type="button" className="result solve-history-item" key={a.id} onClick={()=>resume(a)}><span className="solve-history-main"><strong>{a.bank.title}</strong><small>{subjects||'Genel'} · {a.bank.questions.length} soru</small></span>{score.pct!==null&&<span className={'solve-badge'+(score.pct>=70?' is-good':score.pct>=40?' is-mid':' is-low')} aria-label={`Başarı %${score.pct}`}>%{score.pct}</span>}<span className="solve-history-cta">Sonuçları gör</span></button>})}
- </section>
- }} topics={pool=><TopicPanel stats={buildTopicStats(pool,programs)} restart={s=>{const qs=entriesForTopic(pool,programs,s.subject,s.topic).map(e=>e.q);if(!qs.length)return;start({id:uid(),title:s.subject+' · '+s.topic,questions:qs},{end:null,feedback:'end'})}}/>} extras={<>{!!focusSessions.length&&<details className="extra"><summary>Çalışma süreleri</summary><FocusHistory sessions={focusSessions} day={day}/></details>}{!!(finishedAttempts.length||todayProgram||focusSessions.length)&&<details className="extra"><summary>Haftalık rapor</summary><ReportPanel key="student" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/></details>}</>}/></>
+ const growth=<Growth attempts={attempts} programs={programs} rows={rows} day={day} sessions={focusSessions}
+  state={growthState} setState={setGrowthState} retry={retry} open={resume} library={library}
+  report={todayProgram?<ReportPanel key="student" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/>:null}/>
   const coachAskButton=active&&q&&review&&outcome(active,q)==='Yanlış'?<button disabled={coachQuestions.some(x=>x.questionId===q.id&&x.state==='open')} onClick={()=>askCoach(active,q)}>{coachQuestions.some(x=>x.questionId===q.id&&x.state==='open')?'Koçuma sor listesinde ✓':'Koçuma sor'}</button>:null;
 
  // Hide over exam optical controls — the pill sat on answer bubbles after auto-start.

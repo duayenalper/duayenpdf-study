@@ -32,14 +32,19 @@ test('offline coach question mark, note, resolve, reopen and independent topic s
  await page.goto('./');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await page.evaluate(async(a)=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})},first);
  await page.reload();await context.setOffline(true);
- await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await page.getByRole('button',{name:'Konu analizi bölümü',exact:true}).click();const stats=page.locator('.topic-stat');await expect(stats).toContainText('4 soru');await expect(stats).toContainText('1 anahtarsız');await expect(stats).toContainText('%100');
- await expect(stats).toHaveClass(/topic-heat-high/);
- await expect(stats.getByRole('meter')).toHaveAttribute('aria-valuenow','3');
- await expect(page.getByRole('button',{name:'Bu Konudan Tekrar Başlat',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Öğrenme bölümü',exact:true}).click();await page.locator('.learning-item').first().getByRole('button',{name:'Koçuma sor',exact:true}).click();
- await page.getByRole('button',{name:'Koçuma sor bölümü',exact:true}).click();await expect(page.getByRole('button',{name:'Bekleyen (1)'})).toBeVisible();
+ await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();await page.getByLabel('Dönem').selectOption('3')
+ await page.getByText('Konular',{exact:true}).click()
+ const stats=page.locator('.g-topic')
+ await stats.locator('button').first().click()
+ await expect(stats).toContainText('3 soru')
+ await expect(stats.locator('.g-counts b')).toHaveText(['1','1','0','1'])
+ await expect(stats).toContainText('1 emin olmadığın doğru')
+ await page.getByLabel('Defterim sekmesi').click()
+ await page.locator('.record').first().click()
+ await page.getByRole('dialog').getByText('Koçuma sor').click()
+ await expect(page.getByRole('button',{name:'Bekleyen (1)'})).toBeVisible();
  await page.getByLabel('Soru notu').fill('Neden bu şık?');
- await page.reload();await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');
+ await page.reload();await page.locator('#coach-list summary').first().click();await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');
  await page.getByRole('button',{name:'Çözüldü',exact:true}).click();await page.getByRole('button',{name:'Çözülen (1)'}).click();
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');await page.getByRole('button',{name:'Tekrar aç',exact:true}).click();await page.getByRole('button',{name:'Bekleyen (1)'}).click();
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');

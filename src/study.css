@@ -245,7 +245,7 @@ body:has(.study-library){overflow:hidden;padding-bottom:0}
  #root .brand-lockup .brand-icon{display:none}
  #root .brand-lockup .brand{font-size:15px;letter-spacing:-.6px}
 }
-#root .study-day,#root .profile-list,#root .notebook,#root .growth{max-width:790px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#root .study-day,#root .profile-list,#root .notebook{max-width:790px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 #root .study-day .date small{margin-left:auto}
 #root .study-day .date{display:flex;align-items:center;gap:10px}
 #root .study-day .focus-trigger span{display:inline}
@@ -261,9 +261,6 @@ body:has(.study-library){overflow:hidden;padding-bottom:0}
 #root .notebook .actions button{flex:1;font-size:13px;min-width:120px;padding:10px 4px}
 #root .quiet{padding:32px 22px;text-align:center;line-height:1.6}
 #root .quiet svg{width:36px;height:36px;margin:auto}
-#root .growth .switcher button,#root .growth .periods button{font-size:13px;padding-inline:8px;flex:1}
-#root .growth .periods{flex-wrap:nowrap;gap:5px}
-#root .growth .periods button{min-width:0;white-space:nowrap}
 #root .notebook .refine[open]{width:100%}
 #root .notebook .between:has(.refine[open]){flex-wrap:wrap}
 #root .optical-heading:empty{display:none}

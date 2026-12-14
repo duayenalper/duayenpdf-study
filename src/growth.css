@@ -1,0 +1,69 @@
+#root .growth{display:grid;grid-template-columns:minmax(0,1fr);margin:auto;width:100%;max-width:740px;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--ink);gap:12px}
+#root .growth :is(h1,h2,p){margin:0}
+#root .growth :is(h2,strong){font-size:15px;line-height:1.35;font-weight:750;letter-spacing:-.3px;overflow-wrap:anywhere}
+#root .growth :is(p,small){font-size:12px;color:var(--soft);line-height:1.45}
+#root .growth svg{width:16px;height:16px;flex:none}
+#root .growth :is(.g-title,.g-head,.insight,.g-search,.g-result){display:flex;align-items:center;justify-content:space-between;gap:8px}
+#root .growth .g-title{margin-bottom:4px}
+#root .growth select{background:var(--card);padding:8px;border:1px solid var(--edge);color:var(--ink);font:inherit;font-weight:600;font-size:13px;min-height:40px;max-width:46%;width:auto;margin:0}
+#root .growth button{margin:0;box-shadow:none;letter-spacing:normal}
+#root .growth .note-tabs button{min-height:38px}
+#root .growth .g-panel{background:var(--card);border:1px solid var(--edge);border-radius:16px;min-width:0;padding:16px}
+#root .growth .g-head small,#root .growth button:not(.solve-history-item,.g-topic>button){display:flex;align-items:center;justify-content:center;gap:5px}
+#root .g-head small{white-space:nowrap}
+#root .g-overview .g-head h2{font-size:18px}
+#root .growth .g-bar{display:flex;gap:2px;border-radius:5px;overflow:hidden;height:7px;margin:13px 0}
+#root .growth [data-grade="Boş"]{--outcome:#8190a5}
+#root .growth [data-grade="Anahtarsız"]{--outcome:#b38120}
+#root .growth .g-bar i{background:var(--outcome)}
+#root .g-counts{display:flex;text-align:center}
+#root .g-counts>div{flex:1;min-width:0;font-size:12px;color:var(--soft)}
+#root .g-counts>div+div{border-left:1px solid var(--edge)}
+#root .g-counts b{display:block;font-size:21px;color:var(--outcome);line-height:1.25}
+#root .g-counts [data-grade="Boş"] b{color:var(--soft)}
+#root .g-overview>small{display:block;text-align:center;margin-top:11px;font-size:11px}
+#root .growth .insight{background:var(--tint);border-color:transparent}
+#root .growth .insight small{font-weight:650;color:var(--accent)}
+#root .growth .insight h2{margin:4px 0 2px;font-size:17px}
+#root .growth .insight span{font-size:12px;color:var(--soft);overflow-wrap:anywhere}
+#root .growth :is(.insight,.g-empty,.g-topic-body) button{background:#2050bc;color:white;min-height:42px;font-size:13px;white-space:nowrap;border-radius:11px;border:0;padding:9px 13px}
+#root .growth .g-empty{text-align:center;padding:30px 15px}
+#root .growth .g-empty>svg{width:32px;height:32px;color:var(--accent)}
+#root .growth .g-empty h2{margin:12px 0 6px;font-size:17px}
+#root .growth .g-empty p{max-width:290px;margin:auto}
+#root .growth .g-empty button{margin:18px auto 0}
+#root .growth .g-chart{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;gap:4px}
+#root .growth .g-chart>div{text-align:center;color:var(--soft);font-size:11px}
+#root .growth .g-chart [aria-current=date]{color:var(--accent);font-weight:750}
+#root .growth .g-chart b{font-size:12px}
+#root .growth .g-chart>div>div{height:45px;margin:5px auto;width:52%;max-width:34px;background:var(--tint);border-radius:5px;display:flex;align-items:end}
+#root .growth .g-chart i{display:block;width:100%;background:var(--accent);border-radius:5px}
+#root .growth .g-head button{color:var(--accent);font-size:13px;min-height:38px;padding:0;border:0;background:none}
+#root .growth .g-sessions,#root .growth .g-topic{padding:0;overflow:hidden}
+#root .growth :is(.solve-history-item,.g-topic>button){display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;text-align:left;gap:8px;background:none;color:var(--ink);padding:14px;border-radius:0;border:0;min-height:65px}
+#root .growth :is(.solve-history-item,.g-topic>button):hover{background:var(--tint)}
+#root .growth .solve-history-item+.solve-history-item{border-top:1px solid var(--edge)}
+#root .growth :is(.solve-history-item,.g-topic>button) :is(small,strong){display:block}
+#root .growth :is(.solve-history-item,.g-topic>button) small{margin-top:3px;font-weight:500}
+#root .growth :is(.solve-history-item,.g-topic>button) svg{color:var(--soft)}
+#root .growth .g-result{font-weight:700;font-size:12px;gap:7px;white-space:nowrap}
+#root .growth .g-result span{color:var(--outcome)}
+#root .growth .g-archive,#root .growth .g-topics,#root .growth .g-topic-body{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#root .growth .g-search label{position:relative;display:flex;align-items:center;min-width:0;flex:1;margin:0}
+#root .growth .g-search svg{flex:none;color:var(--soft);margin-right:6px}
+#root .growth .g-search input{width:100%;font-size:16px;min-width:0;padding:10px;margin:0}
+#root .growth .g-topic>button span:nth-child(2){color:var(--accent);font-weight:650;font-size:12px}
+#root .growth .g-topic>button[aria-expanded=true] svg{transform:rotate(180deg)}
+#root .growth .g-topic-body{text-align:center;border-top:1px solid var(--edge);padding:14px}
+#root .growth .g-topic-body>div:last-child{display:flex;gap:8px}
+#root .growth .g-topic-body button{flex:1;padding-inline:6px}
+#root .growth .g-topic-body button:last-child{background:var(--tint);color:var(--accent)}
+#root .growth details.extra{margin:0}
+#root .growth .extra>summary{font-size:14px;padding:12px 15px}
+@media(max-width:365px){
+ #root .growth .g-panel:not(.g-topic,.g-sessions){padding:12px}
+ #root .growth .note-tabs button,#root .growth .g-counts>div{font-size:11px}
+ #root .growth .insight button{padding-inline:9px}
+ #root .growth .g-result{gap:4px}
+ #root .growth :is(.solve-history-item,.g-topic>button){padding:11px;gap:5px}
+}

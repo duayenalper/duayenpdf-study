@@ -1,5 +1,9 @@
 # Duayen Study
 
+## Gelişim
+
+Genel bakış ve Konular, seçilen dönemdeki tamamlanmış çalışmalarda her soru kimliğinin son işaretlemesini sayar. Yalnızca açıkça boş bırakılan sorular boş sayılır. Anahtarsız yanıtlar ayrı gösterilir. Haftalık grafikte aynı soru çalışıldığı her gün bir kez sayılır. Geçmiş tüm oturumları ayrı tutar. Tekrar önerisi, Defterim’de hâlâ bekleyen soruların en çok olduğu konudan en fazla beş soru açar.
+
 ## V2 öğrenci arayüzü
 
 - Bugün tek bir başlangıç eylemi önerir. Öncelik yarım oturum, bugünkü görev, açık tekrar ve son olarak kaynak seçimidir. Yeni öğrenciler geçici mini testle başlayabilir.

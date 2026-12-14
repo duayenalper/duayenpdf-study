@@ -1,5 +1,10 @@
 # Duayen PDF Study — Yol haritası
 
+### Gelişim · 14 Aralık 2026
+
+- [x] Ortak dönem seçimi, günlük dağılım, konudan tekrar başlatma ve aramayı koruyan çalışma geçmişi (src/Growth.tsx, src/growth.css).
+- [x] Tekrar yanıtlarının özette çift sayılmasını önle ve kayıtlı veriyi değiştirmeden mobil ve masaüstü akışlarını sına (tests/growth.spec.ts).
+
 ### Mobil çalışma akışı · 14 Aralık 2026
 
 - [x] Defterim’de tek ekranda soru inceleme, önceki ve sonraki soru, sabit işlem alanı.
