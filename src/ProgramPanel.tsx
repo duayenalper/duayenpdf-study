@@ -1,3 +1,4 @@
+import {BookOpen,Circle,CheckCircle2,ChevronDown} from 'lucide-react';
 import React,{useEffect,useState} from 'react';
 import {TemplatePanel} from './TemplatePanel';
 import {RevisionPanel} from './RevisionPanel';
@@ -11,7 +12,7 @@ import {localDay} from './learning';
 import {createTemplate,templates} from './templates';
 import {YoutubeEmbed} from './YoutubeEmbed';
 import {fetchYoutubeMeta,normalizeVideoUrl} from './videoRecommendations';
-type Props={data:ProgramData;change:(d:ProgramData,base?:ProgramData)=>Promise<void>;attempts:Attempt[];day:string;launch:(p:Program,t:Task)=>void;prepare:(id:string)=>void;error:(s:string)=>void;selected:string;select:(id:string)=>void};
+type Props={library?:()=>void;data:ProgramData;change:(d:ProgramData,base?:ProgramData,undo?:ProgramData["completions"][number])=>Promise<void>;attempts:Attempt[];day:string;launch:(p:Program,t:Task)=>void;prepare:(id:string)=>void;error:(s:string)=>void;selected:string;select:(id:string)=>void};
 const WEEK_LABELS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const COACH_NAME_KEY='duayen-coach-name';
 const WIZARD_STEPS=[{id:1,label:'Öğrenci & tarih'},{id:2,label:'Görevler & materyaller'},{id:3,label:'Önizle & paylaş'}] as const;
@@ -29,7 +30,7 @@ function whatsappShareText(p:Program){
 function deviceShareAvailable(){
  return typeof navigator!=='undefined'&&typeof navigator.share==='function';
 }
-export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
+export function ProgramPanel({library,data,change:commit,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
  const change=(next:ProgramData)=>commit(next,data);
  const [incoming,setIncoming]=useState<Program|null>(null),[period,setPeriod]=useState('day');
  const [weekFocus,setWeekFocus]=useState(day),[weekScope,setWeekScope]=useState<'day'|'week'>('day');
@@ -135,34 +136,44 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
    if(weekScope==='week')return week.includes(t.date);
    return t.date===weekFocus;
   });
-  const focusTasks=sorted.filter(t=>t.date===weekFocus);
-  const today=sorted.filter(t=>t.date===day),done=today.filter(t=>progress(t).done).length,total=sorted.filter(t=>progress(t).done).length;
-  const dayDone=focusTasks.filter(t=>progress(t).done).length;
-  const next=(focusTasks.find(t=>!progress(t).done))??today.find(t=>!progress(t).done);
-  const complete=(t:Task)=>run(()=>change({...data,completions:[...data.completions,{programId:plan.id,taskId:t.id,at:Date.now(),day:localDay(new Date()),source:'student'}]}));
-  const act=(t:Task)=>t.kind==='questions'?launch(plan,t):document.getElementById('task-'+t.id)?.scrollIntoView({behavior:'smooth'});
-  return <section className="card plan-panel"><h2>{plan.title}</h2><p>{plan.coach} · {plan.start} – {plan.end} · v{plan.version}</p>
-  <div className="week-strip" role="tablist" aria-label="Haftalık görünüm">
-   {week.map((d,i)=><button type="button" role="tab" key={d} aria-selected={weekFocus===d&&weekScope==='day'} className={d===day?'is-today':''} onClick={()=>{setWeekFocus(d);setWeekScope('day');setPeriod('day')}}><span>{WEEK_LABELS[i]}</span><strong>{d.slice(8)}</strong><small>{sorted.filter(t=>t.date===d).length} görev</small></button>)}
-  </div>
-  <div className="plan-nav week-scope-nav"><button type="button" aria-pressed={weekScope==='day'&&period==='day'} onClick={()=>{setWeekScope('day');setPeriod('day')}}>Seçili gün</button><button type="button" aria-pressed={weekScope==='week'&&period==='day'} onClick={()=>{setWeekScope('week');setPeriod('day')}}>Tüm hafta</button>{[['past','Yarım kalan'],['future','Gelecek'],['all','Tümü']].map(([v,l])=><button key={v} type="button" aria-pressed={period===v} onClick={()=>setPeriod(v)}>{l}</button>)}</div>
-  <h3>{weekScope==='week'&&period==='day'?'Bu haftanın görevleri':period==='day'?`${weekFocus} görevleri`:'Program görevleri'}</h3>
-  {period==='day'&&weekScope==='day'&&<><p>{dayDone}/{focusTasks.length} görev tamamlandı · %{focusTasks.length?Math.round(dayDone/focusTasks.length*100):0}</p><progress max={Math.max(1,focusTasks.length)} value={dayDone}/></>}
-  <p>Güncel program ilerlemesi: %{sorted.length?Math.round(total/sorted.length*100):0} · Bugün {done}/{today.length}</p>
-  {next&&!readOnly&&period==='day'&&<button className="primary" onClick={()=>{setWeekFocus(next.date);setWeekScope('day');setPeriod('day');if(next.kind==='questions')act(next);else setTimeout(()=>act(next),0)}}>Sıradaki göreve geç</button>}
-  {!visible.length&&<p>Bu görünümde görev yok.</p>}
-  {visible.map(t=>{const r=progress(t);const kindLabel=t.kind==='video'?'Video ders':t.kind==='questions'?'Soru seti':'Ödev';return <article className={'plan-task'+(t.kind==='video'?' is-video':'')+(t.kind==='general'?' is-homework':'')} id={'task-'+t.id} key={t.id}>
-   <small>{t.date} · {kindLabel} · {t.subject}{t.topic?` — ${t.topic}`:''}</small>
-   <h3>{t.title}</h3>
-   {!!t.description&&<p>{t.description}</p>}
-   <p>{r.done?'Tamamlandı ✓':r.started?'Devam ediyor':'Başlanmadı'}{t.kind==='questions'?' · '+r.count+'/'+t.target+' soru':''}{t.minutes?` · ${t.minutes} dk`:''}</p>
-   {t.kind==='general'&&!!t.minutes&&<p className="plan-homework-quota"><strong>{t.minutes} dk</strong> çalış · {t.topic||t.subject||'konu ödevi'}</p>}
-   {t.kind==='video'&&t.url&&youtube(t.url)&&<>
-    {!!t.teacher&&<p>{t.teacher}</p>}
-    <YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video ders'}/>
-   </>}
-   {!readOnly&&!r.done&&(t.kind==='questions'?<button className="primary" onClick={()=>launch(plan,t)}>Soruları çöz</button>:<button disabled={busy} onClick={()=>complete(t)}>{t.kind==='video'?'Videoyu tamamladım':'Ödevi tamamladım'}</button>)}
-  </article>})}
+  const activeDay=period==='day'&&weekScope==='day'
+  const label=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('tr',{weekday:'long',month:'short',day:'numeric'})
+  const chooseDay=(d:string)=>{setWeekFocus(d);setWeekScope('day');setPeriod('day')}
+  const done=visible.filter(t=>progress(t).done).length
+  const duration=visible.reduce((sum,t)=>sum+(t.minutes||0),0)
+  const toggle=(t:Task,finished:boolean)=>run(()=>commit({...data,completions:finished?
+   data.completions.filter(c=>c.programId!==plan.id||c.taskId!==t.id):
+   [...data.completions,{programId:plan.id,taskId:t.id,at:Date.now(),day:localDay(new Date()),source:'student'}]},data,finished?data.completions.find(c=>c.programId===plan.id&&c.taskId===t.id):undefined))
+  const mode=period==='day'?weekScope:period
+  return <section className="agenda-book">
+   <header><h2 title={plan.coach+' · '+plan.start+' – '+plan.end}>{plan.title}</h2>
+   <select aria-label="Görev görünümü" value={mode} onChange={e=>{
+    const value=e.target.value
+    if(value==='week'||value==='day'){setWeekScope(value);setPeriod('day')}else setPeriod(value)
+   }}><option value="day">Günlük</option><option value="week">Tüm hafta</option><option value="past">Gecikenler</option><option value="future">Gelecek</option><option value="all">Tümü</option></select></header>
+   <div className="seven-days" role="tablist" aria-label="Haftalık görünüm">
+    {week.map((d,i)=><button type="button" role="tab" key={d} aria-selected={weekFocus===d&&activeDay} aria-current={d===day?'date':undefined} onClick={()=>chooseDay(d)}><span>{WEEK_LABELS[i]}</span><strong>{Number(d.slice(8))}</strong><i data-has={sorted.some(t=>t.date===d)}/></button>)}
+   </div>
+   <div className="agenda-total"><h3>{activeDay?label(weekFocus):mode==='week'?'Bu haftanın görevleri':mode==='past'?'Geciken görevler':mode==='all'?'Tüm görevler':'Gelecek görevler'}</h3>
+   {!!visible.length&&<span>{done}/{visible.length} görev{duration?' · '+duration+' dk':''}</span>}</div>
+   {!!visible.length&&<progress max={visible.length} value={done}/>}
+   {!visible.length?<div className="plan-rest">Görev yok. <button onClick={()=>setPeriod('all')}>Tümünü gör</button></div>:
+   <div className="task-book">{visible.map(t=>{
+    const r=progress(t),questions=t.kind==='questions',video=t.kind==='video'
+    const detail=t.topic&&t.topic!==t.title?t.topic:''
+    return <article id={'task-'+t.id} key={t.id} data-done={r.done}>
+     {!readOnly&&!questions?<button className="tick" disabled={busy} aria-pressed={r.done} aria-label={t.title+(r.done?' · Geri al':' · Tamamla')} onClick={()=>toggle(t,r.done)}>{r.done?<CheckCircle2/>:<Circle/>}</button>:<span className="tick">{r.done?<CheckCircle2/>:<BookOpen/>}</span>}
+     <details>
+      <summary><span><small>{!activeDay?label(t.date)+' · ':''}{t.subject}{t.minutes?' · '+t.minutes+' dk':''}{questions?' · '+r.count+'/'+t.target+' soru':''}</small>
+       <b>{t.title}</b></span><ChevronDown/></summary>
+      <div className="task-info">{detail&&<b>{detail}</b>}{t.description&&<p>{t.description}</p>}
+      {video&&t.url&&youtube(t.url)&&<>{t.teacher&&<p>{t.teacher}</p>}<YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video ders'}/></>}
+      {!readOnly&&t.kind==='general'&&<button onClick={library}>Kitaplığı aç</button>}
+      </div>
+     </details>
+     {!readOnly&&questions&&!r.done&&<button className="solve-task" onClick={()=>launch(plan,t)}>{r.started?'Devam':'Çöz'}</button>}
+    </article>
+   })}</div>}
   </section>
  };
  const summary=(plan:Program)=><><h3>{plan.title}</h3><p>{plan.coach} · {plan.start} – {plan.end}</p><p>{new Set(plan.tasks.map(t=>t.subject)).size} ders · {plan.tasks.length} görev · {plan.materials.length} hazır materyal · sürüm {plan.version}</p></>;
@@ -251,7 +262,7 @@ export function ProgramPanel({data,change:commit,attempts,day,launch,prepare,err
    </div>
   </section>;
  })();
- return <div className="plan-area">{data.role==='student'?<><details className="extra" key={data.activeId??'new'}><summary>Program ekle</summary><section className="card student-program-card">
+ return <div className={'plan-area'+(data.role==='student'?' student-agenda':'')}>{data.role==='student'?<><details className="extra" key={data.activeId??'new'}><summary>{active?"Programı değiştir":"Program ekle"}</summary><section className="card student-program-card">
  <label className={'plan-drop'+(planDrop?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setPlanDrop(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setPlanDrop(false)} onDrop={e=>{e.preventDefault();setPlanDrop(false);const f=e.dataTransfer.files?.[0];setIncoming(null);if(f)loadProgramFile(f)}}>Koç programı yükle · Dosya seç veya buraya sürükle<input type="file" disabled={busy} aria-label="Koçumun programını yükle" onChange={e=>{const input=e.currentTarget,f=input.files?.[0];setIncoming(null);if(!f)return;void decodeProgram(f).then(setIncoming,err=>error(String(err))).finally(()=>{input.value=''})}}/></label>
  {incoming&&revision&&<div className="plan-task">{summary(incoming)}<RevisionPanel revision={revision} attempts={attempts} completions={data.completions}/><button className="primary" disabled={busy||revision.status==='conflict'} onClick={()=>run(async()=>{const next=receive(data,incoming);if(next!==data)await change(next);setIncoming(null)})}>Programı yükle</button><button onClick={()=>setIncoming(null)}>İptal</button></div>}
  {!!data.received.length&&<label>Aktif program<select value={data.activeId??''} disabled={busy} onChange={e=>run(()=>change({...data,activeId:e.target.value||null}))}><option value="">Program seç</option>{data.received.map(plan=><option key={plan.id} value={plan.id}>{plan.title}</option>)}</select></label>}

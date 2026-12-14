@@ -277,3 +277,83 @@ body:has(.study-library){overflow:hidden;padding-bottom:0}
 #root .study-day .hero .solid{white-space:nowrap}
 #root .exam-main .question-sheet.is-front{transform-origin:top left}
 @media(max-width:360px){#root .study-day .hero h2{font-size:22px}}
+
+/* Deneme ve defter aynı cevap cetvelini kullanır. */
+#root :is(.paper-report,.compact-notes,.student-agenda){max-width:740px;margin-inline:auto;width:100%;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.4}
+#root .compact-notes{gap:12px}
+#root :is(.paper-report,.compact-notes,.agenda-book) button:not(.sheet *,#coach-list *){margin:0;box-shadow:none;letter-spacing:normal}
+#root .note-tabs,#root .scores,#root .compact-notes .groups{display:flex;gap:4px;border-radius:14px;background:var(--tint);padding:4px}
+#root .note-tabs button,#root .scores button,#root .compact-notes .groups button{flex:1;display:flex;justify-content:center;align-items:center;gap:5px;border:0;border-radius:10px;font-size:13px;min-width:0;min-height:37px;padding:5px;background:transparent;color:var(--soft);font-weight:650}
+#root .note-tabs button[aria-pressed=true]{color:var(--accent);background:var(--card);box-shadow:0 1px 4px #14264716}
+#root .compact-notes .groups,#root .scores{background:var(--card);padding:3px;border:1px solid var(--edge)}
+#root .compact-notes .groups button:last-child{flex:1.7}
+#root .compact-notes .groups b{font-size:15px}
+#root :is(.groups,.scores) button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#root .scores button{flex-direction:column;gap:0;font-size:12px}
+#root .scores b{font-size:21px;line-height:1.3}
+#root [data-grade="Doğru"]{--outcome:var(--teal)}
+#root [data-grade="Yanlış"],#root .warn{--outcome:#b13242}
+#root [data-grade="Şüpheli doğru"]{--outcome:#965800}
+html[data-visual=night] #root [data-grade="Yanlış"],html[data-visual=night] #root .warn{--outcome:#ff9ea7}
+html[data-visual=night] #root [data-grade="Şüpheli doğru"]{--outcome:#ffca72}
+#root :is(.groups,.scores) b,#root .marked,#root .exam-line .warn{color:var(--outcome,var(--soft))}
+#root :is(.note-tools,.report-actions,.report-head,.note-source header,.agenda-book header,.agenda-total){display:flex;align-items:center;gap:6px;justify-content:space-between}
+#root :is(.note-tools,.report-actions) button,#root .agenda-book :is(.solve-task,.task-info button,.plan-rest button){display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--accent);font-size:13px;padding:5px 4px;min-height:39px;min-width:0;font-weight:650}
+#root .note-tools button.go-again,#root .agenda-book .solve-task{background:#2050bc;color:#fff;border-radius:11px;padding-inline:12px}
+#root :is(.note-tools,.report-actions,.report-head) svg{width:16px;height:16px}
+#root .report-actions{flex-wrap:wrap;justify-content:flex-start;font-weight:700;margin-block:7px}
+#root .report-actions span{margin-right:auto}
+#root .report-head{margin-block:14px}
+#root .report-head h1{font-size:21px;letter-spacing:-.6px;margin:0}
+#root .report-head span,#root .note-source small,#root .agenda-total span{display:flex;align-items:center;gap:4px;color:var(--soft);font-size:12px;flex-shrink:0}
+#root :is(.note-source,.agenda-book) h2,#root .agenda-total h3{margin:0;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.3px;line-height:1.35;overflow-wrap:anywhere}
+#root .note-source header{padding:2px 3px 8px}
+#root .answer-sheet{border:1px solid var(--edge);overflow:hidden;border-radius:15px;background:var(--card)}
+#root .answer-sheet .exam-line{display:grid;grid-template-columns:.65fr 1.2fr 1.18fr 1.75fr 1fr 18px;align-items:center;justify-items:center;width:100%;min-width:0;padding:0 7px;min-height:46px;line-height:1.2;background:transparent;color:var(--ink);border:none;border-top:1px solid var(--edge);border-radius:0;font-size:14px;font-weight:650;text-align:center;gap:0}
+#root .answer-sheet .labels{min-height:34px;font-size:11px;background:color-mix(in srgb,var(--tint) 55%,var(--card));color:var(--soft);border:0}
+#root .exam-line svg{width:15px;height:15px;color:var(--soft)}
+#root .exam-line .marked{display:flex;align-items:center;gap:3px;font-weight:750}
+#root .marked svg{color:inherit;stroke-width:2.6}
+#root .exam-line.record span:nth-child(4),#root .exam-line.record span:nth-child(5){font-size:12px;font-weight:550;color:var(--soft)}
+#root .exam-line.record span.warn{color:var(--outcome)}
+#root .exam-line .spoken{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#root .answer-sheet button:is(:hover,[aria-pressed=true]){background:var(--tint)}
+#root .student-agenda{display:flex;flex-direction:column;gap:12px}
+#root .student-agenda:has(.agenda-book)>.extra{order:1;margin:0}
+#root .student-agenda>.extra>summary{padding:10px 15px;font-size:14px}
+#root .agenda-book header{margin-bottom:14px}
+#root .agenda-book header select{width:auto;max-width:43%;font-size:13px;font-weight:600;border-radius:10px;padding:7px;background:var(--card);border:1px solid var(--edge);color:var(--ink);margin:0}
+#root .seven-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--card);border:1px solid var(--edge);padding:5px;border-radius:16px}
+#root .seven-days button{display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 0;border:none;border-radius:11px;background:none;color:var(--soft);font-size:11px;min-width:0}
+#root .seven-days strong{font-size:16px}
+#root .seven-days i{width:4px;height:4px;border-radius:50%}
+#root .seven-days i[data-has=true]{background:currentColor}
+#root .seven-days [aria-current=date]{color:var(--accent);background:var(--tint)}
+#root .seven-days [aria-selected=true]{background:#2050bc;color:white}
+#root .agenda-total{margin:20px 2px 8px}
+#root .agenda-book progress{display:block;height:5px;width:100%;accent-color:var(--accent);margin:0 0 12px}
+#root .task-book{border-radius:16px;border:1px solid var(--edge);background:var(--card)}
+#root .task-book article{display:flex;align-items:flex-start;gap:4px;padding:8px 10px 8px 4px}
+#root .task-book article+article{border-top:1px solid var(--edge)}
+#root .task-book .tick{display:grid;place-items:center;min-width:42px;height:54px;padding:0;border:none;color:var(--accent);background:none}
+#root .task-book svg{width:20px;height:20px}
+#root .task-book details{flex:1;min-width:0;padding:0;border:none;background:none;margin:0;box-shadow:none}
+#root .task-book summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;cursor:pointer;gap:6px;padding:0}
+#root .task-book summary::before,#root .task-book summary::after,#root .task-book summary::-webkit-details-marker{display:none}
+#root .task-book summary svg{flex-shrink:0;color:var(--soft);width:16px}
+#root .task-book details[open] summary svg{transform:rotate(180deg)}
+#root .task-book summary small{font-size:12px;color:var(--soft);display:block;font-weight:550}
+#root .task-book summary b{font-size:15px;color:var(--ink);display:block;letter-spacing:-.2px;overflow-wrap:anywhere}
+#root .task-book [data-done=true] summary b{text-decoration:line-through;color:var(--soft)}
+#root .task-book [data-done=true] .tick{color:var(--teal)}
+#root .task-info,#root .task-info p,#root .plan-rest{font-size:13px;line-height:1.6;color:var(--soft);padding-block:6px;overflow-wrap:anywhere}
+#root .task-info p{margin:0}
+#root .task-book .solve-task{align-self:center}
+@media(max-width:365px){
+ #root .note-tools button,#root .compact-notes .groups button{font-size:11px;padding-inline:2px}
+ #root .note-tools svg{display:none}
+ #root .note-tools button.go-again{padding-inline:6px}
+ #root .scores button{font-size:10px}
+ #root .answer-sheet .labels{font-size:10px}
+ #root .answer-sheet .exam-line{padding-inline:3px}
+}

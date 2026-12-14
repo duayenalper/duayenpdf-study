@@ -1,0 +1,53 @@
+import {test,expect} from '@playwright/test'
+import {enterStudent} from './helpers'
+test('Tek kaynak, tekrarlanan soru, optik sonuç ve plan',async({page},info)=>{
+ await enterStudent(page)
+ const shot=async(name:string)=>{
+  await page.waitForTimeout(250)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+  if(process.env.SHOTS)await page.screenshot({path:'/tmp/'+info.project.name+name+'.png'})
+ }
+ await page.evaluate(async()=>{
+  const img='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF1sAAAAASUVORK5CYII='
+  const questions=Array.from({length:12},(_,i)=>({id:'q'+i,number:i+1,section:'Türkçe',labels:['A','B','C','D'],images:[img],answer:'B'}))
+  const a={id:'trial',bank:{id:'bank',title:'Genel Yetenek · Deneme 1',questions},index:0,answers:{} as Record<string,string>,flags:{} as Record<string,string[]>,ink:{},times:{} as Record<string,number>,start:Date.now()-900000,end:null,finished:Date.now()-50000}
+  questions.forEach(({id},i)=>{a.answers[id]=['B','D','','B'][i%4];a.flags[id]=[['sure'],['sure'],['time'],['guess']][i%4];a.times[id]=(i+3)*6000})
+  const retry={...a,id:'new',bank:{id:'repeat',title:'Defterim',questions:questions.slice(1,2)},answers:{q1:'C'},flags:{q1:['sure']},times:{q1:43000},finished:Date.now()}
+  await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const tx=d.transaction('data','readwrite');tx.objectStore('data').put([retry,a],'attempts');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}})
+ })
+ await page.reload()
+ await page.getByLabel('Defterim sekmesi').click()
+ await expect(page.locator('.record')).toHaveCount(9)
+ await expect(page.locator('.note-source')).toHaveCount(1)
+ await expect(page.locator('.go-again')).toContainText('9')
+ await expect(page.locator('.record').first()).toContainText('0:43')
+ await shot('book')
+ await page.getByText('Geçmiş',{exact:true}).click()
+ await expect(page.locator('.record')).toHaveCount(10)
+ await page.getByLabel('Gelişim sekmesi').click()
+ await page.getByText('Geçmiş',{exact:true}).click()
+ await page.locator('.solve-history-item').filter({hasText:'Genel Yetenek'}).click()
+ await expect(page.locator('.record')).toHaveCount(12)
+ await shot('result')
+ await page.locator('.scores button').nth(1).click()
+ await expect(page.locator('.record')).toHaveCount(3)
+ await page.locator('.record').first().click()
+ await expect(page.locator('.question-counter')).toContainText('2 / 12')
+ await page.getByLabel('Denemeden çık, ilerlemeyi kaydet').click()
+ if(await page.locator('.scores').isVisible())await page.getByLabel('Denemeden çık, ilerlemeyi kaydet').click()
+ await page.getByLabel('Plan sekmesi').click()
+ await page.getByText('Program ekle',{exact:true}).click()
+ await page.getByText('Kendi haftalık planını oluştur').click()
+ await page.getByText('Planı oluştur',{exact:true}).click()
+ const tick=page.locator('.task-book .tick').first()
+ await tick.click()
+ await expect(tick).toHaveAttribute('aria-pressed','true')
+ await shot('plan')
+ await tick.click()
+ await expect(tick).toHaveAttribute('aria-pressed','false')
+ await page.reload()
+ await expect(tick).toHaveAttribute('aria-pressed','false')
+ await page.locator('.task-book summary').first().click()
+ await page.getByText('Kitaplığı aç',{exact:true}).first().click()
+ await expect(page.locator('iframe.study-library')).toBeVisible()
+})

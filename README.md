@@ -8,6 +8,12 @@
 - **Plan** haftalık görevleri ve video çalışmalarını toplar. **Gelişim** dönem özeti, konu analizi, tamamlanan denemeler ve haftalık raporu içerir. Hedef ve koç modu Profil’dedir.
 - `src/main.tsx` çalışma akışlarını bağlar. `src/study.css` mobil alt menü ve masaüstü kenar çubuğunu biçimlendirir. `src/focusClock.tsx` yalnızca kullanıcının başlattığı Odak oturumlarını sürdürür. Eski açık sayaç geçen süreyle duraklatılır. Deneme süresi bağımsızdır.
 
+### Cevap cetveli ve günlük plan
+
+- `src/Study.tsx` içinde deneme özeti ve Defterim aynı soru satırını kullanır. Numara, verilen yanıt, cevap anahtarı, eminlik ve aktif süre birlikte okunur. Satırı seçerek soru açılır. Boş, yanıtsız ve anahtarsız sonuçlar ayrıdır.
+- Güncel bölümünde aynı soru kimliği için son işaretleme ya da açıkça boş bırakma esas alınır. Önceki kayıtlar Geçmiş altında oturumlara göre korunur. Tekrar sırasında aynı kimlik bir kez seçilir. Farklı yüklemeler görüntü benzerliğiyle birleştirilmez.
+- `src/ProgramPanel.tsx` görev açıklamasını satıra dokununca açar. Ödev ve videolarda soldaki daire tamamlamayı kaydeder veya geri alır. Soru görevleri yanıt sayısıyla ilerler. `src/dataMerge.ts` geri alırken yalnızca aynı ve değişmemiş tamamlanma kaydını kaldırır.
+
 ### Kitaplık entegrasyonu
 
 `kitaplik/index.html` ikinci Vite girişidir. `kitaplik/vendor/` altında Library'nin yayınlanmış arayüz modülleri (index-CK7PpER1, Reader-DncgZNJT, Transfer-BGs69R5B ve stilleri) yer alır. React, PDF.js, işçi dosyası ve fontlar Study derlemesinden gelir. Yeni Library sürümü otomatik çekilmez. Güncellerken oturum, çizim, belge ve arşiv şemalarını kontrol edin. Çalışma kartı ekranı ve kart oluşturma kapalıdır. Arşiv uyumluluğu için kart bağlantılarını doğrulayan yardımcı modül korunur.

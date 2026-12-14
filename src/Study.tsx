@@ -1,6 +1,6 @@
 import {download} from './storage'
 import React,{useEffect,useRef,useState} from 'react'
-import {ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronRight,Check,CircleHelp,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,RotateCcw,Search,X} from 'lucide-react'
+import {SlidersHorizontal,CheckSquare,Square,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronRight,Check,CircleHelp,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,RotateCcw,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import {localDay,codeOf} from './learning'
 
@@ -38,7 +38,7 @@ export function Today({title,info,action,go,library,reviews,plan,count}:{title:s
  {action==='Kitabını ekle'&&<button className="example-link" onClick={reviews}>Örnek soruları dene <ArrowRight/></button>}</div>
 }
 export const categories=['Yanlışlarım','Boşlarım','Emin olmadığım doğrular']
-export type Row={a:Attempt;q:Question;id:string;group:number;day:string;current:boolean}
+export type Row={a:Attempt;q:Question;id:string;group:number;origin?:string;older?:boolean;day:string;current:boolean}
 export function explicitBlank(a:Attempt,q:Question){
  const code=codeOf(a,q)?.id
  return !a.answers[q.id]&&(code==='time'||code==='unknown'||(code!=='skip'&&a.answers[q.id]===''))
@@ -50,19 +50,17 @@ export function unanswered(a:Attempt,q:Question){
 }
 export function records(attempts:Attempt[],archive:Record<string,string>){
  const rows:Row[]=[]
- const latest=new Set<string>()
- const closed=new Set<string>()
- for(const a of attempts.filter(x=>x.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id)))for(const q of a.bank.questions){
-  const id=q.id
-  if(!a.answers[id]||latest.has(id))continue
-  latest.add(id)
-  if(a.answers[id]===q.answer&&codeOf(a,q)?.id==='sure')closed.add(id)
- }
- for(const a of attempts)if(a.finished)for(const q of a.bank.questions){
+ const origins=new Map<string,string>()
+ const ordered=attempts.filter(a=>a.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id))
+ for(const a of ordered)for(const q of a.bank.questions)if(!a.dailyDay&&a.bank.title!=='Defterim')origins.set(q.id,a.bank.title)
+ const seen=new Set<string>()
+ for(const a of ordered)for(const q of a.bank.questions){
   const choice=a.answers[q.id],code=codeOf(a,q)?.id
+  const fresh=!seen.has(q.id)
+  if(choice||explicitBlank(a,q))seen.add(q.id)
   const group=!choice?(explicitBlank(a,q)?1:-1):!q.answer?-1:choice!==q.answer?0:code==='guess'||code==='unsure'?2:-1
   if(group<0||archive[q.id]==='hidden')continue
-  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished)),group,current:(!closed.has(q.id)||a.reflections?.[q.id]?.understanding==='review')&&!archive[q.id]&&a.reflections?.[q.id]?.understanding!=='understood'})
+  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished!)),group,origin:origins.get(q.id),older:!fresh,current:fresh&&!archive[q.id]&&a.reflections?.[q.id]?.understanding!=='understood'})
  }
  return rows.sort((x,y)=>y.a.finished!-x.a.finished!)
 }
@@ -107,11 +105,57 @@ export function Output({pack,close,edit}:{pack:Pack;close:()=>void;edit:Edit}){
 }
 function Images({q}: {q:Question}){return <>{q.images.map((src,i)=><img key={i} src={src} loading="lazy" alt={'Soru bölümü '+(i+1)}/>)}</>}
 export type Scope={from:string;to:string;source:string;subject:string}
+const timeLabel=(ms:number)=>{
+ const n=Math.max(0,Math.floor(ms/1000))
+ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+function grade(a:Attempt,q:Question){
+ const answer=a.answers[q.id]
+ return !answer?explicitBlank(a,q)?'Boş':unanswered(a,q):!q.answer?'Anahtarsız':answer===q.answer?'Doğru':'Yanlış'
+}
+function TableHead(){
+ return <div className="exam-line labels"><span>No</span><span>Cevabım</span><span>Anahtar</span><span>Eminlik</span><span>Süre</span><span/></div>
+}
+function QuestionLine({a,q,num,open,selected}:{a:Attempt;q:Question;num:number;open:()=>void;selected?:boolean}){
+ const status=grade(a,q),answer=a.answers[q.id],flag=codeOf(a,q)
+ const mood=flag?.id==='time'?'Süre yetmedi':flag?.id==='guess'?'Tahmin':flag?.id==='unsure'?'Kararsız':flag?.label
+ const alert=status==='Yanlış'&&flag?.id==='sure'
+ const clock=a.times[q.id]==null?'—':timeLabel(a.times[q.id])
+ return <button type="button" className="exam-line record" aria-pressed={selected} onClick={open} data-grade={status}>
+ <span>{num}</span><span className="marked">{status==='Doğru'?<Check/>:status==='Yanlış'?<X/>:null}{answer|| (status==='Boş'?'Boş':status==='Atlandı'?'Atla':'—')}</span>
+ <span>{q.answer||'—'}</span><span className={alert?'warn':''}>{mood||'—'}</span><span>{clock}</span>
+ {selected===undefined?<ChevronRight/>:selected?<CheckSquare/>:<Square/>}
+ <span className="spoken">{status} {alert?'Emin olup yanıldın':flag?.label}</span></button>
+}
+export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>void;retry:(qs:Question[])=>void;actions:React.ReactNode}){
+ const [filter,set]=useState('')
+ const entries=a.bank.questions.map((q,i)=>({q,i,status:grade(a,q)}))
+ const options=['Doğru','Yanlış','Boş','Yanıtsız','Anahtarsız']
+ const group=(status:string)=>options.includes(status)?status:'Yanıtsız'
+ const list=entries.filter(x=>!filter||group(x.status)===filter)
+ const unsure=entries.filter(x=>x.status==='Doğru'&&['guess','unsure'].includes(codeOf(a,x.q)?.id||''))
+ const duration=entries.reduce((sum,{q})=>sum+(a.times[q.id]||0),0)
+ return <section className="paper-report">
+ <div className="report-head"><h1>{a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
+ <div className="scores">{options.map((name,i)=>{
+  const n=entries.filter(x=>group(x.status)===name).length
+  return i>2&&!n?null:<button key={name} disabled={!n} data-grade={name} aria-pressed={filter===name} onClick={()=>set(filter===name?'':name)}><b>{n}</b>{name}</button>
+ })}</div>
+ {a.dailyDay&&<p>{entries.filter(x=>a.previousWrong?.includes(x.q.id)&&x.status==='Doğru').length} önceki yanlışını bu kez doğru cevapladın.</p>}
+ <div className="report-actions">{filter?<button onClick={()=>set('')}>Tümünü göster</button>:<span>Cevaplar</span>}{actions}</div>
+ <div className="answer-sheet"><TableHead/>{list.map(({q,i})=><QuestionLine key={q.id} a={a} q={q} num={i+1} open={()=>open(i)}/>)}</div>
+ <div className="report-actions">{['Yanlış','Boş','Şüpheli doğru'].map((name,i)=>{
+  const qs=(i===2?unsure:entries.filter(x=>x.status===name)).map(x=>x.q)
+  return qs.length?<button key={name} onClick={()=>retry(qs)}>{['Yanlışları','Boşları','Emin olmadığım doğruları'][i]} yeniden çöz</button>:null
+ })}</div></section>
+}
+
 export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;book:(r:Row)=>void;coach:(r:Row)=>void;tools:React.ReactNode}){
  const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[entry,view]=useState<Row>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false),[err,fail]=useState(''),[saving,wait]=useState(false)
- const base=rows.filter(r=>(history||r.current)&&r.day>=from&&(!to||r.day<=to)&&(!source||r.a.bank.title===source)&&(!subject||r.q.section===subject))
+ const [filters,refine]=useState(false)
+ const base=rows.filter(r=>(history||r.current)&&r.day>=from&&(!to||r.day<=to)&&(!source||(r.origin||r.a.bank.title)===source)&&(!subject||r.q.section===subject))
  const trap=(r:Row)=>r.group===0&&codeOf(r.a,r.q)?.id==='sure'
  const list=base.filter(r=>group===-1||r.group===group)
  if(!history)list.sort((a,b)=>Number(trap(b))-Number(trap(a)))
@@ -126,26 +170,41 @@ export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}
   try{await edit([entry],v);if(v.understanding)view(undefined);else view({...entry,a:{...entry.a,reflections:{...entry.a.reflections,[entry.q.id]:{...entry.a.reflections?.[entry.q.id],...v}}}})}
   catch{fail('Değişiklik kaydedilemedi. Yeniden dene.')}finally{wait(false)}
  }
- return <div className="ds stack notebook">
- <div className="switcher row">{['Güncel','Geçmiş'].map((name,i)=><button key={name} aria-pressed={history===!!i} onClick={()=>{h(!!i);clear()}}>{name}</button>)}</div>
- {(!rows.some(r=>history||r.current)&&!filtered)?<section className="panel stack quiet"><BookOpen/><h2>{history?'Henüz geçmiş kaydın yok':'İncelenecek soru yok'}</h2><p>Yanlışların, boşların ve emin olmadan doğru yanıtladığın sorular burada toplanır.</p></section>:<>
- <div className="groups">{categories.map((x,i)=><button key={x} aria-pressed={group===i} onClick={()=>{g(group===i?-1:i);reset()}}><b>{base.filter(r=>r.group===i).length}</b>{x}</button>)}</div>
- <div className="between"><details className="refine"><summary>Filtrele {filtered?'· etkin':''}</summary><div className="stack"><Dates {...{from,to}} set={v=>{set(v);reset()}}/>
+ const bySource=new Map<string,Row[]>()
+ for(const r of list){
+  const key=history?r.a.id:(r.origin||r.a.bank.title)
+  if(!bySource.has(key))bySource.set(key,[])
+  bySource.get(key)!.push(r)
+ }
+ return <div className="notebook compact-notes">
+ <div className="note-tabs">{['Güncel','Geçmiş'].map((name,i)=><button key={name} aria-pressed={history===!!i} onClick={()=>{h(!!i);clear()}}>{name}</button>)}</div>
+ {(!rows.some(r=>history||r.current)&&!filtered)?<section className="ds panel quiet"><BookOpen/><h2>{history?'Henüz geçmiş kaydın yok':'İncelenecek soru yok'}</h2><p>Yanlışların, boşların ve emin olmadan doğru yanıtladığın sorular burada toplanır.</p></section>:<>
+ <div className="groups">{['Yanlış','Boş','Şüpheli doğru'].map((x,i)=><button key={x} data-grade={x} title={categories[i]} aria-pressed={group===i} onClick={()=>{g(group===i?-1:i);reset()}}>{x} <b>{base.filter(r=>r.group===i).length}</b></button>)}</div>
+ <div className="note-tools">
+ <button onClick={()=>refine(true)}><SlidersHorizontal/>{filtered?'Filtreler •':'Filtrele'}</button>
+ <button onClick={()=>choosing?reset():choose(true)}>{choosing?'Vazgeç':'Seç'}</button>
+ <button disabled={!chosen.length} onClick={()=>output({rows:chosen,scope:history?'Geçmiş':'Güncel',exact:choosing||group!==-1})}><FileText/>PDF oluştur</button>
+ <button disabled={!unique.length} className="go-again" onClick={()=>repeat(unique)}>Tekrar · {unique.length}</button>
+ </div>
+ {filters&&<Sheet title="Filtrele" close={()=>refine(false)}><Dates {...{from,to}} set={v=>{set(v);reset()}}/>
  <select aria-label="Ders" value={subject} onChange={e=>{t(e.target.value);reset()}}><option value="">Tüm dersler</option>{[...new Set(rows.map(r=>r.q.section))].map(x=><option key={x}>{x}</option>)}</select>
- <select aria-label="Kaynak" value={source} onChange={e=>{s(e.target.value);reset()}}><option value="">Tüm kaynaklar</option>{[...new Set(rows.map(r=>r.a.bank.title))].map(x=><option key={x}>{x}</option>)}</select><button onClick={clear}>Temizle</button></div></details>
- <button onClick={()=>choosing?reset():choose(true)}>{choosing?'Vazgeç':'Seç'}</button></div>
+ <select aria-label="Kaynak" value={source} onChange={e=>{s(e.target.value);reset()}}><option value="">Tüm kaynaklar</option>{[...new Set(rows.map(r=>r.origin||r.a.bank.title))].map(x=><option key={x}>{x}</option>)}</select>
+ <button className="solid" onClick={()=>refine(false)}>Göster · {list.length}</button><button onClick={clear}>Temizle</button></Sheet>}
  {!list.length&&<button onClick={clear}>Eşleşme yok · Tümünü göster</button>}
- {list.map(r=><button className="item record" key={r.id} aria-pressed={choosing?ids.includes(r.id):undefined} onClick={()=>{fail('');choosing?select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]):view(r)}}>
- <span>{r.q.section} · {r.a.bank.title} · Soru {r.q.sourceNumber||r.q.number}
- <small>{history?r.day+' · ':''}{trap(r)?'Emin olup yanıldın':categories[r.group]+' · '+(codeOf(r.a,r.q)?.label||'—')} · {Math.floor((r.a.times[r.q.id]||0)/60000)} dk {Math.floor((r.a.times[r.q.id]||0)/1000)%60} sn</small>
- <Images q={r.q}/></span>{ids.includes(r.id)?<Check/>:<ChevronRight/>}</button>)}
- {!!list.length&&<div className="row actions"><button className="solid" disabled={!unique.length} onClick={()=>repeat(unique)}>Tekrarı başlat · {unique.length}</button><button disabled={!chosen.length} onClick={()=>output({rows:chosen,scope:history?'Geçmiş':'Güncel',exact:choosing||group!==-1})}>PDF oluştur</button></div>}</>}
+ {[...bySource].map(([key,items])=>{
+ const first=items[0],a=first.a
+ const title=history?a.bank.title:first.origin||a.bank.title
+ return <section className="note-source" key={key}>
+ <header><h2>{title}</h2><small>{history?new Date(a.finished!).toLocaleString('tr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):items.length+' soru'}</small></header>
+ <div className="answer-sheet"><TableHead/>{items.map(r=><QuestionLine key={r.id} a={r.a} q={r.q} num={r.q.sourceNumber||r.q.number} selected={choosing?ids.includes(r.id):undefined}
+ open={()=>{fail('');choosing?select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]):view(r)}}/>)}</div></section>
+ })}</>}
  {tools}
- {entry&&<Sheet title="Soruyu incele" close={()=>view(undefined)}><b>{entry.a.bank.title} · {entry.day}</b><Images q={entry.q}/><p>Yanıtın · {meta(entry)}<br/>Doğru cevap · {entry.q.answer||'Anahtar yok'}</p>
+ {entry&&<Sheet title="Soruyu incele" close={()=>view(undefined)}><b>{entry.origin||entry.a.bank.title} · Soru {entry.q.sourceNumber||entry.q.number} · {entry.day}</b><Images q={entry.q}/><p>Yanıtın · {meta(entry)}<br/>Doğru cevap · {entry.q.answer||'Anahtar yok'}</p>
  <h3>Nerede takıldın?</h3><div className="row">{(['concept','calculation','attention','interpretation','time','other'] as const).map((reason,i)=><button disabled={saving} aria-pressed={entry.a.reflections?.[entry.q.id]?.reason===reason} key={reason} onClick={()=>change({reason})}>{['Bilgi','İşlem','Dikkat','Yorum','Süre','Diğer'][i]}</button>)}</div>
  {err&&<p role="alert">{err}</p>}
  <div className="row"><button className="solid" onClick={()=>repeat([entry.q])}>Yeniden çöz</button>
- <button disabled={saving} onClick={()=>change({understanding:entry.current?'understood':'review'})}>{entry.current?'Anladım':'Güncele geri al'}</button>
+ {!entry.older&&<button disabled={saving} onClick={()=>change({understanding:entry.current?'understood':'review'})}>{entry.current?'Anladım':'Güncele geri al'}</button>}
  {hasBook(entry)&&<button onClick={()=>book(entry)}>Kitapta aç</button>}
  <button onClick={()=>{coach(entry);view(undefined)}}>Koçuma sor</button></div>
  {entry.q.solution?<p>{entry.q.solution}</p>:<details><summary>Çözüm iste</summary><p>Soruyu indir ve açılan e-posta taslağına ekle. Otomatik gönderim yapılmaz.</p>{entry.q.images.map((src,i)=><a key={i} download={'soru-'+(i+1)+'.png'} href={src}>Soruyu indir {i+1}</a>)}<a href="https://solve.duayenalper.com/" target="_blank" rel="noreferrer">Anlatıcı seç ve taslak oluştur ↗</a></details>}
@@ -177,7 +236,7 @@ export function Growth({attempts,rows,retry,history,topics,extras}:{attempts:Att
  const [tab,show]=useState(0),[period,filter]=useState(1)
  const now=new Date(),day=localDay(now)
  const from=[day,localDay(new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7)),day.slice(0,8)+'01',''][period]
- const pool=attempts.filter(a=>!!a.finished&&localDay(new Date(a.finished))>=from)
+ const pool=attempts.filter(a=>!!a.finished&&localDay(new Date(a.finished!))>=from)
  const all=pool.flatMap(a=>a.bank.questions.map(q=>({q,a})))
  const answered=all.filter(({a,q})=>a.answers[q.id]),rated=answered.filter(({q})=>q.answer)
  const correct=rated.filter(({a,q})=>a.answers[q.id]===q.answer).length

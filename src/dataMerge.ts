@@ -1,3 +1,4 @@
+import type {Completion} from './program';
 import type {Attempt} from './storage';
 import {emptyPrograms,validProgramData,type ProgramData} from './program';
 import type {CoachQuestion} from './insights';
@@ -29,11 +30,17 @@ export function patchAttempt(base:Attempt|undefined,next:Attempt,stored:Attempt[
  if(sameAttempt(base,next)&&existing)return stored;
  return [next,...stored.filter(a=>a.id!==next.id)];
 }
-export function patchPrograms(base:ProgramData,next:ProgramData,stored:ProgramData):ProgramData{
+export function patchPrograms(base:ProgramData,next:ProgramData,stored:ProgramData,undo?:Completion):ProgramData{
+ // Only the explicitly selected completion may be removed. Retain concurrent additions.
+ const completions=stored.completions.filter(c=>{
+  if(!undo||c.programId!==undo.programId||c.taskId!==undo.taskId)return true;
+  if(!same(c,undo)||!base.completions.some(old=>same(old,undo)))throw new ConcurrentEditError();
+  return false;
+ });
  const result:ProgramData={...emptyPrograms(),...stored,
   drafts:patchRecords(base.drafts,next.drafts,stored.drafts,p=>p.id),
   received:patchRecords(base.received,next.received,stored.received,p=>p.id),
-  completions:patchRecords(base.completions,next.completions,stored.completions,c=>JSON.stringify([c.programId,c.taskId])),
+  completions:patchRecords(base.completions,next.completions,completions,c=>JSON.stringify([c.programId,c.taskId])),
   reports:patchRecords(base.reports??[],next.reports??[],stored.reports??[],r=>r.id),
   videoLibrary:patchRecords(base.videoLibrary??[],next.videoLibrary??[],stored.videoLibrary??[],r=>r.id),
   personalVideoTasks:patchRecords(base.personalVideoTasks??[],next.personalVideoTasks??[],stored.personalVideoTasks??[],r=>r.id),
