@@ -10,7 +10,7 @@ test('Bugün hero medya kontrolleri, isteğe bağlı kronometre ve kaydet modal�
  await expect(hero).toBeVisible();
  await expect(hero).toHaveClass(/is-media/);
  await expect(hero.getByRole('heading',{level:1})).toContainText(/Odak/i);
- await expect(page.getByText("Örnek testi dene")).toBeVisible();
+ await expect(page.getByText("Örnek soruları dene")).toBeVisible();
  await expect(hero.getByLabel('Bugünkü süre özeti')).toContainText(/dk ·/);
  await expect(hero.getByText(/çalışıldı/)).toHaveCount(0);
 

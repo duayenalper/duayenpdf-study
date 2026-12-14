@@ -1,10 +1,10 @@
 import {test,expect,type Page} from '@playwright/test';
-import {enterStudent} from './helpers';
+import {singlePdf,enterStudent} from './helpers';
 
 async function startExam(page:Page,instantFeedback=false){
  await enterStudent(page);
- await page.getByRole('button',{name:'Çöz sekmesi',exact:true}).click();
- await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+
+ await singlePdf(page);
  await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();
  if(instantFeedback)await page.getByLabel('Her soru tamamlanınca').check();
  await page.getByRole('button',{name:'Deneme başlat'}).click();
@@ -185,7 +185,7 @@ test('reduced motion commits a swipe without an animated card',async({page})=>{
 
 test('wrong answer notification offers optional reflection and truthful solution availability',async({page})=>{
  await enterStudent(page);
- await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+ await singlePdf(page);
  await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();
  await page.getByLabel('Her soru tamamlanınca').check();
  await page.getByText('İsteğe bağlı cevap anahtarı').click();
@@ -223,7 +223,7 @@ test('available solution is indicated upfront and long content never hides conti
  zip.file('q.png','iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X3ioAAAAASUVORK5CYII=',{base64:true});
  const question={id:'q1',section:'Test',number:1,labels:['A','B','C','D'],images:['q.png'],answer:'B',solution:'Açıklamalı çözüm. '.repeat(150)};
  zip.file('manifest.json',JSON.stringify({version:1,id:'compact-feedback-bank',title:'Çözüm testi',questions:[question,{...question,id:'q2',number:2}]}));
- await page.locator('input[accept*=".zip"]').first().setInputFiles({name:'cozum.zip',mimeType:'application/zip',buffer:await zip.generateAsync({type:'nodebuffer'})});
+ await page.getByLabel('Kitaplık sekmesi').click();await page.frameLocator('.study-library').locator('#zip').first().setInputFiles({name:'cozum.zip',mimeType:'application/zip',buffer:await zip.generateAsync({type:'nodebuffer'})});
  await page.getByLabel('Her soru tamamlanınca').check();
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await page.getByRole('radio',{name:'C',exact:true}).click();

@@ -1,2 +1,11 @@
 .shell > header{display:none}
 body{overscroll-behavior:contain}
+#sources{width:min(92vw,380px);padding:22px;border-radius:24px}
+#sources form,.prefs[open]{display:grid;gap:12px}
+#sources button{justify-content:center;min-height:46px}
+#transfer-books{display:none}
+.prefs{padding:14px 0}
+.prefs summary{cursor:pointer;font-weight:650}
+.prefs input[type=number]{width:74px;padding:6px}
+.launch .mode-grid{grid-template-columns:repeat(2,1fr)}
+@media(max-width:620px){.shell .heading{display:flex;flex-wrap:wrap;gap:8px}.shell .heading h1{width:100%}.shell .heading button{flex:1;padding-inline:6px;font-size:13px}}

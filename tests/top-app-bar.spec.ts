@@ -9,6 +9,6 @@ test('Top App Bar shows icon-only settings; offline status in Profil on mobile',
  await page.getByRole('button',{name:'Ayarlar'}).click();
  await expect(page.getByRole('button',{name:'Ayarlar',exact:true})).toHaveAttribute('aria-current','page');
  await expect(page.getByRole('heading',{name:'Profil'})).toBeVisible();
- await expect(page.getByRole('heading',{name:'Çevrimdışı kullanım'})).toBeVisible();
- await expect(page.getByText(/Uygulama çevrimdışı hazır|Uygulama hazırlanıyor/)).toBeVisible();
+ await page.getByText('Çevrimdışı kullanım',{exact:true}).click();
+ await expect(page.getByText(/Çevrimdışı kullanıma hazır|Çevrimdışı kullanım hazırlanıyor/)).toBeVisible();
 });

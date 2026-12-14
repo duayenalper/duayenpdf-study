@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF’lerim · Duayen Study</title>
+<title>Kitaplığım · Duayen Study</title>
 </head>
-<body><div id="root"></div><script type="module" src="./host.js"></script></body>
+<body><div id="root"></div><dialog id="sources"><form method="dialog"><h2>Kaynak ekle</h2>
+<button id="pick" class="primary">PDF ekle</button><button id="once" type="button">PDF’yi rafa eklemeden çöz</button><input type="file" id="single" accept="application/pdf" hidden><button id="bank" type="button">ZIP soru paketi aç</button>
+<input id="zip" type="file" hidden accept=".zip,application/zip"><button>İptal</button></form></dialog><script type="module" src="./host.js"></script></body>
 </html>

@@ -1,5 +1,13 @@
 # Duayen PDF Study — Yol haritası
 
+### Sade öğrenci arayüzü · 14 Aralık 2026
+
+- [x] Bugün ekranında doğrudan başlama, Profil altında yedi bölüm, sade soru araçları.
+- [x] Kişisel Kitaplık, tek çalışma seçimi, kullanıcı isterse anahtar kontrolü.
+- [x] Defterim içinde üç grup, tarih ve kaynak filtreleri, hata nedeni, yerel PDF ve onaylı geçmiş.
+- [x] Plan ve Gelişim görevlerinin ayrılması, tarih aralığına göre geçmiş ve tekrar önerileri.
+- [ ] Fiziksel iPhone üzerinde çevrimdışı kullanım, iki parmakla yakınlaştırma ve Dosyalar’a kaydetme kabulü.
+
 ### Library entegrasyonu · 14 Aralık 2026
 
 Study içinde orijinal örnek kitaplık, kişisel raf, PDF kataloğu, belge yönetimi, arşiv aktarımı, okuyucu, kalem, notlar, yer imleri ve Study sınav hazırlığı bağlandı. Çalışma kartları kapsam dışında. Konu anlatımı ve çözümlü soru modları önceki sürümdeki gibi kapalı. Bağımsız sitedeki veriler otomatik taşınmaz.

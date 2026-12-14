@@ -3,9 +3,9 @@
 ## V2 öğrenci arayüzü
 
 - Bugün tek bir başlangıç eylemi önerir. Öncelik yarım oturum, bugünkü görev, açık tekrar ve son olarak kaynak seçimidir. Yeni öğrenciler geçici mini testle başlayabilir.
-- Kitaplık sekmesi ve `/#demo` orijinal Library rafını açar. Yedi örnekle yapılan sınavlar geçicidir. Kendi PDF’lerinle yapılan oturumlar Study'de saklanır. Kişisel raf için alt kısımdan **Kitaplığıma dön** seçilir.
-- Çöz ve Gelişim için `src/Study.tsx` tekrarları, dönem filtrelerini ve A4 önizlemesini içerir. Seçilen tarih, ders ve kaynak incelemeye taşınır. PDF çıktısı veya otomatik arşivleme yapılmaz.
-- Plan görevleri, ikincil video listesini, hedefleri ve tekrar düzenini içerir. Profil sağ üsttedir. Koç menüsü ayrıdır.
+- Kitaplık kişisel rafta açılır. Raf boşsa yedi örnek gösterilir. `/#demo` örnekleri doğrudan açar. Örnek oturumlar geçicidir. **Kaynak ekle** menüsünden PDF ekleyebilir, rafa eklemeden çalışabilir veya ZIP paketi açabilirsiniz.
+- **Defterim** yanlışları, bilinçli boşları ve emin olunmayan doğruları gösterir. Girmediğiniz sorular boş sayılmaz. `src/Study.tsx` filtreleme ve incelemeyi, `src/notebookPdf.ts` cihaz içi A4 üretimini yönetir. Öğrenci indirmeyi doğruladıktan sonra seçilen kayıtlar Güncel listesinden çıkar. Geçmiş tüm tarihleri kapsar. Güncele geri alma mümkündür.
+- **Plan** haftalık görevleri ve video çalışmalarını toplar. **Gelişim** dönem özeti, konu analizi, tamamlanan denemeler ve haftalık raporu içerir. Hedef ve koç modu Profil’dedir.
 - `src/main.tsx` çalışma akışlarını bağlar. `src/study.css` mobil alt menü ve masaüstü kenar çubuğunu biçimlendirir. `src/focusClock.tsx` yalnızca kullanıcının başlattığı Odak oturumlarını sürdürür. Eski açık sayaç geçen süreyle duraklatılır. Deneme süresi bağımsızdır.
 
 ### Kitaplık entegrasyonu
@@ -14,13 +14,13 @@
 
 `kitaplik/host.js` aynı kaynaktaki çerçeveyi Study'nin üst çubuğu ve gezinmesiyle birleştirir. Okuyucu ve modallar açıldığında tam ekran kullanır. `src/LibraryShelf.tsx` kaynak ve pencereyi doğrular. Kitap, sayfa aralığı, ders ve geri bildirim seçimi `library.start` ile Study'ye aktarılır. Soru tespiti, hazırlık, çözüm ve kişisel sonuçlar Study'de yürütülür. 30 sayfadan büyük kitaplarda yalnız seçilen sayfalar görüntüye çevrilir. Aralık dışındaki anahtarlar yoksa hazırlıkta elle anahtar girilebilir.
 
-PDF’ler, işaretler ve notlar bu alan adına ait yerel depodadır. Önceki alan adındaki belgeleri almak için orada **Kitaplığı taşı** ile arşivi indirin. Study Kitaplık altında **Kitaplığıma dön → Kitaplığı taşı** ile içe aktarın. Study'nin çalışma yedeği ile PDF arşivi ayrı kalır.
+PDF’ler, işaretler ve notlar bu alan adına ait yerel depodadır. Önceki alan adındaki belgeleri almak için orada **Kitaplığı taşı** ile arşivi indirin. Study’de **Profil → Verilerim → Kitaplığı taşı** ile içe aktarın. Study'nin çalışma yedeği ile PDF arşivi ayrı kalır.
 
 Odaklı kabul için `npm run build && npx playwright test tests/study-v2.spec.ts tests/navigation.spec.ts` çalıştırın.
 
 Türkçe, yerel verili, statik soru çözme uygulaması.
 
-Tema: üst çubukta **açık / gece** toggle (tek tasarım sistemi). Profil’de alan/hedef etiketleri, OCR fayda kartı ve tek tıkla yedek. Site Bugün’de açılır; ilk ziyarette rol + alan pop-up’ı çıkar. Birleşik UI adımları: [UI-UNIFY-PROGRESS.md](UI-UNIFY-PROGRESS.md) (`devam`). M3E kuyruğu: [M3E-PROGRESS.md](M3E-PROGRESS.md).
+İlk ziyarette Bugün açılır. Profil → Görünüm üzerinden açık, koyu veya sistem teması seçilir. Depolama ve yedekler Verilerim, Türkçe OCR ise Çevrimdışı kullanım bölümündedir.
 
 ## Kurulum
 Node 22+ ile `npm install`, `npm run build`, `npm run preview`.
@@ -28,10 +28,10 @@ Node 22+ ile `npm install`, `npm run build`, `npm run preview`.
 olmalıdır. Ana dalda derleme ve Pages yayını testlerden ayrı koşar; site build biter
 bitmez güncellenir, Playwright/OCR regresyonları paralel raporlanır.
 
-## Kullanım alanları (Paket 13)
-- **Öğrenci:** Bugün (hızlı PDF/ZIP, günlük hedef, aktif program özeti, tekrar ve devam eden denemeler); Program (yükleme, tüm görevler, haftalık öğrenci raporu); Çöz (PDF/ZIP ve deneme geçmişi); Gelişim (öğrenme, konu analizi, koçuma sor, videolar); Profil (OCR, ayarlar ve kişisel yedek).
-- **Eğitim koçu:** Programlar (taslak/şablon/düzenleme/önizleme/paylaşım ve ayrı PDF/ZIP materyal hazırlığı), Raporlar (öğrenci dosyaları ve arşiv), Profil. Üstte rol değiştirilebilir, üyelik gerekmez.
-- `WorkspaceNav.tsx` role özgü kısa menü ve sekme doğrulaması; ≥768px’te sol Navigation Rail (80px), mobilde alt bar. `main.tsx` çalışma alanı yönlendirmesi ve görev özeti; `ProgramPanel.tsx` yalnız program işlemleri, `ReportPanel.tsx` ayrı rapor alanı. Sekme seçimi aynı oturumda (sessionStorage) hatırlanır; veritabanı/kişisel yedek şeması değişmez. Optik/PDF hazırlama sırasında menü gösterilmez ve çıkışta önceki çalışma alanına dönülür.
+## Kullanım alanları
+- **Öğrenci** menüsü Bugün, Kitaplık, Defterim, Plan ve Gelişim sekmelerinden oluşur.
+- **Eğitim koçu:** Programlar (taslak/şablon/düzenleme/önizleme/paylaşım ve ayrı PDF/ZIP materyal hazırlığı), Raporlar (öğrenci dosyaları ve arşiv), Profil. Profil → Koç modu üzerinden rol değiştirilebilir, üyelik gerekmez.
+- `WorkspaceNav.tsx` role özgü kısa menü ve sekme doğrulaması; ≥768px’te sol Navigation Rail (210px), mobilde alt bar. `main.tsx` çalışma alanı yönlendirmesi ve görev özeti; `ProgramPanel.tsx` yalnız program işlemleri, `ReportPanel.tsx` ayrı rapor alanı. Sekme seçimi aynı oturumda (sessionStorage) hatırlanır; veritabanı/kişisel yedek şeması değişmez. Optik/PDF hazırlama sırasında menü gösterilmez ve çıkışta önceki çalışma alanına dönülür.
 - Önizleme sunucusu açıkken `node scripts/navigation-smoke.mjs`; otomatik kabul: `tests/navigation.spec.ts`. 320/390/1280 px Chromium çevrimdışı kullanıcı akışları doğrulandı. Fiziksel telefon kabulü Paket 14.
 
 ## Uçak modu
@@ -61,10 +61,10 @@ Bu akış masaüstü ve 390px mobil boyutunda gerçek çevrimdışı OCR,
 optik değişikliği, kalem ve yeniden açma senaryosunu sınar.
 
 ## Öğrenci akışı
-PDF yüklenince numaralı sorular otomatik ayrılır; taranmış sayfalar için OCR paketi hazırsa işlem kendiliğinden başlar. Mobil hazırlık ekranında sayfa aralığı ve soru başı süre (varsayılan 70 sn) yan yana, geri bildirim tercihi kısa iki seçenek halinde görünür; soru sayısı, tahmini süre ve başlatma tek kompakt karttadır. **Deneme başlat** anahtarları uygulayıp toplam süreyi (soru × saniye) hesaplayarak sınava geçer. Soru düzenleme, önizleme gezinmesi ve anahtar ızgarası öğrenciye gösterilmez. Bölge düzeltmesi koç / öğretmen modunda kalır. Yeni optik satırı 320, 390 ve 1280 CSS piksel genişliklerde sınamak için önizleme açıkken `node scripts/student-smoke.mjs` çalıştırın.
+PDF seçimi sırasında Test (anında sonuç) veya Deneme (sonuçlar bitişte) ve sayfalar belirlenir. Çalışma ayarlarında süre, eminlik ve isteğe bağlı cevap anahtarı incelemesi bulunur. Varsayılan yolda Study soru algıladıktan sonra oturumu başlatır. Soru bulunamazsa, kullanıcı anahtar incelemesi isterse veya rafa eklemeden çözmeyi seçerse hazırlık ekranı kullanılır.
 
 ## Öğrenme geçmişi
-Deneme ekranı tek satır araç çubuğu kullanır (geri, kalem, silgi, geri al, +/−, sayaç, ayar); sınav adı satırı yok. Şık işaretlendikten sonra optikteki yön ipuçlarından sağa Eminim ✅, yukarı Kararsızım 🤔, sola Tahmin ettim 🎲 seçilir; boş soruda sağa Zaman yetmedi ⏳, yukarı Kararsızım 🤔, sola Bilmiyorum ❓. Optik alanını o yöne sürüklemek güven/boşluk kodunu kaydedip sonraki soruya geçirir; cevap işaretlendikten sonra soru yüzeyi de kaydırılabilir. Boş soru bir dakika açık kaldığında optikte yön ipucu görünür. Kaydırma ipuçları Türkçe metin ve emojilerle gösterilir; ekran okuyucu ve düğmeyle seçme alternatifi vardır. Deneme sırasında Koçuma sor gizlidir (yanlış incelemede kalır). Soru + çizim alanı tek sürekli yüzeydir; gereksiz “İşlem alanı” etiketi gösterilmez. Soru görselinde metin seçimi, mobil dokunma menüsü ve görsel sürükleme kapalıdır; kalem ve soru kaydırma hareketleri çalışmaya devam eder. Eminlik sorusu isteğe bağlıdır ve deneme ayarlarında kapatılabilir. Başlangıçta geri bildirim zamanı seçilir. Anlık geri bildirimde soru tamamlanınca doğrulanmış anahtar gösterilir ve cevap kilitlenir. Öğrenme listesi son tamamlanmış girişime göre kalıcı soru kimlikleriyle sınıflandırılır. Anladım ile arşive taşınır; arşivi temizlemek deneme geçmişini silmez.
+Kalem, silgi ve geri alma soru ekranında kalır. Yakınlaştırma ve uzaklaştırma ayarlardadır. Eminlik için yanıt satırını sağa (eminim), yukarı (kararsızım) veya sola (tahmin ettim) kaydırın ya da düğmelere basın. Bitmiş denemeler Gelişim → Geçmiş bölümündedir.
 
 ## Otomatik cevap anahtarı
 PDF metni ve yerel OCR; test sonu kısmi bloklarını ve kitapçık sonundaki toplu anahtarları tanır. Test bazında başlangıç/bitiş sayfası, beklenen soru sayısı ve basılı numara→şık haritası çıkarılır. Soru görselleri cevap anahtarı sayfalarından üretilmez. Eşleştirme dizi sırasına değil `(testId, basılı soru numarası)` kimliğine dayanır; eksik veya çelişkili eşleşme sonraki cevapları kaydırmaz. Numaralandırma boşluğu kalırsa, yalnız ilgili testin sayfa aralığı Türkçe OCR ile seyrek metin modunda yeniden taranır; bulunamayan numaralar ve sayfa aralığı kullanıcıya bildirilir. Desteklenen biçimler: numara-şık dizileri (1-A, 2:B, 3) C), dikey numara/şık çiftleri, yatay numara ve şık satırları, açık numara aralığı (1-4: A B C D). Koç materyal hazırlığında eşleşmeler düzenlenebilir; numarası belirsiz şık dizileri otomatik dağıtılmaz.

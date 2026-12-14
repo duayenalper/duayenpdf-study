@@ -52,7 +52,7 @@ html[data-visual] body{background:var(--paper);color:var(--ink)}
 #root .dashboard .focus-display{font-size:clamp(26px,2.5vw,34px);color:var(--ink)}
 #root .dashboard .focus-mode{background:var(--paper);border:1px solid var(--edge)}
 #root .dashboard .focus-mode button[aria-selected=true]{background:var(--tint);color:var(--accent)}
-#root .dashboard .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:245px;background:linear-gradient(115deg,#edf4ff,#dbeaff);border-radius:22px;padding:30px;border:1px solid #d1e2ff}
+#root .study-day .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:245px;background:linear-gradient(115deg,#edf4ff,#dbeaff);border-radius:22px;padding:30px;border:1px solid #d1e2ff}
 html[data-visual=night] #root .hero{background:linear-gradient(115deg,#1b3053,#25457b);border-color:var(--edge)}
 #root .hero>div{width:62%}
 #root .hero .drawing{position:absolute;right:1%;width:42%;max-height:92%;z-index:-1}
@@ -94,7 +94,7 @@ html[data-visual=night] #root .hero{background:linear-gradient(115deg,#1b3053,#2
  #root .brand-icon{width:30px;height:30px}
  #root .workspace-nav{inset:auto 0 0;width:100%;max-width:none;padding:7px 6px calc(7px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid var(--edge);transform:none}
  #root .workspace-nav button{font-size:11px;min-height:54px;padding:4px 1px;margin:0}
- #root .dashboard .hero{padding:20px 16px;min-height:184px}
+ #root .study-day .hero{padding:20px 16px;min-height:184px}
  #root .hero>div{width:65%}
  #root .hero .solid{padding:11px;font-size:13px}
  #root .hero h2{margin:10px 0 18px;font-size:26px}
@@ -116,7 +116,7 @@ html[data-visual=night] #root .hero{background:linear-gradient(115deg,#1b3053,#2
 }
 @media(hover:hover){#root .ds :is(button,a):not(:disabled):hover,#root .dashboard .pick:hover,#root .role-onboarding-card:hover{border-color:var(--accent);box-shadow:0 4px 12px #1b4baf14}}
 @media(prefers-reduced-motion:reduce){#root *{transition:none!important;animation-duration:.01ms!important}}
-#root .dashboard .hero{box-shadow:none;margin:0}
+#root .study-day .hero{box-shadow:none;margin:0}
 #root .dashboard .focus-hero{display:block;overflow:hidden}
 #root .dashboard .focus-hero::after{display:none}
 #root .focus-hero .focus-hero-meta-badge{background:var(--paper);color:var(--soft);border-color:var(--edge)}
@@ -154,7 +154,7 @@ html[data-visual=night] #root .hero{background:linear-gradient(115deg,#1b3053,#2
 #root .role-modal .begin{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #root .role-modal .begin button{width:auto;flex:auto;margin:0;min-height:44px;padding:8px;font-size:13px;border-radius:12px;background:var(--tint);color:var(--accent);border:0}
 #root .role-modal .begin button:first-child{background:#2050bc;color:white}
-#root .dashboard .hero h2{word-spacing:.08em}
+#root .study-day .hero h2{word-spacing:.08em}
 /* Study workspace */
 #root .focus-trigger,#root .fold{display:inline-flex;gap:6px;align-items:center;justify-content:center;background:var(--tint);border:0;color:var(--accent);padding:0 12px;min-height:38px;width:auto;margin:0;border-radius:14px;font-size:14px}
 #root .focus-trigger.timing{font-variant-numeric:tabular-nums;color:white;background:#2050bc}
@@ -245,3 +245,35 @@ body:has(.study-library){overflow:hidden;padding-bottom:0}
  #root .brand-lockup .brand-icon{display:none}
  #root .brand-lockup .brand{font-size:15px;letter-spacing:-.6px}
 }
+#root .study-day,#root .profile-list,#root .notebook,#root .growth{max-width:790px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#root .study-day .date small{margin-left:auto}
+#root .study-day .date{display:flex;align-items:center;gap:10px}
+#root .study-day .focus-trigger span{display:inline}
+#root .study-day .example-link{justify-content:center}
+#root .profile-list .extra{margin:0}
+#root .profile-list details[open]{padding:0 14px 16px}
+#root .notebook .groups{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:6px}
+#root .notebook .groups button{display:grid;font-size:13px;padding:8px 4px;line-height:1.25;text-align:center;align-content:start;justify-items:center}
+#root .notebook .groups b{font-size:21px}
+#root .notebook .record img{display:block;max-height:90px;max-width:100%;object-fit:contain;margin-top:8px}
+#root .notebook .record[aria-pressed=true] small{color:inherit}
+#root .notebook .actions{position:sticky;bottom:88px;background:var(--card);padding:8px;border-radius:16px;z-index:2;box-shadow:0 2px 16px #182f5217}
+#root .notebook .actions button{flex:1;font-size:13px;min-width:120px;padding:10px 4px}
+#root .quiet{padding:32px 22px;text-align:center;line-height:1.6}
+#root .quiet svg{width:36px;height:36px;margin:auto}
+#root .growth .switcher button,#root .growth .periods button{font-size:13px;padding-inline:8px;flex:1}
+#root .growth .periods{flex-wrap:nowrap;gap:5px}
+#root .growth .periods button{min-width:0;white-space:nowrap}
+#root .notebook .refine[open]{width:100%}
+#root .notebook .between:has(.refine[open]){flex-wrap:wrap}
+#root .optical-heading:empty{display:none}
+@media(max-width:380px){#root .study-day .date small{display:none}}
+#root .extra>summary::before{display:none}
+#root .study-day .hero>div{width:58%}
+#root .study-day .hero .drawing{right:0;width:40%}
+#root .study-day .hero h2{letter-spacing:-.9px}
+#root .study-day .hero small{display:flex;gap:6px;align-items:center}
+#root .study-day .hero small svg{width:16px}
+#root .study-day .hero .solid{white-space:nowrap}
+#root .exam-main .question-sheet.is-front{transform-origin:top left}
+@media(max-width:360px){#root .study-day .hero h2{font-size:22px}}
