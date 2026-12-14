@@ -471,3 +471,5 @@ html:has(.inspect[open]),body:has(.inspect[open]){overflow:hidden;overscroll-beh
  #root .sheet:has(.question-history)>.stack{padding:14px}
  #root .question-history summary{font-size:13px;grid-template-columns:48px 18px 1fr 1.35fr 36px 16px}
 }
+#root .compact-notes .learning-check{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--accent);background:var(--tint);min-height:44px;border:none;border-radius:12px;font-size:14px}
+#root .learning-check svg{width:18px;height:18px}

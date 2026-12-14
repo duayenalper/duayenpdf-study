@@ -165,3 +165,7 @@ Ortak kararlar src/learning.ts içinde. Günlük kayıtları src/activity.ts, te
 ## G02 · Soru geçmişi
 
 Defterim’de soru incelemenin üstündeki geçmiş simgesi aynı sorunun tamamlanan girişimlerini açar. src/questionHistory.ts mevcut kayıtlardan geçmişi türetir. [Teknik teslim](docs/g-series/G02.md).
+
+### [G03 · Öğrenme kontrolü](docs/g-series/G03.md)
+
+Defterim → Geçmiş → Öğrendim mi? ile anahtarı olan ve Anladım dediğin soruları isteğe bağlı kontrol edebilirsin. Gelişim → Genel bakış → Tekrar başarım bölümündeki sayılar ilgili soruları açar. `src/learningChecks.ts`, G02 geçmişinden beyanı ve kontrol sonucunu ayrı hesaplar. Sonuç, aynı sorudaki performansı gösterir.

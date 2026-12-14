@@ -67,3 +67,11 @@
  #root .growth .g-result{gap:4px}
  #root .growth :is(.solve-history-item,.g-topic>button){padding:11px;gap:5px}
 }
+
+#root .growth .repeat-report .repeat-count{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:none;color:var(--ink);padding:6px 0;font-size:14px}
+#root .repeat-count span{flex:1;text-align:left}
+#root .repeat-count b,#root .repeat-count svg{color:var(--accent)}
+#root .repeat-report>small{display:block;margin-top:7px}
+#root .check-detail summary{cursor:pointer;min-height:44px;overflow-wrap:anywhere;font-weight:650}
+#root .check-detail summary small{margin:4px 0;color:var(--accent)}
+#root .check-detail img{margin:10px auto}

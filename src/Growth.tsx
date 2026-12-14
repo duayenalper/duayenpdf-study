@@ -2,7 +2,9 @@ import React,{useMemo} from 'react'
 import {ArrowRight,BookOpen,ChevronDown,ChevronRight,Clock3,RotateCcw,Search} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import type {ProgramData} from './program'
-import {type Row} from './Study'
+import {historyIndex} from './questionHistory'
+import {checkGroups,learningChecks} from './learningChecks'
+import {Sheet,type Row} from './Study'
 import {topicIndex} from './insights'
 import {codeOf,localDay,submitted,outcome} from './learning'
 import {FocusHistory} from './FocusHistory'
@@ -72,6 +74,30 @@ function Sessions({pool,open}:{pool:Attempt[];open:Props['open']}){
   </button>
  })}</div>
 }
+function CheckSummary({attempts}:{attempts:Attempt[]}){
+ const groups=useMemo(()=>checkGroups(learningChecks(historyIndex(attempts))),[attempts])
+ const [selected,select]=React.useState<number>()
+ if(!groups[0].items.length)return null
+ const group=selected===undefined?undefined:groups[selected]
+ return <section className="g-panel repeat-report">
+  <div className="g-head"><h2>Tekrar başarım</h2><small>Tüm zamanlar</small></div>
+  <small>Her soru son “Anladım” işaretinden sonraki son kontrolüyle bir kez sayılır.</small>
+  {groups.map(({label,items},i)=>i===5&&!items.length?null:
+   <button key={label} className="repeat-count" disabled={!items.length} onClick={()=>select(i)}>
+    <span>{label}</span><b>{items.length}</b><ChevronRight aria-hidden/>
+   </button>)}
+  <small>Yardımsız doğru için ilk cevabın doğru ve “Eminim” olmalı. Bu sonuç tek başına konu hâkimiyetini göstermez.</small>
+  {group&&<Sheet title={group.label} close={()=>select(undefined)}>
+   {group.items.map(({origin,check,state,source})=><details key={origin.q.id} className="check-detail">
+    <summary>{source||origin.q.section} · Soru {origin.q.sourceNumber??origin.q.number}<small>{state}</small></summary>
+    {origin.q.images.map((src,i)=><img key={i} loading="lazy" src={src} alt={'Soru bölümü '+(i+1)}/>)}
+    <small>Anladım kaydı · {outcome(origin.a,origin.q)}</small>
+    {check&&<small>Son kontrol · {new Date(check.a.finished!).toLocaleDateString('tr')} · {outcome(check.a,check.q)} · {codeOf(check.a,check.q)?.label||'—'}</small>}
+   </details>)}
+  </Sheet>}
+ </section>
+}
+
 export function Growth({attempts,rows,programs,day,sessions,state,setState,retry,open,library,report}:Props){
  const {tab,period,query,subject,topic}=state
  const update=(patch:Partial<State>)=>setState(v=>({...v,...patch}))
@@ -96,12 +122,13 @@ export function Growth({attempts,rows,programs,day,sessions,state,setState,retry
  <select aria-label="Dönem" value={period} onChange={e=>update({period:+e.target.value,subject:'',query:'',topic:''})}>
  {['Bugün','Bu hafta','Bu ay','Tüm zamanlar'].map((x,i)=><option key={x} value={i}>{x}</option>)}</select></div>
  <div className="note-tabs" role="group" aria-label="Gelişim bölümleri">{['Genel bakış','Konular','Geçmiş'].map((x,i)=><button key={x} aria-pressed={i===tab} onClick={()=>update({tab:i})}>{x}</button>)}</div>
- {!pool.length?empty:tab===0?<>
+ {!pool.length?<>{empty}{tab===0&&<CheckSummary attempts={completed}/>}</>:tab===0?<>
  <section className="g-panel g-overview">
  <div className="g-head"><h2>{total} farklı soru</h2><small><Clock3/>{duration(ms)} soru süresi</small></div>
  {total>0?<><div className="g-bar" aria-hidden="true">{n.map((v,i)=>v?<i key={i} data-grade={groups[i]} style={{flex:v}}/>:null)}</div>
  <Breakdown n={n}/><small>Her sorunun son yanıtı sayılır.</small></>:<p>Bu dönemde işaretlenmiş soru yok.</p>}
  </section>
+ <CheckSummary attempts={completed}/>
  {!!best?.review.length&&<section className="insight g-panel">
  <div><small>Önce bunu tekrarla</small><h2>{best.name}</h2><span>{best.subject!==best.name?best.subject+' · ':''}{best.review.length} soru bekliyor</span></div>
  <button onClick={()=>retry(best.review.slice(0,5))}>{Math.min(5,best.review.length)} soru çöz <ArrowRight/></button>

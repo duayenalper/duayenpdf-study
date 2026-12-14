@@ -1,3 +1,4 @@
+import {learningChecks,verification} from './learningChecks'
 import {useReviewSwipe} from './swipeCode'
 import {download} from './storage'
 import React,{useEffect,useRef,useState} from 'react'
@@ -114,7 +115,7 @@ function grade(a:Attempt,q:Question){
 function TableHead(){
  return <div className="exam-line labels"><span>No</span><span>Cevabım</span><span>Anahtar</span><span>Eminlik</span><span>Süre</span><span/></div>
 }
-function QuestionLine({a,q,num,open,selected}:{a:Attempt;q:Question;num:number;open:()=>void;selected?:boolean}){
+function QuestionLine({a,q,num,open,selected,concealed}:{concealed?:boolean;a:Attempt;q:Question;num:number;open:()=>void;selected?:boolean}){
  const status=grade(a,q),answer=a.answers[q.id],flag=codeOf(a,q)
  const mood=flag?.id==='time'?'Süre yetmedi':flag?.id==='guess'?'Tahmin':flag?.id==='unsure'?'Kararsız':flag?.label
  const alert=status==='Yanlış'&&flag?.id==='sure'
@@ -122,8 +123,8 @@ function QuestionLine({a,q,num,open,selected}:{a:Attempt;q:Question;num:number;o
  const tag=reflection?.understanding==='understood'?'Anladım':reflection?.pdfArchived?'PDF’ye alındı':''
  const clock=a.times[q.id]==null?'—':timeLabel(a.times[q.id])
  return <button type="button" className="exam-line record" aria-pressed={selected} onClick={open} data-grade={status}>
- <span>{num}</span><span className="marked">{status==='Doğru'?<Check/>:status==='Yanlış'?<X/>:null}{answer|| (status==='Boş'?'Boş':status==='Atlandı'?'Atla':'—')}</span>
- <span>{q.answer||'—'}</span><span className={alert?'warn':''}>{mood||'—'}</span><span>{clock}</span>
+ <span>{num}</span><span className="marked">{status==='Doğru'?<Check/>:status==='Yanlış'?<X/>:null}{concealed?'—':answer|| (status==='Boş'?'Boş':status==='Atlandı'?'Atla':'—')}</span>
+ <span>{concealed?'—':q.answer||'—'}</span><span className={alert?'warn':''}>{mood||'—'}</span><span>{clock}</span>
  {tag&&<small className="record-state">{status} · {tag}{reflection?.reason?' · '+reasons[reflection.reason]:''}</small>}
  {selected===undefined?<ChevronRight/>:selected?<CheckSquare/>:<Square/>}
  <span className="spoken">{status} {alert?'Emin olup yanıldın':flag?.label}</span></button>
@@ -165,8 +166,13 @@ function HistoryPanel({entries,close}:{entries:Entry[];close:()=>void}){
  const history=React.useMemo(()=>entries.map(describeAttempt),[entries])
  const source=[...history].reverse().find(h=>h.source)?.source
  const summary=historySummary(history)
+ if(!entries.length)return <Sheet title="Soru geçmişi" close={close}>Kayıt yok</Sheet>
+ const learning=learningChecks(new Map([[entries[0].q.id,entries]]))[0]
+ const prior=entries.slice(1).find(e=>outcome(e.a,e.q)==='Yanlış')
+ const progress=prior?verification(prior,entries[0]):verification(entries[0])
  return <Sheet title="Soru geçmişi" close={close}>
   <div className="question-history">
+   {learning?<small>Anladığını belirtti · {learning.state}</small>:<small>{progress}</small>}
    {history.length>1&&<div className="history-stats">
     <strong>{summary.count} cevap · {summary.wrong} yanlış</strong>
     <span>Son cevap · {summary.last||'—'}</span>
@@ -179,6 +185,7 @@ function HistoryPanel({entries,close}:{entries:Entry[];close:()=>void}){
      ['Kaynak',h.source||source],['Soru',h.number],['Cevabım',h.answer||'Boş'],['Anahtar',h.key],
      [h.answer?'Eminlik':'Boş nedeni',h.confidence||h.blankReason],
      ['Hata nedeni',h.reason&&reasons[h.reason]],
+     ...(h.understanding==='understood'?[['Anladım tarihi',h.understoodAt?fullDate.format(h.understoodAt):'—']]:[]),
      ['Durum',h.understanding==='understood'?'Anladım':h.understanding==='review'?'Tekrar gerekli':undefined]
     ]
     return <details key={h.id} data-grade={h.result} onToggle={event=>{
@@ -258,7 +265,7 @@ function Inspection({entries,entry,close,change,saving,err,coach,asked,adjacent,
  {showHistory&&<HistoryPanel entries={entries} close={()=>toggleHistory(false)}/>}</>
 }
 
-export function Reviews({attempts,rows,output,repeat,scope,initial,edit,coach,asked,tools}:{attempts:Attempt[];rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
+export function Reviews({checkLearning,attempts,rows,output,repeat,scope,initial,edit,coach,asked,tools}:{checkLearning:(items:Row[])=>void;attempts:Attempt[];rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
  const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[session,begin]=useState<Row[]>([]),[entryId,view]=useState<string>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false),[err,fail]=useState(''),[saving,wait]=useState(false)
@@ -282,6 +289,8 @@ export function Reviews({attempts,rows,output,repeat,scope,initial,edit,coach,as
  }
  const entry=at(index)
  const histories=React.useMemo(()=>historyIndex(attempts),[attempts])
+ const checks=React.useMemo(()=>new Map(learningChecks(histories).map(item=>[item.origin.q.id,item])),[histories])
+ const controls=history?chosen.filter(r=>r.q.answer&&checks.get(r.q.id)?.origin.a.id===r.a.id):[]
  const close=()=>{view(undefined);begin([]);fail('')}
  const apply=async(v?:Parameters<Edit>[1])=>{
   if(!entry||saving)return
@@ -310,8 +319,9 @@ export function Reviews({attempts,rows,output,repeat,scope,initial,edit,coach,as
  <button onClick={()=>refine(true)}><SlidersHorizontal/>{filtered?'Filtreler •':'Filtrele'}</button>
  <button onClick={()=>choosing?reset():choose(true)}>{choosing?'Vazgeç':'Seç'}</button>
  <button disabled={!pdfRows.length} onClick={()=>output({rows:pdfRows,scope:history?'Geçmiş':'Güncel',exact:choosing||group!==-1})}><FileText/>PDF oluştur</button>
- <button disabled={!unique.length} className="go-again" onClick={()=>repeat(unique)}>Tekrar · {unique.length}</button>
+ {controls.length&&controls.length===unique.length?<button className="go-again" onClick={()=>checkLearning(controls)}>Öğrendim mi?</button>:<button disabled={!unique.length} className="go-again" onClick={()=>repeat(unique)}>Tekrar · {unique.length}</button>}
  </div>
+ {!!controls.length&&controls.length!==unique.length&&<button className="learning-check" onClick={()=>checkLearning(controls)}><RotateCcw aria-hidden/>Öğrendim mi? · {controls.length} soru<ChevronRight aria-hidden/></button>}
  {history&&chosen.length>pdfRows.length&&<small className="pdf-exclusion">Anladım olarak işaretlenen {chosen.length-pdfRows.length} soru PDF’ye eklenmez.</small>}
  {filters&&<Sheet title="Filtrele"  close={()=>refine(false)}><Dates {...{from,to}} set={v=>{set(v);reset()}}/>
  <select aria-label="Ders" value={subject} onChange={e=>{t(e.target.value);reset()}}><option value="">Tüm dersler</option>{[...new Set(rows.map(r=>r.q.section))].map(x=><option key={x}>{x}</option>)}</select>
@@ -323,7 +333,7 @@ export function Reviews({attempts,rows,output,repeat,scope,initial,edit,coach,as
  const title=history?a.bank.title:first.origin||a.bank.title
  return <section className="note-source" key={key}>
  <header><h2>{title}</h2><small>{history?new Date(a.finished!).toLocaleString('tr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):items.length+' soru'}</small></header>
- <div className="answer-sheet"><TableHead/>{items.map(r=><QuestionLine key={r.id} a={r.a} q={r.q} num={r.q.sourceNumber||r.q.number} selected={choosing?ids.includes(r.id):undefined}
+ <div className="answer-sheet"><TableHead/>{items.map(r=><QuestionLine key={r.id} concealed={history&&checks.has(r.q.id)} a={r.a} q={r.q} num={r.q.sourceNumber||r.q.number} selected={choosing?ids.includes(r.id):undefined}
  open={()=>{fail('');if(choosing)select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]);else{begin([...bySource.values()].flat());view(r.id)}}}/>)}</div></section>
  })}</>}
  {tools}

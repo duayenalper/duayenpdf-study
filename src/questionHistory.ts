@@ -30,7 +30,7 @@ export function describeAttempt({a,q}:Entry){
   blankReason:!answer&&flag&&['time','unknown','unsure'].includes(flag.id)?
    flag.id==='time'?'Süre yetmedi':flag.label:undefined,
   duration:Number.isFinite(duration)&&duration>=0?duration:undefined,
-  reason:reflection?.reason,understanding:reflection?.understanding
+  understoodAt:reflection?.understoodAt,reason:reflection?.reason,understanding:reflection?.understanding
  }
 }
 
