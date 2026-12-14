@@ -13,14 +13,14 @@ test('short student navigation and coach workspaces remain usable offline',async
  const navBox=await page.locator('.workspace-nav').boundingBox();
  expect(navBox).toBeTruthy();
  if(test.info().project.name==='desktop'){
-  expect(navBox!.x).toBeGreaterThan(120);
-  expect(navBox!.width).toBeGreaterThan(350);
+  expect(navBox!.x).toBeLessThan(8);
+  expect(navBox!.width).toBe(210);
  }else{
   expect(navBox!.y).toBeGreaterThan(500);
  }
  await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toHaveCount(0);
  await tab('Plan').click();await expect(page.getByLabel('Koçumun programını yükle')).toBeVisible();
- await tab('Gelişim').click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
+ await tab('Gelişim').click();await page.locator('summary').filter({hasText:'Öğrenme geçmişim'}).click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
  await page.getByLabel('Ayarlar',{exact:true}).click();await expect(page.getByRole('button',{name:'Tek tıkla yedekle'})).toBeVisible();
  await chooseRole(page,'coach');
  await expect(page.getByRole('navigation',{name:'Koç menüsü'})).toBeVisible();
@@ -54,9 +54,9 @@ test('desktop uses horizontal navigation',async({page})=>{
  const nav=page.locator('.workspace-nav');
  const box=await nav.boundingBox();
  expect(box).toBeTruthy();
- expect(box!.x).toBeGreaterThan(120);
- expect(box!.width).toBeGreaterThan(350);
- expect(box!.height).toBeLessThan(76);
+ expect(box!.x).toBeLessThan(8);
+ expect(box!.width).toBe(210);
+ expect(box!.height).toBeGreaterThan(400);
  const pad=await page.evaluate(()=>parseFloat(getComputedStyle(document.body).paddingLeft));
- expect(pad).toBe(0);
+ expect(pad).toBe(210);
 });

@@ -9,7 +9,7 @@ export function Sheet({title,close,children}:{title:string;close:()=>void;childr
  return <dialog className="ds sheet" ref={ref} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
  <div className="stack"><div className="between"><h2>{title}</h2><button aria-label="Kapat" onClick={close}><X/></button></div>{children}</div></dialog>
 }
-function Future({name}:{name:string}){
+export function Future({name}:{name:string}){
  const [open,set]=useState(false)
  return <><button onClick={()=>set(true)}>{name} <small>Yakında</small></button>{open&&<Sheet title={name} close={()=>set(false)}><p>Bu işlem sonraki sürümde açılacak. Kayıtların değişmedi.</p><button onClick={()=>set(false)}>Tamam</button></Sheet>}</>
 }
@@ -22,12 +22,14 @@ const demo:[string,string[],number][]=[
 ]
 export function Mini({close}:{close:()=>void}){
  const [answers,set]=useState<number[]>([])
+ const [paper,preview]=useState(false)
+ const mistakes=demo.map(([q,opts,k],j)=>({q,opts,k,j})).filter(({k,j})=>answers[j]!==k)
  const i=answers.length
  return <Sheet title="Matematik · Örnek test" close={close}><p>Bu alıştırma kişisel geçmişine eklenmez.</p><progress max={5} value={i}/>
- {i<5?<><small>Soru {i+1} / 5</small><h3>{demo[i][0]}</h3><div className="row">{demo[i][1].map((x,j)=><button key={j} onClick={()=>set([...answers,j])}>{'ABCDE'[j]} · {x}</button>)}</div></>:<><h3>{answers.filter((a,j)=>a===demo[j][2]).length} / 5 doğru</h3>{demo.map(([q,opts,k],j)=><div key={j}><b>{q}</b><p>Senin yanıtın {opts[answers[j]]} · Doğru yanıt {opts[k]}</p></div>)}<button onClick={()=>set([])}>Yeniden çöz</button></>}</Sheet>
+ {i<5?<><small>Soru {i+1} / 5</small><h3>{demo[i][0]}</h3><div className="row">{demo[i][1].map((x,j)=><button key={j} onClick={()=>set([...answers,j])}>{'ABCDE'[j]} · {x}</button>)}</div></>:<><h3>{answers.filter((a,j)=>a===demo[j][2]).length} / 5 doğru</h3>{demo.map(([q,opts,k],j)=><div key={j}><b>{q}</b><p>Senin yanıtın {opts[answers[j]]} · Doğru yanıt {opts[k]}</p></div>)}{mistakes.length>0&&<><button className="solid" onClick={()=>preview(true)}>Yanlışlarım · PDF önizle</button>{paper&&<Sheet title="Örnek çıktı" close={()=>preview(false)}><small>Geçici örnek · A4 inceleme</small>{mistakes.map(({q,j,opts})=><article key={j}>{j+1}. {q}<p>{opts.join('　')}</p><small>Yanıtın {opts[answers[j]]}</small></article>)}<h3>Cevap anahtarı</h3>{mistakes.map(({j,opts,k})=><p key={j}>{j+1}. {opts[k]}</p>)}</Sheet>}</>}<button onClick={()=>set([])}>Yeniden çöz</button></>}</Sheet>
 }
 export function Today({title,info,action,go,library,reviews,plan,count}:{title:string;info:string;action:string;go:()=>void;library:()=>void;reviews:()=>void;plan:()=>void;count:number}){
- return <div className="ds stack"><div className="hero"><div><small><NotebookPen/> {info}</small><h2>{title}</h2><button className="solid" onClick={go}>{action}<ArrowRight/></button></div>
+ return <div className="ds stack"><div className="hero"><div><small><NotebookPen/> {info}</small><h2>{title}</h2><button className="solid" aria-label={action==='Devam et'?title+' · '+info+' · Devam et':undefined} onClick={go}>{action}<ArrowRight/></button></div>
  <svg viewBox="0 0 260 220" className="drawing" aria-hidden="true">
  <defs><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13V0H13" fill="none" stroke="#c9dcf7"/></pattern></defs>
  <circle cx="132" cy="114" r="98" fill="#c8ddff"/>
@@ -38,45 +40,49 @@ export function Today({title,info,action,go,library,reviews,plan,count}:{title:s
  <path d="M30 49v24M18 61h24m180 94v18m-9-9h18" stroke="#4672d9" strokeWidth="4" strokeLinecap="round"/></svg></div>
  <div className="quick">{[[LibraryBig,'Kaynak ekle',library],[RotateCcw,'Tekrarlarım'+(count?' · '+count:''),reviews],[CalendarDays,'Planım',plan]].map(([Icon,label,onClick]:any)=><button key={label} onClick={onClick}><Icon/>{label}</button>)}</div></div>
 }
-export function Books({attempts,uploads,resume,mini,adding:add,setAdding:show}:{adding:boolean;setAdding:(x:boolean)=>void;attempts:Attempt[];uploads:React.ReactNode;resume:(a:Attempt)=>void;mini:()=>void}){
- const [query,set]=useState(''),[subject,filter]=useState(''),[book,choose]=useState<Attempt>()
- const all=attempts.filter((a,i)=>attempts.findIndex(b=>a.bank.id===b.bank.id)===i)
- const list=all.filter(a=>a.bank.title.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr'))&&(!subject||a.bank.questions.some(q=>q.section===subject)))
- return <><div className="ds between"><h1>Kitaplık</h1><button className="solid" onClick={()=>show(!add)}><Plus/>Kaynak ekle</button></div>
- {add&&uploads}
- <div className="ds stack"><div className="panel stack"><div className="row"><label className="search"><Search/><input type="search" placeholder="Kaynak ara" aria-label="Kaynak ara" value={query} onChange={e=>set(e.target.value)}/></label><select aria-label="Derse göre filtrele" value={subject} onChange={e=>filter(e.target.value)}><option value="">Tüm dersler</option>{[...new Set(all.flatMap(a=>a.bank.questions.map(q=>q.section)).filter(Boolean))].map(x=><option key={x}>{x}</option>)}</select></div>
- <h2>Çalıştığım kaynaklar</h2>
- {list.map(a=><button key={a.bank.id} className="item" onClick={()=>choose(a)}><BookOpen/><span>{a.bank.title}<small>{a.bank.questions.length} soru · {a.finished?'Tamamlandı':'Devam ediyor'}</small></span><ChevronRight/></button>)}
- {!list.length&&<p>{all.length?'Bu filtrelerle eşleşen kaynak yok.':'PDF veya soru paketiyle başladığın çalışmalar burada görünür.'}</p>}
- <div className="row"><a href="https://library.duayenalper.com/" target="_blank" rel="noreferrer"><LibraryBig/>PDF kitaplığını aç <ArrowUpRight/></a><Future name="Kartlarım"/></div></div>
- <h2>Kaynak keşfet</h2><div className="tiles"><button className="item" onClick={mini}><Layers/><span>Temel matematik<small>Duayen Study · 5 örnek soru</small></span><ChevronRight/></button><a className="item" href={import.meta.env.BASE_URL+'examples/metin.pdf'} target="_blank" rel="noreferrer"><FileText/><span>Örnek PDF<small>Tarayıcıda aç</small></span><ArrowUpRight/></a></div>
- {book&&<Sheet title={book.bank.title} close={()=>choose(undefined)}><p>{book.bank.questions.length} soru · {new Date(book.start).toLocaleDateString('tr')}</p><button className="solid" onClick={()=>resume(book)}>{book.finished?'Sonucu incele':'Devam et'}</button><div className="row">{['Kitapta aç','Test oluştur','Deneme oluştur','Notlar','Kaynağı düzenle','Arşivle'].map(x=><Future key={x} name={x}/>)}</div></Sheet>}</div></>
-}
 export const categories=['Yanlışlar','Boşlar','Emin olmadığım doğrular']
-type Row={a:Attempt;q:Question;id:string;group:number;day:string;current:boolean}
+export type Row={a:Attempt;q:Question;id:string;group:number;day:string;current:boolean}
+export function explicitBlank(a:Attempt,q:Question){
+ const code=codeOf(a,q)?.id
+ return !a.answers[q.id]&&(code==='time'||code==='unknown'||(code!=='skip'&&a.answers[q.id]===''))
+}
+export function unanswered(a:Attempt,q:Question){
+ if(explicitBlank(a,q))return 'Boş'
+ if(codeOf(a,q)?.id==='skip')return 'Atlandı'
+ return a.activity?.[q.id]||a.times[q.id]?'Yanıtlanmadı':'Kayıt yok'
+}
 export function records(attempts:Attempt[],archive:Record<string,string>){
  const rows:Row[]=[]
+ const latest=new Set<string>()
+ const closed=new Set<string>()
+ for(const a of attempts.filter(x=>x.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id)))for(const q of a.bank.questions){
+  const id=q.id
+  if(!a.answers[id]||latest.has(id))continue
+  latest.add(id)
+  if(a.answers[id]===q.answer&&codeOf(a,q)?.id==='sure')closed.add(id)
+ }
  for(const a of attempts)if(a.finished)for(const q of a.bank.questions){
   const choice=a.answers[q.id],code=codeOf(a,q)?.id
-  const group=!choice?(code==='time'||code==='unknown'?1:-1):!q.answer?-1:choice!==q.answer?0:code==='guess'||code==='unsure'?2:-1
+  const group=!choice?(explicitBlank(a,q)?1:-1):!q.answer?-1:choice!==q.answer?0:code==='guess'||code==='unsure'?2:-1
   if(group<0||archive[q.id]==='hidden')continue
-  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished)),group,current:!archive[q.id]&&a.reflections?.[q.id]?.understanding!=='understood'})
+  rows.push({a,q,id:a.id+'/'+q.id,day:localDay(new Date(a.finished)),group,current:!closed.has(q.id)&&!archive[q.id]&&a.reflections?.[q.id]?.understanding!=='understood'})
  }
  return rows.sort((x,y)=>y.a.finished!-x.a.finished!)
 }
 function meta({a,q}:Row){
  const s=Math.round((a.times[q.id]||0)/1000)
- return [a.answers[q.id]||'Boş',codeOf(a,q)?.label||'Eminlik belirtilmedi',Math.floor(s/60)+' dk '+s%60+' sn'].join(' · ')
+ const reason=a.reflections?.[q.id]?.reason
+ return [a.answers[q.id]||'Boş',codeOf(a,q)?.label||'Eminlik belirtilmedi',Math.floor(s/60)+' dk '+s%60+' sn',...(reason?[{concept:'Bilgi',attention:'Dikkat',calculation:'İşlem',interpretation:'Yorum',time:'Süre',other:'Diğer'}[reason]]:[])].join(' · ')
 }
-function Dates({from,to,set}:{from:string;to:string;set:(v:[string,string])=>void}){
+export function Dates({from,to,set}:{from:string;to:string;set:(v:[string,string])=>void}){
  const d=new Date(),day=(i:number)=>localDay(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i)),m=-(d.getDay()+6)%7
  return <><div className="row">{[['Tüm tarihler','',''],['Bugün',day(0),day(0)],['Dün',day(-1),day(-1)],['Bu hafta',day(m),day(0)],['Geçen hafta',day(m-7),day(m-1)]].map(([s,a,b])=><button key={s} aria-pressed={a===from&&b===to} onClick={()=>set([a,b])}>{s}</button>)}</div>
  <div className="tiles"><label>Başlangıç<input type="date" value={from} onChange={e=>set([e.target.value,to])}/></label><label>Bitiş<input type="date" value={to} onChange={e=>set([from,e.target.value])}/></label></div>{from&&to&&from>to&&<p role="alert">Bitiş tarihi başlangıçtan önce olamaz.</p>}</>
 }
-type Pack={rows:Row[];scope:string;exact?:boolean}
+export type Pack={rows:Row[];scope:string;exact?:boolean}
 export function Output({pack,close}:{pack:Pack;close:()=>void}){
  const [[from,to],set]=useState<[string,string]>(['',''])
- const [groups,change]=useState(pack.exact?[0,1,2]:[0]),[preview,show]=useState(false),[retry,toggle]=useState(false)
+ const pref=pdfPrefs();const [groups,change]=useState(pack.exact?[0,1,2]:pref.groups),[preview,show]=useState(false),[retry,toggle]=useState(pref.retry)
  const list=pack.rows.filter(r=>groups.includes(r.group)&&r.day>=from&&(!to||r.day<=to))
  return <Sheet title={preview?'PDF önizleme':'PDF hazırla'} close={close}><small>{pack.scope} · A4 dikey · Taslak</small>
  <div hidden={preview}><div className="stack"><Dates {...{from,to,set}}/>{categories.map((x,i)=><label key={i}><input type="checkbox" checked={groups.includes(i)} onChange={()=>change(groups.includes(i)?groups.filter(v=>v!==i):[...groups,i])}/> {x}</label>)}
@@ -84,29 +90,73 @@ export function Output({pack,close}:{pack:Pack;close:()=>void}){
  <div className="row"><Future name="Çizimleri ekle"/><Future name="Notları ekle"/></div>
  <p>{list.length?list.length+' kayıt seçildi · '+list.filter(r=>r.current).length+' güncel':'Bu kapsamda soru yok. Tarih veya kategori seçimini değiştir.'}</p>
  <button className="solid" disabled={!list.length} onClick={()=>show(true)}>Önizle<ArrowRight/></button></div></div>
- {preview&&<><button onClick={()=>show(false)}>Seçime dön</button><p>Bu içerik önizlemesidir. Çıktı ve geçmişe taşıma henüz etkin değil.</p>{list.map((r,i)=><article key={r.id}><b>{i+1}. {r.a.bank.title} · Soru {r.q.sourceNumber||r.q.number}</b><small>{r.day} {!retry&&meta(r)}</small><Images q={r.q}/></article>)}<h3>Cevap anahtarı</h3>{list.map((r,i)=><p key={r.id}>{i+1}. {r.q.answer||'Anahtar yok'} {retry&&' · '+meta(r)}</p>)}<div className="row">{['Kaydet','Yazdır','Paylaş','Aldım, geçmişe taşı'].map(x=><Future name={x} key={x}/>)}</div></>}</Sheet>
+ {preview&&<><button onClick={()=>show(false)}>Seçime dön</button><p>Bu içerik önizlemesidir. Çıktı ve geçmişe taşıma henüz etkin değil.</p>{list.map((r,i)=><article key={r.id}><b>{i+1}. {r.a.bank.title} · Soru {r.q.sourceNumber||r.q.number}</b><small>{r.day} {!retry&&meta(r)}</small><Images q={r.q}/></article>)}<h3>Cevap anahtarı</h3>{list.map((r,i)=><p key={r.id}>{i+1}. {r.q.answer||'Anahtar yok'} {retry&&' · '+meta(r)}</p>)}<div className="row">{['Kaydet','Yazdır','Paylaş'].map(x=><Future name={x} key={x}/>)}</div></>}</Sheet>
 }
 function Images({q}:{q:Question}){return <>{q.images.length?q.images.map((src,i)=><img loading="lazy" key={i} src={src} alt={'Soru bölümü '+(i+1)}/>):<p>Soru görseli eksik</p>}</>}
-export function Reviews({rows,output,repeat}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void}){
- const [history,h]=useState(false),[closed,c]=useState(true),[group,g]=useState(-1),[entry,view]=useState<Row>(),[source,s]=useState(''),[subject,t]=useState('')
- const [[from,to],set]=useState<[string,string]>(['',''])
+export type Scope={from:string;to:string;source:string;subject:string}
+export function Reviews({rows,output,repeat,initial,scope}:{scope?:Scope;initial?:string;rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void}){
+ const [history,h]=useState(initial==='history'),[closed,c]=useState(false),[group,g]=useState(-1),[entry,view]=useState<Row>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
+ const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false)
- const base=rows.filter(r=>(history?(!closed||!r.current):r.current)&&r.day>=from&&(!to||r.day<=to)&&(!source||r.a.bank.title===source)&&(!subject||r.q.section===subject))
+ const [sure,trap]=useState(initial==='sure')
+ const base=rows.filter(r=>(!sure||r.group===0&&codeOf(r.a,r.q)?.id==='sure')&&(history?(!closed||!r.current):r.current)&&r.day>=from&&(!to||r.day<=to)&&(!source||r.a.bank.title===source)&&(!subject||r.q.section===subject))
  const list=base.filter(r=>group===-1||r.group===group)
  const chosen=choosing?list.filter(r=>ids.includes(r.id)):list
  const unique=[...new Map(chosen.map(r=>[r.q.id,r.q])).values()]
  const reset=()=>{select([]);choose(false)}
- return <div className="ds stack panel"><div className="row"><button aria-pressed={!history} onClick={()=>{h(false);reset()}}>Güncel</button><button aria-pressed={history} onClick={()=>{h(true);reset()}}>Geçmiş</button></div>
+ return <div className="ds stack panel"><div className="row"><button aria-pressed={!history} onClick={()=>{h(false);reset()}}>Güncel</button><button aria-pressed={history} onClick={()=>{h(true);reset()}}>Geçmiş</button><button aria-pressed={sure} onClick={()=>{trap(!sure);reset()}}>Emin olup yanıldıklarım</button></div>
  {history&&<div className="row"><button aria-pressed={closed} onClick={()=>{c(true);reset()}}>Kapananlar</button><button aria-pressed={!closed} onClick={()=>{c(false);reset()}}>Tüm dönem kayıtları</button><Future name="PDF paketleri"/></div>}
  <div className="row">{['Tümü',...categories].map((x,i)=><button key={x} aria-pressed={group===i-1} onClick={()=>{g(i-1);reset()}}>{x} · {i?base.filter(r=>r.group===i-1).length:base.length}</button>)}</div>
- <details><summary>Tarih, ders ve kaynak</summary><div className="stack"><Dates {...{from,to}} set={v=>{set(v);reset()}}/><div className="row"><select aria-label="Ders" value={subject} onChange={e=>{t(e.target.value);reset()}}><option value="">Tüm dersler</option>{[...new Set(rows.map(r=>r.q.section).filter(Boolean))].map(x=><option key={x}>{x}</option>)}</select><select aria-label="Kaynak" value={source} onChange={e=>{s(e.target.value);reset()}}><option value="">Tüm kaynaklar</option>{[...new Set(rows.map(r=>r.a.bank.title))].map(x=><option key={x}>{x}</option>)}</select></div></div></details>
+ <details><summary>{[from,to,subject,source].filter(Boolean).join(' · ')||'Tarih, ders ve kaynak'}</summary><div className="stack"><Dates {...{from,to}} set={v=>{set(v);reset()}}/><div className="row"><select aria-label="Ders" value={subject} onChange={e=>{t(e.target.value);reset()}}><option value="">Tüm dersler</option>{[...new Set(rows.map(r=>r.q.section).filter(Boolean))].map(x=><option key={x}>{x}</option>)}</select><select aria-label="Kaynak" value={source} onChange={e=>{s(e.target.value);reset()}}><option value="">Tüm kaynaklar</option>{[...new Set(rows.map(r=>r.a.bank.title))].map(x=><option key={x}>{x}</option>)}</select></div></div></details>
  <div className="row"><button onClick={()=>choosing?reset():choose(true)}>{choosing?'Vazgeç':'Seç'}</button>{choosing&&<button onClick={()=>select(list.map(r=>r.id))}>Tümünü seç</button>}
  <button onClick={()=>output({rows:chosen,scope:choosing?'Seçilenler':history?'Geçmiş':'Güncel',exact:choosing||group!==-1})}><FileText/>PDF hazırla</button>
  <button className="solid" disabled={!unique.length} onClick={()=>repeat(unique)}>Tekrarı başlat · {unique.length}</button></div>
  {!list.length&&<p>{history?'Bu dönemde kayıt yok.':'Güncelde bu seçime uygun soru yok.'}</p>}
  {list.map(r=><button className="item" key={r.id} aria-pressed={choosing?ids.includes(r.id):undefined} onClick={()=>choosing?select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]):view(r)}>{ids.includes(r.id)?<Check/>:<Clock3/>}<span>{r.a.bank.title} · Soru {r.q.sourceNumber||r.q.number}<small>{categories[r.group]} · {r.day} · {r.current?'Güncel':'Geçmiş'}</small><small>{meta(r)}</small></span><ChevronRight/></button>)}
- {entry&&<Sheet title="Soruyu incele" close={()=>view(undefined)}><b>{entry.a.bank.title} · {entry.day}</b><Images q={entry.q}/><p>İlk yanıt · {meta(entry)}<br/>Anahtar · {entry.q.answer||'Bulunamadı'}</p><h3>{['Nerede takıldın?','Neden boş bıraktın?','Bu cevabı açıklayabilir misin?'][entry.group]}</h3><select aria-label="Değerlendirme taslağı">{['Neden seç','Konu eksiği','Dikkat','İşlem','Yorum','Süre','Diğer'].map(x=><option key={x}>{x}</option>)}</select><textarea placeholder="Notun (taslak, kaydedilmez)"/><div className="row"><button className="solid" onClick={()=>repeat([entry.q])}>Yeniden çöz</button><Future name={entry.current?'Anladım':'Güncele geri al'}/><Future name="Kitapta aç"/><button onClick={()=>view(undefined)}>Kapat ve dön</button></div></Sheet>}</div>
+ {entry&&<Sheet title="Soruyu incele" close={()=>view(undefined)}><b>{entry.a.bank.title} · {entry.day}</b><Images q={entry.q}/><p>İlk yanıt · {meta(entry)}<br/>Anahtar · {entry.q.answer||'Bulunamadı'}</p><h3>{['Nerede takıldın?','Neden boş bıraktın?','Bu cevabı açıklayabilir misin?'][entry.group]}</h3><div className="row">{['Bilgi','İşlem','Dikkat','Süre'].map(x=><label key={x}><input type="radio" name="why"/>{x}</label>)}</div><textarea placeholder="Notun (taslak, kaydedilmez)"/><div className="row"><button className="solid" onClick={()=>repeat([entry.q])}>Yeniden çöz</button><Future name={entry.current?'Anladım':'Güncele geri al'}/><Future name="Kitapta aç"/><button onClick={()=>{output({scope:'Tek kayıt',rows:[entry],exact:true});view(undefined)}}>PDF hazırla</button><button onClick={()=>view(undefined)}>Kapat ve dön</button></div></Sheet>}</div>
 }
 export function SolveActions({library,mini}:{library:()=>void;mini:()=>void}){
- return <div className="ds row"><button onClick={library}><LibraryBig/>Kitaplıktan seç</button><button onClick={mini}><Layers/>Örnek test</button><a href="https://solve.duayenalper.com/" target="_blank" rel="noreferrer"><CircleHelp/>Çözüm iste<ArrowUpRight/></a><Future name="Fotoğraftan sor"/></div>
+ return <div className="ds row"><button onClick={library}><LibraryBig/>Kitaplıktan seç</button><button onClick={mini}><Layers/>Örnek test</button></div>
+}
+
+function pdfPrefs(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('study-pdf-pref')||'null')
+  if(Array.isArray(saved?.groups)&&saved.groups.includes(0))return {groups:saved.groups as number[],retry:!!saved.retry}
+ }catch{}
+ return {groups:[0],retry:false}
+}
+export function Privacy(){
+ const [usage,set]=useState('Hesaplanıyor…'),[prefs,save]=useState(pdfPrefs),[error,fail]=useState(false)
+ useEffect(()=>{(async()=>{
+  try{
+   const {usage}=await navigator.storage.estimate()
+   const kept=await navigator.storage.persisted()
+   set((usage==null?'Boyut bilinmiyor':(usage/1048576).toFixed(1)+' MB')+' · '+(kept?'Kalıcı depolama açık':'Tarayıcı verileri silebilir'))
+  }catch{set('Bu tarayıcı depolama ayrıntısı sunmuyor.')}
+ })()},[])
+ function change(p:ReturnType<typeof pdfPrefs>){try{localStorage.setItem('study-pdf-pref',JSON.stringify(p));save(p);fail(false)}catch{fail(true)}}
+ return <div className="ds panel stack"><h2>Bu cihaz</h2><small>{usage}</small><details><summary>PDF önizleme tercihleri</summary><p>Yanlışlara ek olarak göster</p>
+ {categories.slice(1).map((x,i)=><label key={x}><input type="checkbox" checked={prefs.groups.includes(i+1)} onChange={e=>change({...prefs,groups:e.target.checked?[...prefs.groups,i+1]:prefs.groups.filter(n=>n!==i+1)})}/>{x}</label>)}
+ <label><input type="checkbox" checked={prefs.retry} onChange={e=>change({...prefs,retry:e.target.checked})}/>İlk yanıtları en sonda göster</label>{error&&<p>Tercih kaydedilemedi.</p>}</details></div>
+}
+export function Growth({attempts,rows,open,output}:{attempts:Attempt[];rows:Row[];open:(kind:string,scope:Scope)=>void;output:(pack:Pack)=>void}){
+ const [[from,to],set]=useState<[string,string]>(['',''])
+ const [subject,pick]=useState(''),[source,choose]=useState('')
+ const all=attempts.filter(a=>a.finished).flatMap(a=>a.bank.questions.map(q=>({q,a,day:localDay(new Date(a.finished!))})))
+ const match=({a,q,day}:typeof all[number])=>day>=from&&(!to||day<=to)&&(!subject||q.section===subject)&&(!source||source===a.bank.title)
+ const period=all.filter(match),answered=period.filter(({a,q})=>a.answers[q.id]),rated=answered.filter(({q})=>q.answer)
+ const current=rows.filter(r=>r.current&&match(r)),traps=current.filter(r=>r.group===0&&codeOf(r.a,r.q)?.id==='sure')
+ const topics=new Map<string,Row[]>()
+ for(const r of current)if(r.group===0&&r.q.objective){const key=[r.q.section,r.q.objective].join(' · ');if(!topics.has(key))topics.set(key,[]);topics.get(key)!.push(r)}
+ const top=[...topics].sort((a,b)=>b[1].length-a[1].length).slice(0,3)
+ return <section className="ds panel stack"><details><summary>{from||to||source||subject?'Filtreleri düzenle':'Tüm dönemler · Ders ve kaynak seç'}</summary>
+ <div className="stack"><Dates {...{from,to,set}}/><div className="row"><select aria-label="Gelişim dersi" value={subject} onChange={e=>pick(e.target.value)}><option value="">Tüm dersler</option>{[...new Set(all.map(x=>x.q.section).filter(Boolean))].map(x=><option key={x}>{x}</option>)}</select>
+ <select aria-label="Gelişim kaynağı" value={source} onChange={e=>choose(e.target.value)}><option value="">Tüm kaynaklar</option>{[...new Set(all.map(x=>x.a.bank.title))].map(x=><option key={x}>{x}</option>)}</select></div></div></details>
+ <small>{[from||'Başlangıç',to||'Bugün',subject,source].filter(Boolean).join(' · ')} · Tamamlanan oturumlar</small>
+ <div className="metrics">{[[new Set(answered.map(x=>x.q.id)).size,'Farklı soru'],[answered.length,'Yanıt'],[rated.filter(({q,a})=>a.answers[q.id]===q.answer).length,'Doğru'],[rated.filter(({q,a})=>a.answers[q.id]!==q.answer).length,'Yanlış']].map(([n,label])=><div key={label}><b>{n}</b><small>{label}</small></div>)}</div>
+ <small>{period.filter(({q,a})=>explicitBlank(a,q)).length} boş · {answered.length-rated.length} anahtar bekliyor</small>
+ {top.length>0&&<><h2>Öncelikli konular</h2>{top.map(([name,rs])=><button className="item" key={name} onClick={()=>output({scope:name,rows:rs,exact:true})}><span>{name}<small>{rs.length} açık yanlış · PDF hazırla</small></span><ChevronRight/></button>)}</>}
+ {traps.length>0&&<button className="item" onClick={()=>open('sure',{from,to,subject,source})}><RotateCcw/><span>Emin olup yanıldığın {traps.length} soru<small>Seçilen dönemde bu grubu incele</small></span><ChevronRight/></button>}
+ <div className="row"><button className="solid" onClick={()=>output({scope:'Seçilen dönem',rows:rows.filter(match)})}><FileText/>Yanlışlarım PDF</button><button onClick={()=>open('history',{from,to,subject,source})}>Dönem geçmişi</button></div></section>
 }

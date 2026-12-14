@@ -1,8 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {enterStudent} from './helpers';
 
-test('Bugün hero medya kontrolleri, otomatik kronometre ve kaydet modalı',async({page})=>{
+test('Bugün hero medya kontrolleri, isteğe bağlı kronometre ve kaydet modalı',async({page})=>{
  await enterStudent(page);
+ await expect(page.locator(".focus-hero")).toHaveCount(0);
+ await page.getByRole('button',{name:'Odak',exact:true}).click();
+ await page.getByLabel('Odak kronometresi').getByRole('button',{name:'Başlat',exact:true}).click();
  const hero=page.getByRole('region',{name:'Bugün odak kartı'});
  await expect(hero).toBeVisible();
  await expect(hero).toHaveClass(/is-media/);
@@ -25,7 +28,7 @@ test('Bugün hero medya kontrolleri, otomatik kronometre ve kaydet modalı',asyn
  const desk=page.getByLabel('Odak kronometresi');
  await expect(desk.getByRole('tab',{name:/Kronometre/})).toHaveAttribute('aria-selected','true');
  await expect(desk.getByRole('tab',{name:/Pomodoro/})).toHaveAttribute('aria-selected','false');
- // App entry auto-starts free chronometer.
+
  await expect(hero).toHaveClass(/is-running/);
  await expect(desk.getByRole('button',{name:'Duraklat'})).toBeVisible();
  await expect(desk.getByRole('button',{name:'Durdur ve kaydet'})).toBeVisible();
@@ -47,8 +50,11 @@ test('Bugün hero medya kontrolleri, otomatik kronometre ve kaydet modalı',asyn
 
 test('Pomodoro süre chip seçimi hedefi günceller',async({page})=>{
  await enterStudent(page);
+ await expect(page.locator(".focus-hero")).toHaveCount(0);
+ await page.getByRole('button',{name:'Odak',exact:true}).click();
+ await page.getByLabel('Odak kronometresi').getByRole('button',{name:'Başlat',exact:true}).click();
  const desk=page.getByLabel('Odak kronometresi');
- // Auto-started chronometer locks mode until the session is saved.
+ // Running chronometer locks mode until the session is saved.
  await expect(desk.getByRole('button',{name:'Duraklat'})).toBeVisible();
  await page.waitForTimeout(1100);
  await desk.getByRole('button',{name:'Durdur ve kaydet'}).click();
@@ -62,6 +68,9 @@ test('Pomodoro süre chip seçimi hedefi günceller',async({page})=>{
 test('Hero sayaç ve butonlar mobilde tek satırda sığar',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await enterStudent(page);
+ await expect(page.locator(".focus-hero")).toHaveCount(0);
+ await page.getByRole('button',{name:'Odak',exact:true}).click();
+ await page.getByLabel('Odak kronometresi').getByRole('button',{name:'Başlat',exact:true}).click();
  const desk=page.getByLabel('Odak kronometresi');
  const stage=desk.locator('.focus-stage');
  const display=desk.locator('.focus-display');

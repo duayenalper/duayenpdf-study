@@ -1,3 +1,4 @@
+import {useMemo} from 'react';
 import React,{useEffect,useRef,useState} from 'react';
 import {
  FOCUS_PRESETS,
@@ -29,7 +30,7 @@ export function loadFocusLive():Partial<FocusLive>|null{
  try{const raw=sessionStorage.getItem(LIVE_KEY);return raw?JSON.parse(raw):null}catch{return null}
 }
 export function storeFocusLive(state:FocusLive){
- try{sessionStorage.setItem(LIVE_KEY,JSON.stringify(state))}catch{}
+ try{sessionStorage.setItem(LIVE_KEY,JSON.stringify({...state,manual:true}))}catch{}
 }
 export function clearFocusLive(){try{sessionStorage.removeItem(LIVE_KEY)}catch{}}
 
@@ -48,8 +49,15 @@ export function focusClockActive(state:Pick<FocusLive,'running'|'accumulatedMs'>
 
 export type FocusClock=ReturnType<typeof useFocusClock>;
 
-export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void,opts?:{autoStart?:boolean}){
- const restored=loadFocusLive();
+export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void){
+ const restored=useMemo(()=>{
+  const prior=loadFocusLive();
+  // Earlier releases started a timer on entry. Preserve elapsed work without resuming it.
+  if(prior?.running&&prior.startedAt&&!('manual' in prior)){
+   return {...prior,accumulatedMs:(prior.accumulatedMs||0)+Math.max(0,Date.now()-prior.startedAt),running:false,startedAt:null};
+  }
+  return prior;
+ },[]);
  // Default to free chronometer; only keep pomodoro when a live session restored it.
  const [mode,setMode]=useState<FocusMode>(restored?.mode==='pomodoro'?'pomodoro':'free');
  const [preset,setPreset]=useState<FocusPreset>(restored?.preset&&FOCUS_PRESETS.some(p=>p.id===restored.preset)?restored.preset:'25/5');
@@ -71,26 +79,13 @@ export function useFocusClock(onSave:(session:FocusSession)=>Promise<void>|void,
  const [busy,setBusy]=useState(false);
  const [showPreset,setShowPreset]=useState(false);
  const sessionStart=useRef<number|null>(typeof restored?.sessionStartedAt==='number'?restored.sessionStartedAt:typeof restored?.startedAt==='number'?restored.startedAt:null);
- const autoStarted=useRef(false);
+
 
  useEffect(()=>{
+  if(!running)return;
   const id=window.setInterval(()=>setNow(Date.now()),250);
   return ()=>clearInterval(id);
- },[]);
-
- // Student entry: start free chronometer once if nothing is already in progress.
- useEffect(()=>{
-  if(!opts?.autoStart||autoStarted.current)return;
-  if(running||accumulatedMs>0){autoStarted.current=true;return}
-  autoStarted.current=true;
-  const t=Date.now();
-  sessionStart.current=t;
-  setMode('free');
-  setTargetSeconds(0);
-  setStartedAt(t);
-  setRunning(true);
- },[opts?.autoStart,running,accumulatedMs]);
-
+ },[running]);
  useEffect(()=>{
   storeFocusLive({mode,preset,customMinutes,label,running,startedAt,accumulatedMs,targetSeconds,sessionStartedAt:sessionStart.current});
  },[mode,preset,customMinutes,label,running,startedAt,accumulatedMs,targetSeconds]);

@@ -2,9 +2,12 @@
 
 ## V2 öğrenci arayüzü
 
-Bugün, Kitaplık, Çöz, Plan ve Gelişim ana menüde. Profil sağ üstte. Koç için ayrı menü korunur.
-`src/Study.tsx` örnek test, kaynaklar, tekrar listesi, tarih süzgeçleri ve PDF taslağını içerir. `src/study.css` açık ve koyu temaya ortak görsel katmandır. `src/main.tsx` mevcut deneme ve plan akışlarını bağlar.
-Örnek test geçicidir. Kitaplık bu cihazdaki çalışma kaynaklarını listeler. PDF okuyucu ve çözüm talebi ayrı sitelerde açılır. Çıktı taslağı arşiv veya dosya oluşturmaz.
+- Bugün tek bir başlangıç eylemi önerir. Öncelik yarım oturum, bugünkü görev, açık tekrar ve son olarak kaynak seçimidir. Yeni öğrenciler geçici mini testle başlayabilir.
+- Kitaplık için `src/LibraryShelf.tsx` cihazdaki soru bankalarını derslere ayırır. `/#demo` yedi küçük örnek içerir. Oku, Test ve Deneme oturumu geçicidir. Özgün PDF ve kalemli okuma ayrı Library sitesinde kalır.
+- Çöz ve Gelişim için `src/Study.tsx` tekrarları, dönem filtrelerini ve A4 önizlemesini içerir. Seçilen tarih, ders ve kaynak incelemeye taşınır. PDF çıktısı veya otomatik arşivleme yapılmaz.
+- Plan görevleri, ikincil video listesini, hedefleri ve tekrar düzenini içerir. Profil sağ üsttedir. Koç menüsü ayrıdır.
+- `src/main.tsx` çalışma akışlarını bağlar. `src/study.css` mobil alt menü ve masaüstü kenar çubuğunu biçimlendirir. `src/focusClock.tsx` yalnızca kullanıcının başlattığı Odak oturumlarını sürdürür. Eski açık sayaç geçen süreyle duraklatılır. Deneme süresi bağımsızdır.
+
 Odaklı kabul için `npm run build && npx playwright test tests/study-v2.spec.ts tests/navigation.spec.ts` çalıştırın.
 
 Türkçe, yerel verili, statik soru çözme uygulaması.

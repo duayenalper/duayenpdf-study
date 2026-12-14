@@ -35,6 +35,6 @@ test('offline daily review schedules tomorrow and survives reload',async({page,c
  const cache=await page.evaluate(()=>new Promise<any[]>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result;const q=d.transaction('data').objectStore('data').get('reviewSchedule');q.onsuccess=()=>{d.close();resolve(q.result)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
  expect(cache).toEqual([expect.objectContaining({questionId:'q',stage:1,due:'2026-12-01'})]);
  await page.clock.setSystemTime(new Date(2026,11,1,12));await page.clock.runFor(1000);
- await expect(page.locator('.daily-card')).toContainText('1 soru tekrar için hazır');
- await page.getByRole('button',{name:'Tekrarı başlat'}).click();await expect(page.locator('.question-counter')).toContainText('1 / 1');
+ await expect(page.getByRole('button',{name:/1 kayıt incelemeye açık/})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Tekrarı başlat'})).toHaveCount(0);
 });

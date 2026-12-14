@@ -63,8 +63,8 @@ test('öğrenci video ekleyemez; koç program videosunu sitede izler',async({pag
  await expect(page.locator('.youtube-embed iframe')).toHaveAttribute('src',/youtube-nocookie\.com\/embed\/abcDEF12345/);
 
  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
- await page.getByRole('button',{name:'Videolar bölümü',exact:true}).click();
+ await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.locator('summary').filter({hasText:'Video görevleri'}).click();
  await expect(page.getByRole('button',{name:'Video bağlantısı ekle'})).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Koçunun video dersleri'})).toBeVisible();
- await expect(page.getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
+ await expect(page.locator('details').filter({hasText:'Video görevleri'}).getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
 });

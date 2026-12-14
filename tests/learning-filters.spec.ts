@@ -4,7 +4,7 @@ import {enterStudent} from './helpers';
 test('Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır',async({page})=>{
  await enterStudent(page);
  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
+ await page.locator('summary').filter({hasText:'Öğrenme geçmişim'}).click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
  const results=page.getByRole('group',{name:'Sonuç durumu'});
  const smart=page.getByRole('group',{name:'Akıllı filtreler'});
  await expect(results).toBeVisible();

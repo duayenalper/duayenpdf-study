@@ -19,11 +19,11 @@ try{
    return {height:document.documentElement.scrollHeight,pdfY:document.querySelector('.pick-pdf').getBoundingClientRect().top,pdfBottom:document.querySelector('.pick-pdf').getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,navX:nav?.x??-1,navW:nav?.width??0,navH:nav?.height??0,bodyPad:parseFloat(getComputedStyle(document.body).paddingLeft)};
   });
   assert(dimensions.pdfBottom<750);assert(dimensions.width<=width);
-  if(width>=768){assert(dimensions.navX<8);assert(dimensions.navW<=96);assert(dimensions.navH>400);assert(dimensions.bodyPad>=72)}
+  if(width>=768){assert(dimensions.navX<8);assert(dimensions.navW<=210);assert(dimensions.navH>400);assert(dimensions.bodyPad>=72)}
   else{assert(dimensions.navH<120)}
-  await tab('Program').click();await p.getByLabel('Koçumun programını yükle').waitFor();
-  await tab('Gelişim').click();await p.getByRole('heading',{name:'Öğrenme geçmişim'}).waitFor();
-  await tab('Profil').click();await p.getByRole('button',{name:'Tek tıkla yedekle'}).waitFor();
+  await tab('Plan').click();await p.getByLabel('Koçumun programını yükle').waitFor();
+  await tab('Gelişim').click();await p.locator('summary').filter({hasText:'Öğrenme geçmişim'}).click();await p.getByRole('heading',{name:'Öğrenme geçmişim'}).waitFor();
+  await p.getByRole('button',{name:'Ayarlar',exact:true}).click();await p.getByRole('button',{name:'Tek tıkla yedekle'}).waitFor();
   await p.locator('.role-switch').getByRole('button',{name:'Eğitim koçu',exact:true}).click();
   await p.getByRole('button',{name:'Yeni program oluştur'}).click();
   await p.getByLabel('Program adı',{exact:true}).waitFor();
@@ -38,7 +38,7 @@ try{
   await p.getByRole('button',{name:'Programa materyal olarak kaydet'}).click();
   await p.getByText('metin · 4 soru',{exact:true}).waitFor();
 
-  await tab('Profil').click();await p.locator('.role-switch').getByRole('button',{name:'Öğrenci',exact:true}).click();await tab('Çöz').click();
+  await p.getByRole('button',{name:'Ayarlar',exact:true}).click();await p.locator('.role-switch').getByRole('button',{name:'Öğrenci',exact:true}).click();await tab('Çöz').click();
   await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
   await p.getByRole('heading',{name:'4 soru bulundu'}).waitFor();
   assert.equal(await p.locator('.workspace-nav').count(),0);

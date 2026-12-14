@@ -17,7 +17,9 @@ test('Gece tema: odak medya butonları ve nav koyu krom',async({page})=>{
  await page.mouse.move(0,0);
 
  const desk=page.getByLabel('Odak kronometresi');
- // Entry auto-starts chronometer — pause control is the visible media button.
+ await page.getByRole('button',{name:'Odak',exact:true}).click();
+ await page.getByLabel('Odak kronometresi').getByRole('button',{name:'Başlat',exact:true}).click();
+ await page.mouse.move(0,0);
  const play=desk.getByRole('button',{name:'Duraklat'});
  const playBg=await play.evaluate(el=>getComputedStyle(el).backgroundColor);
  expect(near(playBg,[32,80,188],5)).toBeTruthy();

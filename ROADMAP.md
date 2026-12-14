@@ -2,6 +2,8 @@
 
 ### V2 arayüzü · 14 Aralık 2026
 
+İkinci geçişte ders gruplu Kitaplık demosu, kişisel kaynaklar, isteğe bağlı Odak, Plan altında videolar, Gelişim filtreleri ve açık tekrarlar uygulandı. Solve e-posta çağrısı ana akıştan çıkarıldı. En son değerlendirilebilir yanıtı emin ve doğru olan soruların eski hataları geçmişte incelenir. Yanıtsız ve atlanmış kayıtlar Güncel içindeki boşlara eklenmez. Eski sürümde boş olarak kaydedilen bir hareketin niyeti sonradan kesinleştirilemez.
+
 Beş sekme, ilk kullanım, kaynaklar, tekrar incelemesi ve çıktı önizlemesi eklendi. Mevcut depolama ve yedek şemaları korunuyor. Geçmiş, mevcut arşiv bilgisini soru düzeyinde okur. Tarih için oturum bitişi kullanılır.
 Sonraki teknik işler girişim bazında durum ve zaman kaydı, inceleme kararları, doğrulanmış PDF teslimi ve geri alma, kitap ve çözüm bağlantılarıdır. Paket 14 fiziksel cihaz kabulü açık kalır.
 
