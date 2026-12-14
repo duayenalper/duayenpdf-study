@@ -1,5 +1,10 @@
 # Duayen PDF Study — Yol haritası
 
+### İnceleme ve yanlış çıktısı · 14 Aralık 2026
+
+- [x] Sıradaki soruya geçiş, yanlış sonucunu koruyan Anladım etiketi ve ayrı çıktı geçmişi.
+- [x] Hata nedeni iki PDF düzeninde de görünür. Koç kartındaki sağ alt işlem, ilgili deneme kaydına bağlıdır.
+
 ### Kesintisiz inceleme · 14 Aralık 2026
 
 - [x] Defterim ve denemede yatay dokunma hareketleri, otomatik ilerleme ve üç ikonlu işlem düğmesi. Seçili kayıtlar cihazda aynı biçimde saklanır.

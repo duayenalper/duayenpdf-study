@@ -399,8 +399,8 @@ html:has(.inspect[open]),body:has(.inspect[open]){overflow:hidden;overscroll-beh
  border:1px solid transparent;border-radius:15px;line-height:1.2
 }
 #root .inspect-actions button svg{width:20px;height:20px;stroke-width:2}
-#root :is(.inspect,.optical) .inspect-actions button:first-child{background:#2050bc;color:white}
-#root :is(.inspect,.optical) .inspect-actions button:last-child{background:color-mix(in srgb,var(--teal) 11%,var(--card));color:var(--teal)}
+#root :is(.inspect,.optical) .inspect-actions button:last-child{background:#2050bc;color:white}
+#root :is(.inspect,.optical) .inspect-actions button:nth-child(2){background:color-mix(in srgb,var(--teal) 11%,var(--card));color:var(--teal)}
 #root :is(.inspect,.optical) .inspect-actions button:active:not(:disabled){filter:brightness(.94)}
 @media(max-height:600px){
  #root :is(.inspect,.optical) .inspect-actions button{min-height:52px;font-size:12px;gap:3px}
@@ -428,3 +428,16 @@ html:has(.inspect[open]),body:has(.inspect[open]){overflow:hidden;overscroll-beh
 #root .inspect-stage[data-mode=question] .inspect-image{touch-action:pan-y pinch-zoom;user-select:none}
 #root .inspect-image img{pointer-events:none}
 #root .exam-chrome button[aria-label="Özete dön"]{font-size:24px;color:var(--accent)}
+
+#root .exam-line .record-state{grid-column:1/-1;grid-row:2;justify-self:start;font-size:12px;font-weight:600;color:var(--teal);padding:0 6px 8px}
+#root .exam-line:has(.record-state){grid-template-rows:40px auto}
+#root .pdf-exclusion{color:var(--soft);font-size:12px}
+#root #coach-list .coach-queue{display:grid;gap:12px;margin-top:10px}
+#root #coach-list .coach-question{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:14px;border:1px solid var(--edge);background:var(--card);border-radius:16px;overflow-wrap:anywhere}
+#root #coach-list .coach-question p{margin:0;font-size:13px;color:var(--soft)}
+#root #coach-list .coach-done{justify-self:end;display:flex;align-items:center;justify-content:center;gap:7px;background:#2050bc;color:#fff;min-height:44px;padding:0 18px;border:0;border-radius:12px;font-size:14px;font-weight:700;margin:0;cursor:pointer}
+#root #coach-list .coach-done svg{width:18px;height:18px}
+#root #coach-list .coach-done:active{background:#173e97}
+
+#root .inspect-reasons strong{display:flex;align-items:center;justify-content:space-between}
+#root .inspect-reasons strong button{min-height:32px;padding-inline:12px;font-size:12px;color:var(--accent);background:var(--tint)}

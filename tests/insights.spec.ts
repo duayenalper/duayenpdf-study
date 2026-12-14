@@ -48,16 +48,16 @@ test('offline coach question mark, note, resolve, reopen and independent topic s
  await expect(page.getByRole('button',{name:'Bekleyen (1)'})).toBeVisible();
  await page.getByLabel('Soru notu').fill('Neden bu şık?');
  await page.reload();await page.locator('#coach-list summary').first().click();await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');
- await page.getByRole('button',{name:'Çözüldü',exact:true}).click();await page.getByRole('button',{name:'Çözülen (1)'}).click();
+ await page.getByRole('button',{name:'Anladım',exact:true}).click();await page.getByRole('button',{name:'Anladıklarım (1)'}).click();
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');await page.getByRole('button',{name:'Tekrar aç',exact:true}).click();await page.getByRole('button',{name:'Bekleyen (1)'}).click();
  await expect(page.getByLabel('Soru notu')).toHaveValue('Neden bu şık?');
- await expect(page.getByRole('note')).toContainText('Notların cihazında saklanır');
- await expect(page.getByRole('button',{name:'Görüşme özetini kopyala'})).toBeEnabled();
- await expect(page.getByRole('button',{name:'PDF al'})).toBeEnabled();
- await page.context().grantPermissions(['clipboard-read','clipboard-write']);
- await page.getByRole('button',{name:'Görüşme özetini kopyala'}).click();
- await expect(page.getByRole('status').filter({hasText:'panoya kopyalandı'})).toBeVisible();
- const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Koçuma sor listesini indir'}).click();expect((await dl).suggestedFilename()).toBe('kocuma-sor.txt');
+ await expect(page.getByText(/Notların cihazında saklanır/)).toHaveCount(0)
+ await expect(page.getByRole('button',{name:/Görüşme özetini kopyala|PDF al|Koçuma sor listesini indir/})).toHaveCount(0)
+ await page.getByText('Geçmiş',{exact:true}).click()
+ await expect(page.locator('.record-state').first()).toContainText('Anladım')
+ await page.locator('.coach-done').evaluate(el=>el.scrollIntoView({block:'center'}))
+ await expect(page.locator('.coach-done')).toBeInViewport()
+ if(process.env.SHOTS)await page.locator('#coach-list').screenshot({path:'/tmp/coach-'+page.viewportSize()?.width+'.png'})
 });
 
 

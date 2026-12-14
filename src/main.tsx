@@ -2,7 +2,7 @@ import {Books,type BookRequest} from './LibraryShelf';
 import {formatClock} from './focusSessions';
 import {Timer,ChevronRight,ShieldCheck} from 'lucide-react';
 import {Growth,defaultGrowth} from './Growth';
-import {ResultSheet,Privacy,explicitBlank,unanswered,Today,Mini,Reviews,Output,type Row,ReviewActions,records} from './Study';
+import {ResultSheet,Privacy,explicitBlank,unanswered,Today,Mini,Reviews,Output,type Row,ReviewActions,records,printable} from './Study';
 import {UserRound,CalendarDays,FileText,RotateCcw} from 'lucide-react';
 import {readFileText} from './fileRead';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
@@ -563,7 +563,9 @@ function App(){
  const dailyPanel=<><section className={'card daily-card'+(dailyEmpty?' is-empty':'')}><div className="daily-copy"><div className="daily-title-row"><h2>{brand.dailyTitle}</h2><button type="button" className="info-chip" aria-expanded={reviewInfo} aria-controls="review-info" aria-label="Aralıklı tekrar bilgisi" onClick={()=>setReviewInfo(v=>!v)}>?</button></div>{reviewInfo&&<p id="review-info" className="review-info">Doğru cevaplar 1, 3, 7, 14 ve 30 günlük aralıklarla yeniden gelir. Yanlış, boş veya kararsız cevaplar öğrenme aşamasına döner. Arşivlenen sorular tekrar listesinde yer almaz.</p>}{dailyEmpty?<div className="daily-empty"><span className="daily-empty-art" aria-hidden="true">◎</span><div><strong>Akıllı takvim seni bekliyor</strong><p>İlk PDF’ni çözdüğünde yapamadığın sorular burada akıllı takvime girecek.</p></div></div>:<><p>{daily?daily.finished?'Bugünkü tekrar tamamlandı.':Object.values(daily.answers).filter(Boolean).length+' / '+daily.bank.questions.length+' cevaplandı':candidates.length+' soru tekrar için hazır.'}</p><small>{summary.due} zamanı gelen · {summary.future} planlanan{summary.next?' · Sonraki: '+summary.next:''}</small></>}</div>{!dailyEmpty&&<button className="primary" disabled={!daily&&!candidates.length} onClick={launchDaily}>{daily?.finished?'Sonuçları gör':daily?'Devam et':'Tekrarı başlat'}</button>}</section></>;
  const pdfCards=<><div className="cards drop-cards"><label className={'card pick pick-pdf'+(dropOver==='pdf'?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver('pdf')}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(null)} onDrop={e=>{e.preventDefault();setDropOver(null);acceptDrop('pdf',e.dataTransfer.files)}}><div className="pick-top"><span className="pick-symbol"><BrandIcon name="pdf"/></span><span className="pick-tag">PDF</span></div><h2>{brand.pdfTitle}</h2><p>{brand.pdfBody}</p><span className="pick-cta">{brand.pdfCta} · sürükle-bırak <BrandIcon name="arrow"/></span><input type="file" accept="application/pdf" onChange={e=>e.target.files?.[0]&&open(e.target.files[0])}/></label><label className={'card pick pick-zip'+(dropOver==='zip'?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver('zip')}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(null)} onDrop={e=>{e.preventDefault();setDropOver(null);acceptDrop('zip',e.dataTransfer.files)}}><div className="pick-top"><span className="pick-symbol"><BrandIcon name="zip"/></span><span className="pick-tag">ZIP</span></div><h2>{brand.zipTitle}</h2><p>{brand.zipBody}</p><span className="pick-cta">{brand.zipCta} · sürükle-bırak <BrandIcon name="arrow"/></span><input type="file" accept=".zip,application/zip" onChange={async e=>{try{if(e.target.files?.[0]){setKeyMatches({});setKeyReviewed(true);setBank(await importBank(e.target.files[0]))}}catch(e){setError(String(e))}}}/></label></div></>;
  const ongoingPanel=<><div className="section-intro"><div><span className="eyebrow">{brand.focusEyebrow}</span><h2>{brand.focusTitle}</h2></div></div>{attempts.filter(a=>!a.finished).map(a=><button className="result" key={a.id} onClick={()=>resume(a)}>{a.bank.title} · {a.index+1}/{a.bank.questions.length} · Devam et →</button>)}{!attempts.some(a=>!a.finished)&&<div className="empty-state"><span aria-hidden="true">◎</span><div><strong>{brand.emptyOngoingTitle}</strong><p>{brand.emptyOngoingBody}</p></div></div>}</>;
- const coachPanel=<><CoachQuestionPanel items={coachQuestions} attempts={attempts} edit={(id,patch)=>changeCoachQuestions(editCoachQuestion(coachRef.current,id,patch,Date.now()))}/></>;
+ const coachPanel=<CoachQuestionPanel items={coachQuestions} attempts={attempts} edit={(id,patch)=>changeCoachQuestions(editCoachQuestion(coachRef.current,id,patch,Date.now()))} resolve={async item=>{
+  await editRows([{id:item.attemptId+'/'+item.questionId}],{understanding:'understood'},item)
+ }}/>;
  const videoPanel=<><VideoPanel data={programs} stats={topicStats} day={day} change={next=>changePrograms(next,programs)} error={setError}/></>;
  const unfinished=attempts.filter(a=>!a.finished);
  const finishedAttempts=attempts.filter(a=>a.finished);
@@ -585,9 +587,10 @@ function App(){
  <details className="extra"><summary>Koç modu</summary>{roleSettings}</details>
  <details className="extra"><summary>Yardım</summary><p>Kitaplık’ta PDF ekle, sayfaları seç ve test ya da deneme başlat. Testte sonucu hemen, denemede en sonda görürsün.</p><p>Eminliğini düğmelerle veya cevap satırını kaydırarak belirt. Defterim’de bekleyen sorularını incele ve çıktı al. Cihaz değiştirirken çalışma kayıtlarını ve kitaplarını ayrı ayrı yedekle.</p></details>
  </div>
- async function editRows(items:Row[],patch:QuestionReflection){
+ async function editRows(items:(Pick<Row,'id'>&Partial<Pick<Row,'q'>>)[],patch:QuestionReflection,coach?:CoachQuestion){
   const keys=new Set(items.map(r=>r.id))
-  const saved=await mutateMany(['attempts'],data=>{
+  const version=versions.current.coachQuestions
+  const saved=await mutateMany(coach?['attempts','coachQuestions']:['attempts'],data=>{
    const attempts=(data.attempts as Attempt[]).map(a=>{
     const matched=a.bank.questions.filter(q=>keys.has(a.id+'/'+q.id))
     if(!matched.length)return a
@@ -595,15 +598,22 @@ function App(){
     for(const q of matched)reflections[q.id]={...reflections[q.id],...patch}
     return {...a,reflections}
    })
-   return {values:{attempts},result:attempts}
+   let questions:CoachQuestion[]|undefined
+   if(coach){
+    const list=(data.coachQuestions??[]) as CoachQuestion[]
+    if(!list.some(c=>c.questionId===coach.questionId&&c.attemptId===coach.attemptId))throw new ConcurrentEditError()
+    questions=editCoachQuestion(list,coach.questionId,{state:'resolved'},Date.now())
+   }
+   return {values:questions?{attempts,coachQuestions:questions}:{attempts},result:{attempts,questions}}
   })
-  all.current=saved;setAttempts(saved)
-  const updated=saved.find(a=>a.id===current.current?.id)
+  if(saved.questions&&version===versions.current.coachQuestions)updateCoach(saved.questions)
+  all.current=saved.attempts;setAttempts(saved.attempts)
+  const updated=saved.attempts.find(a=>a.id===current.current?.id)
   if(updated?.finished){current.current=updated;setActive(updated)}
-  if(patch.understanding==='review')for(const r of items)if(archiveRef.current[r.q.id])markArchive(r.q.id,null)
+  if(patch.understanding==='review')for(const r of items)if(r.q&&archiveRef.current[r.q.id])markArchive(r.q.id,null)
  }
  const retry=(questions:Question[])=>start({id:uid(),title:'Defterim',questions},{end:null,feedback:'end'})
- const resultRows=active?.finished?records([active],archive):[]
+ const resultRows=active?.finished?records([active],archive).filter(printable):[]
  const solveDesk=<><h1>Defterim</h1><Reviews rows={rows} output={output} repeat={retry} edit={editRows}
  coach={r=>askCoach(r.a,r.q)} asked={q=>coachQuestions.some(x=>x.questionId===q.id&&x.state==='open')}
  tools={<details id="coach-list" className="extra"><summary>Koçuma sor</summary>{coachPanel}</details>}/></>
@@ -626,7 +636,7 @@ function App(){
 })}</div><footer className="optical">
 {(active.checked?.[q.id]||review)&&!slideOut&&transition?.phase!=='feedback'&&<div className="review-answer">{active.answers[q.id]?outcome(active,q):unanswered(active,q)} · {q.answer?"Doğru cevap: "+q.answer:"Doğrulanmış anahtar yok"}</div>}{!active.finished&&!review&&<div className="swipe-slot">{swipeReady?<div className="swipe-hint" role="group" aria-label={hasAnswer?'Cevabından ne kadar eminsin? Kaydırarak seç':'Bu soruyu neden boş bıraktın? Kaydırarak seç'}><p className="swipe-hint-title">{hasAnswer?'Ne kadar eminsin?':'Neden boş?'} {active.index<2&&<span>Optiği tutup kaydır</span>}</p><div className="swipe-options">{swipeOptions.map(o=><button type="button" key={o.dir} className={`swipe-option swipe-${o.dir}`} data-active={swipeOptic.live===o.dir||swipeBody.live===o.dir} aria-pressed={codeOf(active,q)?.id===o.code} aria-label={`${o.label}: ${o.dir==='left'?'sola':o.dir==='right'?'sağa':'yukarı'} kaydır`} onClick={()=>applySwipe(o.dir)}><i aria-hidden="true">{o.arrow}</i><span aria-hidden="true">{o.emoji}</span><b>{o.label}</b></button>)}</div></div>:<span className="swipe-idle" aria-hidden="true">{active.index<2&&active.prompt!==false?'Cevabını seç, ardından kaydır.':''}</span>}{active.index===active.bank.questions.length-1&&<button className="finish finish-inline" disabled={!!slideOut||!!transition} aria-label="Denemeyi bitir" title="Denemeyi bitir" onClick={()=>{if(!active.answers[q.id]){markBlankAdvance();return}setTransition({target:-1,phase:'finish'})}}>Bitir</button>}</div>}{!review&&<div className="optical-heading">{active.end&&!active.finished&&<span className="exam-clock" aria-label="Kalan sınav süresi">{fmt((active.end-now)/1000)}</span>}{!(q.id in active.answers)&&!active.finished&&!review?<button type="button" className="answer-status blank-answer" aria-label="Boş bırak" title="Boş bırak; ardından yön seç" onClick={markBlankAdvance}>Boş bırak</button>:<span className="answer-status" aria-live="polite">{active.answers[q.id]?'İşaretlendi: '+active.answers[q.id]:active.finished?unanswered(active,q):'Boş işaretlendi'}</span>}<button className="clear-answer" aria-label="Cevabı temizle" disabled={!!active.finished||!!active.checked?.[q.id]||!active.answers[q.id]} onClick={()=>{const answers={...active.answers};delete answers[q.id];update({answers,flags:{...active.flags,[q.id]:[]}});setMode(m=>m==='swipe'?'pen':m)}}>Sil</button></div>}
 <div className={`optical-row${swipeReady?' swipe-ready':''}`} data-swipe={swipeOptic.live||undefined} {...swipeOptic.handlers}><button className="arrow" aria-label="← Önceki" disabled={active.index===0||!!slideOut||!!transition} onClick={()=>requestMove(active.index-1)}>‹</button><div role="radiogroup" aria-label="Optik cevap" className="bubbles">{q.labels.map(l=><button role="radio" data-answer={review?undefined:l} aria-checked={active.answers[q.id]===l} key={l} disabled={!!active.finished||!!active.checked?.[q.id]||!!slideOut} onClick={()=>!active.finished&&(review?update({answers:{...active.answers,[q.id]:l}}):markAnswer(l))}>{l}</button>)}</div><button className="arrow" aria-label="Sonraki →" disabled={!!slideOut||!!transition} onClick={()=>{if(review||active.finished){if(active.index<active.bank.questions.length-1)requestMove(active.index+1);return}if(!(q.id in active.answers)){proceed(active.index>=active.bank.questions.length-1?-1:active.index+1);return}requestMove(active.index>=active.bank.questions.length-1?-1:active.index+1)}}>›</button></div>
-{review&&<ReviewActions repeat={()=>start({...active.bank,questions:[q]},{end:null,feedback:'end'})}
+{review&&<ReviewActions last={!nextQuestion} next={()=>nextQuestion?go(active.index+1):requestMove(-1)}
  coach={async()=>{
   const saved=await askCoach(active,q)
   if(saved&&current.current?.id===active.id&&current.current.index===active.index&&nextQuestion)go(active.index+1)

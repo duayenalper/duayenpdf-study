@@ -23,7 +23,7 @@ test('Tek kaynak, tekrarlanan soru, optik sonuç ve plan',async({page},info)=>{
  await expect(page.locator('.record').first()).toContainText('0:43')
  await shot('book')
  await page.getByText('Geçmiş',{exact:true}).click()
- await expect(page.locator('.record')).toHaveCount(10)
+ await expect(page.locator('.record')).toHaveCount(1)
  await page.getByLabel('Gelişim sekmesi').click()
  await page.getByText('Geçmiş',{exact:true}).click()
  await page.locator('.solve-history-item').filter({hasText:'Genel Yetenek'}).click()

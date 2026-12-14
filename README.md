@@ -1,5 +1,11 @@
 # Duayen Study
 
+## Defterim ve çıktı
+
+Koçuma sor, Anladım ve Sonraki soru tek satırdadır. Son soruda Bitir incelemeyi kapatır. Sonraki soru sonucu değiştirmez. Hata nedeni seçildiği anda kaydedilir. Anladım, ilgili denemenin sonucunu korur ve kaydı Geçmiş’e taşır. Bu satırlar yanlış PDF’sinden çıkarılır. Koç listesindeki Anladım aynı deneme kaydını ve koç listesini tek işlemde günceller.
+
+PDF’de hata nedeni seçilmemişse Belirtilmedi yazılır. Yanıtlar sona alınırsa neden de cevap anahtarına taşınır. İndirme tek başına kayıtları değiştirmez. PDF’yi kaydettim onayı yalnızca seçili güncel kayıtları pdfArchived ile geçmişe alır. Eski sürümlerin iki işlem için kullandığı ortak understood kayıtları korunur. Geçmiş’ten Geri al ile ilgili son kayıt yeniden güncele alınabilir.
+
 ## Soru inceleme akışı
 
 Defterim ve deneme incelemesinde soru görselini sola sürükleyerek sonraki soruya, sağa sürükleyerek önceki soruya geçilir. Kalem, silgi veya yakınlaştırma kullanırken hareket soru değiştirmez. Denemede Kaydır ile gezinmeye dönülür. Koçuma sor ve Anladım sonraki soruya ilerler. Son soruda ekran açık kalır. Defterim oturumu açılış sırasını korur.
@@ -22,7 +28,7 @@ Genel bakış ve Konular, seçilen dönemdeki tamamlanmış çalışmalarda her 
 
 ### Defterim · soru inceleme
 
-`src/Study.tsx` içindeki Inspection, soru satırından açılır. Üst oklar süzülmüş listedeki sırayı izler. Hata nedeni, cevap bilgileri ve işlem düğmeleri aynı görünümde kalır. Soruyu büyütmek için görsele dokunun. Uzun çözüm ve büyütülen görsel kendi alanında kayar. `src/study.css` kısa yatay ekranlarda bilgileri görselin yanına taşır. `tests/inspect.spec.ts` ekran sınırlarını ve kayıt geçişlerini denetler.
+`src/Study.tsx` içindeki Inspection, soru satırından açılır. Üst oklar süzülmüş listedeki sırayı izler. Hata nedeni, cevap bilgileri ve işlem düğmeleri aynı görünümde kalır. Soruyu büyütmek için görsele dokunun. Büyütülen görsel kendi alanında kayar. `src/study.css` kısa yatay ekranlarda bilgileri görselin yanına taşır. `tests/inspect.spec.ts` ekran sınırlarını ve kayıt geçişlerini denetler.
 
 ### Cevap cetveli ve günlük plan
 

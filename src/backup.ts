@@ -24,7 +24,7 @@ function validAttempt(v:unknown):v is Attempt{
  if(ids.size!==questions.length||!num(v.index)||!Number.isInteger(v.index)||v.index>=questions.length||!num(v.start)||!(v.end===null||num(v.end))||!(v.finished===undefined||num(v.finished)))return false;
  if(!map(v.answers,str)||!map(v.flags,strings)||!map(v.times,num)||!map(v.ink,s=>Array.isArray(s)&&s.every(x=>object(x)&&num(x.part)&&Array.isArray(x.points)&&x.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n))))))return false;
  if(v.checked!==undefined&&!map(v.checked,x=>typeof x==='boolean'))return false;
- if(v.reflections!==undefined&&!map(v.reflections,x=>object(x)&&(x.reason===undefined||['concept','attention','calculation','interpretation','time','other'].includes(String(x.reason)))&&(x.understanding===undefined||['understood','review'].includes(String(x.understanding)))))return false;
+ if(v.reflections!==undefined&&!map(v.reflections,x=>object(x)&&(x.pdfArchived===undefined||typeof x.pdfArchived==='boolean')&&(x.reason===undefined||['concept','attention','calculation','interpretation','time','other'].includes(String(x.reason)))&&(x.understanding===undefined||['understood','review'].includes(String(x.understanding)))))return false;
  if((v.programId!==undefined||v.taskId!==undefined)&&(!str(v.programId)||!str(v.taskId)))return false;
  if(v.dailyDay!==undefined&&!day(v.dailyDay))return false;
  if(v.reviewedDay!==undefined&&(!day(v.reviewedDay)||new Date(String(v.reviewedDay)+'T00:00:00Z').toString()==='Invalid Date'||new Date(String(v.reviewedDay)+'T00:00:00Z').toISOString().slice(0,10)!==v.reviewedDay))return false;
