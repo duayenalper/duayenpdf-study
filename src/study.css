@@ -495,3 +495,40 @@ html:has(.inspect[open]),body:has(.inspect[open]){overflow:hidden;overscroll-beh
 #root .request-footer{position:sticky;bottom:0;background:var(--card);padding:8px 0}
 #root .request-footer button{width:100%}
 #root .exam-request canvas{border:1px solid var(--edge);border-radius:8px}
+
+#root .hero .first-copy{font-size:14px;line-height:1.45;margin:-6px 0 16px}
+#root .example-time{text-align:center;color:var(--muted);margin-top:-8px}
+#root .sample-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 12px;font-size:13px;background:var(--card);color:var(--ink)}
+#root .sample-bar small{display:block;font-size:12px;margin-top:3px}
+#root .sample-bar button{font-size:12px;min-height:44px;padding:6px;flex:none}
+#root .sample-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#root .sample-results{max-width:850px;margin:auto;padding-bottom:env(safe-area-inset-bottom)}
+#root .sample-results h1{font-size:clamp(18px,4vw,24px)}
+#root .sample-results p{margin:0;line-height:1.5}
+#root .inspect-stage[data-mode=solution]{overflow:auto;padding:16px}
+#root .sample-solution{color:#182235;font-size:17px;line-height:1.6}
+#root .sample-results .scores{margin-bottom:12px}
+#root .sample-results .note-tabs button,#root .sample-results .notebook button{min-height:44px}
+#root .exam-main:has(.sample-bar) .exam-chrome>button{min-width:44px;min-height:44px}
+#root .sample-bar+.exam-chrome button:first-child{font-size:24px}
+#root .study-day .example-time{display:block;text-align:center}
+@media(orientation:landscape) and (pointer:coarse) and (min-width:620px) and (max-height:420px){
+ #root .exam-main:has(.sample-bar){grid-template-rows:auto auto minmax(0,1fr) auto}
+ #root .exam-main .sample-bar{grid-row:1}
+ #root .sample-bar+.exam-chrome{grid-row:2}
+ #root .sample-bar~.questionScroll{grid-row:3}
+ #root .sample-bar~.optical{grid-row:4}
+}
+#root .sample-results .inspect-stage[data-mode=solution]{background:white}
+#root .sample-results .inspect-stage p.sample-solution{color:#182235!important}
+html[data-visual=night] #root .sample-bar~.optical .bubbles button[aria-checked=false],
+html[data-visual=night] #root .sample-bar~.optical .swipe-option,
+html[data-visual=night] #root .sample-bar~.optical .blank-answer{color:#182235!important}
+html[data-visual=night] #root .sample-bar~.optical :is(.swipe-idle,.swipe-hint-title,.finish-inline,.clear-answer,.answer-status:not(.blank-answer)),
+html[data-visual=night] #root .sample-bar+.exam-chrome button{color:#dbeaff!important}
+html[data-visual=night] #root .sample-bar+.exam-chrome button[aria-pressed=true]{color:white!important;background:#2050bc}
+#root .sample-bar{padding-top:max(4px,env(safe-area-inset-top))}
+#root .sample-bar~.optical .clear-answer{min-width:44px;min-height:44px}
+html[data-visual=night] #root .sample-bar+.exam-chrome{background:var(--card)}
+html[data-visual=night] #root .sample-bar+.exam-chrome .ui-icon,
+html[data-visual=night] #root .sample-bar~.optical :is(.arrow,.swipe-hint-title span){color:#bcd4ff!important}

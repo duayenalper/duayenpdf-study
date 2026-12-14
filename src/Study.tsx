@@ -13,23 +13,8 @@ export function Sheet({title,close,children}:{title:string;close:()=>void;childr
  return <dialog className="ds sheet" ref={ref} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
  <div className="stack"><div className="between"><h2>{title}</h2><button aria-label="Kapat" onClick={close}><X/></button></div>{children}</div></dialog>
 }
-const demo:[string,string[],number][]=[
- ['3x + 4 = 19 ise x kaçtır?',['3','4','5','6','7'],2],
- ['80’in %25’i kaçtır?',['15','20','25','30','35'],1],
- ['2, 5, 8, … dizisi üçer artıyor. Sıradaki sayı kaçtır?',['7','8','9','10','11'],4],
- ['Bir karenin çevresi 24 cm ise alanı kaç cm² olur?',['12','24','30','36','48'],3],
- ['İki sayının ortalaması 12. Biri 7 ise diğeri kaçtır?',['17','18','19','20','21'],0]
-]
-export function Mini({close}:{close:()=>void}){
- const [answers,set]=useState<number[]>([])
- const [paper,preview]=useState(false)
- const mistakes=demo.map(([q,opts,k],j)=>({q,opts,k,j})).filter(({k,j})=>answers[j]!==k)
- const i=answers.length
- return <Sheet title="Matematik · Örnek test" close={close}><p>Bu alıştırma kişisel geçmişine eklenmez.</p><progress max={5} value={i}/>
- {i<5?<><small>Soru {i+1} / 5</small><h3>{demo[i][0]}</h3><div className="row">{demo[i][1].map((x,j)=><button key={j} onClick={()=>set([...answers,j])}>{'ABCDE'[j]} · {x}</button>)}</div></>:<><h3>{answers.filter((a,j)=>a===demo[j][2]).length} / 5 doğru</h3>{demo.map(([q,opts,k],j)=><div key={j}><b>{q}</b><p>Senin yanıtın {opts[answers[j]]} · Doğru yanıt {opts[k]}</p></div>)}{mistakes.length>0&&<><button className="solid" onClick={()=>preview(true)}>Yanlışlarım · PDF önizle</button>{paper&&<Sheet title="Örnek çıktı" close={()=>preview(false)}><small>Geçici örnek · A4 inceleme</small>{mistakes.map(({q,j,opts})=><article key={j}>{j+1}. {q}<p>{opts.join('　')}</p><small>Yanıtın {opts[answers[j]]}</small></article>)}<h3>Cevap anahtarı</h3>{mistakes.map(({j,opts,k})=><p key={j}>{j+1}. {opts[k]}</p>)}</Sheet>}</>}<button onClick={()=>set([])}>Yeniden çöz</button></>}</Sheet>
-}
 export function Today({title,info,action,go,library,reviews,plan,count}:{title:string;info:string;action:string;go:()=>void;library:()=>void;reviews:()=>void;plan:()=>void;count:number}){
- return <div className="ds stack"><div className="hero"><div><small><NotebookPen/> {info}</small><h2>{title}</h2><button className="solid" aria-label={action==='Devam et'?title+' · '+info+' · Devam et':undefined} onClick={go}>{action}<ArrowRight/></button></div>
+ return <div className="ds stack"><div className="hero"><div><small><NotebookPen/> {info}</small><h2>{title}</h2>{action==='Kitabını ekle'&&<p className="first-copy">Kendi kitabını ekle, sorularını çöz ve zorlandığın soruları tekrar çalış.</p>}<button className="solid" aria-label={action==='Devam et'?title+' · '+info+' · Devam et':undefined} onClick={go}>{action}<ArrowRight/></button></div>
  <svg viewBox="0 0 260 220" className="drawing" aria-hidden="true">
  <defs><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13V0H13" fill="none" stroke="#c9dcf7"/></pattern></defs>
  <circle cx="132" cy="114" r="98" fill="#c8ddff"/>
@@ -38,7 +23,7 @@ export function Today({title,info,action,go,library,reviews,plan,count}:{title:s
  <g stroke="#3163cc" fill="none" strokeWidth="3" strokeLinecap="round"><path d="M96 100l28-49 33 49Z" fill="#dfedff"/><path d="M124 52v48m-7-1v-7h7" strokeDasharray="4 4"/><path d="M97 122h64m-64 12h43m-43 12h53"/></g><path d="M108 167l8 7 18-20" stroke="#09a48e" strokeWidth="5" fill="none" strokeLinecap="round"/></g>
  <g transform="rotate(32 196 102)"><rect x="185" y="26" width="20" height="128" rx="5" fill="#ffb339"/><path d="M198 42h7v112h-7" fill="#e88120"/><path d="M185 154h20l-10 24Z" fill="#ffe2ab"/><path d="M191 168h8l-4 10Z" fill="#172942"/><path d="M185 42h20" stroke="#172942" strokeWidth="5"/></g>
  <path d="M30 49v24M18 61h24m180 94v18m-9-9h18" stroke="#4672d9" strokeWidth="4" strokeLinecap="round"/></svg></div>
- {action==='Kitabını ekle'&&<button className="example-link" onClick={reviews}>Örnek soruları dene <ArrowRight/></button>}</div>
+ {action==='Kitabını ekle'&&<><button className="example-link" onClick={reviews}>Örnek soruları dene <ArrowRight/></button><small className="example-time">5 soru · Yaklaşık 3 dakika</small></>}</div>
 }
 export const categories=['Yanlışlarım','Boşlarım','Emin olmadığım doğrular']
 export {records,type Row} from './learning'
@@ -113,7 +98,7 @@ function QuestionLine({a,q,num,open,selected,concealed}:{concealed?:boolean;a:At
  {selected===undefined?<ChevronRight/>:selected?<CheckSquare/>:<Square/>}
  <span className="spoken">{status} {alert?'Emin olup yanıldın':flag?.label}</span></button>
 }
-export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>void;retry:(qs:Question[])=>void;actions:React.ReactNode}){
+export function ResultSheet({a,open,retry,actions,sample}:{sample?:React.ReactNode;a:Attempt;open:(i:number)=>void;retry:(qs:Question[])=>void;actions:React.ReactNode}){
  const [filter,set]=useState('')
  const entries=a.bank.questions.map((q,i)=>({q,i,status:grade(a,q)}))
  const options=['Doğru','Yanlış','Boş','Yanıtsız','Anahtarsız']
@@ -122,24 +107,26 @@ export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>v
  const practice=entries.filter(({q})=>reviewGroup(a,q)>=0).map(x=>x.q)
  const duration=entries.reduce((sum,{q})=>sum+(a.times[q.id]||0),0)
  return <section className="paper-report">
- <div className="report-head"><h1>{a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
+ <div className="report-head"><h1>{sample?'Örnek çalışma sonucu':a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
  <div className="scores">{options.map((name,i)=>{
   const n=entries.filter(x=>group(x.status)===name).length
   return i>2&&!n?null:<button key={name} disabled={!n} data-grade={name} aria-pressed={filter===name} onClick={()=>set(filter===name?'':name)}><b>{n}</b>{name}</button>
  })}</div>
  {a.dailyDay&&<p>{entries.filter(x=>a.answers[x.q.id]).length} soru cevaplandı · {practice.length} soru tekrar gerektiriyor.</p>}
  {a.dailyDay&&<p>{entries.filter(x=>a.previousWrong?.includes(x.q.id)&&x.status==='Doğru').length} önceki yanlışını bu kez doğru cevapladın.</p>}
- {!!practice.length&&<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>}
+ {sample??(!!practice.length&&<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>)}
  <div className="report-actions">{filter?<button onClick={()=>set('')}>Tümünü göster</button>:<span>Cevaplar</span>}{actions}</div>
  <div className="answer-sheet"><TableHead/>{list.map(({q,i})=><QuestionLine key={q.id} a={a} q={q} num={i+1} open={()=>open(i)}/>)}</div>
  </section>
 }
 
-export function ReviewActions({next,last,coach,understood,saving,asked,coachDisabled,done,label='Anladım'}:{
- next:()=>void;last:boolean;coach:()=>void;understood:()=>void;saving?:boolean;asked?:boolean;coachDisabled?:boolean;done?:boolean;label?:string
+export function ReviewActions({solution,toggleSolution,showing,next,last,coach,understood,saving,asked,coachDisabled,done,label='Anladım'}:{
+ solution?:string;toggleSolution?:()=>void;showing?:boolean;next:()=>void;last:boolean;coach:()=>void;understood:()=>void;saving?:boolean;asked?:boolean;coachDisabled?:boolean;done?:boolean;label?:string
 }){
+ const [show,set]=useState(false)
  return <div className="inspect-actions" role="group" aria-label="Soru işlemleri">
-  <button disabled={saving||asked||coachDisabled} title={coachDisabled?'Örnek çalışma koç listesine eklenmez':undefined} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>
+  {solution?<><button onClick={toggleSolution??(()=>set(true))}>{showing?'Soruya dön':'Çözümü gör'}</button>
+  {show&&<Sheet title="Çözüm" close={()=>set(false)}><p>{solution}</p></Sheet>}</>:<button disabled={saving||asked||coachDisabled} title={coachDisabled?'Örnek çalışma koç listesine eklenmez':undefined} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>}
   <button disabled={saving||done} onClick={understood}>{label==='Geri al'?<RotateCcw aria-hidden/>:<CheckCircle2 aria-hidden/>}{label}</button>
   <button disabled={saving} onClick={next}>{last?<Check aria-hidden/>:<ArrowRight aria-hidden/>}{last?'Bitir':'Sonraki soru'}</button>
  </div>
@@ -191,13 +178,13 @@ function HistoryPanel({entries,close}:{entries:Entry[];close:()=>void}){
  </Sheet>
 }
 
-function Inspection({entries,entry,close,change,saving,err,coach,asked,adjacent,move}:{
- entries:Entry[];entry:Row;close:()=>void;change:(v:Parameters<Edit>[1])=>Promise<void>;saving:boolean;err:string
+function Inspection({sample,entries,entry,close,change,saving,err,coach,asked,adjacent,move}:{
+ sample?:boolean;entries:Entry[];entry:Row;close:()=>void;change:(v:Parameters<Edit>[1])=>Promise<void>;saving:boolean;err:string
  coach:()=>void;asked:boolean;adjacent:(Row|undefined)[];move:(r:Row)=>void
 }){
  const [showHistory,toggleHistory]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
- const [mode,setMode]=useState<'question'|'zoom'>('question')
+ const [mode,setMode]=useState<'question'|'zoom'|'solution'>('question')
  const {q,a}=entry,choice=a.answers[q.id],flag=codeOf(a,q)
  const status=grade(a,q),reason=a.reflections?.[q.id]?.reason
  const understood=a.reflections?.[q.id]?.understanding==='understood'
@@ -225,9 +212,9 @@ function Inspection({entries,entry,close,change,saving,err,coach,asked,adjacent,
    <button aria-label="Kapat" onClick={close}><X/></button>
   </div>
   <div {...swipe} className="inspect-stage" data-mode={mode} key={mode}>
-   <button className="inspect-image" aria-label={mode==='zoom'?'Soruyu sığdır':'Soruyu büyüt'} onClick={()=>setMode(mode==='zoom'?'question':'zoom')}>
+   {mode==='solution'?<p className="sample-solution">{q.solution}</p>:<button className="inspect-image" aria-label={mode==='zoom'?'Soruyu sığdır':'Soruyu büyüt'} onClick={()=>setMode(mode==='zoom'?'question':'zoom')}>
     <Images q={q}/>
-   </button>
+   </button>}
    {mode==='question'&&<Maximize2 aria-hidden="true"/>}
   </div>
   <section className="inspect-controls">
@@ -242,7 +229,8 @@ function Inspection({entries,entry,close,change,saving,err,coach,asked,adjacent,
       <button disabled={saving} aria-pressed={reason===id} key={id} onClick={()=>change({reason:id})}>{['Bilgi','İşlem','Dikkat','Yorum','Süre','Diğer'][i]}</button>)}
    </div>
    {err&&<div role="alert">{err}</div>}
-   <ReviewActions saving={saving} last={!adjacent[1]} next={()=>adjacent[1]?move(adjacent[1]):close()} coach={coach} asked={asked}
+   <ReviewActions solution={sample?q.solution:undefined} showing={mode==='solution'}
+    toggleSolution={()=>setMode(mode==='solution'?'question':'solution')} saving={saving} last={!adjacent[1]} next={()=>adjacent[1]?move(adjacent[1]):close()} coach={coach} asked={asked}
     done={!restore&&understood} label={restore&&understood?'Geri al':'Anladım'}
     understood={()=>change({understanding:restore&&understood?'review':'understood'})}/>
   </section>
@@ -250,7 +238,7 @@ function Inspection({entries,entry,close,change,saving,err,coach,asked,adjacent,
  {showHistory&&<HistoryPanel entries={entries} close={()=>toggleHistory(false)}/>}</>
 }
 
-export function Reviews({request,checkLearning,attempts,rows,output,repeat,scope,initial,edit,coach,asked,tools}:{request:React.ReactNode;checkLearning:(items:Row[])=>void;attempts:Attempt[];rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
+export function Reviews({sample,request,checkLearning,attempts,rows,output,repeat,scope,initial,edit,coach,asked,tools}:{sample?:boolean;request:React.ReactNode;checkLearning:(items:Row[])=>void;attempts:Attempt[];rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
  const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[session,begin]=useState<Row[]>([]),[entryId,view]=useState<string>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false),[err,fail]=useState(''),[saving,wait]=useState(false)
@@ -260,7 +248,7 @@ export function Reviews({request,checkLearning,attempts,rows,output,repeat,scope
  const list=base.filter(r=>group===-1||r.group===group)
  if(!history)list.sort((a,b)=>Number(trap(b))-Number(trap(a)))
  const chosen=choosing?list.filter(r=>ids.includes(r.id)):list
- const pdfRows=chosen.filter(printable)
+ const pdfRows=chosen.filter(r=>printable(r)&&(!sample||r.current))
  const unique=[...new Map(chosen.map(r=>[r.q.id,r.q])).values()]
  const reset=()=>{select([]);choose(false)}
  const clear=()=>{reset();set(['','']);s('');t('');g(-1)}
@@ -308,7 +296,7 @@ export function Reviews({request,checkLearning,attempts,rows,output,repeat,scope
  </div>
  {!history&&!choosing&&request}
  {!!controls.length&&controls.length!==unique.length&&<button className="learning-check" onClick={()=>checkLearning(controls)}><RotateCcw aria-hidden/>Öğrendim mi? · {controls.length} soru<ChevronRight aria-hidden/></button>}
- {history&&chosen.length>pdfRows.length&&<small className="pdf-exclusion">Anladım olarak işaretlenen {chosen.length-pdfRows.length} soru PDF’ye eklenmez.</small>}
+ {!sample&&history&&chosen.length>pdfRows.length&&<small className="pdf-exclusion">Anladım olarak işaretlenen {chosen.length-pdfRows.length} soru PDF’ye eklenmez.</small>}
  {filters&&<Sheet title="Filtrele"  close={()=>refine(false)}><Dates {...{from,to}} set={v=>{set(v);reset()}}/>
  <select aria-label="Ders" value={subject} onChange={e=>{t(e.target.value);reset()}}><option value="">Tüm dersler</option>{[...new Set(rows.map(r=>r.q.section))].map(x=><option key={x}>{x}</option>)}</select>
  <select aria-label="Kaynak" value={source} onChange={e=>{s(e.target.value);reset()}}><option value="">Tüm kaynaklar</option>{[...new Set(rows.map(r=>r.origin||r.a.bank.title))].map(x=><option key={x}>{x}</option>)}</select>
@@ -323,7 +311,7 @@ export function Reviews({request,checkLearning,attempts,rows,output,repeat,scope
  open={()=>{fail('');if(choosing)select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]);else{begin([...bySource.values()].flat());view(r.id)}}}/>)}</div></section>
  })}</>}
  {tools}
- {entry&&<Inspection entries={histories.get(entry.q.id)??[]} key={entry.id} {...{entry,saving,err,close}} change={apply} coach={()=>apply()} asked={asked(entry.q)}
+ {entry&&<Inspection sample={sample} entries={histories.get(entry.q.id)??[]} key={entry.id} {...{entry,saving,err,close}} change={apply} coach={()=>apply()} asked={asked(entry.q)}
   adjacent={[at(index-1),at(index+1)]} move={row=>{fail('');view(row.id)}}/>}</div>
 }
 function pdfPrefs(){

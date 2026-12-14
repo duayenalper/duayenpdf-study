@@ -53,6 +53,7 @@ Durumlar pending, in-progress, verified, blocked. Kanıt olmadan verified kullan
 | [G03](docs/g-series/G03.md) | Öğrenme takibi | verified |
 | [G04](docs/g-series/G04.md) | Akıllı tekrar | verified |
 | [G05](docs/g-series/G05.md) | Kişisel Deneme Talebi | verified |
+| [G05-B](docs/g-series/G05-B.md) | İlk Kullanım ve Örnek Test Deneyimi | verified |
 | G06 | Gelişim analizleri | pending |
 | G07 | Akıllı kitaplık | pending |
 | G08 | PDF güvenilirliği | pending |

@@ -8,7 +8,7 @@ import {filterPool,groupNames,requestMail,requestPool,requestRecipient,requestTe
 import type {ProgramData} from './program'
 import type {PDFDocumentProxy} from 'pdfjs-dist'
 
-type Props={rows:Row[];attempts:Attempt[];programs:ProgramData;day:string}
+type Props={rows:Row[];attempts:Attempt[];programs?:ProgramData;day:string}
 type Prepared={file:File;items:Item[]}
 const toggle=<T,>(list:T[],value:T)=>list.includes(value)?list.filter(x=>x!==value):[...list,value]
 
@@ -18,12 +18,12 @@ export function ExamRequest(props:Props){
  {open&&<Selection {...props} close={()=>set(false)}/>}</>
 }
 
-function Selection({rows,attempts,programs,day,close}:Props&{close:()=>void}){
+export function Selection({rows,attempts,programs,day,close,sample=false}:Props&{sample?:boolean;close:()=>void}){
  const pool=useMemo(()=>requestPool(rows,attempts,programs),[rows,attempts,programs])
  const [verified,verify]=useState<{pool:Item[];items:Item[]}>()
- const [groups,setGroups]=useState([0]),[subjects,setSubjects]=useState<string[]>([])
+ const [groups,setGroups]=useState(sample?[0,1,2]:[0]),[subjects,setSubjects]=useState<string[]>([])
  const [source,setSource]=useState(''),[days,setDays]=useState(0),[excluded,exclude]=useState<string[]>([])
- const [key,setKey]=useState(false),[reason,setReason]=useState(false),[busy,wait]=useState(false)
+ const [key,setKey]=useState(sample),[reason,setReason]=useState(false),[busy,wait]=useState(false)
  const [error,fail]=useState(''),[prepared,prepare]=useState<Prepared>()
  const lock=useRef(false)
  useEffect(()=>{
@@ -67,16 +67,21 @@ function Selection({rows,attempts,programs,day,close}:Props&{close:()=>void}){
    const blob=await notebookPdf(selected,false,r=>{
     const why=r.a.reflections?.[r.q.id]?.reason
     return reason&&why?'Hata nedeni: '+reasons[why]:''
-   },{day,key,...info,describe:r=>details.get(r.id)!})
-   const file=new File([blob],'Duayen-Study-Deneme-Talebi-'+day+'.pdf',{type:blob.type})
+   },{day,key,sample,...info,describe:r=>details.get(r.id)!})
+   const file=new File([blob],sample?'Duayen-Study-Ornek-Calisma.pdf':'Duayen-Study-Deneme-Talebi-'+day+'.pdf',{type:blob.type})
    prepare({file,items:selected})
   }catch{fail('PDF hazırlanamadı. Seçimini koruduk. Daha az soruyla yeniden deneyebilirsin.')}
   finally{lock.current=false;wait(false)}
  }
+ if(prepared&&sample)return <Sheet title="Örnek çalışma" close={close}><div className="exam-request stack">
+  <Preview file={prepared.file}/>
+  <button className="solid" onClick={()=>download(prepared.file,prepared.file.name)}>PDF’yi indir</button>
+  <button onClick={()=>prepare(undefined)}>Seçime dön</button>
+ </div></Sheet>
  if(prepared)return <Delivery {...prepared} back={()=>prepare(undefined)} close={close}/>
- return <Sheet title="Özel deneme iste" close={close}>
+ return <Sheet title={sample?'Örnek çalışma':'Özel deneme iste'} close={close}>
  <div className="exam-request stack">
- <p>Zorlandığın soruları seç. Bu sorulardan hareketle sana özel bir deneme hazırlanmasını iste.</p>
+ {!sample&&<p>Zorlandığın soruları seç. Bu sorulardan hareketle sana özel bir deneme hazırlanmasını iste.</p>}
  {!ready?<p role="status">Görseller kontrol ediliyor…</p>:<>
  {items.length<pool.length&&<small>Görseli okunamayan {pool.length-items.length} soru çıkarıldı.</small>}
  <fieldset disabled={busy}>

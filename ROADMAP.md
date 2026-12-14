@@ -205,3 +205,7 @@ Ayrı native ürün yüzeyi `ios-native/`: 120 özgün örnek soru, 165/50/25 dk
 ## G05 · 14 Aralık 2026
 
 [Kişisel Deneme Talebi](docs/g-series/G05.md) ile Güncel kayıtları filtrelenir, yerel kaynak PDF’si ve talep metni hazırlanır. Ürün kararıyla otomatik deneme üretimi kapsamdan çıkarıldı. Duayen hizmet alıcısı tanımlı değil. G06 ve sonrası başlatılmadı.
+
+## G05-B · 14 Aralık 2026
+
+[İlk Kullanım ve Örnek Test Deneyimi](docs/g-series/G05-B.md) ilk PDF öncesinde isteğe bağlı, yerel ve geçici çalışma sunar. Gerçek çözüm, sonuç, Defterim, PDF ve tekrar akışları kullanılır. Örnekten hizmet talebi iletilmez. [G05 regresyon tabanı](docs/g-series/G05-B-baseline.md) karşılaştırma için saklandı.

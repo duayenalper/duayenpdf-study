@@ -2,6 +2,7 @@ import {PDFDocument} from 'pdf-lib'
 import type {Row} from './Study'
 
 type RequestOptions={
+ sample?:boolean
  day:string;groups:string;subjects:string[];key:boolean
  describe:(r:Row)=>{source:string;subject:string;topic:string}
 }
@@ -19,7 +20,7 @@ export async function notebookPdf(rows:Row[],retry:boolean,meta:(r:Row)=>string,
  }
  function begin(){
   ctx.fillStyle='white';ctx.fillRect(0,0,1240,1754);y=96
-  line(request?'Duayen Study   /   Özel Deneme Talebi':'Duayen Study   /   Soru defterim',36,'#2050bc');y+=35
+  line(request?.sample?'Duayen Study   /   Örnek çalışma':request?'Duayen Study   /   Özel Deneme Talebi':'Duayen Study   /   Soru defterim',36,'#2050bc');y+=35
  }
  async function end(){
   y=1698;line('Duayen Study    ·    '+(doc.getPageCount()+1),22,'#506782')
@@ -28,7 +29,7 @@ export async function notebookPdf(rows:Row[],retry:boolean,meta:(r:Row)=>string,
  }
  begin()
  if(request){
-  doc.setTitle('Duayen Study – Özel Deneme Talebi')
+  doc.setTitle(request.sample?'Duayen Study – Örnek çalışma':'Duayen Study – Özel Deneme Talebi')
   line(request.day+'   ·   '+rows.length+' soru   ·   '+request.groups,27)
   let names=''
   for(const entry of request.subjects){

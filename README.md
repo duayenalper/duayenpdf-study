@@ -179,3 +179,7 @@ Bugün ekranından zamanı gelen en fazla beş farklı soruyu yeniden çözebili
 Defterim → Güncel → Özel deneme iste yolundan soru türlerini, dersleri, dönemi ve kaynağı seç. Soruları inceleyip tek tek çıkarabilir, cevap anahtarı ve hata nedenlerini isteğe bağlı ekleyebilirsin. PDF’yi önizledikten sonra indir veya talep metniyle paylaş. Bu işlem kayıtlarını arşivlemez. Otomatik deneme üretimi yoktur.
 
 Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geldiğinde `src/examRequest.ts` içindeki `requestRecipient` değerini güncelle ve yeniden derle. E-posta eki elle eklenir. Dosya paylaşımını destekleyen cihazlarda alıcıyı öğrenci seçer.
+
+### [G05-B · İlk Kullanım ve Örnek Test Deneyimi](docs/g-series/G05-B.md)
+
+İlk açılışta **Kitabını ekle** doğrudan kaynak seçimini açar. **Örnek soruları dene** ile süre sınırı olmadan beş özgün TYT Matematik sorusu çözebilirsin. Mevcut öğrenciler aynı çalışmaya Ayarlar → Yardım üzerinden ulaşabilir. Sonuçtan sorulara dokunarak çözümleri inceleyebilir, zorlandığın soruları Örnek Defterim’de sınıflandırabilir, PDF indirebilir ve tekrar çözebilirsin. Çıkınca veya sayfayı yenileyince örnek ilerlemesi kaybolur. İndirdiğin dosya cihazında kalır.
