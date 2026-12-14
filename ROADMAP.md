@@ -1,4 +1,10 @@
 # Duayen PDF Study — Yol haritası
+
+### V2 arayüzü · 14 Aralık 2026
+
+Beş sekme, ilk kullanım, kaynaklar, tekrar incelemesi ve çıktı önizlemesi eklendi. Mevcut depolama ve yedek şemaları korunuyor. Geçmiş, mevcut arşiv bilgisini soru düzeyinde okur. Tarih için oturum bitişi kullanılır.
+Sonraki teknik işler girişim bazında durum ve zaman kaydı, inceleme kararları, doğrulanmış PDF teslimi ve geri alma, kitap ve çözüm bağlantılarıdır. Paket 14 fiziksel cihaz kabulü açık kalır.
+
 Sıra bağımlılıkları dikkate alınarak belirlenmiştir. İlk hazır tamamlanmamış satır bir sonraki geliştirme paketidir. Yeni gereksinimler kullanıcıyla netleştiğinde eklenir.
 
 | Paket | Özellikler | Durum | Bağımlılık |

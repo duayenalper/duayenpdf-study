@@ -1,0 +1,157 @@
+html[data-visual]{
+ --ink:#172942;--soft:#566880;--paper:#fbfcf9;--edge:#dce4ef;--card:#fff;--tint:#eaf1ff;--accent:#2050bc;--teal:#14665c;--shadow2:0 4px 14px #13295106;
+}
+html[data-visual=night]{--ink:#edf4ff;--soft:#b1c2db;--paper:#0f172a;--edge:#33465f;--card:#1e293b;--tint:#253e65;--accent:#a4c6ff;--teal:#70dac4}
+html[data-visual] body{background:var(--paper);color:var(--ink)}
+#root .top-app-bar,#root .workspace-nav{background:var(--card);border-color:var(--edge);box-shadow:none}
+#root .top-app-bar{border-bottom:1px solid var(--edge)}
+#root .brand{font-weight:800;letter-spacing:-.8px;color:var(--ink);font-size:21px}
+#root .brand span,#root .eyebrow{color:var(--accent)}
+#root .brand-icon{border-radius:10px;width:35px;height:35px}
+#root .header-settings{color:var(--accent);background:var(--tint);border-radius:50%}
+#root .workspace-nav button{color:var(--soft);box-shadow:none;border-radius:12px}
+#root .workspace-nav button.is-current{color:var(--accent);background:var(--tint);font-weight:750}
+#root main.home-main{padding-top:24px;width:100%;max-width:1100px}
+#root .home-main h1,#root .content-main h1,#root .role-modal h1{font-size:clamp(28px,3vw,34px);font-weight:800;color:var(--ink);letter-spacing:-1.25px;line-height:1.2;margin:0 0 20px}
+#root .home-main h2,#root .content-main h2,#root .sheet h2{font-size:20px;font-weight:750;color:var(--ink);letter-spacing:-.6px;line-height:1.35}
+#root :is(.card,.focus-hero,.learning-section,.panel,.plan-task,.transition-sheet,.role-modal,.solve-section,.topic-panel,.result,.empty-state){background:var(--card);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow2);color:var(--ink)}
+#root :is(.card,.panel,.solve-section,.learning-section){padding:clamp(16px,2vw,24px);margin:0 0 16px}
+#root .home-main :is(.card,.panel,.ds,.focus-hero,.solve-section,.learning-section) p,#root .ds p{color:var(--soft);line-height:1.55}
+#root :is(.primary,.solid,.role-modal-continue){color:white;background:#2050bc;border:none;border-radius:12px;font-weight:700;box-shadow:none}
+#root :is(.home-main,.content-main,.sheet) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){border-radius:11px;background:var(--card);color:var(--ink);border:1px solid var(--edge);padding:10px;min-height:44px;max-width:100%;min-width:0}
+#root :is(.role-modal,.home-main,.content-main,.sheet) :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#root .ds{color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+#root .ds :is(p,h1,h2,h3){margin:0}
+#root .ds :is(svg:not(.drawing)){width:20px;height:20px;flex:none;stroke-width:1.85}
+#root .ds :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;width:auto;gap:9px;line-height:1.4;padding:10px 15px;margin:0;font-size:14px;font-weight:650;text-decoration:none;border-radius:12px;box-shadow:none;white-space:normal}
+#root .ds :is(button:not(.solid),a){background:var(--card);border:1px solid var(--edge);color:var(--ink)}
+#root .ds button[aria-pressed=true],#root .workspace-subnav button[aria-pressed=true]{color:var(--accent);background:var(--tint);border-color:var(--accent)}
+#root .ds button:disabled{opacity:.55}
+#root .ds small,#root .ds label{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--soft);font-weight:550;line-height:1.5}
+#root .ds :is(.tiles label,.item small){display:block}
+#root .ds .tiles input{width:100%}
+#root .ds label.search{flex:1 1 190px}
+#root .ds input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+#root .ds :is(.row,.between),#root .ds:is(.row,.between){display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#root .ds .between,#root .ds.between{justify-content:space-between}
+#root .ds:is(.between,.switcher){margin-bottom:18px}
+#root .stack,#root .column{display:flex;flex-direction:column;gap:16px;min-width:0}
+#root .ds .tiles,#root .dashboard,#root .quick,#root .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#root .dashboard{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
+#root .dashboard :is(.focus-hero,.card,.drop-cards,.today-launch){margin:0;width:100%;max-width:none}
+#root .dashboard .drop-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#root .dashboard .pick{padding:18px;min-width:0;height:auto;cursor:pointer}
+#root .dashboard .pick h2{font-size:18px}
+#root .dashboard .pick .pick-symbol{background:var(--tint);color:var(--accent)}
+#root .dashboard .pick-zip .pick-symbol{background:#d8f6ee;color:#14665c}
+#root .dashboard .focus-hero{padding:20px;overflow:visible}
+#root .dashboard .focus-hero h1{font-size:20px;margin:0;letter-spacing:-.6px}
+#root .dashboard .focus-hero-support{display:none}
+#root .dashboard .focus-capsule{background:transparent;border:0;padding:0;margin-top:16px;box-shadow:none}
+#root .dashboard .focus-stage{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:10px;align-items:center}
+#root .dashboard .focus-display{font-size:clamp(26px,2.5vw,34px);color:var(--ink)}
+#root .dashboard .focus-mode{background:var(--paper);border:1px solid var(--edge)}
+#root .dashboard .focus-mode button[aria-selected=true]{background:var(--tint);color:var(--accent)}
+#root .dashboard .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:245px;background:linear-gradient(115deg,#edf4ff,#dbeaff);border-radius:22px;padding:30px;border:1px solid #d1e2ff}
+html[data-visual=night] #root .hero{background:linear-gradient(115deg,#1b3053,#25457b);border-color:var(--edge)}
+#root .hero>div{width:62%}
+#root .hero .drawing{position:absolute;right:1%;width:42%;max-height:92%;z-index:-1}
+#root .hero small{color:var(--accent);font-weight:700}
+#root .hero h2{font-size:clamp(27px,3vw,38px);line-height:1.14;letter-spacing:-1.4px;margin:13px 0 26px;overflow-wrap:anywhere}
+#root .hero .solid{padding:14px 18px}
+#root .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#root .quick button{padding:14px 4px;flex-direction:column;font-size:14px}
+#root .quick button svg,#root .item svg:first-child{color:var(--accent);height:24px;width:24px}
+#root .ds .item{width:100%;text-align:left;padding:16px;gap:14px;font-size:16px}
+#root .ds .item span{flex:1;min-width:0;overflow-wrap:anywhere}
+#root .metrics{grid-template-columns:repeat(4,1fr)}
+#root .metrics b{font-size:28px;color:var(--accent)}
+#root .sheet{background:var(--card);padding:0;width:min(580px,94vw);max-height:86dvh;border:0;border-radius:22px;margin:auto;overscroll-behavior:contain}
+#root .sheet>.stack{padding:22px}
+#root .sheet img{display:block;max-width:100%;background:white}
+#root .sheet article{border:1px solid var(--edge);padding:14px;border-radius:12px}
+#root .role-modal-backdrop,#root .sheet::backdrop{background:#0d203f70;backdrop-filter:blur(6px)}
+#root .role-modal{width:min(520px,94vw);padding:28px}
+#root .role-modal .eyebrow{display:flex;gap:12px;align-items:center;letter-spacing:-.5px;text-transform:none;font-size:18px;margin-bottom:24px}
+#root .role-onboarding-card{background:var(--paper);border:1px solid var(--edge);border-radius:16px}
+#root .role-onboarding-symbol{background:var(--tint);color:var(--accent)}
+#root .role-modal h1{margin-bottom:8px}
+#root .exam-main .optical,#root .exam-main .topline{background:var(--card);color:var(--ink);border-color:var(--edge)}
+#root .exam-main .bubbles button[aria-checked=true]{background:#2050bc;color:white}
+@media(min-width:1000px){
+ html[data-visual] body:has(.workspace-nav){padding-left:0}
+ #root .top-app-bar{height:76px;padding:0 max(24px,calc((100vw - 1060px)/2))}
+ #root .workspace-nav{position:fixed;inset:8px auto auto 48%;transform:translateX(-50%);flex-direction:row;gap:4px;background:transparent;border:0;padding:0;width:auto;height:60px;align-items:center;z-index:100}
+ #root .workspace-nav button{width:auto;padding:0 12px;min-height:44px;flex-direction:row;gap:7px;font-size:14px;white-space:nowrap}
+ #root .workspace-nav svg{width:19px;height:19px}
+ #root main.home-main{padding:30px 20px 60px}
+ #root .offline-badge{display:none}
+}
+@media(max-width:999px){#root .dashboard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){
+ #root main.home-main{padding:18px 16px calc(110px + env(safe-area-inset-bottom))}
+ #root .brand{font-size:18px}
+ #root .brand-icon{width:30px;height:30px}
+ #root .workspace-nav{inset:auto 0 0;width:100%;max-width:none;padding:7px 6px calc(7px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid var(--edge);transform:none}
+ #root .workspace-nav button{font-size:11px;min-height:54px;padding:4px 1px;margin:0}
+ #root .dashboard .hero{padding:20px 16px;min-height:184px}
+ #root .hero>div{width:65%}
+ #root .hero .solid{padding:11px;font-size:13px}
+ #root .hero h2{margin:10px 0 18px;font-size:26px}
+ #root .hero small,#root .quick button,#root .ds.date small{font-size:12px}
+ #root .hero .drawing{right:-3%;width:43%}
+ #root .dashboard .pick{padding:14px}
+ #root .dashboard .pick h2{font-size:16px}
+ #root .dashboard .pick p{font-size:13px}
+ #root .ds .tiles,#root .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #root .sheet>.stack,#root .role-modal{padding:18px}
+}
+@media(max-width:370px){
+ #root .brand{font-size:15px}
+ #root .brand-icon{width:26px;height:26px}
+ #root .header-actions{gap:2px}
+ #root .ds .tiles,#root .dashboard .drop-cards{grid-template-columns:minmax(0,1fr)}
+ #root .hero .drawing{width:36%}
+ #root .hero>div{width:74%}
+}
+@media(hover:hover){#root .ds :is(button,a):not(:disabled):hover,#root .dashboard .pick:hover,#root .role-onboarding-card:hover{border-color:var(--accent);box-shadow:0 4px 12px #1b4baf14}}
+@media(prefers-reduced-motion:reduce){#root *{transition:none!important;animation-duration:.01ms!important}}
+#root .dashboard .hero{box-shadow:none;margin:0}
+#root .dashboard .focus-hero{display:block;overflow:hidden}
+#root .dashboard .focus-hero::after{display:none}
+#root .focus-hero .focus-hero-meta-badge{background:var(--paper);color:var(--soft);border-color:var(--edge)}
+#root .dashboard .focus-mode button{color:var(--soft);font-size:13px;padding:4px;min-height:36px;opacity:1}
+#root .dashboard .focus-mode button:disabled{cursor:not-allowed}
+#root .dashboard .focus-display{text-shadow:none;min-width:0}
+#root .focus-hero .focus-media-btn{color:#fff;background:#2050bc;box-shadow:none;border:none}
+#root .focus-hero .focus-media-stop,#root .focus-hero .focus-gear{color:var(--accent);background:var(--tint)}
+#root .dashboard .focus-hero .focus-presets button,#root .dashboard .focus-hero .focus-notice{color:var(--ink);background:var(--paper)}
+#root .dashboard .focus-history{padding:18px;border:1px solid var(--edge);background:var(--card);border-radius:18px;margin:0}
+#root .focus-float{background:#172942;box-shadow:0 4px 18px #17294224;border:1px solid #ffffff33}
+#root .student-program-card .self-plan-cta{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px;background:var(--tint);border-radius:16px;margin-top:18px}
+#root .student-program-card .self-plan-cta p{margin:0;color:var(--ink)}
+#root .student-program-card .plan-drop{border-radius:14px;border:1px dashed var(--accent);color:var(--accent);background:var(--paper);padding:20px}
+#root .plan-area .week-strip button[aria-selected=true],#root .plan-area .wizard-steps button[aria-current=step]{background:#2050bc;color:white}
+#root .home-main .workspace-subnav{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:6px;gap:4px}
+#root .workspace-subnav button{border-radius:11px;color:var(--soft);font-size:14px;min-height:44px;box-shadow:none}
+#root .workspace-subnav button[aria-pressed=true]{color:var(--accent);background:var(--tint)}
+#root .solve-desk .solve-section,#root .solve-desk .solve-startbar{max-width:none;width:100%}
+#root .solve-desk .solve-start{border-radius:12px;background:var(--tint);color:var(--accent);min-height:48px}
+#root .solve-desk .solve-recent{margin-top:8px}
+#root .solve-desk .eyebrow{display:none}
+#root .dashboard .today-coach-banner{background:var(--tint);color:var(--accent);border:0;border-radius:12px;min-height:48px}
+@media(max-width:570px){
+ #root .ds.stack>.tiles:has(.item){grid-template-columns:1fr}
+ #root .workspace-subnav button{font-size:12px;padding:4px}
+ #root .dashboard .focus-media-btn{height:44px;width:44px;min-width:44px}
+ #root .dashboard .focus-media-controls{gap:6px}
+ #root .dashboard .focus-hero{padding:14px}
+ #root .dashboard .focus-display{font-size:24px}
+}
+@media(min-width:1000px){#root .workspace-nav{background:var(--card)}}
+#root .role-modal-backdrop{z-index:200} #root .role-modal-backdrop .role-modal{max-width:100%;justify-self:center;align-self:center;max-height:92dvh;overflow-y:auto} #root .dashboard .focus-hero{overflow:visible} #root .dashboard .focus-hero::before{display:none}
+@media(min-width:1200px){#root .offline-badge{display:flex}#root .offline-badge-text{display:none}#root .workspace-nav{left:47%}}
+#root .role-modal .begin{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#root .role-modal .begin button{width:auto;flex:auto;margin:0;min-height:44px;padding:8px;font-size:13px;border-radius:12px;background:var(--tint);color:var(--accent);border:0}
+#root .role-modal .begin button:first-child{background:#2050bc;color:white}
+#root .dashboard .hero h2{word-spacing:.08em}

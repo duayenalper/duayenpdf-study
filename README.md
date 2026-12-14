@@ -1,4 +1,12 @@
-# Duayenpdf (PDF’den Denemeye)
+# Duayen Study
+
+## V2 öğrenci arayüzü
+
+Bugün, Kitaplık, Çöz, Plan ve Gelişim ana menüde. Profil sağ üstte. Koç için ayrı menü korunur.
+`src/Study.tsx` örnek test, kaynaklar, tekrar listesi, tarih süzgeçleri ve PDF taslağını içerir. `src/study.css` açık ve koyu temaya ortak görsel katmandır. `src/main.tsx` mevcut deneme ve plan akışlarını bağlar.
+Örnek test geçicidir. Kitaplık bu cihazdaki çalışma kaynaklarını listeler. PDF okuyucu ve çözüm talebi ayrı sitelerde açılır. Çıktı taslağı arşiv veya dosya oluşturmaz.
+Odaklı kabul için `npm run build && npx playwright test tests/study-v2.spec.ts tests/navigation.spec.ts` çalıştırın.
+
 Türkçe, yerel verili, statik soru çözme uygulaması.
 
 Tema: üst çubukta **açık / gece** toggle (tek tasarım sistemi). Profil’de alan/hedef etiketleri, OCR fayda kartı ve tek tıkla yedek. Site Bugün’de açılır; ilk ziyarette rol + alan pop-up’ı çıkar. Birleşik UI adımları: [UI-UNIFY-PROGRESS.md](UI-UNIFY-PROGRESS.md) (`devam`). M3E kuyruğu: [M3E-PROGRESS.md](M3E-PROGRESS.md).

@@ -67,7 +67,7 @@ try{
  c.off('download',capture);
  assert.equal(unwantedDownload,false,'an explicit share cancellation must not download');
  const plan=await download(c,'Programı indir');assert(plan.name.endsWith('.duayenplan'));assert((await JSZip.loadAsync(plan.buffer)).file('manifest.json'));
- await button(s,'Program sekmesi').click();await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);
+ await button(s,'Plan sekmesi').click();await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);
  await button(s,'Programı yükle').click().catch(async e=>{console.error('Import screen:',await s.locator('main').innerText());throw e});await button(s,'Ödevi tamamladım').click();
  await s.getByText('1/1 görev tamamlandı').waitFor();
  await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);await button(s,'Programı yükle').click();
@@ -109,8 +109,8 @@ try{
  await button(s,'Deneme başlat').click();await s.getByRole('radio',{name:'A',exact:true}).click();
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await s.locator('.swipe-hint').waitFor();
- await button(s,'Denemeden çık, ilerlemeyi kaydet').click();await button(s,'Profil sekmesi').click();
- const backup=await download(s,'Tek tıkla yedekle');await button(r,'Profil sekmesi').click();
+ await button(s,'Denemeden çık, ilerlemeyi kaydet').click();await button(s,'Ayarlar').click();
+ const backup=await download(s,'Tek tıkla yedekle');await button(r,'Ayarlar').click();
  await r.getByLabel('Yedek dosyası seç').setInputFiles(backup.path);await button(r,'Geri yükle').click();
  await r.getByText('1 deneme eklendi, 0 mevcut deneme korundu.').waitFor();
  await button(r,'Bugün sekmesi').click();await r.locator('input[accept*=".zip"]').setInputFiles(zip.path);

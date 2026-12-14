@@ -50,11 +50,11 @@ export type BrandCopy = {
 const light: BrandCopy = {
   id: 'light',
   label: 'Açık',
-  product: 'Duayenpdf',
+  product: 'Duayen Study',
   markPrimary: 'Duayen',
-  markAccent: 'pdf',
+  markAccent: ' Study',
   tagline: 'Sade. Yerel. Net.',
-  documentTitle: 'Duayenpdf — Bugün netleş',
+  documentTitle: 'Duayen Study',
   themeColor: '#1d4ed8',
   todayEyebrow: day => `Bugün · ${day}`,
   todayHeadline: 'Bugün ',
@@ -80,7 +80,7 @@ const light: BrandCopy = {
   prepareSupport: 'Sorular otomatik ayrılır. Çizmen gerekmez.',
   autoDetectEyebrow: 'Otomatik tespit',
   solveTitle: 'Çöz',
-  programTitle: 'Program',
+  programTitle: 'Plan',
   progressTitle: 'Gelişim',
   profileTitle: 'Profil',
   coachTitle: 'Programlar',
@@ -93,7 +93,7 @@ const night: BrandCopy = {
   ...light,
   id: 'night',
   label: 'Gece',
-  documentTitle: 'Duayenpdf — Gece odak',
+  documentTitle: 'Duayen Study — Gece odak',
   themeColor: '#0f172a',
   todaySupport: 'Gece çalış: düşük parlaklık, aynı akış.',
 };
@@ -127,6 +127,7 @@ export function brandFor(id: VisualIdentity = readVisualIdentity()): BrandCopy {
 export async function loadVisualStyles(id: VisualIdentity): Promise<void> {
   if (id === 'night') await import('./themes/night.css');
   else await import('./themes/atelier.css');
+  await import('./study.css');
 }
 
 export function applyDocumentBrand(copy: BrandCopy) {

@@ -52,7 +52,7 @@ test('öğrenci video ekleyemez; koç program videosunu sitede izler',async({pag
  await chooseRole(page,'student');
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(false);
- await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();
+ await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();
  await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await expect(page.getByText(/· Ödev ·/)).toBeVisible();

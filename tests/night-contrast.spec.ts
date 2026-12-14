@@ -20,8 +20,7 @@ test('Gece tema: odak medya butonları ve nav koyu krom',async({page})=>{
  // Entry auto-starts chronometer — pause control is the visible media button.
  const play=desk.getByRole('button',{name:'Duraklat'});
  const playBg=await play.evaluate(el=>getComputedStyle(el).backgroundColor);
- // glassmorphism: yarı saydam beyaz, cırtlak solid mavi değil
- expect(playBg.includes('rgba')||near(playBg,[255,255,255],40)).toBeTruthy();
+ expect(near(playBg,[32,80,188],5)).toBeTruthy();
 
  const ok=page.locator('.kpi-ok').first();
  if(await ok.count()){
@@ -37,7 +36,7 @@ test('Gece tema: odak medya butonları ve nav koyu krom',async({page})=>{
 
  const nav=page.getByRole('navigation',{name:'Öğrenci menüsü'});
  const navBg=await nav.evaluate(el=>getComputedStyle(el).backgroundColor);
- expect(near(navBg,[15,23,42],20)||near(navBg,[11,17,32],20)).toBeTruthy();
+ expect(near(navBg,[30,41,59],10)||near(navBg,[11,17,32],20)).toBeTruthy();
 
  await expect(desk.getByRole('button',{name:'Duraklat'})).toBeVisible();
  await page.waitForTimeout(1100);

@@ -52,7 +52,7 @@ test('Koç programı indirir; öğrenci yükleyince görevler gelir',async({page
  await expect(page.locator('.plan-hint[role="status"]').first()).toContainText(/indirildi/i);
 
  await chooseRole(page,'student');
- await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();
+ await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();
  await page.getByLabel('Koçumun programını yükle').setInputFiles(path!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await expect(page.getByRole('button',{name:'Programı yükle',exact:true})).toHaveCount(0);

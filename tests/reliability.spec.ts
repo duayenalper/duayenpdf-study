@@ -26,9 +26,9 @@ test('self-generated backup with cleared answer key opens in a fresh profile',as
  await enterStudent(page);
  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
  await page.getByRole('button',{name:'Deneme başlat'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
- const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();
+ const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();
  const fresh=await browser.newContext();
- try{const p=await fresh.newPage();await p.goto(page.url());await chooseRole(p,'student');await p.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await p.getByLabel('Yedek dosyası seç').setInputFiles(path!);await expect(p.getByRole('heading',{name:'Yedek önizleme'})).toBeVisible();await p.getByRole('button',{name:'Geri yükle'}).click();await expect(p.getByText('1 deneme eklendi, 0 mevcut deneme korundu.')).toBeVisible()}finally{await fresh.close()}
+ try{const p=await fresh.newPage();await p.goto(page.url());await chooseRole(p,'student');await p.getByRole('button',{name:'Ayarlar',exact:true}).click();await p.getByLabel('Yedek dosyası seç').setInputFiles(path!);await expect(p.getByRole('heading',{name:'Yedek önizleme'})).toBeVisible();await p.getByRole('button',{name:'Geri yükle'}).click();await expect(p.getByText('1 deneme eklendi, 0 mevcut deneme korundu.')).toBeVisible()}finally{await fresh.close()}
 });
 test('two stale tabs retain both independent programs, attempts and backup snapshot',async({page,context})=>{
  await page.goto('./');const other=await context.newPage();await other.goto(page.url());
@@ -39,7 +39,7 @@ test('two stale tabs retain both independent programs, attempts and backup snaps
  await chooseRole(other,'student');await chooseRole(page,'student');
  for(const p of [page,other]){await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await p.getByRole('button',{name:'Deneme başlat'}).click();await p.getByRole('radio',{name:'B',exact:true}).click();await p.locator('.swipe-hint').waitFor();await p.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()}
  await page.reload();await expect(page.getByRole('button',{name:/metin · .*Devam et/})).toHaveCount(2);
- const dl=other.waitForEvent('download');await other.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await other.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const text=await (await import('node:fs/promises')).readFile(path!,'utf8');const backup=parseBackup(text);expect(backup.attempts).toHaveLength(2);expect(backup.programs?.drafts).toHaveLength(2);
+ const dl=other.waitForEvent('download');await other.getByRole('button',{name:'Ayarlar',exact:true}).click();await other.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const text=await (await import('node:fs/promises')).readFile(path!,'utf8');const backup=parseBackup(text);expect(backup.attempts).toHaveLength(2);expect(backup.programs?.drafts).toHaveLength(2);
 });
 test('stale edit conflicts explicitly; restore merges against latest durable snapshot',async({page,context})=>{
  await page.goto('./');await chooseRole(page,'coach');

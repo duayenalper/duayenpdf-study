@@ -7,9 +7,9 @@ export function RoleOnboarding({
  open,
  onChoose,
  onDismiss,
- onTrackChosen,
+ onTrackChosen,quick,
 }:{
- open:boolean;
+ open:boolean;quick?:(action:'sample'|'library'|'backup')=>void;
  onChoose:(role:Role)=>void;
  onDismiss:()=>void;
  onTrackChosen?:(id:StudyTrackId)=>void;
@@ -49,9 +49,9 @@ export function RoleOnboarding({
    >
     <button type="button" className="role-modal-close" aria-label="Kapat" onClick={onDismiss}>×</button>
     {step==='role'?<>
-     <p className="eyebrow">Başla</p>
+     <p className="eyebrow"><img width="36" height="36" src={import.meta.env.BASE_URL+"icon.svg"} alt=""/> Duayen Study</p>
      <h1 id="role-onboarding-title">Nasıl kullanacaksın?</h1>
-     <p className="role-onboarding-support">İstediğin zaman üst çubuktaki rol rozetinden değiştirebilirsin. Şimdilik arka planda öğrenci ekranı hazır.</p>
+     <p className="role-onboarding-support">Rolünü daha sonra üst menüden değiştirebilirsin.</p>
      <div className="role-onboarding-choices">
       <button type="button" className="role-onboarding-card" aria-label="Öğrenci" onClick={pickStudent}>
        <span className="role-onboarding-symbol" aria-hidden="true">
@@ -68,7 +68,7 @@ export function RoleOnboarding({
        <small>Program oluştur, paket hazırla, rapor oku.</small>
       </button>
      </div>
-     <button type="button" className="role-modal-continue" onClick={pickStudent}>Öğrenci olarak devam et</button>
+     {quick?<div className="begin"><button onClick={()=>quick('sample')}>Örnek testi dene</button><button onClick={()=>quick('library')}>Kitabımı ekle</button><button onClick={()=>quick('backup')}>Yedekten dön</button></div>:<button type="button" className="role-modal-continue" onClick={pickStudent}>Öğrenci olarak devam et</button>}
     </>:<>
      <p className="eyebrow">Hedef</p>
      <h1 id="role-onboarding-title">Neye hazırlanıyorsun?</h1>

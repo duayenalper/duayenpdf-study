@@ -19,7 +19,7 @@ try{
  await home().waitFor();
  const cache=await waitForAppCache(page);
  assert(cache.root&&cache.script&&cache.worker,JSON.stringify(cache));
- await button('Profil sekmesi').click();
+ await button('Ayarlar').click();
  await button('Türkçe OCR paketini indir').click();
  await page.getByText('OCR paketi hazır',{exact:false}).waitFor();
  origin.setAvailable(false);

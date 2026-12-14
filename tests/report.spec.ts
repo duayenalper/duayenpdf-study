@@ -41,7 +41,7 @@ test('offline student report transfer and duplicate coach import',async({page,co
  await chooseRole(page,'student');
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(true);
- await page.getByRole('button',{name:'Program sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
+ await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await page.getByRole('button',{name:/tamamladım/i}).click();
  await page.getByLabel('Öğrenci adı veya rumuzu').fill('Ada');

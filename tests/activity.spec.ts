@@ -50,14 +50,14 @@ test('legacy backup and goal work offline, duplicate import preserves data',asyn
  await expect(page.locator('.goal-value')).toContainText('1 / 20');
  await expect(page.locator('.kpi').filter({hasText:'cevaplama'})).toContainText('1');
  const downloadPromise=page.waitForEvent('download');
- await page.getByRole('button',{name:'Profil sekmesi',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();
+ await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();
  const download=await downloadPromise;
  const path=await download.path();
  const other=await browser.newContext();
  try{
   const p=await other.newPage();await p.goto(page.url());
   await chooseRole(p,'student');
-  await p.getByRole('button',{name:'Profil sekmesi',exact:true}).click();
+  await p.getByRole('button',{name:'Ayarlar',exact:true}).click();
   await p.getByLabel('Yedek dosyası seç').setInputFiles(path!);
   await p.getByRole('button',{name:'Geri yükle'}).click();
   await p.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await expect(p.locator('.goal-value')).toContainText('1 / 20');
