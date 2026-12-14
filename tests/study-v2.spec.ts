@@ -120,7 +120,7 @@ test('Defterim · gerçek PDF, onaylı geçmiş, geri alma',async({page})=>{
  await expect(page.locator('.record')).toHaveCount(2)
  await page.getByText('Geçmiş',{exact:true}).click()
  await page.locator('.record').filter({hasText:'Emin olup yanıldın'}).click()
- await page.getByText('Güncele geri al').click()
+ await page.getByRole('dialog').getByRole('button',{name:'Geri al',exact:true}).click()
  await page.getByText('Güncel',{exact:true}).click()
  await expect(page.locator('.record')).toHaveCount(3)
  await page.getByLabel('Gelişim sekmesi').click()

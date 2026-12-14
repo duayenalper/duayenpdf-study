@@ -33,7 +33,7 @@ test('Tek kaynak, tekrarlanan soru, optik sonuç ve plan',async({page},info)=>{
  await expect(page.locator('.record')).toHaveCount(3)
  await page.locator('.record').first().click()
  await expect(page.locator('.question-counter')).toContainText('2 / 12')
- await page.getByLabel('Denemeden çık, ilerlemeyi kaydet').click()
+ await page.getByLabel('Özete dön').click()
  if(await page.locator('.scores').isVisible())await page.getByLabel('Denemeden çık, ilerlemeyi kaydet').click()
  await page.getByLabel('Plan sekmesi').click()
  await page.getByText('Program ekle',{exact:true}).click()

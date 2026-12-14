@@ -1,6 +1,6 @@
 import {download} from './storage'
 import React,{useEffect,useRef,useState} from 'react'
-import {ChevronLeft,Maximize2,MessageCircle,SlidersHorizontal,CheckSquare,Square,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronRight,Check,CircleHelp,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,RotateCcw,Search,X} from 'lucide-react'
+import {ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import {localDay,codeOf} from './learning'
 
@@ -133,7 +133,8 @@ export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>v
  const options=['Doğru','Yanlış','Boş','Yanıtsız','Anahtarsız']
  const group=(status:string)=>options.includes(status)?status:'Yanıtsız'
  const list=entries.filter(x=>!filter||group(x.status)===filter)
- const unsure=entries.filter(x=>x.status==='Doğru'&&['guess','unsure'].includes(codeOf(a,x.q)?.id||''))
+ const practice=entries.filter(({q,status})=>status==='Yanlış'||status==='Boş'||
+  (status==='Doğru'&&['guess','unsure'].includes(codeOf(a,q)?.id||''))).map(x=>x.q)
  const duration=entries.reduce((sum,{q})=>sum+(a.times[q.id]||0),0)
  return <section className="paper-report">
  <div className="report-head"><h1>{a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
@@ -142,20 +143,28 @@ export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>v
   return i>2&&!n?null:<button key={name} disabled={!n} data-grade={name} aria-pressed={filter===name} onClick={()=>set(filter===name?'':name)}><b>{n}</b>{name}</button>
  })}</div>
  {a.dailyDay&&<p>{entries.filter(x=>a.previousWrong?.includes(x.q.id)&&x.status==='Doğru').length} önceki yanlışını bu kez doğru cevapladın.</p>}
+ {!!practice.length&&<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>}
  <div className="report-actions">{filter?<button onClick={()=>set('')}>Tümünü göster</button>:<span>Cevaplar</span>}{actions}</div>
  <div className="answer-sheet"><TableHead/>{list.map(({q,i})=><QuestionLine key={q.id} a={a} q={q} num={i+1} open={()=>open(i)}/>)}</div>
- <div className="report-actions">{['Yanlış','Boş','Şüpheli doğru'].map((name,i)=>{
-  const qs=(i===2?unsure:entries.filter(x=>x.status===name)).map(x=>x.q)
-  return qs.length?<button key={name} onClick={()=>retry(qs)}>{['Yanlışları','Boşları','Emin olmadığım doğruları'][i]} yeniden çöz</button>:null
- })}</div></section>
+ </section>
 }
 
-function Inspection({entry,close,change,saving,err,repeat,book,coach,adjacent,move}:{
+export function ReviewActions({repeat,coach,understood,saving,asked,done,label='Anladım'}:{
+ repeat:()=>void;coach:()=>void;understood:()=>void;saving?:boolean;asked?:boolean;done?:boolean;label?:string
+}){
+ return <div className="inspect-actions" role="group" aria-label="Soru işlemleri">
+  <button disabled={saving} onClick={repeat}>Yeniden çöz</button>
+  <button disabled={saving||asked} onClick={coach}>{asked?'Eklendi ✓':'Koçuma sor'}</button>
+  <button disabled={saving||done} onClick={understood}>{done?'Anladım ✓':label}</button>
+ </div>
+}
+
+function Inspection({entry,close,change,saving,err,repeat,coach,adjacent,move}:{
  entry:Row;close:()=>void;change:(v:Parameters<Edit>[1])=>Promise<void>;saving:boolean;err:string
- repeat:(q:Question[])=>void;book:(r:Row)=>void;coach:(r:Row)=>void;adjacent:(Row|undefined)[];move:(r:Row)=>void
+ repeat:(q:Question[])=>void;coach:(r:Row)=>void;adjacent:(Row|undefined)[];move:(r:Row)=>void
 }){
  const dialog=useRef<HTMLDialogElement>(null)
- const [mode,setMode]=useState<'question'|'zoom'|'solution'>('question')
+ const [mode,setMode]=useState<'question'|'zoom'>('question')
  const {q,a}=entry,choice=a.answers[q.id],flag=codeOf(a,q)
  const status=grade(a,q),reason=a.reflections?.[q.id]?.reason
  const title=entry.origin||a.bank.title
@@ -175,16 +184,9 @@ function Inspection({entry,close,change,saving,err,repeat,book,coach,adjacent,mo
    <button aria-label="Kapat" onClick={close}><X/></button>
   </div>
   <div className="inspect-stage" data-mode={mode} key={mode}>
-   {mode==='solution'?<div className="inspect-help" tabIndex={0}>
-    {q.solution?<div>{q.solution}</div>:<>
-     <strong>Videolu çözüm iste</strong>
-     <p>Soruyu indir, ardından e-posta taslağına ekle.</p>
-     {q.images.map((src,i)=><a key={i} download={'soru-'+(i+1)+'.png'} href={src}>Soruyu indir{q.images.length>1?' · '+(i+1):''}</a>)}
-     <a href="https://solve.duayenalper.com/" target="_blank" rel="noreferrer">Anlatıcı seç ve taslak oluştur <ArrowUpRight/></a>
-    </>}
-   </div>:<button className="inspect-image" aria-label={mode==='zoom'?'Soruyu sığdır':'Soruyu büyüt'} onClick={()=>setMode(mode==='zoom'?'question':'zoom')}>
+   <button className="inspect-image" aria-label={mode==='zoom'?'Soruyu sığdır':'Soruyu büyüt'} onClick={()=>setMode(mode==='zoom'?'question':'zoom')}>
     <Images q={q}/>
-   </button>}
+   </button>
    {mode==='question'&&<Maximize2 aria-hidden="true"/>}
   </div>
   <section className="inspect-controls">
@@ -198,21 +200,15 @@ function Inspection({entry,close,change,saving,err,repeat,book,coach,adjacent,mo
     {(['concept','calculation','attention','interpretation','time','other'] as const).map((id,i)=>
       <button disabled={saving} aria-pressed={reason===id} key={id} onClick={()=>change({reason:id})}>{['Bilgi','İşlem','Dikkat','Yorum','Süre','Diğer'][i]}</button>)}
    </div>
-   <div className="inspect-links">
-    <button aria-pressed={mode==='solution'} onClick={()=>setMode(mode==='question'?'solution':'question')}><CircleHelp/>{mode!=='question'?'Soruya dön':q.solution?'Çözümü gör':'Çözüm iste'}</button>
-    <button disabled={saving} onClick={()=>{close();coach(entry)}}><MessageCircle/>Koçuma sor</button>
-    {hasBook(entry)&&<button disabled={saving} onClick={()=>book(entry)}><BookOpen/>Kitapta aç</button>}
-   </div>
    {err&&<div role="alert">{err}</div>}
-   <div className="inspect-actions">
-    <button disabled={saving} onClick={()=>repeat([q])}><RotateCcw/>Yeniden çöz</button>
-    {!entry.older&&<button disabled={saving} onClick={()=>change({understanding:entry.current?'understood':'review'})}>{entry.current?<><Check/>Anladım</>:'Güncele geri al'}</button>}
-   </div>
+   <ReviewActions saving={saving} repeat={()=>repeat([q])} coach={()=>{close();coach(entry)}}
+    done={entry.older&&a.reflections?.[q.id]?.understanding==='understood'} label={entry.current||entry.older?'Anladım':'Geri al'}
+    understood={()=>change({understanding:entry.current||entry.older?'understood':'review'})}/>
   </section>
  </div></dialog>
 }
 
-export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;book:(r:Row)=>void;coach:(r:Row)=>void;tools:React.ReactNode}){
+export function Reviews({rows,output,repeat,scope,initial,edit,coach,tools}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>void;tools:React.ReactNode}){
  const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[entry,view]=useState<Row>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false),[err,fail]=useState(''),[saving,wait]=useState(false)
@@ -264,10 +260,9 @@ export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}
  open={()=>{fail('');choosing?select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]):view(r)}}/>)}</div></section>
  })}</>}
  {tools}
- {entry&&<Inspection key={entry.id} {...{entry,change,saving,err,repeat,book,coach}} close={()=>view(undefined)}
+ {entry&&<Inspection key={entry.id} {...{entry,change,saving,err,repeat,coach}} close={()=>view(undefined)}
   adjacent={[order[index-1],order[index+1]]} move={row=>{fail('');view(row)}}/>}</div>
 }
-export function hasBook(r:Row){try{return localStorage.getItem('study-book-'+r.q.id)}catch{return null}}
 function pdfPrefs(){
  try{
   const saved=JSON.parse(localStorage.getItem('study-pdf-pref')||'null')

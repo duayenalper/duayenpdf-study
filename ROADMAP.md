@@ -1,5 +1,9 @@
 # Duayen PDF Study — Yol haritası
 
+### Deneme sonrası tekrar · 14 Aralık 2026
+
+- [x] Deneme özetinde tek tekrar oturumu ve iki inceleme ekranında ortak üç düğmeli satır. Optik incelemeden üst okla özete dönülür. Kayıt biçimi değişmedi.
+
 ### Gelişim · 14 Aralık 2026
 
 - [x] Ortak dönem seçimi, günlük dağılım, konudan tekrar başlatma ve aramayı koruyan çalışma geçmişi (src/Growth.tsx, src/growth.css).

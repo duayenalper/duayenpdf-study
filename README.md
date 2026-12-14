@@ -1,5 +1,9 @@
 # Duayen Study
 
+## Deneme tekrarı ve soru inceleme
+
+Study.tsx içindeki ResultSheet, seçili sonuç filtresinden bağımsız olarak yanlışları, açıkça boş bırakılanları ve tahminle veya kararsız cevaplanan doğruları deneme sırasıyla tek oturumda açar. main.tsx ve Defterim aynı ReviewActions satırını kullanır. Koçuma sor, soruyu cihazdaki görüşme listesine ekler. Anladım işlemi ilgili deneme kaydını günceller.
+
 ## Gelişim
 
 Genel bakış ve Konular, seçilen dönemdeki tamamlanmış çalışmalarda her soru kimliğinin son işaretlemesini sayar. Yalnızca açıkça boş bırakılan sorular boş sayılır. Anahtarsız yanıtlar ayrı gösterilir. Haftalık grafikte aynı soru çalışıldığı her gün bir kez sayılır. Geçmiş tüm oturumları ayrı tutar. Tekrar önerisi, Defterim’de hâlâ bekleyen soruların en çok olduğu konudan en fazla beş soru açar.

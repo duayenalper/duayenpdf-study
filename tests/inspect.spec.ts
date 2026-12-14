@@ -43,12 +43,11 @@ test('İnceleme kontrolleri tek ekranda kalır ve kayıtlar arasında geçilir',
  }
  await dialog.getByLabel('Soruyu büyüt').click()
  await check()
- await dialog.getByText('Soruya dön').click()
- await dialog.getByText('Çözüm iste').click()
- await expect(dialog.getByText('Soruyu indir',{exact:true})).toBeVisible()
+ await dialog.getByLabel('Soruyu sığdır').click()
+ await expect(dialog.locator('.inspect-actions button')).toHaveText(['Yeniden çöz','Koçuma sor','Anladım'])
+ await expect(dialog.getByText('Çözüm iste')).toHaveCount(0)
  await dialog.getByLabel('Sonraki soru').click()
  await expect(dialog.getByText('Soru 7',{exact:true})).toBeVisible()
- await dialog.getByText('Çözümü gör').click()
  await check()
  await dialog.getByLabel('Önceki soru').click()
  await expect(dialog.getByText('Dikkat',{exact:true})).toHaveAttribute('aria-pressed','true')
@@ -57,4 +56,53 @@ test('İnceleme kontrolleri tek ekranda kalır ve kayıtlar arasında geçilir',
  await page.locator('.record').click()
  await dialog.getByText('Yeniden çöz').click()
  await expect(page.locator('.question-counter')).toContainText('1 / 1')
+})
+
+test('Deneme özeti tüm tekrarları tek oturumda ve soru sırasıyla açar',async({page},info)=>{
+ await enterStudent(page)
+ await page.evaluate(async()=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=600;canvas.height=300
+  const ctx=canvas.getContext('2d')!
+  ctx.font='32px sans-serif'
+  ctx.fillText('2x + 3 = 11 ise x kaçtır?',20,90)
+  ctx.fillText('A) 3     B) 4     C) 5     D) 6',20,170)
+  const img=canvas.toDataURL()
+  const questions=Array.from({length:8},(_,i)=>({id:'q'+i,number:i+1,images:[img],labels:['A','B','C','D'],section:'Matematik',answer:i===7?undefined:'B'}))
+  const a={id:'exam',bank:{id:'bank',title:'Deneme 1',questions},index:0,answers:{q0:'C',q1:'',q2:'B',q3:'B',q4:'B',q6:'',q7:'A'},flags:{q0:['sure'],q1:['time'],q2:['guess'],q3:['unsure'],q4:['sure'],q6:['skip']},times:{},ink:{},start:Date.now()-50000,finished:Date.now(),end:null}
+  await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const tx=r.result.transaction('data','readwrite');tx.objectStore('data').put([a],'attempts');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)}})
+ })
+ await page.reload()
+ await page.getByLabel('Gelişim sekmesi').click()
+ await page.locator('.solve-history-item').first().click()
+ await page.locator('.record').first().click()
+ await expect(page.getByText('Soru detayı ve paylaşım')).toHaveCount(0)
+ const row=page.locator('.optical .inspect-actions button')
+ await expect(row).toHaveText(['Yeniden çöz','Koçuma sor','Anladım'])
+ if(info.project.name==='mobile')await page.setViewportSize({width:320,height:568})
+ expect(await row.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().top===bs[0].getBoundingClientRect().top&&b.getBoundingClientRect().bottom<=innerHeight&&b.scrollWidth<=b.clientWidth))).toBeTruthy()
+ if(process.env.SHOTS)await page.screenshot({path:'/tmp/'+info.project.name+'review11.png'})
+ await row.nth(1).click()
+ await expect(row.nth(1)).toBeDisabled()
+ await row.nth(2).click()
+ await expect(row.nth(2)).toBeDisabled()
+ await page.getByLabel('Özete dön').click()
+ await page.locator('.scores button').nth(1).click()
+ await page.getByText('Tekrar çöz · 4 soru').click()
+ await expect(page.locator('.question-counter')).toContainText('1 / 4')
+ const ids=await page.evaluate(()=>new Promise<string[]>((resolve,reject)=>{
+  const r=indexedDB.open('duayenpdf-study')
+  r.onsuccess=()=>{
+   const tx=r.result.transaction(['attempts','banks'])
+   const req=tx.objectStore('attempts').getAll()
+   req.onsuccess=()=>{
+    const trial=req.result.find(a=>a.id==='exam')
+    if(trial.reflections?.q0?.understanding!=='understood')return reject(Error('Anladım kaydı eksik'))
+    const bank=tx.objectStore('banks').get(req.result.find(a=>!a.finished).bankRef)
+    bank.onsuccess=()=>resolve(bank.result.questions.map((q:{id:string})=>q.id))
+   }
+   tx.onerror=()=>reject(tx.error)
+  }
+ }))
+ expect(ids).toEqual(['q0','q1','q2','q3'])
 })
