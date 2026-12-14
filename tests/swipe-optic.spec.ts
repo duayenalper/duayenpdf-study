@@ -117,6 +117,7 @@ test('immediate reload after confidence selection commits the next question',asy
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
  // Do not wait for the 260ms animation: pagehide must flush the accepted action.
  await page.reload();
+ await page.getByLabel("Bugün sekmesi").click();
  await page.getByRole('button',{name:/Devam et/}).first().click();
  await expect(page.locator('.question-counter').first()).toContainText('2 /');
  await expect(page.getByRole('radio',{checked:true})).toHaveCount(0);

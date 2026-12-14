@@ -12,10 +12,13 @@ function near(css:string,target:[number,number,number],tol=18){
 
 test('Gece tema: odak medya butonları ve nav koyu krom',async({page})=>{
  await enterStudent(page);
- await page.getByRole('button',{name:'Gece temasına geç'}).click();
+ if(!await page.locator('.profile-list').isVisible())await page.getByLabel('Ayarlar',{exact:true}).click()
+ await page.getByText('Görünüm',{exact:true}).click()
+ await page.getByRole('button',{name:'Koyu',exact:true}).click();
  await expect(page.locator('html')).toHaveAttribute('data-visual','night');
  await page.mouse.move(0,0);
 
+ await page.getByLabel('Bugün sekmesi').click()
  const desk=page.getByLabel('Odak kronometresi');
  await page.getByRole('button',{name:'Odak',exact:true}).click();
  await page.getByLabel('Odak kronometresi').getByRole('button',{name:'Başlat',exact:true}).click();
