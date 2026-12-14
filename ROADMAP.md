@@ -2,6 +2,7 @@
 
 ### Mobil çalışma akışı · 14 Aralık 2026
 
+- [x] Defterim’de tek ekranda soru inceleme, önceki ve sonraki soru, sabit işlem alanı.
 - [x] Defterim ve deneme sonuçlarında ortak cevap cetveli, kaynağa göre tekil güncel sorular ve tarihli geçmiş.
 - [x] Günlük görev listesi, açılabilir ayrıntılar, ödev ve video tamamlama işaretini geri alma.
 - [ ] Gerçek cihazda uzun kaynak isimlerini ve büyük metin tercihini doğrula.

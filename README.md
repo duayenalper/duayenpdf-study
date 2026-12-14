@@ -8,6 +8,10 @@
 - **Plan** haftalık görevleri ve video çalışmalarını toplar. **Gelişim** dönem özeti, konu analizi, tamamlanan denemeler ve haftalık raporu içerir. Hedef ve koç modu Profil’dedir.
 - `src/main.tsx` çalışma akışlarını bağlar. `src/study.css` mobil alt menü ve masaüstü kenar çubuğunu biçimlendirir. `src/focusClock.tsx` yalnızca kullanıcının başlattığı Odak oturumlarını sürdürür. Eski açık sayaç geçen süreyle duraklatılır. Deneme süresi bağımsızdır.
 
+### Defterim · soru inceleme
+
+`src/Study.tsx` içindeki Inspection, soru satırından açılır. Üst oklar süzülmüş listedeki sırayı izler. Hata nedeni, cevap bilgileri ve işlem düğmeleri aynı görünümde kalır. Soruyu büyütmek için görsele dokunun. Uzun çözüm ve büyütülen görsel kendi alanında kayar. `src/study.css` kısa yatay ekranlarda bilgileri görselin yanına taşır. `tests/inspect.spec.ts` ekran sınırlarını ve kayıt geçişlerini denetler.
+
 ### Cevap cetveli ve günlük plan
 
 - `src/Study.tsx` içinde deneme özeti ve Defterim aynı soru satırını kullanır. Numara, verilen yanıt, cevap anahtarı, eminlik ve aktif süre birlikte okunur. Satırı seçerek soru açılır. Boş, yanıtsız ve anahtarsız sonuçlar ayrıdır.

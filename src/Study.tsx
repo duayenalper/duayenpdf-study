@@ -1,6 +1,6 @@
 import {download} from './storage'
 import React,{useEffect,useRef,useState} from 'react'
-import {SlidersHorizontal,CheckSquare,Square,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronRight,Check,CircleHelp,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,RotateCcw,Search,X} from 'lucide-react'
+import {ChevronLeft,Maximize2,MessageCircle,SlidersHorizontal,CheckSquare,Square,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronRight,Check,CircleHelp,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,RotateCcw,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import {localDay,codeOf} from './learning'
 
@@ -150,6 +150,68 @@ export function ResultSheet({a,open,retry,actions}:{a:Attempt;open:(i:number)=>v
  })}</div></section>
 }
 
+function Inspection({entry,close,change,saving,err,repeat,book,coach,adjacent,move}:{
+ entry:Row;close:()=>void;change:(v:Parameters<Edit>[1])=>Promise<void>;saving:boolean;err:string
+ repeat:(q:Question[])=>void;book:(r:Row)=>void;coach:(r:Row)=>void;adjacent:(Row|undefined)[];move:(r:Row)=>void
+}){
+ const dialog=useRef<HTMLDialogElement>(null)
+ const [mode,setMode]=useState<'question'|'zoom'|'solution'>('question')
+ const {q,a}=entry,choice=a.answers[q.id],flag=codeOf(a,q)
+ const status=grade(a,q),reason=a.reflections?.[q.id]?.reason
+ const title=entry.origin||a.bank.title
+ const back=()=>mode==='question'?close():setMode('question')
+ useEffect(()=>{
+  const el=dialog.current!
+  el.showModal()
+  return ()=>el.close()
+ },[])
+ return <dialog ref={dialog} className="inspect" aria-label="Soruyu incele"
+  onCancel={e=>{e.preventDefault();back()}} onClick={e=>{if(e.target===dialog.current)back()}}>
+ <div className="inspect-grid">
+  <div className="inspect-top">
+   <div><strong>Soru {q.sourceNumber||q.number}</strong><span data-grade={status}>{status}</span>
+   <small title={title}>{title} · {new Date(entry.day+'T12:00:00').toLocaleDateString('tr',{day:'numeric',month:'short'})}</small></div>
+   {adjacent.map((r,i)=><button key={i} disabled={!r||saving} aria-label={i?'Sonraki soru':'Önceki soru'} onClick={()=>r&&move(r)}>{i?<ChevronRight/>:<ChevronLeft/>}</button>)}
+   <button aria-label="Kapat" onClick={close}><X/></button>
+  </div>
+  <div className="inspect-stage" data-mode={mode} key={mode}>
+   {mode==='solution'?<div className="inspect-help" tabIndex={0}>
+    {q.solution?<div>{q.solution}</div>:<>
+     <strong>Videolu çözüm iste</strong>
+     <p>Soruyu indir, ardından e-posta taslağına ekle.</p>
+     {q.images.map((src,i)=><a key={i} download={'soru-'+(i+1)+'.png'} href={src}>Soruyu indir{q.images.length>1?' · '+(i+1):''}</a>)}
+     <a href="https://solve.duayenalper.com/" target="_blank" rel="noreferrer">Anlatıcı seç ve taslak oluştur <ArrowUpRight/></a>
+    </>}
+   </div>:<button className="inspect-image" aria-label={mode==='zoom'?'Soruyu sığdır':'Soruyu büyüt'} onClick={()=>setMode(mode==='zoom'?'question':'zoom')}>
+    <Images q={q}/>
+   </button>}
+   {mode==='question'&&<Maximize2 aria-hidden="true"/>}
+  </div>
+  <section className="inspect-controls">
+   <div className="inspect-stats" data-grade={status}>
+    <div>Cevabım<b>{choice||'Boş'}</b></div><div>Anahtar<b>{q.answer||'—'}</b></div>
+    <div>{choice?'Eminlik':'Boş nedeni'}<b>{flag?.id==='time'?'Süre yetmedi':flag?.label||'—'}</b></div>
+    <div>Süre<b>{a.times[q.id]==null?'—':timeLabel(a.times[q.id])}</b></div>
+   </div>
+   <div className="inspect-reasons" role="group" aria-label="Nerede takıldın?">
+    <strong>Nerede takıldın?</strong>
+    {(['concept','calculation','attention','interpretation','time','other'] as const).map((id,i)=>
+      <button disabled={saving} aria-pressed={reason===id} key={id} onClick={()=>change({reason:id})}>{['Bilgi','İşlem','Dikkat','Yorum','Süre','Diğer'][i]}</button>)}
+   </div>
+   <div className="inspect-links">
+    <button aria-pressed={mode==='solution'} onClick={()=>setMode(mode==='question'?'solution':'question')}><CircleHelp/>{mode!=='question'?'Soruya dön':q.solution?'Çözümü gör':'Çözüm iste'}</button>
+    <button disabled={saving} onClick={()=>{close();coach(entry)}}><MessageCircle/>Koçuma sor</button>
+    {hasBook(entry)&&<button disabled={saving} onClick={()=>book(entry)}><BookOpen/>Kitapta aç</button>}
+   </div>
+   {err&&<div role="alert">{err}</div>}
+   <div className="inspect-actions">
+    <button disabled={saving} onClick={()=>repeat([q])}><RotateCcw/>Yeniden çöz</button>
+    {!entry.older&&<button disabled={saving} onClick={()=>change({understanding:entry.current?'understood':'review'})}>{entry.current?<><Check/>Anladım</>:'Güncele geri al'}</button>}
+   </div>
+  </section>
+ </div></dialog>
+}
+
 export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;book:(r:Row)=>void;coach:(r:Row)=>void;tools:React.ReactNode}){
  const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[entry,view]=useState<Row>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
@@ -166,8 +228,8 @@ export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}
  const filtered=from||to||source||subject
  const change=async(v:Parameters<Edit>[1])=>{
   if(!entry)return
-  wait(true)
-  try{await edit([entry],v);if(v.understanding)view(undefined);else view({...entry,a:{...entry.a,reflections:{...entry.a.reflections,[entry.q.id]:{...entry.a.reflections?.[entry.q.id],...v}}}})}
+  wait(true);fail('')
+  try{await edit([entry],v);if(v.understanding)view(undefined);else view(active=>active?.id===entry.id?{...entry,a:{...entry.a,reflections:{...entry.a.reflections,[entry.q.id]:{...entry.a.reflections?.[entry.q.id],...v}}}}:active)}
   catch{fail('Değişiklik kaydedilemedi. Yeniden dene.')}finally{wait(false)}
  }
  const bySource=new Map<string,Row[]>()
@@ -176,6 +238,8 @@ export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}
   if(!bySource.has(key))bySource.set(key,[])
   bySource.get(key)!.push(r)
  }
+ const order=entry?[...bySource.values()].flat():[]
+ const index=order.findIndex(r=>r.id===entry?.id)
  return <div className="notebook compact-notes">
  <div className="note-tabs">{['Güncel','Geçmiş'].map((name,i)=><button key={name} aria-pressed={history===!!i} onClick={()=>{h(!!i);clear()}}>{name}</button>)}</div>
  {(!rows.some(r=>history||r.current)&&!filtered)?<section className="ds panel quiet"><BookOpen/><h2>{history?'Henüz geçmiş kaydın yok':'İncelenecek soru yok'}</h2><p>Yanlışların, boşların ve emin olmadan doğru yanıtladığın sorular burada toplanır.</p></section>:<>
@@ -200,15 +264,8 @@ export function Reviews({rows,output,repeat,scope,initial,edit,book,coach,tools}
  open={()=>{fail('');choosing?select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]):view(r)}}/>)}</div></section>
  })}</>}
  {tools}
- {entry&&<Sheet title="Soruyu incele" close={()=>view(undefined)}><b>{entry.origin||entry.a.bank.title} · Soru {entry.q.sourceNumber||entry.q.number} · {entry.day}</b><Images q={entry.q}/><p>Yanıtın · {meta(entry)}<br/>Doğru cevap · {entry.q.answer||'Anahtar yok'}</p>
- <h3>Nerede takıldın?</h3><div className="row">{(['concept','calculation','attention','interpretation','time','other'] as const).map((reason,i)=><button disabled={saving} aria-pressed={entry.a.reflections?.[entry.q.id]?.reason===reason} key={reason} onClick={()=>change({reason})}>{['Bilgi','İşlem','Dikkat','Yorum','Süre','Diğer'][i]}</button>)}</div>
- {err&&<p role="alert">{err}</p>}
- <div className="row"><button className="solid" onClick={()=>repeat([entry.q])}>Yeniden çöz</button>
- {!entry.older&&<button disabled={saving} onClick={()=>change({understanding:entry.current?'understood':'review'})}>{entry.current?'Anladım':'Güncele geri al'}</button>}
- {hasBook(entry)&&<button onClick={()=>book(entry)}>Kitapta aç</button>}
- <button onClick={()=>{coach(entry);view(undefined)}}>Koçuma sor</button></div>
- {entry.q.solution?<p>{entry.q.solution}</p>:<details><summary>Çözüm iste</summary><p>Soruyu indir ve açılan e-posta taslağına ekle. Otomatik gönderim yapılmaz.</p>{entry.q.images.map((src,i)=><a key={i} download={'soru-'+(i+1)+'.png'} href={src}>Soruyu indir {i+1}</a>)}<a href="https://solve.duayenalper.com/" target="_blank" rel="noreferrer">Anlatıcı seç ve taslak oluştur ↗</a></details>}
- </Sheet>}</div>
+ {entry&&<Inspection key={entry.id} {...{entry,change,saving,err,repeat,book,coach}} close={()=>view(undefined)}
+  adjacent={[order[index-1],order[index+1]]} move={row=>{fail('');view(row)}}/>}</div>
 }
 export function hasBook(r:Row){try{return localStorage.getItem('study-book-'+r.q.id)}catch{return null}}
 function pdfPrefs(){
