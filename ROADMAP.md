@@ -191,3 +191,7 @@ Ayrı native ürün yüzeyi `ios-native/`: 120 özgün örnek soru, 165/50/25 dk
 ## G serisi · 14 Aralık 2026
 
 [G-SERIES.md](G-SERIES.md) paket sırasını, durumları ve kabul standardını tutar. [G01 teslimi](docs/g-series/G01.md) mevcut özellikleri ve veri sözleşmesini belgeler. G02–G12 başlatılmadı.
+
+## G02 · 14 Aralık 2026
+
+[Defterim soru geçmişi](docs/g-series/G02.md) mevcut girişimleri kullanır. [G serisi durum tablosu](G-SERIES.md) günceldir. G03–G12 bekliyor.

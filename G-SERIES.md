@@ -49,7 +49,7 @@ Durumlar pending, in-progress, verified, blocked. Kanıt olmadan verified kullan
 | Paket | Konu | Durum |
 |---|---|---|
 | [G01](docs/g-series/G01.md) | Sistem ve veri doğruluğu | verified |
-| G02 | Soru geçmişi | pending |
+| [G02](docs/g-series/G02.md) | Soru geçmişi | verified |
 | G03 | Öğrenme takibi | pending |
 | G04 | Akıllı tekrar | pending |
 | G05 | Kişisel denemeler | pending |

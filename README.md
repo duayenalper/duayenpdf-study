@@ -161,3 +161,7 @@ Kullanıcı kapsamı (13 Aralık 2026): [`ios-native/`](ios-native/README.md) Sw
 ## G01 · Akademik veri
 
 Ortak kararlar src/learning.ts içinde. Günlük kayıtları src/activity.ts, tekrar zamanlarını src/spacedRepetition.ts, raporu src/report.ts yönetir. [Doğrulama ve veri sözleşmesi](docs/g-series/G01.md) · [G serisi](G-SERIES.md).
+
+## G02 · Soru geçmişi
+
+Defterim’de soru incelemenin üstündeki geçmiş simgesi aynı sorunun tamamlanan girişimlerini açar. src/questionHistory.ts mevcut kayıtlardan geçmişi türetir. [Teknik teslim](docs/g-series/G02.md).

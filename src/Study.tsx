@@ -1,9 +1,10 @@
 import {useReviewSwipe} from './swipeCode'
 import {download} from './storage'
 import React,{useEffect,useRef,useState} from 'react'
-import {RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
+import {History,RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
-import {localDay,codeOf,outcome,explicitBlank,submitted,reviewGroup,isOpen} from './learning'
+import {historyIndex,describeAttempt,historySummary} from "./questionHistory"
+import {type Entry,localDay,codeOf,outcome,explicitBlank,submitted,reviewGroup,isOpen} from './learning'
 
 export function Sheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
@@ -158,10 +159,51 @@ export function ReviewActions({next,last,coach,understood,saving,asked,coachDisa
  </div>
 }
 
-function Inspection({entry,close,change,saving,err,coach,asked,adjacent,move}:{
- entry:Row;close:()=>void;change:(v:Parameters<Edit>[1])=>Promise<void>;saving:boolean;err:string
+const shortDate=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short'})
+const fullDate=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})
+function HistoryPanel({entries,close}:{entries:Entry[];close:()=>void}){
+ const history=React.useMemo(()=>entries.map(describeAttempt),[entries])
+ const source=[...history].reverse().find(h=>h.source)?.source
+ const summary=historySummary(history)
+ return <Sheet title="Soru geçmişi" close={close}>
+  <div className="question-history">
+   {history.length>1&&<div className="history-stats">
+    <strong>{summary.count} cevap · {summary.wrong} yanlış</strong>
+    <span>Son cevap · {summary.last||'—'}</span>
+    {summary.timed>1&&<small>İlk ve son aktif süre · {timeLabel(summary.firstTime!)} → {timeLabel(summary.lastTime!)}</small>}
+   </div>}
+   {history.map((h,i)=>{
+    const date=h.stamp??h.finished
+    const details=[
+     [h.stamp?'Günün ilk işareti':'Oturum bitişi',fullDate.format(date)],
+     ['Kaynak',h.source||source],['Soru',h.number],['Cevabım',h.answer||'Boş'],['Anahtar',h.key],
+     [h.answer?'Eminlik':'Boş nedeni',h.confidence||h.blankReason],
+     ['Hata nedeni',h.reason&&reasons[h.reason]],
+     ['Durum',h.understanding==='understood'?'Anladım':h.understanding==='review'?'Tekrar gerekli':undefined]
+    ]
+    return <details key={h.id} data-grade={h.result} onToggle={event=>{
+     const row=event.currentTarget
+     if(row.open)row.scrollIntoView({block:'nearest'})
+    }}>
+     <summary>
+      <span>{shortDate.format(date)}</span><b>{h.answer||'—'}</b>
+      <strong>{h.result}</strong><span>{h.confidence||h.blankReason||'—'}</span>
+      <span>{h.duration===undefined?'—':timeLabel(h.duration)}</span><ChevronRight aria-hidden/>
+     </summary>
+     <div><strong>{i===history.length-1?'İlk girişim':(history.length-i-1)+'. tekrar'}</strong>
+      <dl>{details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||'—'}</dd></div>)}</dl>
+     </div>
+    </details>
+   })}
+  </div>
+ </Sheet>
+}
+
+function Inspection({entries,entry,close,change,saving,err,coach,asked,adjacent,move}:{
+ entries:Entry[];entry:Row;close:()=>void;change:(v:Parameters<Edit>[1])=>Promise<void>;saving:boolean;err:string
  coach:()=>void;asked:boolean;adjacent:(Row|undefined)[];move:(r:Row)=>void
 }){
+ const [showHistory,toggleHistory]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
  const [mode,setMode]=useState<'question'|'zoom'>('question')
  const {q,a}=entry,choice=a.answers[q.id],flag=codeOf(a,q)
@@ -180,12 +222,13 @@ function Inspection({entry,close,change,saving,err,coach,asked,adjacent,move}:{
   el.focus({preventScroll:true})
   return ()=>el.close()
  },[])
- return <dialog ref={dialog} className="inspect" aria-label="Soruyu incele"
+ return <><dialog ref={dialog} className="inspect" aria-label="Soruyu incele"
   onCancel={e=>{e.preventDefault();back()}} onClick={e=>{if(e.target===dialog.current)back()}}>
  <div className="inspect-grid">
   <div className="inspect-top">
    <div><strong>Soru {q.sourceNumber||q.number}</strong><span data-grade={status}>{status}</span>
    <small title={title}>{title} · {new Date(entry.day+'T12:00:00').toLocaleDateString('tr',{day:'numeric',month:'short'})}</small></div>
+   <button className="history-trigger" aria-haspopup="dialog" aria-label={'Soru geçmişi · '+entries.length+' girişim'} onClick={()=>toggleHistory(true)}><History aria-hidden/></button>
    {adjacent.map((r,i)=><button key={i} disabled={!r||saving} aria-label={i?'Sonraki soru':'Önceki soru'} onClick={()=>r&&move(r)}>{i?<ChevronRight/>:<ChevronLeft/>}</button>)}
    <button aria-label="Kapat" onClick={close}><X/></button>
   </div>
@@ -212,9 +255,10 @@ function Inspection({entry,close,change,saving,err,coach,asked,adjacent,move}:{
     understood={()=>change({understanding:restore&&understood?'review':'understood'})}/>
   </section>
  </div></dialog>
+ {showHistory&&<HistoryPanel entries={entries} close={()=>toggleHistory(false)}/>}</>
 }
 
-export function Reviews({rows,output,repeat,scope,initial,edit,coach,asked,tools}:{rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
+export function Reviews({attempts,rows,output,repeat,scope,initial,edit,coach,asked,tools}:{attempts:Attempt[];rows:Row[];output:(p:Pack)=>void;repeat:(q:Question[])=>void;scope?:Scope;initial?:string;edit:Edit;coach:(r:Row)=>Promise<boolean>;asked:(q:Question)=>boolean;tools:React.ReactNode}){
  const [history,h]=useState(initial==='history'),[group,g]=useState(-1),[session,begin]=useState<Row[]>([]),[entryId,view]=useState<string>(),[source,s]=useState(scope?.source||''),[subject,t]=useState(scope?.subject||'')
  const [[from,to],set]=useState<[string,string]>([scope?.from||'',scope?.to||''])
  const [ids,select]=useState<string[]>([]),[choosing,choose]=useState(false),[err,fail]=useState(''),[saving,wait]=useState(false)
@@ -237,6 +281,7 @@ export function Reviews({rows,output,repeat,scope,initial,edit,coach,asked,tools
   return row&&{...row,a:live.get(row.id)?.a??row.a}
  }
  const entry=at(index)
+ const histories=React.useMemo(()=>historyIndex(attempts),[attempts])
  const close=()=>{view(undefined);begin([]);fail('')}
  const apply=async(v?:Parameters<Edit>[1])=>{
   if(!entry||saving)return
@@ -282,7 +327,7 @@ export function Reviews({rows,output,repeat,scope,initial,edit,coach,asked,tools
  open={()=>{fail('');if(choosing)select(ids.includes(r.id)?ids.filter(x=>x!==r.id):[...ids,r.id]);else{begin([...bySource.values()].flat());view(r.id)}}}/>)}</div></section>
  })}</>}
  {tools}
- {entry&&<Inspection key={entry.id} {...{entry,saving,err,close}} change={apply} coach={()=>apply()} asked={asked(entry.q)}
+ {entry&&<Inspection entries={histories.get(entry.q.id)??[]} key={entry.id} {...{entry,saving,err,close}} change={apply} coach={()=>apply()} asked={asked(entry.q)}
   adjacent={[at(index-1),at(index+1)]} move={row=>{fail('');view(row.id)}}/>}</div>
 }
 function pdfPrefs(){
