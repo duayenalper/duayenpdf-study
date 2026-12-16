@@ -9,11 +9,14 @@ import {topicIndex} from './insights'
 import {codeOf,localDay,submitted,outcome} from './learning'
 import {FocusHistory} from './FocusHistory'
 import type {FocusSession} from './focusSessions'
+import {StudyCalendar} from './StudyCalendar'
+import {weekDays} from './studyCalendar'
 import './growth.css'
 
 export const defaultGrowth={tab:0,period:1,query:'',subject:'',topic:''}
 type State=typeof defaultGrowth
 type Props={
+ calendar:Omit<React.ComponentProps<typeof StudyCalendar>,'day'|'renderDay'>
  attempts:Attempt[];rows:Row[];programs:ProgramData;day:string;sessions:FocusSession[]
  state:State;setState:React.Dispatch<React.SetStateAction<State>>
  retry:(qs:Question[])=>void;open:(a:Attempt)=>void;library:()=>void;report:React.ReactNode
@@ -65,11 +68,11 @@ function summary(pool:Attempt[],programs:ProgramData,rows:Row[],all:Attempt[]){
 function Breakdown({n}:{n:number[]}){
  return <div className="g-counts">{n.map((v,i)=>i===3&&!v?null:<div key={i} data-grade={groups[i]}><b>{v}</b>{groups[i]}</div>)}</div>
 }
-function Sessions({pool,open}:{pool:Attempt[];open:Props['open']}){
+function Sessions({pool,open,showDate=true}:{pool:Attempt[];open:Props['open'];showDate?:boolean}){
  return <div className="g-panel g-sessions">{pool.map(a=>{
   const n=counts(a.bank.questions.map(q=>({a,q})))
   return <button key={a.id} className="solve-history-item" onClick={()=>open(a)}>
-   <span><strong>{a.bank.title}</strong><small>{new Date(a.finished!).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</small></span>
+   <span><strong>{a.bank.title}</strong>{showDate&&<small>{new Date(a.finished!).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</small>}</span>
    <span className="g-result">{n.map((v,i)=>i===3&&!v?null:<span key={i} data-grade={groups[i]} aria-label={v+' '+groups[i]}>{v}{['D','Y','B','?'][i]}</span>)}</span><ChevronRight/>
   </button>
  })}</div>
@@ -98,12 +101,10 @@ function CheckSummary({attempts}:{attempts:Attempt[]}){
  </section>
 }
 
-export function Growth({attempts,rows,programs,day,sessions,state,setState,retry,open,library,report}:Props){
+export function Growth({calendar,attempts,rows,programs,day,sessions,state,setState,retry,open,library,report}:Props){
  const {tab,period,query,subject,topic}=state
  const update=(patch:Partial<State>)=>setState(v=>({...v,...patch}))
- const date=new Date(day+'T12:00:00')
- const monday=date.getDate()-(date.getDay()+6)%7
- const week=Array.from({length:7},(_,i)=>localDay(new Date(date.getFullYear(),date.getMonth(),monday+i)))
+ const week=weekDays(day)
  const from=[day,week[0],day.slice(0,8)+'01',''][period]
  const completed=useMemo(()=>attempts.filter(a=>a.finished).sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id)),[attempts])
  const pool=useMemo(()=>completed.filter(a=>localDay(new Date(a.finished!))>=from),[completed,from])
@@ -133,7 +134,7 @@ export function Growth({attempts,rows,programs,day,sessions,state,setState,retry
  <div><small>Önce bunu tekrarla</small><h2>{best.name}</h2><span>{best.subject!==best.name?best.subject+' · ':''}{best.review.length} soru bekliyor</span></div>
  <button onClick={()=>retry(best.review.slice(0,5))}>{Math.min(5,best.review.length)} soru çöz <ArrowRight/></button>
  </section>}
- {period===1&&!!total&&<section className="g-panel g-week"><div className="g-head"><h2>Günlük soru sayısı</h2><small>{week.filter(d=>days.get(d)?.size).length} aktif gün</small></div>
+ {period===1&&!!total&&<section className="g-panel g-week"><div className="g-head"><h2>Günlük soru sayısı</h2><small>{week.filter(d=>days.get(d)?.size).length} kayıtlı gün</small></div>
  <div className="g-chart">{week.map((d,i)=>{
   const value=days.get(d)?.size||0
   return <div key={d} aria-current={d===day?'date':undefined}><b>{d>day?'–':value}</b><div><i style={{height:value/max*100+'%'}}/></div>{['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'][i]}</div>
@@ -164,6 +165,10 @@ export function Growth({attempts,rows,programs,day,sessions,state,setState,retry
  <small>D doğru · Y yanlış · B boş{matches.some(a=>a.bank.questions.some(q=>!q.answer&&a.answers[q.id]))?' · ? anahtarsız':''}</small>
  {matches.length?<Sessions pool={matches} open={open}/>:<button onClick={()=>update({subject:'',query:''})}>Sonuç yok · Filtreleri temizle</button>}
  </section>}
+ {tab===0&&<StudyCalendar {...calendar} day={day} renderDay={selected=>{
+  const entries=calendar.data.dates.get(selected);
+  return entries?.length?<Sessions pool={[...entries].sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id))} open={open} showDate={false}/>:<p>Bu gün bitmiş çalışma yok.</p>;
+ }}/>}
  {tab===0&&!!focus.length&&<details className="extra"><summary>Odak süreleri · {duration(focus.reduce((sum,x)=>sum+x.milliseconds,0))}</summary><FocusHistory sessions={focus} day={day}/></details>}
  {tab===0&&report&&<details className="extra"><summary>Haftalık rapor</summary>{report}</details>}
  </div>

@@ -1,0 +1,104 @@
+#root .study-calendar,
+#root .weekly-goal {
+ display: grid;
+ gap: .6rem;
+ min-width: 0;
+}
+
+#root .weekly-goal {
+ padding-block-start: .6rem;
+ border-top: 1px solid var(--edge);
+}
+
+#root .weekly-goal-options,
+#root .calendar-options,
+#root .calendar-month {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: .4rem;
+}
+
+#root .weekly-goal-options label {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: .4rem;
+ margin: 0;
+}
+
+#root .weekly-goal-options select {
+ min-height: 44px;
+ max-width: none;
+}
+
+#root .weekly-goal button,
+#root .study-calendar :is(.calendar-grid,.calendar-month,.calendar-options) button {
+ margin: 0;
+ min-height: 44px;
+}
+
+#root .weekly-goal button:last-child {
+ justify-self: start;
+}
+
+#root .calendar-month {
+ justify-content: space-between;
+}
+
+#root .calendar-month button {
+ min-width: 44px;
+}
+
+#root .calendar-grid {
+ display: grid;
+ grid-template-columns: repeat(7,minmax(0,1fr));
+ gap: 2px;
+ text-align: center;
+}
+
+#root .calendar-grid > span {
+ font-size: .72rem;
+}
+
+#root .growth .calendar-grid button {
+ display: flex;
+ flex-direction: column;
+ gap: 0;
+ min-width: 0;
+ padding: 2px;
+ font-size: .8rem;
+}
+
+#root .growth .calendar-grid button svg {
+ width: 13px;
+ height: 13px;
+}
+
+#root .study-calendar :is(button,select):focus-visible,
+#root .weekly-goal :is(button,select):focus-visible {
+ outline: 2px solid var(--accent);
+ outline-offset: -2px;
+}
+
+#root .study-calendar button[aria-pressed=true],
+#root .weekly-goal button[aria-pressed=true] {
+ background: var(--tint);
+ color: var(--ink);
+ border-color: var(--accent);
+}
+
+#root .calendar-grid button[aria-current=date] span {
+ text-decoration: underline;
+ font-weight: 750;
+}
+
+#root .calendar-day h3 {
+ margin: 0 0 .4rem;
+}
+
+#root .weekly-progress {
+ margin: .5rem 0;
+ color: var(--soft);
+ font-size: .875rem;
+}

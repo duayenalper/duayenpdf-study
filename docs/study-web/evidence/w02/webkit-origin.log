@@ -1,0 +1,20 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test --project=webkit-origin --workers=1 --output=/tmp/w02-webkit
+
+
+Running 4 tests using 1 worker
+
+{"platform":"linux","mode":"origin-down","files":{"blob":23708,"reader":23708},"reload":"Offline control"}
+
+  ✓  1 [webkit-origin] › tests/webkitOrigin.spec.ts:16:1 › WebKit control reads real local files and reloads when the origin disappears (6.5s)
+Offline navigation webkit 200 true Duayen Study
+PASS webkit cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }
+
+  ✓  2 [webkit-origin] › tests/webkitOrigin.spec.ts:20:1 › WebKit production shell, Turkish OCR and answer survive origin outage (1.0m)
+PASS webkit independent profiles, actual file transfer, old/invalid plan, mocked share cancellation and persisted data reload (origin unavailable)
+
+  ✓  3 [webkit-origin] › tests/webkitOrigin.spec.ts:24:1 › WebKit transfers actual files across three profiles while origin is unreachable (1.4m)
+  ✓  4 [webkit-origin] › tests/webkitOrigin.spec.ts:28:1 › short landscape WebKit keeps the question visible above the optical controls (24.4s)
+
+  4 passed (3.0m)

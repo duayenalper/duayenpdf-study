@@ -1,0 +1,21 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/study-v2.spec.ts --workers=1 --output=/tmp/w02-library-rerun
+
+
+Running 12 tests using 1 worker
+
+  ✓  1 [mobile] › tests/study-v2.spec.ts:3:1 › V2 öğrenci yolları ve kayıt oluşturmayan önizlemeler (1.4s)
+  ✓  2 [mobile] › tests/study-v2.spec.ts:35:1 › Kitaplık · çevrimdışı okuma, kalem, yer imi ve ders süzgeci (3.2s)
+  ✓  3 [mobile] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Test (1.9s)
+  ✓  4 [mobile] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Deneme (1.7s)
+  ✓  5 [mobile] › tests/study-v2.spec.ts:75:1 › Kişisel PDF · kaydet, Study ile çöz, kitaba dön, oturuma devam et (2.1s)
+  ✓  6 [mobile] › tests/study-v2.spec.ts:94:1 › Defterim · gerçek PDF, onaylı geçmiş, geri alma (1.8s)
+  ✓  7 [desktop] › tests/study-v2.spec.ts:3:1 › V2 öğrenci yolları ve kayıt oluşturmayan önizlemeler (1.4s)
+  ✓  8 [desktop] › tests/study-v2.spec.ts:35:1 › Kitaplık · çevrimdışı okuma, kalem, yer imi ve ders süzgeci (3.0s)
+  ✓  9 [desktop] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Test (1.8s)
+  ✓  10 [desktop] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Deneme (1.8s)
+  ✓  11 [desktop] › tests/study-v2.spec.ts:75:1 › Kişisel PDF · kaydet, Study ile çöz, kitaba dön, oturuma devam et (2.1s)
+  ✓  12 [desktop] › tests/study-v2.spec.ts:94:1 › Defterim · gerçek PDF, onaylı geçmiş, geri alma (2.1s)
+
+  12 passed (27.1s)

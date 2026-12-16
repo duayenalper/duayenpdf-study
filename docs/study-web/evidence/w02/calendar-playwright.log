@@ -1,0 +1,17 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/study-calendar.spec.ts --fully-parallel --workers=4 --output=/tmp/w02-final-focus
+
+
+Running 8 tests using 4 workers
+
+  ✓  1 [mobile] › tests/study-calendar.spec.ts:61:1 › sürümlü tercih, eski yedek ve yerel hafta çakışması (64ms)
+  ✓  2 [mobile] › tests/study-calendar.spec.ts:21:1 › yerel hafta, bitiş günü ve açık haftaya taşınan tamamlanmış hedef dizisi (138ms)
+  ✓  5 [desktop] › tests/study-calendar.spec.ts:21:1 › yerel hafta, bitiş günü ve açık haftaya taşınan tamamlanmış hedef dizisi (177ms)
+  ✓  7 [desktop] › tests/study-calendar.spec.ts:61:1 › sürümlü tercih, eski yedek ve yerel hafta çakışması (69ms)
+  ✓  4 [mobile] › tests/study-calendar.spec.ts:199:2 › İstanbul takvimi › örnek ölçü dışında, çakışan sekme ve kota hatası hedefi ezmez (5.3s)
+  ✓  8 [desktop] › tests/study-calendar.spec.ts:199:2 › İstanbul takvimi › örnek ölçü dışında, çakışan sekme ve kota hatası hedefi ezmez (4.7s)
+  ✓  3 [mobile] › tests/study-calendar.spec.ts:97:2 › İstanbul takvimi › hafta sınırı, ay detayı, çevrimdışı yenileme ve başka saat dilimine yedek (9.2s)
+  ✓  6 [desktop] › tests/study-calendar.spec.ts:97:2 › İstanbul takvimi › hafta sınırı, ay detayı, çevrimdışı yenileme ve başka saat dilimine yedek (8.8s)
+
+  8 passed (12.9s)

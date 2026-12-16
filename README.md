@@ -187,3 +187,5 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 ## Study Web
 
 [Web planı](docs/study-web/PLAN.md), [paket durumu](docs/study-web/STATUS.md) ve [başlangıç kanıtı](docs/study-web/W00.md) bağımsız W00–W08 çalışmasını izler.
+
+[Haftalık çalışma hedefi ve takvim](docs/study-web/W02.md), bitmiş kişisel girişimin kayıtlı yerel gününü kullanır. Profil ve Gelişim aynı isteğe bağlı 1–7 günlük hedefi düzenler.

@@ -1,0 +1,11 @@
+CET
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/study-calendar.spec.ts --project=mobile --grep yerel hafta, bitiş günü --output=/tmp/w02-dst
+
+
+Running 1 test using 1 worker
+
+  ✓  1 [mobile] › tests/study-calendar.spec.ts:21:1 › yerel hafta, bitiş günü ve açık haftaya taşınan tamamlanmış hedef dizisi (90ms)
+
+  1 passed (2.5s)

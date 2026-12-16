@@ -4,6 +4,9 @@ import {Books,type BookRequest} from './LibraryShelf';
 import {formatClock} from './focusSessions';
 import {Timer,ChevronRight,ShieldCheck} from 'lucide-react';
 import {Growth,defaultGrowth} from './Growth';
+import {WeeklyGoalControl} from './StudyCalendar';
+import {setWeeklyGoal as scheduleWeeklyGoal,studyCalendar,validWeeklyGoal,weeklyProgressText,type WeeklyGoal} from './studyCalendar';
+import {equal} from './storageCodec';
 import {ResultSheet,Privacy,explicitBlank,unanswered,Today,Reviews,Output,type Row,ReviewActions,records,printable} from './Study';
 import {UserRound,CalendarDays,FileText,RotateCcw} from 'lucide-react';
 import {readFileText} from './fileRead';
@@ -146,14 +149,15 @@ function App(){
   catch(e){setError(errorText(e));if(token===versions.current.programs){try{const saved=await read<ProgramData>('programs');if(token===versions.current.programs)updatePrograms(saved??emptyPrograms())}catch{}}throw e}
  }
  const [dailyGoal,setDailyGoal]=useState<number|null>(null),[goalDraft,setGoalDraft]=useState(''),[backup,setBackup]=useState<PersonalBackup|null>(null),[restoreBusy,setRestoreBusy]=useState(false),[dataNotice,setDataNotice]=useState('');
+ const [weeklyGoal,setWeeklyGoal]=useState<WeeklyGoal>(),[weeklyGoalBusy,setWeeklyGoalBusy]=useState(false);
  const [goalCustom,setGoalCustom]=useState(false),[dropOver,setDropOver]=useState<'pdf'|'zip'|null>(null),[reviewInfo,setReviewInfo]=useState(false);
  const [growthState,setGrowthState]=useState(defaultGrowth);
  const [focusSessions,setFocusSessions]=useState<FocusSession[]>([]);
  const goalChips=[20,40,60,100] as const;
  const abort=useRef<AbortController|null>(null), current=useRef<Attempt|null>(null), all=useRef<Attempt[]>([]), tick=useRef(Date.now());
- const personalKeys=['attempts','archive','emojiPrompt','dailyGoal','programs','coachQuestions'];
- function fromSnapshot(values:Record<string,unknown>):PersonalData{return {attempts:(values.attempts as Attempt[]|undefined)??[],archive:(values.archive as Archive|undefined)??{},emojiPrompt:(values.emojiPrompt as boolean|undefined)??true,dailyGoal:(values.dailyGoal as number|null|undefined)??null,programs:(values.programs as ProgramData|undefined)??emptyPrograms(),coachQuestions:(values.coachQuestions as CoachQuestion[]|undefined)??[]}}
- function applySnapshot(data:PersonalData){all.current=data.attempts;setAttempts(data.attempts);updateArchive(data.archive);updateCoach(data.coachQuestions??[]);updatePrograms(data.programs??emptyPrograms());setPrompt(data.emojiPrompt);setDailyGoal(data.dailyGoal);setGoalDraft(data.dailyGoal?String(data.dailyGoal):'');setGoalCustom(data.dailyGoal!==null&&!(goalChips as readonly number[]).includes(data.dailyGoal))}
+ const personalKeys=['attempts','archive','emojiPrompt','dailyGoal','weeklyGoal','programs','coachQuestions'];
+ function fromSnapshot(values:Record<string,unknown>):PersonalData{return {attempts:(values.attempts as Attempt[]|undefined)??[],archive:(values.archive as Archive|undefined)??{},emojiPrompt:(values.emojiPrompt as boolean|undefined)??true,dailyGoal:(values.dailyGoal as number|null|undefined)??null,weeklyGoal:validWeeklyGoal(values.weeklyGoal)?values.weeklyGoal:undefined,programs:(values.programs as ProgramData|undefined)??emptyPrograms(),coachQuestions:(values.coachQuestions as CoachQuestion[]|undefined)??[]}}
+ function applySnapshot(data:PersonalData){all.current=data.attempts;setAttempts(data.attempts);updateArchive(data.archive);updateCoach(data.coachQuestions??[]);updatePrograms(data.programs??emptyPrograms());setPrompt(data.emojiPrompt);setDailyGoal(data.dailyGoal);setWeeklyGoal(data.weeklyGoal);setGoalDraft(data.dailyGoal?String(data.dailyGoal):'');setGoalCustom(data.dailyGoal!==null&&!(goalChips as readonly number[]).includes(data.dailyGoal))}
  useEffect(()=>{
   const recovery=pendingAttempts(),coachRecovery=pendingCoachChanges();
   mutateMany(personalKeys,values=>{const data=fromSnapshot(values);const recovered=recoverAttempts(data.attempts,recovery);const attempts=normalizeAttempts(recovered.attempts).map(x=>!x.finished&&x.end&&x.end<=Date.now()?{...x,finished:x.end,reviewedDay:localDay(new Date(x.end))}:x);const coach=recoverCoachChanges(data.coachQuestions??[],coachRecovery,row=>attempts.some(a=>a.id===row.attemptId&&a.bank.questions.some(q=>q.id===row.questionId)));const coachQuestions=coachRecovery.length?coach.items:data.coachQuestions;return {values:{attempts,...(coachRecovery.length?{coachQuestions}:{})},result:{data:{...data,attempts,coachQuestions},conflicts:recovered.conflicts+coach.conflicts}}}).then(({data,conflicts})=>{clearRecovered(recovery);if(coachRecovery.length)forgetCoachChanges(coachRecovery.map(e=>e.token));applySnapshot(data);setLoaded(true);if(conflicts)setError('Başka sekmede değişen veya artık bulunmayan kayıt korundu; bekleyen düzenleme uygulanmadı.')}).catch(e=>setError('Yerel veriler açılamadı: '+errorText(e)));
@@ -352,6 +356,22 @@ function App(){
  async function applyGoal(value:number|null=goalDraft.trim()===''?null:Number(goalDraft)){
   if(value!==null&&(!Number.isInteger(value)||value<1||value>10000)){setError('1 ile 10000 arasında bir tam sayı gir.');return}
   try{await trackWrite(save('dailyGoal',value));setDailyGoal(value);setGoalDraft(value?String(value):'');setGoalCustom(value!==null&&!(goalChips as readonly number[]).includes(value))}catch(e){setError(String(e))}
+ }
+ async function changeWeeklyGoal(days:number|null){
+  if(weeklyGoalBusy||restoreBusy)return;
+  const today=localDay(new Date());
+  setWeeklyGoalBusy(true);
+  try{
+   const {next,conflict}=await trackWrite(mutateMany(['weeklyGoal'],values=>{
+    const stored=validWeeklyGoal(values.weeklyGoal)?values.weeklyGoal:undefined;
+    const conflict=!equal(stored,weeklyGoal);
+    const next=conflict?stored:scheduleWeeklyGoal(stored,today,days);
+    return {values:next&&next!==stored?{weeklyGoal:next}:{},result:{next,conflict}};
+   }));
+   setWeeklyGoal(next);
+   if(conflict)setError(new ConcurrentEditError().message);
+  }catch(e){setError('Haftalık hedef kaydedilemedi: '+errorText(e))}
+  finally{setWeeklyGoalBusy(false)}
  }
  function acceptDrop(kind:'pdf'|'zip',files:FileList|null|undefined){
   const file=files?.[0];if(!file)return;
@@ -571,6 +591,8 @@ function App(){
  const todayDone=todayProgram?todayTasks.filter(t=>taskProgress(todayProgram,t,attempts,programs.completions).done).length:0;
  const focusTodayMs=focusMsForDay(focusSessions,day);
  const studiedMs=stats.milliseconds+focusTodayMs;
+ const questionCalendar=useMemo(()=>studyCalendar(attempts),[attempts]);
+ const weeklyControl=<WeeklyGoalControl goal={weeklyGoal} day={day} busy={weeklyGoalBusy||restoreBusy} save={changeWeeklyGoal}/>;
  const goalPanel=<><section className="card goal-card"><div className="goal-head"><h2>{brand.goalTitle}</h2><div className="goal-value"><strong>{stats.unique}</strong>{dailyGoal!==null?' / '+dailyGoal+' soru':' farklı soru'}</div></div>{dailyGoal!==null&&<><progress max={dailyGoal} value={Math.min(stats.unique,dailyGoal)} aria-label="Günlük hedef ilerlemesi"/><p>%{Math.round(stats.unique/dailyGoal*100)} tamamlandı</p></>}<div className="goal-chips" role="group" aria-label="Hedef seçimi">{goalChips.map(n=><button key={n} type="button" aria-pressed={dailyGoal===n} aria-label={n+' soru'} onClick={()=>applyGoal(n)}>{n}</button>)}<button type="button" aria-pressed={goalCustom||(dailyGoal!==null&&!goalChips.includes(dailyGoal as 20|40|60|100))} onClick={()=>{setGoalCustom(true);setGoalDraft(dailyGoal&&!goalChips.includes(dailyGoal as 20|40|60|100)?String(dailyGoal):'')}}>Özel</button><button type="button" aria-pressed={dailyGoal===null&&!goalCustom} onClick={()=>applyGoal(null)}>Yok</button></div>{goalCustom&&<div className="goal-custom"><label>Özel hedef<input aria-label="Günlük soru hedefi" type="number" min="1" max="10000" value={goalDraft} placeholder="örn. 35" onChange={e=>setGoalDraft(e.target.value)}/></label><button type="button" onClick={()=>applyGoal()}>Kaydet</button></div>}</section></>;
  const dailyPanel=<section className="card daily-card">
   <div className="daily-copy">
@@ -625,7 +647,7 @@ function App(){
  attempts.length?{title:'Kaynağını seç',info:'Kitaplık · Yeni çalışma',action:'Kitaplığı aç',go:library}:
  {title:'PDF’inden test çöz',info:'İlk çalışman',action:'Kitabını ekle',go:addBook};
  const profile=<div className="stack profile-list"><h1>Profil</h1>
- <details className="extra"><summary>Hedefim</summary>{trackSettings}{goalPanel}</details>
+ <details className="extra"><summary>Hedefim</summary>{trackSettings}{goalPanel}{isStudent&&weeklyControl}</details>
  <details className="extra"><summary>Çalışma tercihlerim</summary>{preferences}</details>
  <details className="extra"><summary>Görünüm</summary><div className="ds row">{(['light','night','system'] as const).map((v,i)=><button key={v} aria-pressed={v===(followSystem()?'system':visual)} onClick={()=>chooseVisual(v)}>{['Açık','Koyu','Sistem'][i]}</button>)}</div></details>
  <details className="extra"><summary>Verilerim</summary><Privacy/>{dataSettings}{isStudent&&<button onClick={()=>{library();setTarget('transfer')}}>Kitaplığı taşı</button>}</details>
@@ -673,7 +695,7 @@ function App(){
  const solveDesk=<><h1>Defterim</h1><Reviews request={<ExamRequest {...{attempts,rows,programs,day}}/>} checkLearning={checkLearning} attempts={attempts} rows={rows} output={output} repeat={retry} edit={editRows}
  coach={r=>askCoach(r.a,r.q)} asked={q=>coachQuestions.some(x=>x.questionId===q.id&&x.state==='open')}
  tools={<details id="coach-list" className="extra"><summary>Koçuma sor</summary>{coachPanel}</details>}/></>
- const growth=<Growth attempts={attempts} programs={programs} rows={rows} day={day} sessions={focusSessions}
+ const growth=<Growth calendar={{data:questionCalendar,goal:weeklyGoal,controls:weeklyControl}} attempts={attempts} programs={programs} rows={rows} day={day} sessions={focusSessions}
   state={growthState} setState={setGrowthState} retry={retry} open={resume} library={library}
   report={todayProgram?<ReportPanel key="student" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/>:null}/>
 
@@ -717,6 +739,7 @@ function App(){
  <div className="study-day">
  <div className="ds between date"><h1>Bugün</h1><small><CalendarDays/>{new Date().toLocaleDateString('tr',{weekday:'long',day:'numeric',month:'long'})}</small>{homeScreen&&programs.role==='student'&&<button className={'focus-trigger'+(focusClock.active?' timing':'')} aria-label="Odak" title="Odak" aria-expanded={focusOpen} onClick={()=>focus(!focusOpen)}><Timer size={18}/><span>{focusClock.active?formatClock(focusClock.displaySeconds):'Odak'}</span></button>}</div>
  <Today {...next} {...{library:addBook,plan,count:reviewCount}} reviews={mini}/>
+ <p className="weekly-progress">{weeklyProgressText(questionCalendar.studied,weeklyGoal,day)}</p>
 {unfinished.length>1&&<section className="ds panel stack"><h2>Diğer çalışmalar</h2>{unfinished.filter(a=>a!==resumable).map(a=><button className="item" key={a.id} onClick={()=>resume(a)}>{a.dailyDay?brand.dailyTitle:a.bank.title} · {a.index+1}/{a.bank.questions.length} · {a.dailyDay?'Tekrara devam et':'Devam et'} →</button>)}</section>}
 {todayTasks.some(t=>resumable||t!==task)&&<><section className="ds panel stack agenda today-plan">
 <div className="between"><h2>Günün planı</h2><button aria-label={todayProgram?'Programı aç':undefined} onClick={plan}>{todayProgram?'Tüm hafta':'Plan oluştur'} <ChevronRight/></button></div>

@@ -1,0 +1,14 @@
+
+> pdfden-denemeye@1.0.0 test:smoke
+> node scripts/smoke.mjs
+
+OCR ready 1280
+offline OCR detected 2 questions
+PASS { width: 1280, height: 900 }
+OCR ready 390
+offline OCR detected 2 questions
+PASS { width: 390, height: 844 }
+Offline navigation chromium 200 true Duayen Study
+Request failed: http://127.0.0.1:37001/duayenpdf-study/assets/pdf.worker.min-Dqeuj4_M.js net::ERR_ABORTED
+Request failed: http://127.0.0.1:37001/duayenpdf-study/assets/library-CwSwyCt3.css net::ERR_ABORTED
+PASS chromium cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }
