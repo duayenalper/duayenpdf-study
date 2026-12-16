@@ -1,0 +1,44 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/report.spec.ts --project=mobile -g report counts dated --output=/tmp/study-report-results
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [mobile] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive (12ms)
+
+
+  1) [mobile] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "answered": 2,
+    +   "answered": 0,
+        "blank": 0,
+    -   "correct": 2,
+    -   "milliseconds": 2000,
+    -   "unique": 1,
+    +   "correct": 0,
+    +   "milliseconds": 0,
+    +   "unique": 0,
+        "unknown": 0,
+        "wrong": 0,
+      }
+
+      13 |  const focus=[{id:'f',label:'Matematik' as const,mode:'pomodoro' as const,startedAt:1,endedAt:2,milliseconds:25*60000,day}];
+      14 |  const r=buildReport(plan,[a,{...a,id:'a2'},{...a,id:'a3',programId:'other'}],[{programId:'p',taskId:'v',at:new Date(2026,10,30,12).getTime(),source:'student'}],'Öğrenci','r',Date.now(),focus);
+    > 15 |  expect(r.metrics).toEqual({unique:1,answered:2,correct:2,wrong:0,unknown:0,blank:0,milliseconds:2000});
+         |                    ^
+      16 |  expect(r.tasks.every(t=>t.done)).toBeTruthy();
+      17 |  expect(r.analysis?.focusMilliseconds).toBe(25*60000);
+      18 |  expect(r.analysis?.questionsSolved).toBe(1);
+        at /study/tests/report.spec.ts:15:20
+
+    Error Context: ../tmp/study-report-results/report-report-counts-dated-0cad0-tions-and-validates-archive-mobile/error-context.md
+
+  1 failed
+    [mobile] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive

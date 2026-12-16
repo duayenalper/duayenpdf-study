@@ -1,0 +1,17 @@
+
+> pdfden-denemeye@1.0.0 test:smoke
+> node scripts/smoke.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Türkçe OCR paketini indir' })
+
+    at scripts/smoke.mjs:7:117 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

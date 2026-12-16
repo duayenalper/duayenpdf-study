@@ -1,0 +1,2 @@
+Offline navigation chromium 200 true Duayen Study
+PASS chromium cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }

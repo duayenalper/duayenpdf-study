@@ -183,3 +183,7 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 ### [G05-B · İlk Kullanım ve Örnek Test Deneyimi](docs/g-series/G05-B.md)
 
 İlk açılışta **Kitabını ekle** doğrudan kaynak seçimini açar. **Örnek soruları dene** ile süre sınırı olmadan beş özgün TYT Matematik sorusu çözebilirsin. Mevcut öğrenciler aynı çalışmaya Ayarlar → Yardım üzerinden ulaşabilir. Sonuçtan sorulara dokunarak çözümleri inceleyebilir, zorlandığın soruları Örnek Defterim’de sınıflandırabilir, PDF indirebilir ve tekrar çözebilirsin. Çıkınca veya sayfayı yenileyince örnek ilerlemesi kaybolur. İndirdiğin dosya cihazında kalır.
+
+## Study Web
+
+[Web planı](docs/study-web/PLAN.md), [paket durumu](docs/study-web/STATUS.md) ve [başlangıç kanıtı](docs/study-web/W00.md) bağımsız W00–W08 çalışmasını izler.

@@ -1,0 +1,15 @@
+# Study Web · durum
+
+| Paket | ST / kapsam | Bağımlılık | Durum | Kanıt | Engel / sıradaki iş |
+|---|---|---|---|---|---|
+| W00 | Tüm web kapsamı, envanter | Güncel main | verified | [W00](W00.md), [test günlüğü](evidence/w00/playwright.log) | Başlangıç kanıtı tamamlandı. Kırılan Vite offline açılışı W01 önceliği. |
+| W01 | Çevrimdışı/video sınırı | W00 | pending | W01.md | Vite kaynak kesintisi, güncel test girişleri ve öğrenci/koç video istek sınırı. |
+| W02 | ST02 veri, ST15, ST16 | W01 | pending | W02.md | Yerel haftalık ölçü ve tercih |
+| W03 | ST01, ST02, ST03, ST04, ST14 | W02 | pending | W03.md | İlk deneyim ve tek öneri |
+| W04 | ST05, ST12, ST17 | W03 | pending | W04.md | G04 ve kısa dönüş |
+| W05 | ST09, ST18 | W04 | pending | W05.md | Geri bildirim ve sonuç |
+| W06 | ST08, ST13 | W05 | pending | W06.md | G03 ve doğrulanmış konu kanıtı |
+| W07 | ST19, ST20 | W06 | pending | W07.md | Kişisel hafta raporu ve rekor |
+| W08 | Tüm web kapsamı | W07 | pending | W08.md, WEB-KABUL.md | Bütünleşik kabul ve durma |
+
+[Çalışma sözleşmesi](PLAN.md) · [Gelecek](FUTURE.md) · [Bağımsız G serisi](../../G-SERIES.md)

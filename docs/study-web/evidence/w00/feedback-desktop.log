@@ -1,0 +1,32 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/swipe-optic.spec.ts --project=desktop -g available solution is indicated --output=/tmp/study-feedback-results
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [desktop] › tests/swipe-optic.spec.ts:219:1 › available solution is indicated upfront and long content never hides continue (3.0m)
+
+
+  1) [desktop] › tests/swipe-optic.spec.ts:219:1 › available solution is indicated upfront and long content never hides continue
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.check: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Her soru tamamlanınca')
+
+
+      226 |  zip.file('manifest.json',JSON.stringify({version:1,id:'compact-feedback-bank',title:'Çözüm testi',questions:[question,{...question,id:'q2',number:2}]}));
+      227 |  await page.getByLabel('Kitaplık sekmesi').click();await page.frameLocator('.study-library').locator('#zip').first().setInputFiles({name:'cozum.zip',mimeType:'application/zip',buffer:await zip.generateAsync({type:'nodebuffer'})});
+    > 228 |  await page.getByLabel('Her soru tamamlanınca').check();
+          |                                                 ^
+      229 |  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
+      230 |  await page.getByRole('radio',{name:'C',exact:true}).click();
+      231 |  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
+        at /study/tests/swipe-optic.spec.ts:228:49
+
+    Error Context: ../tmp/study-feedback-results/swipe-optic-available-solu-e0b93-ontent-never-hides-continue-desktop/error-context.md
+
+  1 failed
+    [desktop] › tests/swipe-optic.spec.ts:219:1 › available solution is indicated upfront and long content never hides continue

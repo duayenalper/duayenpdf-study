@@ -1,0 +1,7 @@
+{"name":"module-cache-match","value":{"vary":"Origin","byUrl":true}}
+{"name":"offline-request-failed","value":["http://127.0.0.1:46357/duayenpdf-study/assets/study-CwkvdYOi.js","net::ERR_FAILED"]}
+{"name":"offline-request-failed","value":["http://127.0.0.1:46357/duayenpdf-study/assets/pdf.worker.min-Dqeuj4_M.js","net::ERR_FAILED"]}
+{"name":"offline-request-failed","value":["http://127.0.0.1:46357/duayenpdf-study/assets/pdf-CcZYcL52.js","net::ERR_FAILED"]}
+{"name":"offline-request-failed","value":["http://127.0.0.1:46357/duayenpdf-study/assets/study-BFpf37jv.css","net::ERR_FAILED"]}
+{"name":"origin-outage","value":{"rejected":5,"status":200,"fromServiceWorker":true,"cacheEntries":252}}
+{"name":"offline-body","value":""}

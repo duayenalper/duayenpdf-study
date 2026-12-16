@@ -1,0 +1,21 @@
+{"name":"clean-today","value":"İlk çalışman\nPDF’inden test çöz\n\nKendi kitabını ekle, sorularını çöz ve zorlandığın soruları tekrar çalış.\n\nKitabını ekle"}
+{"name":"example","value":"Örnek çalışma · 5 soru · TYT Matematik\nBu çalışma kişisel sonuçlarına eklenmez.\nKitabımı ekle"}
+{"name":"module-cache-match","value":{"vary":null,"byUrl":true}}
+{"name":"origin-outage","value":{"rejected":1,"status":200,"fromServiceWorker":true,"cacheEntries":252}}
+{"name":"offline-today","value":"İlk çalışman\nPDF’inden test çöz\n\nKendi kitabını ekle, sorularını çöz ve zorlandığın soruları tekrar çalış.\n\nKitabını ekle"}
+{"name":"offline-example","value":"Örnek çalışma · 5 soru · TYT Matematik\nBu çalışma kişisel sonuçlarına eklenmez.\nKitabımı ekle"}
+{"name":"due-review","value":"4 soru · 4 yanlış\nGünün Beşi\nTekrarı başlat"}
+{"name":"existing-growth","value":"Gelişim\nBugün\nBu hafta\nBu ay\nTüm zamanlar\nGenel bakış\nKonular\nGeçmiş\n5 farklı soru\n0 sn soru süresi\n0\nDoğru\n5\nYanlış\n0\nBoş\nHer sorunun son yanıtı sayılır.\nÖnce bunu tekrarla\nMatematik\n4 soru bekliyor\n4 soru çöz\nGünlük soru sayısı\n1 aktif gün\n0\nPzt\n0\nSal\n5\nÇar\n–\nPer\n–\nCum\n–\nCmt\n–\nPaz\nSon çalışmalar\nTümünü gör\nSentetik kaynak 0\n16 Ara 2026 23:21\n0D\n5Y\n0B\nBugün\nKitaplık\nDefterim\nPlan\nGelişim"}
+{"name":"archived","value":"Yanlış · PDF’ye alındı · Dikkat"}
+{"name":"archive-restored","value":"Güncel\nGeçmiş\nYanlış\n5\nBoş\n0\nŞüpheli doğru\n0\nFiltrele\nSeç\nPDF oluştur\nTekrar · 5\nÖzel deneme iste\nSentetik kaynak 0\n5 soru\nNo\nCevabım\nAnahtar\nEminlik\nSüre\n1\nB\nA\nEminim\n—\nYanlış Emin olup yanıldın\n2\nB\nA\nEminim\n—\nYanlış Emin olup yanıldın\n3\nB\nA\nEminim\n—\nYanlış Emin olup yanıldın\n4\nB\nA\nEminim\n—\nYanlış Emin olup yanıldın\n5\nB\nA\nEminim\n—\nYanlış Emin olup yanıldın\nKoçuma sor"}
+{"name":"g05-request","value":"Özel deneme iste\n\nZorlandığın soruları seç. Bu sorulardan hareketle sana özel bir deneme hazırlanmasını iste.\n\nSoru türleri\nYanlışlarım\n5\nBoşlarım\n0\nŞüpheli doğrularım\n0\nTüm dersler\nDönem\nTüm zamanlar\nSon 7 gün\nSon 30 gün\nSon 90 gün\nKaynak\nTüm kaynaklar\nSentetik kaynak 0\n5 soru seçildi\n5 yanlış · 0 boş · 0 şüpheli doğru\nMatematik 5\nSoruları incele · 5/5\nSona cevap anahtarı ekle\nHata nedenlerini ekle\nPDF’yi önizle"}
+{"name":"service-worker-network","value":{"workerRequestsObserved":0,"responses":46,"sample":[{"path":"/duayenpdf-study/","fromServiceWorker":true},{"path":"/duayenpdf-study/assets/study-BFpf37jv.css","fromServiceWorker":true},{"path":"/duayenpdf-study/assets/pdf.worker.min-Dqeuj4_M.js","fromServiceWorker":true},{"path":"/duayenpdf-study/assets/pdf-CcZYcL52.js","fromServiceWorker":true},{"path":"/duayenpdf-study/assets/study-CwkvdYOi.js","fromServiceWorker":true},{"path":"/duayenpdf-study/assets/400-yqCei7N4.css","fromServiceWorker":true}]}}
+{"name":"clean-profile-external","value":[]}
+{"name":"unfinished","value":"Kaldığın yerden · 1 / 5\nSentetik kaynak 0\nDevam et"}
+{"name":"coach-plan","value":"Plan\nProgramı değiştir\nSentetik koç planı\nGünlük\nTüm hafta\nGecikenler\nGelecek\nTümü\nPzt\n14\nSal\n15\nÇar\n16\nPer\n17\nCum\n18\nCmt\n19\nPaz\n20\n16 Ara Çarşamba\n0/2 görev · 30 dk\nMatematik · 15 dk\nSentetik video\nMatematik · 15 dk\nSentetik ödev\nVideo görevleri\nBugün\nKitaplık\nDefterim\nPlan\nGelişim"}
+{"name":"student-video-before-play","value":[{"url":"https://i.ytimg.com/vi/abcDEF12345/hqdefault.jpg","type":"image","worker":false}]}
+{"name":"student-iframe-src","value":"https://www.youtube-nocookie.com/embed/abcDEF12345?rel=0&modestbranding=1&playsinline=1"}
+{"name":"student-video-after-play","value":[{"url":"https://www.youtube-nocookie.com/embed/abcDEF12345?rel=0&modestbranding=1&playsinline=1","type":"document","worker":false}]}
+{"name":"video-external-links","value":[]}
+{"name":"coach-video-metadata","value":[{"url":"https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DabcDEF12345","type":"fetch","worker":false},{"url":"https://i.ytimg.com/vi/abcDEF12345/hqdefault.jpg","type":"image","worker":false}]}
+{"name":"requests","value":[]}
