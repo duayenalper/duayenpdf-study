@@ -20,6 +20,7 @@ try{
  const cache=await waitForAppCache(page);
  assert(cache.root&&cache.script&&cache.worker,JSON.stringify(cache));
  await button('Ayarlar').click();
+ await page.getByText('Çevrimdışı kullanım',{exact:true}).click();
  await button('Türkçe OCR paketini indir').click();
  await page.getByText('OCR paketi hazır',{exact:false}).waitFor();
  origin.setAvailable(false);
@@ -32,22 +33,26 @@ try{
  const navigation=await reopened.goto(url);
  console.log('Offline navigation',engine,navigation?.status(),navigation?.fromServiceWorker(),await reopened.title());
  await reopened.getByRole('navigation',{name:'Öğrenci menüsü'}).waitFor().catch(async error=>{console.error('Offline document:',(await reopened.locator('body').innerText()).slice(0,1000));throw error});
- await reopened.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
- await reopened.locator('input[accept="application/pdf"]').setInputFiles('public/examples/tarama.pdf');
+ await reopened.getByRole('button',{name:'Kitaplık sekmesi',exact:true}).click();
+ const library=reopened.frameLocator('.study-library');
+ await library.getByRole('button',{name:'Kaynak ekle'}).click();
+ await library.locator('#single').setInputFiles('public/examples/tarama.pdf');
  await reopened.getByRole('heading',{name:'2 soru bulundu',exact:true}).waitFor({timeout:120000});
  await reopened.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await reopened.getByRole('radio',{name:'B',exact:true}).click();
  // Exit while the swipe hint is open so the marked question stays current.
  await reopened.locator('.swipe-hint').waitFor();
  await reopened.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet',exact:true}).click();
- await reopened.getByRole('button',{name:/Devam et →/}).waitFor();
+ await reopened.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
+ const resume=reopened.locator('.hero').getByRole('button',{name:/Devam et/});
+ await resume.waitFor();
  await reopened.reload();
- await reopened.getByRole('button',{name:/Devam et →/}).click();
+ await resume.click();
  await reopened.getByRole('radio',{name:'B',exact:true,checked:true}).waitFor();
  origin.setAvailable(true);
  assert((await fetch(url)).ok);
  await reopened.reload();
- await reopened.getByRole('button',{name:/Devam et →/}).click();
+ await resume.click();
  await reopened.getByRole('radio',{name:'B',exact:true,checked:true}).waitFor();
  console.log('PASS',engine,'cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect',cache);
 }finally{await browser.close();await origin.close()}

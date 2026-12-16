@@ -53,12 +53,14 @@ test('Koç programı indirir; öğrenci yükleyince görevler gelir',async({page
 
  await chooseRole(page,'student');
  await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();
+ await page.locator('summary').filter({hasText:'Program ekle'}).click();
  await page.getByLabel('Koçumun programını yükle').setInputFiles(path!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
  await expect(page.getByRole('button',{name:'Programı yükle',exact:true})).toHaveCount(0);
- await expect(page.locator('.plan-panel h2',{hasText:'İndirme testi'})).toBeVisible();
- await expect(page.locator('.plan-panel').getByRole('heading',{name:'Limit özeti'})).toBeVisible();
- await expect(page.getByRole('button',{name:/videosunu sitede oynat/})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'İndirme testi'})).toBeVisible();
+ await expect(page.locator('.task-book summary').filter({hasText:'Limit özeti'})).toBeVisible();
+ await page.locator('.task-book summary').filter({hasText:'Video ders'}).click();
+ await expect(page.locator('.task-book').getByText(/öğrenci oynatması kapalı/)).toBeVisible();
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.locator('.today-plan')).toContainText('İndirme testi');
  await expect(page.locator('.today-plan')).toContainText(/Limit özeti|Video/);

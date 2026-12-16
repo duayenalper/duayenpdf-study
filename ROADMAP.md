@@ -213,3 +213,5 @@ Ayrı native ürün yüzeyi `ios-native/`: 120 özgün örnek soru, 165/50/25 dk
 ## Study Web bağlantısı
 
 Kullanıcının bağımsız web paketleri [Study Web durumunda](docs/study-web/STATUS.md) izlenir.
+
+W01, çevrimdışı açılış ve koç videosu ağ sınırı kanıtlarını [W01 tesliminde](docs/study-web/W01.md) izler. G ve M3E paket durumları kendi listelerindedir.

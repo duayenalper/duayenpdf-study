@@ -1,9 +1,9 @@
 import {BookOpen,Circle,CheckCircle2,ChevronDown} from 'lucide-react';
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {TemplatePanel} from './TemplatePanel';
 import {RevisionPanel} from './RevisionPanel';
 import {previewRevision} from './revision';
-import {type ProgramData,type Program,type Task,taskProgress,receive,validProgram,youtube} from './program';
+import {type ProgramData,type Program,type Task,taskProgress,receive,validProgram} from './program';
 import {decodeProgram,prepareProgramFile} from './programPack';
 import {supportsFileShare,shareFile} from './fileTransfer';
 import {download} from './storage';
@@ -30,8 +30,37 @@ function whatsappShareText(p:Program){
 function deviceShareAvailable(){
  return typeof navigator!=='undefined'&&typeof navigator.share==='function';
 }
+function VideoMetadataButton({url,save}:{url:string;save:(url:string,meta:{title:string;author:string})=>Promise<void>}){
+ const request=useRef<AbortController|null>(null);
+ const [busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ useEffect(()=>()=>request.current?.abort(),[]);
+ async function getTitle(){
+  if(request.current)return;
+  const controller=new AbortController();
+  request.current=controller;
+  setBusy(true);
+  setNotice('');
+  try{
+   const meta=await fetchYoutubeMeta(url,controller.signal);
+   if(controller.signal.aborted)return;
+   if(!meta){setNotice('Başlık alınamadı. Elle yazabilirsin.');return}
+   await save(url,meta);
+  }catch{
+   if(!controller.signal.aborted)setNotice('Başlık kaydedilemedi. Yeniden dene.');
+  }finally{
+   request.current=null;
+   if(!controller.signal.aborted)setBusy(false);
+  }
+ }
+ return <div>
+  <button type="button" disabled={busy} onClick={getTitle}>Başlığı getir</button>
+  {notice&&<small role="status">{notice}</small>}
+ </div>;
+}
 export function ProgramPanel({library,data,change:commit,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
  const change=(next:ProgramData)=>commit(next,data);
+ const latestData=useRef(data);
+ latestData.current=data;
  const [incoming,setIncoming]=useState<Program|null>(null),[period,setPeriod]=useState('day');
  const [weekFocus,setWeekFocus]=useState(day),[weekScope,setWeekScope]=useState<'day'|'week'>('day');
  const [prepared,setPrepared]=useState<{id:string;version:number;file:File}|null>(null);
@@ -70,43 +99,33 @@ export function ProgramPanel({library,data,change:commit,attempts,day,launch,pre
  });
  const addTask=(date:string,kind:Task['kind']='general')=>p&&patch({...p,tasks:[...p.tasks,{id:uid(),date,subject:kind==='video'?'Video':'',topic:'',title:kind==='video'?'Video ders':kind==='questions'?'Soru seti':'Ödev',description:kind==='general'?'Şu kadar çalış / bu konuyu bitir.':'',order:p.tasks.length,kind,target:0,minutes:kind==='video'?20:30,teacher:kind==='video'?'':'',url:kind==='video'?'':undefined}]});
  const moveTask=(taskId:string,date:string)=>{if(!p)return;const t=p.tasks.find(x=>x.id===taskId);if(!t||t.date===date)return;edit({...t,date})};
- const fillVideoMeta=(taskId:string,raw:string)=>{
-  if(!p)return;
-  const cur=p.tasks.find(x=>x.id===taskId);
-  if(!cur)return;
-  const url=normalizeVideoUrl(raw);
-  if(!url){edit({...cur,url:raw});return}
-  // Immediate defaults so share works without waiting for oEmbed.
-  edit({
-   ...cur,url,
-   title:(cur.title.trim()&&cur.title!=='Video ders')?cur.title:'Video ders',
-   subject:cur.subject.trim()||'Video',
-   teacher:cur.teacher??'',
-  });
-  void fetchYoutubeMeta(url).then(meta=>{
-   if(!meta)return;
-   const draft=data.drafts.find(d=>d.id===selected);
-   const latest=draft?.tasks.find(x=>x.id===taskId);
-   if(!latest||latest.kind!=='video')return;
-   edit({
-    ...latest,
-    url:normalizeVideoUrl(latest.url||'')||url,
-    title:(latest.title.trim()&&latest.title!=='Video ders')?latest.title:meta.title,
-    teacher:latest.teacher?.trim()?latest.teacher:meta.author,
-    subject:latest.subject.trim()||'Video',
-   });
-  });
+ const applyVideoMeta=async(planId:string,taskId:string,url:string,meta:{title:string;author:string})=>{
+  const base=latestData.current;
+  const draft=base.drafts.find(item=>item.id===planId);
+  const task=draft?.tasks.find(item=>item.id===taskId);
+  if(base.role!=='coach'||!draft||task?.kind!=='video'||normalizeVideoUrl(task.url??'')!==url)return;
+  const title=task.title.trim()&&task.title!=='Video ders'?task.title:meta.title;
+  const teacher=task.teacher?.trim()?task.teacher:meta.author;
+  if(title===task.title&&teacher===task.teacher)return;
+  const next={...draft,version:draft.version+1,tasks:draft.tasks.map(item=>item.id===task.id?{...task,title,teacher}:item)};
+  await commit({...base,drafts:base.drafts.map(item=>item.id===draft.id?next:item)},base);
  };
- const taskEditor=(t:Task,i:number)=>p&&<article className="plan-task" key={t.id} draggable onDragStart={()=>setDragTask(t.id)} onDragEnd={()=>setDragTask(null)}>
+ const taskEditor=(t:Task,i:number)=>{
+  if(!p)return null;
+  const videoUrl=normalizeVideoUrl(t.url??'');
+  return <article className="plan-task" key={t.id} draggable onDragStart={()=>setDragTask(t.id)} onDragEnd={()=>setDragTask(null)}>
   <div className="fields"><label>Görev türü<select value={t.kind} onChange={e=>edit({...t,kind:e.target.value as Task['kind']})}><option value="general">Ödev / genel çalışma</option><option value="questions">Soru çözme</option><option value="video">Video ders (YouTube)</option></select></label>
   {t.kind!=='video'&&([['date','Tarih'],['subject','Ders'],['topic','Konu'],['title','Başlık'],['description','Açıklama']] as const).map(([k,l])=><label key={k}>{l}<input type={k==='date'?'date':'text'} value={t[k]} onChange={e=>{if(k==='date'&&!e.target.value)return;edit({...t,[k]:e.target.value})}}/></label>)}
   {t.kind!=='video'&&<label>Hedef süre (dk)<input type="number" min="0" value={t.minutes} onChange={e=>edit({...t,minutes:Math.max(0,+e.target.value)})}/></label>}
   {t.kind==='general'&&<p className="plan-hint">Öğrenci bu ödevi Program ve Bugün’de görür; “Ödevi tamamladım” ile bildirir.</p>}
   {t.kind==='video'&&<>
    <label>Tarih<input type="date" value={t.date} onChange={e=>{if(!e.target.value)return;edit({...t,date:e.target.value})}}/></label>
-   <label>YouTube bağlantısı<input type="url" value={t.url??''} onChange={e=>fillVideoMeta(t.id,e.target.value)} placeholder="https://youtu.be/…" autoComplete="off"/></label>
-   {t.url&&youtube(t.url)&&<YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video önizleme'}/>}
-   <p className="plan-hint">Yalnızca link yapıştır; başlık ve kanal videodan doldurulur. İstersen aşağıdan düzenle.</p>
+   <label>YouTube bağlantısı<input type="url" value={t.url??''} onChange={e=>edit({...t,url:normalizeVideoUrl(e.target.value)??e.target.value})} placeholder="https://youtu.be/…" autoComplete="off"/></label>
+   {videoUrl&&<>
+    <VideoMetadataButton key={videoUrl} url={videoUrl} save={(url,meta)=>applyVideoMeta(p.id,t.id,url,meta)}/>
+    <YoutubeEmbed url={videoUrl} title={t.title||'Video önizleme'} allowPlayback/>
+   </>}
+   <p className="plan-hint">YouTube bağlantısı yeterli. Başlık ve kanalı elle yazabilir veya Başlığı getir ile alabilirsin.</p>
    <details className="video-optional-fields">
     <summary>İsteğe bağlı alanlar</summary>
     <div className="fields">
@@ -125,6 +144,7 @@ export function ProgramPanel({library,data,change:commit,attempts,day,launch,pre
   <button disabled={i===p.tasks.length-1} onClick={()=>{const tasks=[...p.tasks];[tasks[i+1],tasks[i]]=[tasks[i],tasks[i+1]];patch({...p,tasks:tasks.map((t,order)=>({...t,order}))})}}>↓ Aşağı</button>
   <button onClick={()=>patch({...p,tasks:p.tasks.filter(x=>x.id!==t.id)})}>Görevi sil</button>
  </article>;
+ };
  const view=(plan:Program,readOnly=false)=>{
   const progress=(t:Task)=>taskProgress(plan,t,readOnly?[]:attempts,readOnly?[]:data.completions);
   const sorted=[...plan.tasks].sort((a,b)=>a.date.localeCompare(b.date)||a.order-b.order);
@@ -161,13 +181,14 @@ export function ProgramPanel({library,data,change:commit,attempts,day,launch,pre
    <div className="task-book">{visible.map(t=>{
     const r=progress(t),questions=t.kind==='questions',video=t.kind==='video'
     const detail=t.topic&&t.topic!==t.title?t.topic:''
+    const videoUrl=video?normalizeVideoUrl(t.url??''):null
     return <article id={'task-'+t.id} key={t.id} data-done={r.done}>
      {!readOnly&&!questions?<button className="tick" disabled={busy} aria-pressed={r.done} aria-label={t.title+(r.done?' · Geri al':' · Tamamla')} onClick={()=>toggle(t,r.done)}>{r.done?<CheckCircle2/>:<Circle/>}</button>:<span className="tick">{r.done?<CheckCircle2/>:<BookOpen/>}</span>}
      <details>
       <summary><span><small>{!activeDay?label(t.date)+' · ':''}{t.subject}{t.minutes?' · '+t.minutes+' dk':''}{questions?' · '+r.count+'/'+t.target+' soru':''}</small>
        <b>{t.title}</b></span><ChevronDown/></summary>
       <div className="task-info">{detail&&<b>{detail}</b>}{t.description&&<p>{t.description}</p>}
-      {video&&t.url&&youtube(t.url)&&<>{t.teacher&&<p>{t.teacher}</p>}<YoutubeEmbed url={normalizeVideoUrl(t.url)??t.url} title={t.title||'Video ders'}/></>}
+      {video&&<>{t.teacher&&<p>{t.teacher}</p>}{videoUrl?<YoutubeEmbed url={videoUrl} title={t.title||'Video ders'}/>:<small>Geçerli bir YouTube videosu atanmadı.</small>}</>}
       {!readOnly&&t.kind==='general'&&<button onClick={library}>Kitaplığı aç</button>}
       </div>
      </details>

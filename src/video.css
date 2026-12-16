@@ -1,0 +1,35 @@
+.assigned-video {
+  display: grid;
+  gap: .5rem;
+  margin-block: .5rem;
+  min-width: 0;
+}
+
+.assigned-video > button {
+  min-height: 44px;
+  justify-self: start;
+}
+
+.video-local-cover {
+  display: grid;
+  place-items: center;
+  min-height: 3.25rem;
+  border: 1px solid currentColor;
+  border-radius: .65rem;
+}
+
+.youtube-embed {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: .875rem;
+  background: #0b0b0d;
+}
+
+.youtube-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

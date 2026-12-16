@@ -43,17 +43,19 @@ test('coach creates and exports general task, student imports and completes offl
  await chooseRole(page,'student');
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(true);
- await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
+ await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();
+ await page.locator('summary').filter({hasText:'Program ekle'}).click();
+ await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
- await page.getByRole('button',{name:/tamamladım/i}).click();
- await expect(page.getByText('1/1 görev tamamlandı')).toBeVisible();
+ await page.getByRole('button',{name:'Konu tekrarı · Tamamla'}).click();
+ await expect(page.locator('.agenda-total').getByText(/1\/1 görev/)).toBeVisible();
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.locator('.today-plan')).toContainText(/1\/1.*tamamlandı/);
  await page.getByRole('button',{name:'Programı aç'}).click();
-
+ await page.locator('summary').filter({hasText:'Programı değiştir'}).click();
  await page.getByLabel('Koçumun programını yükle').setInputFiles(file!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
- await expect(page.getByText('1/1 görev tamamlandı')).toBeVisible();
+ await expect(page.locator('.agenda-total').getByText(/1\/1 görev/)).toBeVisible();
  await page.reload();
- await expect(page.getByText('1/1 görev tamamlandı')).toBeVisible();
+ await expect(page.locator('.agenda-total').getByText(/1\/1 görev/)).toBeVisible();
 });

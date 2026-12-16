@@ -32,6 +32,17 @@ async function device(role='student'){
  return {context,page};
 }
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
+async function openProgramImport(page){
+ const closed=page.locator('details:not([open]) > summary').filter({hasText:/^Program( ekle|ı değiştir)$/});
+ if(await closed.isVisible())await closed.click();
+}
+async function openZip(page,path){
+ await button(page,'Kitaplık sekmesi').click();
+ const library=page.frameLocator('.study-library');
+ await library.getByRole('button',{name:'Kaynak ekle'}).click();
+ await library.locator('#zip').setInputFiles(path);
+}
+
 async function download(page,buttonName){
  const pending=page.waitForEvent('download');await button(page,buttonName).click();
  const file=await pending;const name=file.suggestedFilename();const buffer=await readFile(await file.path());const path=join(transferDir,name);await writeFile(path,buffer);return {name,buffer,path};
@@ -67,11 +78,11 @@ try{
  c.off('download',capture);
  assert.equal(unwantedDownload,false,'an explicit share cancellation must not download');
  const plan=await download(c,'Programı indir');assert(plan.name.endsWith('.duayenplan'));assert((await JSZip.loadAsync(plan.buffer)).file('manifest.json'));
- await button(s,'Plan sekmesi').click();await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);
- await button(s,'Programı yükle').click().catch(async e=>{console.error('Import screen:',await s.locator('main').innerText());throw e});await button(s,'Ödevi tamamladım').click();
- await s.getByText('1/1 görev tamamlandı').waitFor();
- await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);await button(s,'Programı yükle').click();
- await s.getByText('1/1 görev tamamlandı').waitFor();
+ await button(s,'Plan sekmesi').click();await openProgramImport(s);await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);
+ await button(s,'Programı yükle').click().catch(async e=>{console.error('Import screen:',await s.locator('main').innerText());throw e});await button(s,'Tekrar · Tamamla').click();
+ await s.locator('.agenda-total').getByText(/1\/1 görev/).waitFor();
+ await openProgramImport(s);await s.getByLabel('Koçumun programını yükle').setInputFiles(plan.path);await button(s,'Programı yükle').click();
+ await s.locator('.agenda-total').getByText(/1\/1 görev/).waitFor();
  const previousArchive=await JSZip.loadAsync(plan.buffer);
  const previousManifest=JSON.parse(await previousArchive.file('manifest.json').async('string'));
  assert(previousManifest.program.version>1);
@@ -79,14 +90,16 @@ try{
  previousArchive.file('manifest.json',JSON.stringify(previousManifest));
  const oldPath=join(transferDir,'old.duayenplan');
  await writeFile(oldPath,await previousArchive.generateAsync({type:'nodebuffer'}));
- await s.getByLabel('Koçumun programını yükle').setInputFiles(oldPath);
+ await openProgramImport(s);await s.getByLabel('Koçumun programını yükle').setInputFiles(oldPath);
  await button(s,'Programı yükle').click();
- await s.getByText('1/1 görev tamamlandı').waitFor();
+ await s.locator('.agenda-total').getByText(/1\/1 görev/).waitFor();
  const invalidPath=join(transferDir,'invalid.duayenplan');
  await writeFile(invalidPath,'not a valid Duayen plan');
- await s.getByLabel('Koçumun programını yükle').setInputFiles(invalidPath);
+ await openProgramImport(s);await s.getByLabel('Koçumun programını yükle').setInputFiles(invalidPath);
  await s.getByRole('alert').waitFor();
- await s.getByText('1/1 görev tamamlandı').waitFor();
+ await s.locator('.agenda-total').getByText(/1\/1 görev/).waitFor();
+ await button(s,'Gelişim sekmesi').click();
+ await s.locator('summary').filter({hasText:'Haftalık rapor'}).click();
  await s.getByLabel('Öğrenci adı veya rumuzu').fill('Öğrenci B');
  await button(s,'Rapor oluştur').click();const report=await download(s,'Raporu indir');
  await button(c,'Raporlar sekmesi').click();await c.getByLabel('Öğrenci raporunu yükle').setInputFiles(report.path);
@@ -104,21 +117,23 @@ try{
  await button(c,'Programa materyal olarak kaydet').click();
  await button(c,'Raporlar sekmesi').click();
  await c.getByRole('heading',{name:'Kayıtlı raporlar (1)'}).waitFor();
- await button(s,'Bugün sekmesi').click();
- await s.locator('input[accept*=".zip"]').setInputFiles(zip.path);
+ await openZip(s,zip.path);
  await button(s,'Deneme başlat').click();await s.getByRole('radio',{name:'A',exact:true}).click();
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await s.locator('.swipe-hint').waitFor();
  await button(s,'Denemeden çık, ilerlemeyi kaydet').click();await button(s,'Ayarlar').click();
+ await s.locator('summary').filter({hasText:'Verilerim'}).click();
  const backup=await download(s,'Tek tıkla yedekle');await button(r,'Ayarlar').click();
+ await r.locator('summary').filter({hasText:'Verilerim'}).click();
  await r.getByLabel('Yedek dosyası seç').setInputFiles(backup.path);await button(r,'Geri yükle').click();
  await r.getByText('1 deneme eklendi, 0 mevcut deneme korundu.').waitFor();
- await button(r,'Bugün sekmesi').click();await r.locator('input[accept*=".zip"]').setInputFiles(zip.path);
+ await openZip(r,zip.path);
  await button(r,'Deneme başlat').waitFor();
  if(engine==='webkit'||origin){
   await button(r,'← Ana ekran').click();
   for(const {page} of profiles){await page.reload();await page.getByRole('navigation').waitFor()}
-  await r.getByRole('button',{name:/Devam et →/}).waitFor();
+  await button(r,'Bugün sekmesi').click();
+  await r.locator('.hero').getByRole('button',{name:/Devam et/}).waitFor();
   await button(c,'Raporlar sekmesi').click();
   await c.getByRole('heading',{name:'Kayıtlı raporlar (1)'}).waitFor();
   console.log('PASS',engine,'independent profiles, actual file transfer, old/invalid plan, mocked share cancellation and persisted data reload',origin?'(origin unavailable)':'(external HTTP blocked)');

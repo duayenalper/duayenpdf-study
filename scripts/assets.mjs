@@ -9,6 +9,38 @@ const model=(await walk('node_modules/@tesseract.js-data/tur')).find(f=>f.endsWi
 await writeFile(dest+'/tur.traineddata',gunzipSync(await readFile(model)));
 const manifest=[];for(const file of await readdir(dest)){const b=await readFile(dest+'/'+file);manifest.push({file,size:b.length,sha256:createHash('sha256').update(b).digest('hex')})}await writeFile(dest+'/manifest.json',JSON.stringify(manifest));
 await mkdir('dist/pdf',{recursive:true});await cp('node_modules/pdfjs-dist/cmaps','dist/pdf/cmaps',{recursive:true});await cp('node_modules/pdfjs-dist/standard_fonts','dist/pdf/fonts',{recursive:true});
-const files=(await walk('dist')).filter(f=>!f.startsWith('dist/ocr/')||f.endsWith('/manifest.json')).map(f=>f.slice(5));const rev=createHash('sha256').update(await readFile('dist/index.html')).digest('hex').slice(0,12);
-await writeFile('dist/sw.js',`const APP='duayenpdf-study-app-${rev}', OCR='duayenpdf-study-ocr-v1';const paths=${JSON.stringify(files)};self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(['./',...paths])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('duayenpdf-study-app-')&&k!==APP).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith((async()=>{const o=await caches.open(OCR);const a=await caches.open(APP);const hit=await o.match(e.request)||await a.match(e.request,{ignoreSearch:new URL(e.request.url).pathname.endsWith('/kitaplik/index.html')});if(hit)return hit;try{return await fetch(e.request)}catch(err){if(e.request.mode==='navigate')return await a.match('./');throw err}})())});`);
+const files=(await walk('dist')).filter(f=>f!=='dist/sw.js'&&f!=='dist/404.html'&&(!f.startsWith('dist/ocr/')||f.endsWith('/manifest.json'))).map(f=>f.slice(5));
+const worker=`const APP='duayenpdf-study-app-__REV__', OCR='duayenpdf-study-ocr-v1';
+const paths=${JSON.stringify(files)};
+const scope=self.registration.scope;
+const assets=new Set(paths.map(path=>new URL(path,scope).href));
+const library=new URL('kitaplik/index.html',scope).href;
+
+self.addEventListener('install',e=>e.waitUntil(
+  caches.open(APP).then(c=>c.addAll(['./',...paths])).then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',e=>e.waitUntil(
+  caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('duayenpdf-study-app-')&&k!==APP).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',e=>{
+  const url=new URL(e.request.url);
+  if(e.request.method!=='GET'||url.origin!==location.origin)return;
+  const libraryPage=url.origin+url.pathname===library;
+  e.respondWith((async()=>{
+    const o=await caches.open(OCR);
+    const a=await caches.open(APP);
+    // Precached build files have one representation. Preview may add Vary: Origin
+    // while a same-origin module request carries a different Origin than precache.
+    const hit=await o.match(e.request)||await a.match(e.request,{
+      ignoreSearch:libraryPage,ignoreVary:libraryPage||assets.has(url.href)
+    });
+    if(hit)return hit;
+    try{return await fetch(e.request)}
+    catch(err){if(e.request.mode==='navigate')return await a.match('./');throw err}
+  })());
+});
+`;
+const rev=createHash('sha256').update(await readFile('dist/index.html')).update(worker).digest('hex').slice(0,12);
+await writeFile('dist/sw.js',worker.replace('__REV__',rev));
 await cp('dist/index.html','dist/404.html');

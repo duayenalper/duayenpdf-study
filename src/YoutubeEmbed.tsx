@@ -1,36 +1,37 @@
-import React,{useState} from 'react';
-import {youtubeId,youtubeThumbnail} from './videoRecommendations';
+import React,{useState,useSyncExternalStore} from 'react';
+import {Video} from 'lucide-react';
+import {youtubeEmbedUrl} from './videoRecommendations';
+import './video.css';
 
-type Props={
- url:string;
- title:string;
-};
+function subscribe(callback:()=>void){
+ window.addEventListener('online',callback);
+ window.addEventListener('offline',callback);
+ return ()=>{
+  window.removeEventListener('online',callback);
+  window.removeEventListener('offline',callback);
+ };
+}
+const isOnline=()=>navigator.onLine;
 
-/** Click-to-play YouTube embed (nocookie). Stays inside the app chrome. */
-export function YoutubeEmbed({url,title}:Props){
- const id=youtubeId(url);
+function Player({embed,title}:{embed:string;title:string}){
  const [play,setPlay]=useState(false);
- if(!id)return null;
- const thumb=youtubeThumbnail(url);
- const embed=`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`;
- if(!play){
-  return (
-   <button type="button" className="youtube-embed-poster" onClick={()=>setPlay(true)} aria-label={`${title} videosunu sitede oynat`}>
-    {thumb?<img src={thumb} alt="" width={480} height={270}/>:<span className="youtube-embed-fallback"/>}
-    <span className="youtube-embed-play" aria-hidden="true">▶</span>
-   </button>
-  );
- }
- return (
-  <div className="youtube-embed">
-   <iframe
-    title={title}
-    src={embed}
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    allowFullScreen
-    loading="lazy"
-    referrerPolicy="strict-origin-when-cross-origin"
-   />
-  </div>
- );
+ return <>
+  <button type="button" aria-expanded={play} onClick={()=>setPlay(!play)}
+   aria-label={play?undefined:`İnternetle oynat: ${title}`}>{play?'Oynatıcıyı kapat':'İnternetle oynat'}</button>
+  {play&&<div className="youtube-embed">
+   <iframe title={title} src={embed} allow="encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
+  </div>}
+ </>;
+}
+
+export function YoutubeEmbed({url,title,allowPlayback=false}:{url:string;title:string;allowPlayback?:boolean}){
+ const embed=youtubeEmbedUrl(url);
+ const online=useSyncExternalStore(subscribe,isOnline);
+ if(!embed)return null;
+ return <div className="assigned-video">
+  {allowPlayback&&online?<Player key={embed} embed={embed} title={title}/>:<>
+   <div className="video-local-cover" aria-hidden="true"><Video/></div>
+   <small>{allowPlayback?'Video için internet gerekiyor.':'YouTube’da başka içeriklere geçiş engellenemediği için öğrenci oynatması kapalı.'}</small>
+  </>}
+ </div>;
 }

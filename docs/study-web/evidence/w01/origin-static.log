@@ -1,0 +1,5 @@
+Offline navigation chromium 200 true Duayen Study
+Request failed: http://127.0.0.1:44897/duayenpdf-study/assets/pdf.worker.min-Dqeuj4_M.js net::ERR_ABORTED
+Request failed: http://127.0.0.1:44897/duayenpdf-study/assets/library-CUga9NO-.js net::ERR_ABORTED
+Request failed: http://127.0.0.1:44897/duayenpdf-study/assets/library-CwSwyCt3.css net::ERR_ABORTED
+PASS chromium cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }

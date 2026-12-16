@@ -21,20 +21,16 @@ export function normalizeVideoUrl(value:string):string|null{
  const id=youtubeId(value);
  return id?'https://www.youtube.com/watch?v='+id:null;
 }
-export function youtubeThumbnail(value:string):string|null{
- const id=youtubeId(value)||youtubeId(normalizeVideoUrl(value)??'');
- return id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':null;
-}
 /** Privacy-enhanced embed URL for in-app playback (null if not a safe YouTube id). */
 export function youtubeEmbedUrl(value:string):string|null{
- const id=youtubeId(value)||youtubeId(normalizeVideoUrl(value)??'');
+ const id=youtubeId(value);
  return id?`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`:null;
 }
 export async function fetchYoutubeMeta(url:string,signal?:AbortSignal):Promise<{title:string;author:string}|null>{
  const normalized=normalizeVideoUrl(url);
  if(!normalized)return null;
  try{
-  const res=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(normalized),{signal});
+  const res=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(normalized),{signal,redirect:'error',referrerPolicy:'no-referrer'});
   if(!res.ok)return null;
   const data=await res.json() as {title?:unknown;author_name?:unknown};
   const title=typeof data.title==='string'?data.title.trim():'';

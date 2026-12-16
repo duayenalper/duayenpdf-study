@@ -32,6 +32,7 @@ export async function chooseRole(page, role='student'){
   return;
  }
  await page.getByRole('button',{name:'Ayarlar',exact:true}).click();
+ await page.getByText('Koç modu',{exact:true}).click();
  await page.locator('.role-switch').getByRole('button',{name:label,exact:true}).click();
  await targetNav.waitFor();
 }

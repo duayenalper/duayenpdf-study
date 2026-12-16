@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {chooseRole} from './helpers';
+import {chooseRole,singlePdf} from './helpers';
 
 const run=promisify(execFile);
 async function check(script:string, expected:string, args:string[]=[], extra:NodeJS.ProcessEnv={}){
@@ -34,7 +34,7 @@ test('short landscape WebKit keeps the question visible above the optical contro
   await page.goto(baseURL!);
   await chooseRole(page,'student');
   await expect(page.locator('.role-modal-backdrop')).toHaveCount(0);
-  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+  await singlePdf(page);
   await page.getByRole('heading',{name:'4 soru bulundu',exact:true}).waitFor({timeout:45000});
   await page.getByRole('button',{name:'Deneme başlat',exact:true}).click({timeout:45000});
   const optical=page.getByRole('radiogroup',{name:'Optik cevap'});

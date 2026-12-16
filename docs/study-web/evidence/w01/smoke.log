@@ -1,0 +1,10 @@
+
+> pdfden-denemeye@1.0.0 test:smoke
+> node scripts/smoke.mjs
+
+OCR ready 1280
+offline OCR detected 2 questions
+PASS { width: 1280, height: 900 }
+OCR ready 390
+offline OCR detected 2 questions
+PASS { width: 390, height: 844 }
