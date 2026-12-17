@@ -10,6 +10,7 @@ import {codeOf,localDay,submitted,outcome} from './learning'
 import {FocusHistory} from './FocusHistory'
 import type {FocusSession} from './focusSessions'
 import {StudyCalendar} from './StudyCalendar'
+import {TopicEvidence} from './TopicEvidence'
 import {weekDays} from './studyCalendar'
 import './growth.css'
 
@@ -78,18 +79,21 @@ function Sessions({pool,open,showDate=true}:{pool:Attempt[];open:Props['open'];s
  })}</div>
 }
 function CheckSummary({attempts}:{attempts:Attempt[]}){
- const groups=useMemo(()=>checkGroups(learningChecks(historyIndex(attempts))),[attempts])
+ const groups=useMemo(()=>{
+  const checks=learningChecks(historyIndex(attempts))
+  return [...checkGroups(checks),{label:'Gecikmeli tekrarda doğru',items:checks.filter(item=>item.state==='Gecikmeli tekrarda doğru')}]
+ },[attempts])
  const [selected,select]=React.useState<number>()
  if(!groups[0].items.length)return null
  const group=selected===undefined?undefined:groups[selected]
  return <section className="g-panel repeat-report">
   <div className="g-head"><h2>Tekrar başarım</h2><small>Tüm zamanlar</small></div>
   <small>Her soru son “Anladım” işaretinden sonraki son kontrolüyle bir kez sayılır.</small>
-  {groups.map(({label,items},i)=>i===5&&!items.length?null:
+  {groups.map(({label,items},i)=>i>=5&&!items.length?null:
    <button key={label} className="repeat-count" disabled={!items.length} onClick={()=>select(i)}>
     <span>{label}</span><b>{items.length}</b><ChevronRight aria-hidden/>
    </button>)}
-  <small>Yardımsız doğru için ilk cevabın doğru ve “Eminim” olmalı. Bu sonuç tek başına konu hâkimiyetini göstermez.</small>
+  <small>Yardımsız doğru için ilk cevabın doğru ve “Eminim” olmalı. Gecikmeli doğrular bu sayıya dahildir. Bu sonuç tek başına konu hâkimiyetini göstermez.</small>
   {group&&<Sheet title={group.label} close={()=>select(undefined)}>
    {group.items.map(({origin,check,state,source})=><details key={origin.q.id} className="check-detail">
     <summary>{source||origin.q.section} · Soru {origin.q.sourceNumber??origin.q.number}<small>{state}</small></summary>
@@ -155,6 +159,7 @@ export function Growth({calendar,attempts,rows,programs,day,sessions,state,setSt
    </button>
    {expanded&&<div className="g-topic-body"><Breakdown n={scores}/>
    {!!(unsure||traps)&&<small>{[traps?traps+' emin olduğun yanlış':'',unsure?unsure+' emin olmadığın doğru':''].filter(Boolean).join(' · ')}</small>}
+   <TopicEvidence/>
    <div>{!!t.review.length&&<button onClick={()=>retry(t.review)}>Bekleyenleri çöz</button>}<button onClick={()=>retry(t.items.map(x=>x.q))}>Tümünü çöz</button></div></div>}
   </section>
  })}

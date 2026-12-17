@@ -8,7 +8,7 @@
 | W03 | ST01, ST02, ST03, ST04, ST14 | W02 | verified | [W03](W03.md), [odaklı testler](evidence/w03/focused.log), [çevrimdışı günlük](evidence/w03/offline.log) | İlk deneyim, tek öneri ve Plan geçişi doğrulandı. Sırada W04. |
 | W04 | ST05, ST12, ST17 | W03 | verified | [W04](W04.md), [odaklı testler](evidence/w04/focused.log), [çevrimdışı günlük](evidence/w04/offline.log) | Kısa set ve günlük hak doğrulandı. Eski arayüz testleri W03 tabanında ayrıldı. Sırada W05. |
 | W05 | ST09, ST18 | W04 | verified | [W05](W05.md), [odaklı testler](evidence/w05/focused.log), [çevrimdışı günlük](evidence/w05/offline.log) | Açık kontrol, sonuçta açılan anahtar ve ilk işaret kanıtı doğrulandı. Sırada W06. |
-| W06 | ST08, ST13 | W05 | pending | W06.md | G03 ve doğrulanmış konu kanıtı |
+| W06 | ST08, ST13 | W05 | verified | [W06](W06.md), [son doğrulama](evidence/w06/confirmed.log) | G03 Web doğrulandı. ST08 motoru ve bileşeni sentetik veride doğrulandı, gerçek içerikte etkin değil. Sırada W07. |
 | W07 | ST19, ST20 | W06 | pending | W07.md | Kişisel hafta raporu ve rekor |
 | W08 | Tüm web kapsamı | W07 | pending | W08.md, WEB-KABUL.md | Bütünleşik kabul ve durma |
 

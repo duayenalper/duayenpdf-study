@@ -75,3 +75,9 @@
 #root .check-detail summary{cursor:pointer;min-height:44px;overflow-wrap:anywhere;font-weight:650}
 #root .check-detail summary small{margin:4px 0;color:var(--accent)}
 #root .check-detail img{margin:10px auto}
+
+.topic-evidence{margin-block:12px;padding-block:8px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+.topic-evidence p{margin:4px 0}
+.topic-evidence ol{display:grid;gap:6px;list-style:none;margin:6px 0;padding:0}
+.topic-evidence li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topic-evidence time{font-size:.85em}

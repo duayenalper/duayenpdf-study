@@ -1,0 +1,25 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/topic-evidence.spec.ts --fully-parallel --workers=2 --output=/tmp/w06-commit-focus
+
+
+Running 14 tests using 2 workers
+
+  ✓  1 [mobile] › tests/topic-evidence.spec.ts:47:1 › yedi yerel gün, yaz saati değişiminde saat farkına dönüşmez (14ms)
+  ✓  3 [mobile] › tests/topic-evidence.spec.ts:54:1 › tam pencere son N aileyi alır, bir sonraki oturumdan kanıt geldiğinde tamamlanır (6ms)
+  ✓  2 [mobile] › tests/topic-evidence.spec.ts:30:1 › tam eşikler, 6. ve 7. yerel gün, kararlı tarihler ve kaynak silme (34ms)
+  ✓  4 [mobile] › tests/topic-evidence.spec.ts:66:1 › aynı aile, aynı oturum, önce başlayan oturum ve test örnekleri yeni kanıt sayılmaz (8ms)
+  ✓  5 [mobile] › tests/topic-evidence.spec.ts:82:1 › yardım, belirsizlik ve sonradan düzeltme başarı üretmez, kanıt eksikliği nedenini saklar (69ms)
+  ✓  6 [mobile] › tests/topic-evidence.spec.ts:109:1 › konu bileşeni gerçekleşen aşamaları ve belirsizlik nedenini gösterir (619ms)
+  ✓  8 [desktop] › tests/topic-evidence.spec.ts:30:1 › tam eşikler, 6. ve 7. yerel gün, kararlı tarihler ve kaynak silme (24ms)
+  ✓  9 [desktop] › tests/topic-evidence.spec.ts:47:1 › yedi yerel gün, yaz saati değişiminde saat farkına dönüşmez (3ms)
+  ✓  10 [desktop] › tests/topic-evidence.spec.ts:54:1 › tam pencere son N aileyi alır, bir sonraki oturumdan kanıt geldiğinde tamamlanır (4ms)
+  ✓  11 [desktop] › tests/topic-evidence.spec.ts:66:1 › aynı aile, aynı oturum, önce başlayan oturum ve test örnekleri yeni kanıt sayılmaz (12ms)
+  ✓  12 [desktop] › tests/topic-evidence.spec.ts:82:1 › yardım, belirsizlik ve sonradan düzeltme başarı üretmez, kanıt eksikliği nedenini saklar (29ms)
+  ✓  13 [desktop] › tests/topic-evidence.spec.ts:109:1 › konu bileşeni gerçekleşen aşamaları ve belirsizlik nedenini gösterir (526ms)
+  ✓  7 [mobile] › tests/topic-evidence.spec.ts:136:1 › Gelişim çevrimdışı · eski PDF etiketi yıldız üretmez, ertesi gün G03 kontrolü görünür (2.6s)
+  ✓  14 [desktop] › tests/topic-evidence.spec.ts:136:1 › Gelişim çevrimdışı · eski PDF etiketi yıldız üretmez, ertesi gün G03 kontrolü görünür (1.8s)
+
+  14 passed (6.6s)
+Offline navigation webkit 200 true Duayen Study
+PASS webkit cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }

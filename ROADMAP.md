@@ -223,3 +223,5 @@ W01, çevrimdışı açılış ve koç videosu ağ sınırı kanıtlarını [W01
 [W04](docs/study-web/W04.md), G04 sıralamasıyla kısa dönüşü ve gece yarısını aşan tek günlük oturumu izler.
 
 [W05](docs/study-web/W05.md), serbest pratikte açık geri bildirim ve sonuç ekranındaki kanıtı izler.
+
+[W06](docs/study-web/W06.md), soru düzeyindeki gecikmeli kontrolü ve doğrulanmış ailelere dayalı üç aşamayı izler. Konu yıldızları için doğrulanmış içerik gerekir.

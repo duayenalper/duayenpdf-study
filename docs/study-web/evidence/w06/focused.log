@@ -1,0 +1,45 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/topic-evidence.spec.ts tests/g03.spec.ts tests/growth.spec.ts --fully-parallel --workers=3 --output=/tmp/w06-focused-final
+
+
+Running 26 tests using 3 workers
+
+  ✓  1 [mobile] › tests/g03.spec.ts:20:1 › G03 • beyan, ilk yanıt, tarih ve doğrulanamayan kayıtlar (66ms)
+  ✓  2 [mobile] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Doğrulanamıyor (5.3s)
+  ✓  4 [mobile] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yeniden yanlış (5.5s)
+  ✓  5 [mobile] › tests/g03.spec.ts:128:1 › G03 • geçmiş ve gelişim dar ekranlarda taşmaz (3.1s)
+  ✓  3 [mobile] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yardımsız doğru (8.5s)
+  ✓  7 [mobile] › tests/topic-evidence.spec.ts:30:1 › tam eşikler, 6. ve 7. yerel gün, kararlı tarihler ve kaynak silme (24ms)
+  ✓  8 [mobile] › tests/topic-evidence.spec.ts:51:1 › tam pencere son N aileyi alır, bir sonraki oturumdan kanıt geldiğinde tamamlanır (5ms)
+  ✓  9 [mobile] › tests/topic-evidence.spec.ts:63:1 › aynı aile, aynı oturum, önce başlayan oturum ve test örnekleri yeni kanıt sayılmaz (6ms)
+  ✓  10 [mobile] › tests/topic-evidence.spec.ts:79:1 › yardım, belirsizlik ve sonradan düzeltme başarı üretmez, kanıt eksikliği nedenini saklar (25ms)
+  ✓  12 [mobile] › tests/topic-evidence.spec.ts:44:1 › yedi yerel gün, yaz saati değişiminde saat farkına dönüşmez (28ms)
+  ✓  6 [mobile] › tests/growth.spec.ts:3:1 › Gelişim · tekrar, konu ve geçmiş (3.8s)
+  ✓  11 [mobile] › tests/topic-evidence.spec.ts:106:1 › konu bileşeni gerçekleşen aşamaları ve belirsizlik nedenini gösterir (1.0s)
+  ✓  14 [desktop] › tests/g03.spec.ts:20:1 › G03 • beyan, ilk yanıt, tarih ve doğrulanamayan kayıtlar (100ms)
+  ✓  13 [mobile] › tests/topic-evidence.spec.ts:130:1 › Gelişim çevrimdışı · eski PDF etiketi yıldız üretmez, ertesi gün G03 kontrolü görünür (3.8s)
+  ✓  15 [desktop] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Doğrulanamıyor (4.8s)
+  ✓  16 [desktop] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yardımsız doğru (6.3s)
+  ✓  18 [desktop] › tests/g03.spec.ts:128:1 › G03 • geçmiş ve gelişim dar ekranlarda taşmaz (2.7s)
+  ✓  20 [desktop] › tests/topic-evidence.spec.ts:30:1 › tam eşikler, 6. ve 7. yerel gün, kararlı tarihler ve kaynak silme (34ms)
+  ✓  21 [desktop] › tests/topic-evidence.spec.ts:44:1 › yedi yerel gün, yaz saati değişiminde saat farkına dönüşmez (6ms)
+  ✓  22 [desktop] › tests/topic-evidence.spec.ts:51:1 › tam pencere son N aileyi alır, bir sonraki oturumdan kanıt geldiğinde tamamlanır (5ms)
+  ✓  23 [desktop] › tests/topic-evidence.spec.ts:63:1 › aynı aile, aynı oturum, önce başlayan oturum ve test örnekleri yeni kanıt sayılmaz (38ms)
+  ✓  17 [desktop] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yeniden yanlış (4.6s)
+  ✓  24 [desktop] › tests/topic-evidence.spec.ts:79:1 › yardım, belirsizlik ve sonradan düzeltme başarı üretmez, kanıt eksikliği nedenini saklar (55ms)
+  ✓  26 [desktop] › tests/topic-evidence.spec.ts:106:1 › konu bileşeni gerçekleşen aşamaları ve belirsizlik nedenini gösterir (1.0s)
+  ✓  19 [desktop] › tests/growth.spec.ts:3:1 › Gelişim · tekrar, konu ve geçmiş (3.3s)
+  ✓  25 [desktop] › tests/topic-evidence.spec.ts:130:1 › Gelişim çevrimdışı · eski PDF etiketi yıldız üretmez, ertesi gün G03 kontrolü görünür (3.1s)
+
+  26 passed (24.3s)
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/topic-evidence.spec.ts --project=mobile --grep yaz saati değişiminde --output=/tmp/w06-dst-final
+
+
+Running 1 test using 1 worker
+
+  ✓  1 [mobile] › tests/topic-evidence.spec.ts:44:1 › yedi yerel gün, yaz saati değişiminde saat farkına dönüşmez (13ms)
+
+  1 passed (1.4s)

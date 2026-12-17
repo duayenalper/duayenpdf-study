@@ -1,0 +1,58 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test --project=webkit-origin --workers=1 --output=/tmp/w06-webkit
+
+
+Running 4 tests using 1 worker
+
+{"platform":"linux","mode":"origin-down","files":{"blob":23708,"reader":23708},"reload":"Offline control"}
+
+  ✓  1 [webkit-origin] › tests/webkitOrigin.spec.ts:16:1 › WebKit control reads real local files and reloads when the origin disappears (5.5s)
+  ✘  2 [webkit-origin] › tests/webkitOrigin.spec.ts:20:1 › WebKit production shell, Turkish OCR and answer survive origin outage (16.1s)
+PASS webkit independent profiles, actual file transfer, old/invalid plan, mocked share cancellation and persisted data reload (origin unavailable)
+
+  ✓  3 [webkit-origin] › tests/webkitOrigin.spec.ts:24:1 › WebKit transfers actual files across three profiles while origin is unreachable (21.2s)
+  ✓  4 [webkit-origin] › tests/webkitOrigin.spec.ts:28:1 › short landscape WebKit keeps the question visible above the optical controls (4.3s)
+
+
+  1) [webkit-origin] › tests/webkitOrigin.spec.ts:20:1 › WebKit production shell, Turkish OCR and answer survive origin outage
+
+    Error: Command failed: /usr/bin/node scripts/origin-outage.mjs
+    Page error: Returned response is null.
+    Page error: /127.0.0.1:43611/duayenpdf-study/.
+    Request failed: http://127.0.0.1:43611/duayenpdf-study/ FetchEvent.respondWith received an error: Returned response is null.
+    node:internal/modules/run_main:122
+        triggerUncaughtException(
+        ^
+
+    page.goto: FetchEvent.respondWith received an error: Returned response is null.
+    Call log:
+      - navigating to "http://127.0.0.1:43611/duayenpdf-study/", waiting until "load"
+
+        at /study/scripts/origin-outage.mjs:33:34 {
+      name: 'Error'
+    }
+
+    Node.js v22.14.0
+
+
+    Error Context: ../tmp/w06-webkit/webkitOrigin-WebKit-produc-4b91d-nswer-survive-origin-outage-webkit-origin/error-context.md
+
+  1 failed
+    [webkit-origin] › tests/webkitOrigin.spec.ts:20:1 › WebKit production shell, Turkish OCR and answer survive origin outage
+  3 passed (50.0s)
+
+> pdfden-denemeye@1.0.0 test:smoke
+> node scripts/smoke.mjs
+
+OCR ready 1280
+offline OCR detected 2 questions
+PASS { width: 1280, height: 900 }
+OCR ready 390
+offline OCR detected 2 questions
+PASS { width: 390, height: 844 }
+Offline navigation chromium 200 true Duayen Study
+Request failed: http://127.0.0.1:40973/duayenpdf-study/assets/library-CUga9NO-.js net::ERR_ABORTED
+Request failed: http://127.0.0.1:40973/duayenpdf-study/assets/pdf.worker.min-Dqeuj4_M.js net::ERR_ABORTED
+Request failed: http://127.0.0.1:40973/duayenpdf-study/assets/library-CwSwyCt3.css net::ERR_ABORTED
+PASS chromium cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }
