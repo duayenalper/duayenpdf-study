@@ -1,0 +1,14 @@
+{
+  "W00": {
+    "distBytes": 54757178,
+    "mainJsBytes": 383837,
+    "studyCssBytes": 49164,
+    "swBytes": 9460
+  },
+  "W08": {
+    "distBytes": 54784548,
+    "mainJsBytes": 409411,
+    "studyCssBytes": 53618,
+    "swBytes": 9922
+  }
+}

@@ -5,6 +5,7 @@ import {chromium} from 'playwright';
 import {previewOrigin,waitForAppCache} from '../../scripts/test-origin.mjs';
 
 const output = process.env.W00_ARTIFACTS;
+const extendedMeasure = process.env.W08_EXTENDED_MEASURE === '1';
 if (output) await mkdir(output, {recursive:true});
 const live = process.env.W00_LIVE;
 const origin = live ? null : await previewOrigin();
@@ -76,6 +77,26 @@ async function timed(action,ready) {
   await ready().waitFor();
   return Math.round(performance.now()-start);
 }
+async function storageSize() {
+  return page.evaluate(async()=>{
+    const requestResult=request=>new Promise((resolve,reject)=>{
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const db=await requestResult(indexedDB.open('duayenpdf-study'));
+    try {
+      const stores=[...db.objectStoreNames];
+      const tx=db.transaction(stores,'readonly');
+      const encoder=new TextEncoder();
+      const pairs=await Promise.all(stores.map(async store=>{
+        const rows=await requestResult(tx.objectStore(store).getAll());
+        return [store,{rows:rows.length,jsonBytes:encoder.encode(JSON.stringify(rows)).byteLength}];
+      }));
+      const estimate=await navigator.storage.estimate();
+      return {stores:Object.fromEntries(pairs),usage:estimate.usage,usageDetails:estimate.usageDetails};
+    } finally {db.close();}
+  });
+}
 async function measure(size) {
   await setup();
   try {
@@ -91,6 +112,17 @@ async function measure(size) {
       today.push(await timed(()=>nav('Bugün').click(),hero));
     }
     record('timings-ms',{size,cold,today,growth,viewport,zone:'Europe/Istanbul',browser:browser.version()});
+    if (extendedMeasure) {
+      const weekly=[];
+      for(let i=0;i<5;i++) {
+        await nav('Gelişim').click();
+        const weeklyPanel=page.locator('.week-report');
+        if(!await weeklyPanel.count())break;
+        weekly.push(await timed(()=>weeklyPanel.locator(':scope > summary').click(),()=>weeklyPanel.locator('.week-observation')));
+        await nav('Bugün').click();
+      }
+      record('w08-report-and-storage',{size,weekly:weekly.length?weekly:null,...await storageSize()});
+    }
   } finally {await context.close();}
 }
 try {

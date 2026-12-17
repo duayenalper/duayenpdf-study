@@ -1,0 +1,37 @@
+project	test file	test title	W00	W08
+desktop	tests/acceptance.spec.ts	otomatik çevrimdışı OCR, kalem, optik, devam	failed	passed
+desktop	tests/coach-wizard.spec.ts	Koç programı indirir; öğrenci yükleyince görevler gelir	failed	passed
+desktop	tests/consistency.spec.ts	offline late completion appears as current, not as in-period activity	failed	failed
+desktop	tests/learning-filters.spec.ts	Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır	failed	failed
+desktop	tests/program.spec.ts	coach creates and exports general task, student imports and completes offline	failed	passed
+desktop	tests/reliability.spec.ts	self-generated backup with cleared answer key opens in a fresh profile	failed	failed
+desktop	tests/reliability.spec.ts	stale edit conflicts explicitly; restore merges against latest durable snapshot	failed	failed
+desktop	tests/reliability.spec.ts	two stale tabs retain both independent programs, attempts and backup snapshot	failed	failed
+desktop	tests/report.spec.ts	offline student report transfer and duplicate coach import	failed	failed
+desktop	tests/report.spec.ts	report counts dated linked activity, preserves distinct questions and validates archive	failed	failed
+desktop	tests/revision.spec.ts	offline revision preview, apply, reject conflict and retain progress	failed	failed
+desktop	tests/storage.spec.ts	answer writes touch one attempt and index, not shared images or other attempts	failed	failed
+desktop	tests/storage.spec.ts	real v1 migration deduplicates shared material and preserves portable backups	failed	failed
+desktop	tests/swipe-optic.spec.ts	available solution is indicated upfront and long content never hides continue	failed	passed
+desktop	tests/tonal-surfaces.spec.ts	M3E light tokens use cobalt primary and tonal surfaces	failed	failed
+desktop	tests/ui-unify-step05.spec.ts	Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY	failed	failed
+desktop	tests/videos.spec.ts	öğrenci video ekleyemez; koç program videosunu sitede izler	failed	different test title or absent
+mobile	tests/acceptance.spec.ts	otomatik çevrimdışı OCR, kalem, optik, devam	failed	different test title or absent
+mobile	tests/coach-wizard.spec.ts	Koç programı indirir; öğrenci yükleyince görevler gelir	failed	passed
+mobile	tests/consistency.spec.ts	offline late completion appears as current, not as in-period activity	failed	failed
+mobile	tests/learning-filters.spec.ts	Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır	failed	failed
+mobile	tests/program.spec.ts	coach creates and exports general task, student imports and completes offline	failed	passed
+mobile	tests/reliability.spec.ts	self-generated backup with cleared answer key opens in a fresh profile	failed	failed
+mobile	tests/reliability.spec.ts	stale edit conflicts explicitly; restore merges against latest durable snapshot	failed	failed
+mobile	tests/reliability.spec.ts	two stale tabs retain both independent programs, attempts and backup snapshot	failed	failed
+mobile	tests/report.spec.ts	offline student report transfer and duplicate coach import	failed	failed
+mobile	tests/report.spec.ts	report counts dated linked activity, preserves distinct questions and validates archive	failed	failed
+mobile	tests/revision.spec.ts	offline revision preview, apply, reject conflict and retain progress	failed	failed
+mobile	tests/storage.spec.ts	answer writes touch one attempt and index, not shared images or other attempts	failed	failed
+mobile	tests/storage.spec.ts	real v1 migration deduplicates shared material and preserves portable backups	failed	failed
+mobile	tests/tonal-surfaces.spec.ts	M3E light tokens use cobalt primary and tonal surfaces	failed	failed
+mobile	tests/ui-unify-step05.spec.ts	Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY	failed	failed
+mobile	tests/videos.spec.ts	öğrenci video ekleyemez; koç program videosunu sitede izler	failed	different test title or absent
+webkit-origin	tests/webkitOrigin.spec.ts	WebKit production shell, Turkish OCR and answer survive origin outage	failed	passed
+webkit-origin	tests/webkitOrigin.spec.ts	WebKit transfers actual files across three profiles while origin is unreachable	failed	passed
+webkit-origin	tests/webkitOrigin.spec.ts	short landscape WebKit keeps the question visible above the optical controls	failed	passed

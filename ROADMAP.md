@@ -227,3 +227,5 @@ W01, çevrimdışı açılış ve koç videosu ağ sınırı kanıtlarını [W01
 [W06](docs/study-web/W06.md), soru düzeyindeki gecikmeli kontrolü ve doğrulanmış ailelere dayalı üç aşamayı izler. Konu yıldızları için doğrulanmış içerik gerekir.
 
 [W07](docs/study-web/W07.md), öğrenciye ait haftalık rapor, karşılaştırma ve kişisel rekor kanıtını izler.
+
+[W08](docs/study-web/W08.md), web serisinin bütünleşik kabulü ve durma noktasıdır. [Web kabul raporu](docs/study-web/WEB-KABUL.md).

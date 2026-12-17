@@ -1,0 +1,963 @@
+> pdfden-denemeye@1.0.0 test
+> playwright test --fully-parallel --workers=12 --output=/tmp/study-test-results
+
+
+Running 378 tests using 12 workers
+
+  ✓  6 [mobile] › tests/consistency.spec.ts:34:1 › legacy dated activity migrates once without inventing undated events (45ms)
+  ✓  8 [mobile] › tests/consistency.spec.ts:43:1 › report period metrics and current task progress are separate; old reports still validate (156ms)
+  ✓  11 [mobile] › tests/consistency.spec.ts:17:1 › daily snapshots preserve previous outcomes and confidence, count explicit next-day answer once (198ms)
+  ✓  12 [mobile] › tests/daily-return.spec.ts:30:1 › G04 sıralaması ve gerçek sayı · 0/1/3/5/11 kayıt, aynı görsel ve 2/3/30 yerel gün (310ms)
+  ✓  15 [mobile] › tests/daily-return.spec.ts:53:1 › anahtar ve arşiv seçimde tekrar kontrol edilir, atlama veya geçersiz veri geri gelmez (76ms)
+  ✓  17 [mobile] › tests/activity.spec.ts:8:1 › local day split, distinct counts and backup validation/merge (135ms)
+Isolated player request: https://www.youtube-nocookie.com/embed/abcDEF12345?rel=0&modestbranding=1&playsinline=1
+  ✓  4 [mobile] › tests/coach-video-cards.spec.ts:38:1 › Koç önizlemesindeki oynatıcı yalnız tıklanan geçerli kimliği açar ve kapanınca kaldırılır (5.5s)
+  ✓  9 [mobile] › tests/activity.spec.ts:77:1 › midnight and hidden time do not inflate the daily goal (5.0s)
+  ✓  10 [mobile] › tests/coach-wizard.spec.ts:4:1 › Koç program sihirbazı 3 adım ve hatırlanan koç adı (5.6s)
+  ✓  1 [mobile] › tests/compact.spec.ts:3:1 › Tek kaynak, tekrarlanan soru, optik sonuç ve plan (9.6s)
+  ✓  13 [mobile] › tests/coach-video-cards.spec.ts:4:1 › Koç bağlantıyı başlıksız paylaşabilir ve başlığı yalnız açık eylemle getirir (6.4s)
+  ✓  18 [mobile] › tests/daily-return.spec.ts:186:1 › yarım deneme ve bugünün görevi kısa dönüşten önce kalır (5.6s)
+  ✓  5 [mobile] › tests/coach-wizard.spec.ts:29:1 › Koç programı indirir; öğrenci yükleyince görevler gelir (8.0s)
+  ✓  19 [mobile] › tests/daily-return.spec.ts:209:1 › tek uygun soru, kota hatasında günlük hakkı tüketmez (5.5s)
+  ✓  26 [mobile] › tests/focusSessions.spec.ts:4:1 › focus session helpers (32ms)
+  ✓  16 [mobile] › tests/daily-return.spec.ts:161:1 › eski öneri güncellenir, normal set seçilebilir ve iki sekme tek günlük oturum açar (9.2s)
+  ✓  27 [mobile] › tests/g01.spec.ts:24:1 › 20 soru, E F J • girişimler, anahtarsız, koç ve iki kitap (171ms)
+  ✓  21 [mobile] › tests/focus-float.spec.ts:4:1 › aktif sayaç Defterim açıkken arka planda kalır ve sekme başlığına yazılır (4.9s)
+  ✓  25 [mobile] › tests/focus-hero.spec.ts:68:1 › Hero sayaç ve butonlar mobilde tek satırda sığar (4.3s)
+  ✓  23 [mobile] › tests/focus-hero.spec.ts:4:1 › Bugün hero medya kontrolleri, isteğe bağlı kronometre ve kaydet modalı (5.9s)
+  ✓  24 [mobile] › tests/focus-hero.spec.ts:51:1 › Pomodoro süre chip seçimi hedefi günceller (6.1s)
+  ✓  32 [mobile] › tests/g01.spec.ts:198:1 › ZIP • 20 kimlik ve anahtar korunur, geçersiz anahtar reddedilir (195ms)
+  ✓  33 [mobile] › tests/g02.spec.ts:21:1 › G02 • ayrı kimlikler, son gerçek sonuç ve eksik süre (165ms)
+  ✓  34 [mobile] › tests/g01.spec.ts:206:1 › Rapor • hedefteki açılmamış sorular ve yarım deneme başarıyı etkilemez (196ms)
+  ✓  22 [mobile] › tests/focus-float.spec.ts:30:1 › odak yüzen pil deneme optiğinin üstünü kapatmaz (7.4s)
+  ✓  37 [mobile] › tests/g03.spec.ts:20:1 › G03 • beyan, ilk yanıt, tarih ve doğrulanamayan kayıtlar (117ms)
+  ✓  28 [mobile] › tests/g01.spec.ts:130:1 › G K L • devam, çizim, arka plan ve süre sonu (8.9s)
+  ✓  31 [mobile] › tests/g01.spec.ts:182:1 › N • iki sekmede çakışan hata nedeni sessizce ezilmez (10.1s)
+  ✓  30 [mobile] › tests/g01.spec.ts:162:1 › M • örnek bitince kişisel geçmiş boş (12.7s)
+  ✓  2 [mobile] › tests/activity.spec.ts:26:1 › legacy backup and goal work offline, duplicate import preserves data (26.5s)
+  ✓  42 [mobile] › tests/g04.spec.ts:23:1 › G04 • tarih, güven, eşitlik, üst sınır ve yedek dönüşü (114ms)
+  ✓  43 [mobile] › tests/g04.spec.ts:33:1 › G04 • son geçerli girişim, dışlamalar ve tekrar uygunluğu (44ms)
+  ✓  36 [mobile] › tests/g02.spec.ts:95:1 › G02 • Defterim üzerinden üç tekrar aynı kimliği korur (10.8s)
+  ✓  20 [mobile] › tests/daily.spec.ts:3:1 › daily review from independent completed attempts survives offline reload (20.6s)
+  ✓  45 [mobile] › tests/g05.spec.ts:27:1 › G05 • tarih sınırları, kaynak, ders ve yedi kombinasyon (194ms)
+  ✓  47 [mobile] › tests/g05.spec.ts:44:1 › G05 • tüm geçmiş, önceki yanlış, yeniden yanlış, geçersiz ve kapalı kayıtlar (154ms)
+  ✓  41 [mobile] › tests/g03.spec.ts:128:1 › G03 • geçmiş ve gelişim dar ekranlarda taşmaz (8.5s)
+  ✓  29 [mobile] › tests/g01.spec.ts:61:1 › 20 soru • Gelişim, özet, A B C D H ve I (23.3s)
+  ✓  39 [mobile] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Doğrulanamıyor (14.7s)
+  ✓  50 [mobile] › tests/g05b.spec.ts:38:1 › G05-B • beş bağımsız çözüm ve seçenekler (171ms)
+  ✓  14 [mobile] › tests/daily-return.spec.ts:99:1 › kısa dönüş sabit kalır, sonraki gün ikinci hak açılmaz, bekleyenler ve çift yükleme korunur (34.8s)
+  ✓  40 [mobile] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yeniden yanlış (13.6s)
+  ✓  35 [mobile] › tests/g02.spec.ts:55:1 › G02 • dört oturum, aynı soruya dönüş, dar ekran, çevrimdışı ve yedek (22.6s)
+  ✓  38 [mobile] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yardımsız doğru (22.8s)
+  ✓  48 [mobile] › tests/g05.spec.ts:168:1 › G05 • paylaşım desteği, iptal, hata ve doğrulanamayan gönderim (15.9s)
+  ✓  54 [mobile] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu temiz (7.8s)
+  ✓  56 [mobile] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu günlük (12.7s)
+  ✓  53 [mobile] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu geçmiş (14.8s)
+  ✓  55 [mobile] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu yarım (14.1s)
+  ✓  49 [mobile] › tests/g05.spec.ts:189:1 › G05 • çıktı hatası seçimi korur, ikinci tık dosyayı çoğaltmaz (21.5s)
+  ✓  57 [mobile] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu arşiv (14.0s)
+  ✓  62 [mobile] › tests/header-compact.spec.ts:3:35 › Logo ve profil tek satır · 320 (2.9s)
+  ✓  58 [mobile] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu plan (14.1s)
+  ✓  65 [mobile] › tests/insights.spec.ts:9:1 › topic metrics use distinct latest results, isolate missing keys and retain markers in backup (155ms)
+  ✓  59 [mobile] › tests/g05b.spec.ts:250:1 › G05-B • çizim, silgi, sekmeler, sayfa yenileme ve yarım bırakma (8.5s)
+  ✓  67 [mobile] › tests/insights.spec.ts:64:1 › an interrupted coach note replays only over its own saved history (14ms)
+  ✓  61 [mobile] › tests/growth.spec.ts:3:1 › Gelişim · tekrar, konu ve geçmiş (8.7s)
+  ✓  64 [mobile] › tests/header-compact.spec.ts:3:35 › Logo ve profil tek satır · 1280 (2.4s)
+  ✓  63 [mobile] › tests/header-compact.spec.ts:3:35 › Logo ve profil tek satır · 390 (2.8s)
+  ✓  44 [mobile] › tests/g04.spec.ts:61:1 › G04 • iki tema, altı genişlik, çevrimdışı gece geçişi ve tek oturum (36.4s)
+  -  72 [mobile] › tests/navigation.spec.ts:50:1 › desktop uses horizontal navigation
+  ✓  52 [mobile] › tests/g05b.spec.ts:157:1 › G05-B • tamamı doğru, şüpheli, yanlış, boş, atlama ve hiç işlem yapmadan bitirme (27.4s)
+  ✓  74 [mobile] › tests/pdfLayout.spec.ts:18:1 › printed instructions and indented internal numbering do not inflate question count (122ms)
+  ✓  75 [mobile] › tests/pdfLayout.spec.ts:23:1 › normalized gutter detects columns and keeps reading order without fixed half-page split (100ms)
+  ✓  76 [mobile] › tests/pdfLayout.spec.ts:33:1 › single-column anchors on either side of the page center do not imply two columns (28ms)
+  ✓  77 [mobile] › tests/pdfLayout.spec.ts:39:1 › positional keys stay within their subject columns, never verified automatically (100ms)
+  ✓  78 [mobile] › tests/pdfLayout.spec.ts:50:1 › explicit shared stem is copied to each linked question but not counted as a question (15ms)
+  ✓  79 [mobile] › tests/pdfLayout.spec.ts:63:1 › only explicit ÖSYM booklet footers shorten the last crop (70ms)
+  ✓  80 [mobile] › tests/pdfLayout.spec.ts:74:1 › preamble numbers before consecutive 1-2-3 are trimmed (31ms)
+  ✓  81 [mobile] › tests/pdfLayout.spec.ts:87:1 › regions without A-E choices are rejected; E floor shortens crop (17ms)
+  ✓  82 [mobile] › tests/pdfLayout.spec.ts:106:1 › crop padding preserves the requested bottom boundary (12ms)
+  ✓  83 [mobile] › tests/pdfLayout.spec.ts:112:1 › numbered sub-items do not discard a question and three-digit anchors survive (167ms)
+  ✓  84 [mobile] › tests/pdfLayout.spec.ts:125:1 › OCR and mixed PDFs reject unverified anchors without choices (61ms)
+  ✓  85 [mobile] › tests/pdfLayout.spec.ts:135:1 › a PDF text item containing multiple choices is not discarded (13ms)
+  ✓  86 [mobile] › tests/pdfLayout.spec.ts:141:1 › document preamble regions before first 1-2-3 run are pruned (9ms)
+  ✓  87 [mobile] › tests/pdfLayout.spec.ts:151:1 › stacked answer keys map to successive question blocks before each key page (48ms)
+  ✓  88 [mobile] › tests/pdfLayout.spec.ts:173:1 › partial answer-key blocks are parsed without marking question content as an answer-key page (18ms)
+  ✓  89 [mobile] › tests/pdfLayout.spec.ts:180:1 › a dense answer row without a recognized heading is still identified as a key page (7ms)
+  ✓  90 [mobile] › tests/pdfLayout.spec.ts:185:1 › key metadata and coverage preserve explicit numbering gaps without shifting later answers (19ms)
+  ✓  91 [mobile] › tests/pdfLayout.spec.ts:195:1 › explicit test ids map answers independently of booklet order and page-spanning keys merge (14ms)
+  ✓  92 [mobile] › tests/pdfLayout.spec.ts:220:1 › a missing key number on a continued page does not shift later answers (10ms)
+  ✓  93 [mobile] › tests/pdfLayout.spec.ts:231:1 › key location distinguishes a test-end block from a booklet-end key page (16ms)
+  ✓  94 [mobile] › tests/pdfLayout.spec.ts:239:1 › same-page GY/GK key series map to successive question blocks without Belirsiz (48ms)
+  ✓  95 [mobile] › tests/pdfLayout.spec.ts:263:1 › a mismatched test id cannot shift answers from another key series (69ms)
+  ✓  96 [mobile] › tests/pdfLayout.spec.ts:276:1 › continuing multi-column key bands stitch 1-20|21-40 and restart under next header (81ms)
+  ✓  97 [mobile] › tests/pdfLayout.spec.ts:305:1 › question crop starts at the text, leaving out the number and its hanging blank (11ms)
+  ✓  98 [mobile] › tests/pdfLayout.spec.ts:312:1 › broken embedded numeric glyphs and bare option labels are recovered without accepting numbered prose (43ms)
+  ✓  99 [mobile] › tests/pdfLayout.spec.ts:323:1 › unlabelled restarted key sections match by printed numbers, never by answer position (24ms)
+  ✓  3 [mobile] › tests/acceptance.spec.ts:3:1 › otomatik çevrimdışı OCR, kalem, optik, devam (1.1m)
+  ✓  60 [mobile] › tests/g05b.spec.ts:280:1 › G05-B • çözüm yalnız incelemede, PDF açıkken sekmeyi kapatma (13.5s)
+  ✓  102 [mobile] › tests/program.spec.ts:8:1 › plan validation, stable revisions, distinct task answers and backup (195ms)
+  ✓  51 [mobile] › tests/g05b.spec.ts:138:1 › G05-B • çevrimdışı çözüm, Defterim, PDF, tekrar ve kitap ekleme (31.1s)
+  ✓  104 [mobile] › tests/reliability.spec.ts:12:1 › legacy empty answer key is normalized; concurrent independent records survive and same-record edits conflict (101ms)
+  ✓  46 [mobile] › tests/g05.spec.ts:96:1 › G05 • çevrimdışı PDF, metin, seçim ve akademik kayıtların korunması (40.5s)
+  ✓  69 [mobile] › tests/inspect.spec.ts:94:1 › Deneme özeti tüm tekrarları tek oturumda ve soru sırasıyla açar (8.2s)
+  ✓  100 [mobile] › tests/profile-polish.spec.ts:4:1 › Profil OCR fayda kartı, alan seçimi ve yedek hatırlatıcı (4.7s)
+  ✓  108 [mobile] › tests/reliability.spec.ts:61:1 › reload journal recovers latest pending answer state without replacing concurrent edits (3ms)
+  ✓  73 [mobile] › tests/night-contrast.spec.ts:13:1 › Gece tema: odak medya butonları ve nav koyu krom (7.5s)
+  ✘  110 [mobile] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive (94ms)
+  ✓  101 [mobile] › tests/program-week.spec.ts:4:1 › Plan sekmesi haftalık şerit ve kendi plan şablonu (5.4s)
+  ✓  111 [mobile] › tests/revision.spec.ts:14:1 › revision comparison and identity conflicts preserve historical data (235ms)
+  ✓  109 [mobile] › tests/report-analysis.spec.ts:12:1 › Koç rapor yüklemesinde özet analiz kartı görünür (4.3s)
+  ✓  68 [mobile] › tests/inspect.spec.ts:11:1 › İnceleme kontrolleri tek ekranda kalır ve kayıtlar arasında geçilir (13.8s)
+  ✓  113 [mobile] › tests/session-feedback.spec.ts:37:1 › geri bildirim kipi ve sonuç kanıtı · ilk işaret, son cevap, eski yanlış ve tekrar beyanı (59ms)
+  ✓  66 [mobile] › tests/insights.spec.ts:31:1 › offline coach question mark, note, resolve, reopen and independent topic stats (17.4s)
+  ✓  115 [mobile] › tests/session-feedback.spec.ts:102:12 › süreli yarım oturumda eski kontrol işareti anahtarı açmaz (3.7s)
+  ✓  103 [mobile] › tests/program.spec.ts:29:1 › coach creates and exports general task, student imports and completes offline (12.9s)
+  ✓  117 [mobile] › tests/session-feedback.spec.ts:102:12 › koç görevi yarım oturumda eski kontrol işareti anahtarı açmaz (4.1s)
+  ✓  118 [mobile] › tests/session-feedback.spec.ts:102:12 › Günün Beşi yarım oturumda eski kontrol işareti anahtarı açmaz (4.1s)
+  ✓  119 [mobile] › tests/session-feedback.spec.ts:102:12 › belirsiz eski kip yarım oturumda eski kontrol işareti anahtarı açmaz (4.4s)
+  ✓  71 [mobile] › tests/navigation.spec.ts:3:1 › short student navigation and coach workspaces remain usable offline (22.3s)
+  ✓  123 [mobile] › tests/spaced.spec.ts:11:1 › review spacing uses completed history and does not reward early repetition (76ms)
+  ✓  121 [mobile] › tests/session-feedback.spec.ts:128:1 › kontrol kaydedilemezse cevap anahtarı açılmaz (2.9s)
+  ✓  125 [mobile] › tests/storage.spec.ts:12:1 › content locator deterministic, equality ignores order and optional undefined (8ms)
+  ✓  120 [mobile] › tests/session-feedback.spec.ts:115:1 › serbest pratik seçimi ardından süre verilince PDF süreli ve sonuçlar kapalı başlar (5.8s)
+  ✓  122 [mobile] › tests/solve-desk.spec.ts:3:1 › Geçici PDF → yarım çalışma → Bugün → devam (6.2s)
+  ✓  114 [mobile] › tests/session-feedback.spec.ts:49:1 › çevrimdışı serbest pratikte açık kontrol, ilk işaret, anahtarsız durum ve sonuç tekrar açılışı (15.8s)
+  ✓  129 [mobile] › tests/study-calendar.spec.ts:21:1 › yerel hafta, bitiş günü ve açık haftaya taşınan tamamlanmış hedef dizisi (90ms)
+  ✓  130 [mobile] › tests/study-calendar.spec.ts:61:1 › sürümlü tercih, eski yedek ve yerel hafta çakışması (52ms)
+  ✓  124 [mobile] › tests/spaced.spec.ts:27:1 › offline daily review schedules tomorrow and survives reload (7.2s)
+  ✓  128 [mobile] › tests/storage.spec.ts:39:1 › blocked old-tab upgrade keeps source data until old connection closes (1.6s)
+  ✘  126 [mobile] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups (6.0s)
+  ✓  133 [mobile] › tests/study-v2.spec.ts:3:1 › V2 öğrenci yolları ve kayıt oluşturmayan önizlemeler (4.7s)
+  ✓  132 [mobile] › tests/study-calendar.spec.ts:199:2 › İstanbul takvimi › örnek ölçü dışında, çakışan sekme ve kota hatası hedefi ezmez (6.1s)
+  ✓  135 [mobile] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Test (6.4s)
+  ✓  136 [mobile] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Deneme (5.4s)
+  ✓  134 [mobile] › tests/study-v2.spec.ts:35:1 › Kitaplık · çevrimdışı okuma, kalem, yer imi ve ders süzgeci (8.1s)
+  ✓  131 [mobile] › tests/study-calendar.spec.ts:97:2 › İstanbul takvimi › hafta sınırı, ay detayı, çevrimdışı yenileme ve başka saat dilimine yedek (13.7s)
+  ✓  138 [mobile] › tests/study-v2.spec.ts:94:1 › Defterim · gerçek PDF, onaylı geçmiş, geri alma (6.9s)
+  ✓  137 [mobile] › tests/study-v2.spec.ts:75:1 › Kişisel PDF · kaydet, Study ile çöz, kitaba dön, oturuma devam et (6.9s)
+  ✓  142 [mobile] › tests/swipe-optic.spec.ts:19:1 › question surface prevents native selection without blocking pen input (4.5s)
+  ✓  141 [mobile] › tests/swipe-optic.spec.ts:33:1 › optikten kaydırarak eminlik seçilir, soru değişir; işlem alanı yazısı yok (5.2s)
+W08 B {"cache":{"root":true,"script":true,"worker":true,"entries":252},"rejectedSockets":2,"network":{"external":[],"local":46,"workerResponses":24,"workerRequests":0,"localPathCount":23},"before":{"attempts":3,"finished":3,"daily":[{"start":"2026-12-13","end":"2026-12-13","questions":["w08-q0","w08-q1","w08-q2"]}],"archive":{"w08-q5":"archived"},"weeklyGoal":{"version":1,"changes":[{"week":"2026-12-07","days":3},{"week":"2026-12-14","days":5}]},"programs":["w08-plan"],"completions":[{"programId":"w08-plan","taskId":"homework","at":1797152406945,"day":"2026-12-13","source":"student"}],"attemptDigest":"5e27993d7383b677e35a0d817b5bdfab77e47f7d238479bd1d027dc0de6a9960","dataDigest":"6c0e7a4e85b4846011797ab5757497e0ea4284d3ef13164f749ab71fbb04c5fa"},"after":{"attempts":3,"finished":3,"daily":[{"start":"2026-12-13","end":"2026-12-13","questions":["w08-q0","w08-q1","w08-q2"]}],"archive":{"w08-q5":"archived"},"weeklyGoal":{"version":1,"changes":[{"week":"2026-12-07","days":3},{"week":"2026-12-14","days":5}]},"programs":["w08-plan"],"completions":[{"programId":"w08-plan","taskId":"homework","at":1797152406945,"day":"2026-12-13","source":"student"}],"attemptDigest":"5e27993d7383b677e35a0d817b5bdfab77e47f7d238479bd1d027dc0de6a9960","dataDigest":"6c0e7a4e85b4846011797ab5757497e0ea4284d3ef13164f749ab71fbb04c5fa"},"dataDiff":[]}
+  ✓  140 [mobile] › tests/study-web-acceptance.spec.ts:228:1 › W08 B · eski yedek, kapalı video, kısa dönüş ve pazar/pazartesi (14.9s)
+  ✓  143 [mobile] › tests/swipe-optic.spec.ts:48:1 › answer tap immediately enables question-surface swiping (5.5s)
+  ✓  144 [mobile] › tests/swipe-optic.spec.ts:56:1 › one continuous drag from an answer marks it and slides to the next question (6.3s)
+  ✓  146 [mobile] › tests/swipe-optic.spec.ts:97:1 › Boş bırak düğmesi çalışır ve yukarı kaydırma kararsız olarak kaydeder (6.3s)
+  ✓  145 [mobile] › tests/swipe-optic.spec.ts:74:1 › explicit feedback keeps the same question visible and does not animate (6.5s)
+  ✓  147 [mobile] › tests/swipe-optic.spec.ts:108:1 › boş soruda bir dakika sonra yön ipuçları görünür (5.7s)
+W08 A {"cache":{"root":true,"script":true,"worker":true,"entries":252},"rejectedSockets":3,"network":{"external":[],"local":60,"workerResponses":38,"workerRequests":0,"localPathCount":30},"freshNetwork":{"external":[],"local":23,"workerResponses":0,"workerRequests":0,"localPathCount":23},"before":{"attempts":2,"finished":2,"daily":[{"start":"2026-12-16","end":"2026-12-16","questions":["4f9faae2-82ce-4234-a3af-600d17b22b35","a9917034-29c2-4a49-ae3e-c840bc6fc383","0d8fb221-4fc9-40f8-bd3e-e1a742c6f67e"]}],"archive":{},"programs":[],"completions":[],"attemptDigest":"39ebcec58c08a818e8c129e1eb6c30771abc4d7e1b141052e3da80964c06122f","dataDigest":"af68bf7ee6cd62d3b86c27f8ce1e601344e329775b65e1569ea89be00843c920"},"restored":{"attempts":2,"finished":2,"daily":[{"start":"2026-12-16","end":"2026-12-16","questions":["4f9faae2-82ce-4234-a3af-600d17b22b35","a9917034-29c2-4a49-ae3e-c840bc6fc383","0d8fb221-4fc9-40f8-bd3e-e1a742c6f67e"]}],"archive":{},"programs":[],"completions":[],"attemptDigest":"39ebcec58c08a818e8c129e1eb6c30771abc4d7e1b141052e3da80964c06122f","dataDigest":"af68bf7ee6cd62d3b86c27f8ce1e601344e329775b65e1569ea89be00843c920"},"dataDiff":[]}
+  ✓  139 [mobile] › tests/study-web-acceptance.spec.ts:122:1 › W08 A · örnekten kişisel PDF ve çevrimdışı tekrara, temiz profile geri yükleme (23.7s)
+  ✓  148 [mobile] › tests/swipe-optic.spec.ts:116:1 › immediate reload after confidence selection commits the next question (4.2s)
+  ✓  150 [mobile] › tests/swipe-optic.spec.ts:178:1 › reduced motion commits a swipe without an animated card (3.9s)
+  ✓  153 [mobile] › tests/templates.spec.ts:9:1 › copy dates across year, fresh identities and preserve source materials (49ms)
+  ✓  149 [mobile] › tests/swipe-optic.spec.ts:132:1 › the next real card is promoted without any second layout or image reposition (5.1s)
+  ✓  151 [mobile] › tests/swipe-optic.spec.ts:189:1 › wrong answer notification offers optional reflection and truthful solution availability (4.9s)
+  ✓  156 [mobile] › tests/today-recommendation.spec.ts:24:1 › Bugün seçicisi · gerçek çalışma, uygun sıra, günlük tekrar ve kitap (25ms)
+  ✓  157 [mobile] › tests/today-recommendation.spec.ts:47:1 › tek niyet v4 yedekte isteğe bağlıdır, yerel kaldırma tekrar içe aktarmada korunur (29ms)
+  ✓  155 [mobile] › tests/today-dashboard.spec.ts:4:1 › Günlük hedefler yalnızca Profil altında (1.9s)
+  ✓  152 [mobile] › tests/swipe-optic.spec.ts:223:1 › available solution is indicated upfront and long content never hides continue (2.9s)
+  ✓  154 [mobile] › tests/templates.spec.ts:20:1 › create editable template and copy it offline without modifying source (5.9s)
+  ✓  160 [mobile] › tests/today-recommendation.spec.ts:146:1 › mevcut Yardım örneği, gerçek deneme önceliği ve yedekte niyet (4.2s)
+  ✓  159 [mobile] › tests/today-recommendation.spec.ts:112:1 › offline görev ve tekrar aynı gün · tek seçki, biten görev ve Plan erişimi (7.7s)
+  ✓  158 [mobile] › tests/today-recommendation.spec.ts:78:1 › temiz ekranda örnek ve PDF yolu, kayıtlı kitap görünürken rafa dönüş (8.3s)
+  ✓  161 [mobile] › tests/today-recommendation.spec.ts:174:1 › çakışma ve kota hatası kaydedilmiş niyeti korur (4.3s)
+  ✓  165 [mobile] › tests/topic-evidence.spec.ts:47:1 › yedi yerel gün, yaz saati değişiminde saat farkına dönüşmez (11ms)
+  ✓  164 [mobile] › tests/topic-evidence.spec.ts:30:1 › tam eşikler, 6. ve 7. yerel gün, kararlı tarihler ve kaynak silme (77ms)
+  ✓  166 [mobile] › tests/topic-evidence.spec.ts:54:1 › tam pencere son N aileyi alır, bir sonraki oturumdan kanıt geldiğinde tamamlanır (40ms)
+  ✓  167 [mobile] › tests/topic-evidence.spec.ts:66:1 › aynı aile, aynı oturum, önce başlayan oturum ve test örnekleri yeni kanıt sayılmaz (34ms)
+  ✓  168 [mobile] › tests/topic-evidence.spec.ts:82:1 › yardım, belirsizlik ve sonradan düzeltme başarı üretmez, kanıt eksikliği nedenini saklar (81ms)
+  ✓  163 [mobile] › tests/top-app-bar.spec.ts:4:1 › Top App Bar shows icon-only settings; offline status in Profil on mobile (2.0s)
+  ✓  169 [mobile] › tests/topic-evidence.spec.ts:109:1 › konu bileşeni gerçekleşen aşamaları ve belirsizlik nedenini gösterir (1.4s)
+  ✘  162 [mobile] › tests/tonal-surfaces.spec.ts:4:1 › M3E light tokens use cobalt primary and tonal surfaces (6.4s)
+  ✓  173 [mobile] › tests/videos.spec.ts:10:1 › safe URLs, topic matching, independent tasks and backup merging (130ms)
+  ✓  171 [mobile] › tests/topic-heatmap.spec.ts:8:1 › Konu inceleme yalnızca işaretlenen sorulardan tekrar başlatır (4.6s)
+  ✓  170 [mobile] › tests/topic-evidence.spec.ts:136:1 › Gelişim çevrimdışı · eski PDF etiketi yıldız üretmez, ertesi gün G03 kontrolü görünür (6.0s)
+  ✓  175 [mobile] › tests/visual-identity.spec.ts:4:1 › açık tema yüklenir ve gece temasına geçilir (2.6s)
+  ✘  172 [mobile] › tests/ui-unify-step05.spec.ts:4:1 › Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY (6.5s)
+  ✓  176 [mobile] › tests/visual-identity.spec.ts:21:1 › gece teması koyu zemin uygular (2.1s)
+  ✓  178 [mobile] › tests/weekly-report.spec.ts:35:1 › W07 kabulü · 3/5 %60, 6 işaret, 5 farklı soru ve ayrı güven/boş/anahtarsız (17ms)
+  ✓  179 [mobile] › tests/weekly-report.spec.ts:45:1 › pazartesi ayrımı, eş yerel saat ve tamamlanmış hafta karşılaştırması (24ms)
+  ✓  180 [mobile] › tests/weekly-report.spec.ts:66:1 › eski yedek, tarih uyuşmazlığı, yıl değişimi ve DST (38ms)
+  ✓  181 [mobile] › tests/weekly-report.spec.ts:82:1 › G03 haftasında en son uygun kontrol tekildir, sonraki hafta ve beyan geçmişi değiştirmez (13ms)
+  ✓  182 [mobile] › tests/weekly-report.spec.ts:103:1 › rekorlar dönem sonuna kadar, hedef boşluklarında koparak ve haftalık günleri tekil sayarak türetilir (13ms)
+W07 sentetik 10.000 soru, bir tarihli rapor (ms): 140
+  ✓  177 [mobile] › tests/visual-identity.spec.ts:36:1 › ilk girişte doğrudan Bugün açılır, rol Profil içindedir (884ms)
+  ✓  183 [mobile] › tests/weekly-report.spec.ts:113:1 › 10.000 soruluk geçmişte sayılar ve eski dönem sınırı kararlı kalır (298ms)
+  ✓  184 [mobile] › tests/weekly-report.spec.ts:181:86 › hafta raporu sonraki eylem · Planı aç (2.3s)
+Student video flow: 0 external requests; offline homework persisted.
+  ✓  174 [mobile] › tests/videos.spec.ts:32:1 › öğrenci video atamasını görür, dış istek göndermez ve çevrimdışı ödevi tamamlar (7.0s)
+  ✓  187 [mobile] › tests/visual-identity.spec.ts:46:1 › Plus Jakarta Sans arayüz fontu yüklenir (1.9s)
+  ✓  186 [mobile] › tests/weekly-report.spec.ts:181:86 › hafta raporu sonraki eylem · Kitaplığı aç (2.6s)
+  ✓  189 [desktop] › tests/activity.spec.ts:8:1 › local day split, distinct counts and backup validation/merge (105ms)
+  ✓  185 [mobile] › tests/weekly-report.spec.ts:125:1 › örnek yalıtımı, hafta seçimi, eski yedek ve çevrimdışı rapor (11.7s)
+  ✓  190 [desktop] › tests/activity.spec.ts:77:1 › midnight and hidden time do not inflate the daily goal (4.9s)
+Isolated player request: https://www.youtube-nocookie.com/embed/abcDEF12345?rel=0&modestbranding=1&playsinline=1
+  ✓  192 [desktop] › tests/coach-video-cards.spec.ts:38:1 › Koç önizlemesindeki oynatıcı yalnız tıklanan geçerli kimliği açar ve kapanınca kaldırılır (2.8s)
+  ✓  193 [desktop] › tests/coach-video-cards.spec.ts:4:1 › Koç bağlantıyı başlıksız paylaşabilir ve başlığı yalnız açık eylemle getirir (3.6s)
+  ✓  194 [desktop] › tests/coach-wizard.spec.ts:4:1 › Koç program sihirbazı 3 adım ve hatırlanan koç adı (3.0s)
+  ✓  191 [desktop] › tests/activity.spec.ts:26:1 › legacy backup and goal work offline, duplicate import preserves data (13.0s)
+  ✓  197 [desktop] › tests/consistency.spec.ts:17:1 › daily snapshots preserve previous outcomes and confidence, count explicit next-day answer once (55ms)
+  ✓  198 [desktop] › tests/consistency.spec.ts:34:1 › legacy dated activity migrates once without inventing undated events (14ms)
+  ✓  199 [desktop] › tests/consistency.spec.ts:43:1 › report period metrics and current task progress are separate; old reports still validate (14ms)
+  ✓  195 [desktop] › tests/coach-wizard.spec.ts:29:1 › Koç programı indirir; öğrenci yükleyince görevler gelir (4.7s)
+  ✓  201 [desktop] › tests/daily-return.spec.ts:30:1 › G04 sıralaması ve gerçek sayı · 0/1/3/5/11 kayıt, aynı görsel ve 2/3/30 yerel gün (62ms)
+  ✓  202 [desktop] › tests/daily-return.spec.ts:53:1 › anahtar ve arşiv seçimde tekrar kontrol edilir, atlama veya geçersiz veri geri gelmez (4ms)
+  ✓  196 [desktop] › tests/compact.spec.ts:3:1 › Tek kaynak, tekrarlanan soru, optik sonuç ve plan (5.7s)
+  ✓  204 [desktop] › tests/daily-return.spec.ts:161:1 › eski öneri güncellenir, normal set seçilebilir ve iki sekme tek günlük oturum açar (3.0s)
+  ✓  205 [desktop] › tests/daily-return.spec.ts:186:1 › yarım deneme ve bugünün görevi kısa dönüşten önce kalır (1.5s)
+  ✓  188 [desktop] › tests/acceptance.spec.ts:3:1 › otomatik çevrimdışı OCR, kalem, optik, devam (23.0s)
+  ✘  7 [mobile] › tests/consistency.spec.ts:55:1 › offline late completion appears as current, not as in-period activity (3.0m)
+  ✓  206 [desktop] › tests/daily-return.spec.ts:209:1 › tek uygun soru, kota hatasında günlük hakkı tüketmez (2.5s)
+  ✓  203 [desktop] › tests/daily-return.spec.ts:99:1 › kısa dönüş sabit kalır, sonraki gün ikinci hak açılmaz, bekleyenler ve çift yükleme korunur (10.4s)
+  ✓  208 [desktop] › tests/focus-float.spec.ts:30:1 › odak yüzen pil deneme optiğinin üstünü kapatmaz (4.1s)
+  ✓  209 [desktop] › tests/focus-float.spec.ts:4:1 › aktif sayaç Defterim açıkken arka planda kalır ve sekme başlığına yazılır (3.0s)
+  ✓  207 [desktop] › tests/daily.spec.ts:3:1 › daily review from independent completed attempts survives offline reload (6.7s)
+  ✓  213 [desktop] › tests/focusSessions.spec.ts:4:1 › focus session helpers (48ms)
+  ✓  214 [desktop] › tests/g01.spec.ts:24:1 › 20 soru, E F J • girişimler, anahtarsız, koç ve iki kitap (44ms)
+  ✓  210 [desktop] › tests/focus-hero.spec.ts:4:1 › Bugün hero medya kontrolleri, isteğe bağlı kronometre ve kaydet modalı (3.2s)
+  ✓  212 [desktop] › tests/focus-hero.spec.ts:68:1 › Hero sayaç ve butonlar mobilde tek satırda sığar (1.6s)
+  ✓  211 [desktop] › tests/focus-hero.spec.ts:51:1 › Pomodoro süre chip seçimi hedefi günceller (3.0s)
+  ✓  216 [desktop] › tests/g01.spec.ts:130:1 › G K L • devam, çizim, arka plan ve süre sonu (3.3s)
+  ✓  219 [desktop] › tests/g01.spec.ts:198:1 › ZIP • 20 kimlik ve anahtar korunur, geçersiz anahtar reddedilir (58ms)
+  ✓  220 [desktop] › tests/g01.spec.ts:206:1 › Rapor • hedefteki açılmamış sorular ve yarım deneme başarıyı etkilemez (4ms)
+  ✓  221 [desktop] › tests/g02.spec.ts:21:1 › G02 • ayrı kimlikler, son gerçek sonuç ve eksik süre (5ms)
+  ✓  218 [desktop] › tests/g01.spec.ts:182:1 › N • iki sekmede çakışan hata nedeni sessizce ezilmez (4.3s)
+  ✓  217 [desktop] › tests/g01.spec.ts:162:1 › M • örnek bitince kişisel geçmiş boş (5.5s)
+  ✓  224 [desktop] › tests/g03.spec.ts:20:1 › G03 • beyan, ilk yanıt, tarih ve doğrulanamayan kayıtlar (46ms)
+  ✓  215 [desktop] › tests/g01.spec.ts:61:1 › 20 soru • Gelişim, özet, A B C D H ve I (11.0s)
+  ✓  223 [desktop] › tests/g02.spec.ts:95:1 › G02 • Defterim üzerinden üç tekrar aynı kimliği korur (4.9s)
+  ✓  222 [desktop] › tests/g02.spec.ts:55:1 › G02 • dört oturum, aynı soruya dönüş, dar ekran, çevrimdışı ve yedek (8.8s)
+  ✓  225 [desktop] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yardımsız doğru (8.2s)
+  ✓  229 [desktop] › tests/g04.spec.ts:23:1 › G04 • tarih, güven, eşitlik, üst sınır ve yedek dönüşü (14ms)
+  ✓  230 [desktop] › tests/g04.spec.ts:33:1 › G04 • son geçerli girişim, dışlamalar ve tekrar uygunluğu (11ms)
+  ✓  228 [desktop] › tests/g03.spec.ts:128:1 › G03 • geçmiş ve gelişim dar ekranlarda taşmaz (3.7s)
+  ✓  232 [desktop] › tests/g05.spec.ts:27:1 › G05 • tarih sınırları, kaynak, ders ve yedi kombinasyon (31ms)
+  ✓  233 [desktop] › tests/g05.spec.ts:44:1 › G05 • tüm geçmiş, önceki yanlış, yeniden yanlış, geçersiz ve kapalı kayıtlar (4ms)
+  ✓  227 [desktop] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Yeniden yanlış (6.0s)
+  ✓  226 [desktop] › tests/g03.spec.ts:60:2 › G03 • kontrol, geçmiş ve gelişim · Doğrulanamıyor (6.2s)
+  ✓  236 [desktop] › tests/g05.spec.ts:168:1 › G05 • paylaşım desteği, iptal, hata ve doğrulanamayan gönderim (5.0s)
+  ✓  237 [desktop] › tests/g05b.spec.ts:38:1 › G05-B • beş bağımsız çözüm ve seçenekler (24ms)
+  ✓  235 [desktop] › tests/g05.spec.ts:189:1 › G05 • çıktı hatası seçimi korur, ikinci tık dosyayı çoğaltmaz (7.2s)
+  ✓  231 [desktop] › tests/g04.spec.ts:61:1 › G04 • iki tema, altı genişlik, çevrimdışı gece geçişi ve tek oturum (10.5s)
+  ✓  234 [desktop] › tests/g05.spec.ts:96:1 › G05 • çevrimdışı PDF, metin, seçim ve akademik kayıtların korunması (12.3s)
+  ✓  240 [desktop] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu temiz (4.1s)
+  ✓  241 [desktop] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu geçmiş (4.5s)
+  ✓  238 [desktop] › tests/g05b.spec.ts:138:1 › G05-B • çevrimdışı çözüm, Defterim, PDF, tekrar ve kitap ekleme (11.8s)
+  ✓  242 [desktop] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu yarım (4.5s)
+  ✓  243 [desktop] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu günlük (4.4s)
+  ✓  239 [desktop] › tests/g05b.spec.ts:157:1 › G05-B • tamamı doğru, şüpheli, yanlış, boş, atlama ve hiç işlem yapmadan bitirme (13.5s)
+  ✓  244 [desktop] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu arşiv (4.8s)
+  ✓  245 [desktop] › tests/g05b.spec.ts:220:2 › G05-B • kalıcı veri izolasyonu plan (4.9s)
+  ✓  249 [desktop] › tests/header-compact.spec.ts:3:35 › Logo ve profil tek satır · 320 (1.5s)
+  ✓  250 [desktop] › tests/header-compact.spec.ts:3:35 › Logo ve profil tek satır · 390 (767ms)
+  ✓  246 [desktop] › tests/g05b.spec.ts:250:1 › G05-B • çizim, silgi, sekmeler, sayfa yenileme ve yarım bırakma (4.0s)
+  ✓  252 [desktop] › tests/insights.spec.ts:9:1 › topic metrics use distinct latest results, isolate missing keys and retain markers in backup (26ms)
+  ✓  251 [desktop] › tests/header-compact.spec.ts:3:35 › Logo ve profil tek satır · 1280 (751ms)
+  ✓  254 [desktop] › tests/insights.spec.ts:64:1 › an interrupted coach note replays only over its own saved history (13ms)
+  ✓  248 [desktop] › tests/growth.spec.ts:3:1 › Gelişim · tekrar, konu ve geçmiş (4.2s)
+  ✓  247 [desktop] › tests/g05b.spec.ts:280:1 › G05-B • çözüm yalnız incelemede, PDF açıkken sekmeyi kapatma (5.6s)
+  ✓  256 [desktop] › tests/inspect.spec.ts:94:1 › Deneme özeti tüm tekrarları tek oturumda ve soru sırasıyla açar (2.7s)
+  ✓  253 [desktop] › tests/insights.spec.ts:31:1 › offline coach question mark, note, resolve, reopen and independent topic stats (5.4s)
+  ✓  255 [desktop] › tests/inspect.spec.ts:11:1 › İnceleme kontrolleri tek ekranda kalır ve kayıtlar arasında geçilir (5.2s)
+  ✓  259 [desktop] › tests/navigation.spec.ts:50:1 › desktop uses horizontal navigation (768ms)
+  ✓  261 [desktop] › tests/pdfLayout.spec.ts:18:1 › printed instructions and indented internal numbering do not inflate question count (10ms)
+  ✓  262 [desktop] › tests/pdfLayout.spec.ts:23:1 › normalized gutter detects columns and keeps reading order without fixed half-page split (14ms)
+  ✓  263 [desktop] › tests/pdfLayout.spec.ts:33:1 › single-column anchors on either side of the page center do not imply two columns (2ms)
+  ✓  264 [desktop] › tests/pdfLayout.spec.ts:39:1 › positional keys stay within their subject columns, never verified automatically (13ms)
+  ✓  265 [desktop] › tests/pdfLayout.spec.ts:50:1 › explicit shared stem is copied to each linked question but not counted as a question (9ms)
+  ✓  266 [desktop] › tests/pdfLayout.spec.ts:63:1 › only explicit ÖSYM booklet footers shorten the last crop (8ms)
+  ✓  267 [desktop] › tests/pdfLayout.spec.ts:74:1 › preamble numbers before consecutive 1-2-3 are trimmed (3ms)
+  ✓  268 [desktop] › tests/pdfLayout.spec.ts:87:1 › regions without A-E choices are rejected; E floor shortens crop (10ms)
+  ✓  269 [desktop] › tests/pdfLayout.spec.ts:106:1 › crop padding preserves the requested bottom boundary (3ms)
+  ✓  270 [desktop] › tests/pdfLayout.spec.ts:112:1 › numbered sub-items do not discard a question and three-digit anchors survive (16ms)
+  ✓  271 [desktop] › tests/pdfLayout.spec.ts:125:1 › OCR and mixed PDFs reject unverified anchors without choices (12ms)
+  ✓  272 [desktop] › tests/pdfLayout.spec.ts:135:1 › a PDF text item containing multiple choices is not discarded (1ms)
+  ✓  273 [desktop] › tests/pdfLayout.spec.ts:141:1 › document preamble regions before first 1-2-3 run are pruned (2ms)
+  ✓  274 [desktop] › tests/pdfLayout.spec.ts:151:1 › stacked answer keys map to successive question blocks before each key page (9ms)
+  ✓  275 [desktop] › tests/pdfLayout.spec.ts:173:1 › partial answer-key blocks are parsed without marking question content as an answer-key page (4ms)
+  ✓  276 [desktop] › tests/pdfLayout.spec.ts:180:1 › a dense answer row without a recognized heading is still identified as a key page (3ms)
+  ✓  277 [desktop] › tests/pdfLayout.spec.ts:185:1 › key metadata and coverage preserve explicit numbering gaps without shifting later answers (6ms)
+  ✓  278 [desktop] › tests/pdfLayout.spec.ts:195:1 › explicit test ids map answers independently of booklet order and page-spanning keys merge (4ms)
+  ✓  279 [desktop] › tests/pdfLayout.spec.ts:220:1 › a missing key number on a continued page does not shift later answers (4ms)
+  ✓  280 [desktop] › tests/pdfLayout.spec.ts:231:1 › key location distinguishes a test-end block from a booklet-end key page (3ms)
+  ✓  281 [desktop] › tests/pdfLayout.spec.ts:239:1 › same-page GY/GK key series map to successive question blocks without Belirsiz (10ms)
+  ✓  282 [desktop] › tests/pdfLayout.spec.ts:263:1 › a mismatched test id cannot shift answers from another key series (4ms)
+  ✓  283 [desktop] › tests/pdfLayout.spec.ts:276:1 › continuing multi-column key bands stitch 1-20|21-40 and restart under next header (7ms)
+  ✓  284 [desktop] › tests/pdfLayout.spec.ts:305:1 › question crop starts at the text, leaving out the number and its hanging blank (2ms)
+  ✓  285 [desktop] › tests/pdfLayout.spec.ts:312:1 › broken embedded numeric glyphs and bare option labels are recovered without accepting numbered prose (3ms)
+  ✓  286 [desktop] › tests/pdfLayout.spec.ts:323:1 › unlabelled restarted key sections match by printed numbers, never by answer position (3ms)
+  ✓  287 [desktop] › tests/profile-polish.spec.ts:4:1 › Profil OCR fayda kartı, alan seçimi ve yedek hatırlatıcı (1.2s)
+  ✓  288 [desktop] › tests/program-week.spec.ts:4:1 › Plan sekmesi haftalık şerit ve kendi plan şablonu (894ms)
+  ✓  289 [desktop] › tests/program.spec.ts:8:1 › plan validation, stable revisions, distinct task answers and backup (18ms)
+  ✓  260 [desktop] › tests/night-contrast.spec.ts:13:1 › Gece tema: odak medya butonları ve nav koyu krom (2.8s)
+  ✓  291 [desktop] › tests/reliability.spec.ts:12:1 › legacy empty answer key is normalized; concurrent independent records survive and same-record edits conflict (20ms)
+  ✓  258 [desktop] › tests/navigation.spec.ts:3:1 › short student navigation and coach workspaces remain usable offline (6.0s)
+  ✓  290 [desktop] › tests/program.spec.ts:29:1 › coach creates and exports general task, student imports and completes offline (2.7s)
+  ✘  70 [mobile] › tests/learning-filters.spec.ts:4:1 › Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır (3.0m)
+  ✓  295 [desktop] › tests/reliability.spec.ts:61:1 › reload journal recovers latest pending answer state without replacing concurrent edits (10ms)
+  ✓  296 [desktop] › tests/report-analysis.spec.ts:12:1 › Koç rapor yüklemesinde özet analiz kartı görünür (1.3s)
+  ✘  297 [desktop] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive (6ms)
+  ✘  105 [mobile] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile (3.0m)
+  ✓  299 [desktop] › tests/revision.spec.ts:14:1 › revision comparison and identity conflicts preserve historical data (49ms)
+  ✘  106 [mobile] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot (3.0m)
+  ✘  107 [mobile] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot (3.0m)
+  ✓  301 [desktop] › tests/session-feedback.spec.ts:37:1 › geri bildirim kipi ve sonuç kanıtı · ilk işaret, son cevap, eski yanlış ve tekrar beyanı (41ms)
+  ✘  112 [mobile] › tests/revision.spec.ts:33:1 › offline revision preview, apply, reject conflict and retain progress (3.0m)
+  ✓  302 [desktop] › tests/session-feedback.spec.ts:102:12 › süreli yarım oturumda eski kontrol işareti anahtarı açmaz (2.1s)
+  ✓  304 [desktop] › tests/session-feedback.spec.ts:102:12 › Günün Beşi yarım oturumda eski kontrol işareti anahtarı açmaz (1.8s)
+  ✓  306 [desktop] › tests/session-feedback.spec.ts:102:12 › belirsiz eski kip yarım oturumda eski kontrol işareti anahtarı açmaz (2.6s)
+  ✓  305 [desktop] › tests/session-feedback.spec.ts:102:12 › koç görevi yarım oturumda eski kontrol işareti anahtarı açmaz (2.8s)
+  ✘  116 [mobile] › tests/report.spec.ts:28:1 › offline student report transfer and duplicate coach import (3.0m)
+  ✓  308 [desktop] › tests/session-feedback.spec.ts:128:1 › kontrol kaydedilemezse cevap anahtarı açılmaz (2.2s)
+  ✓  309 [desktop] › tests/spaced.spec.ts:11:1 › review spacing uses completed history and does not reward early repetition (62ms)
+  ✓  303 [desktop] › tests/session-feedback.spec.ts:49:1 › çevrimdışı serbest pratikte açık kontrol, ilk işaret, anahtarsız durum ve sonuç tekrar açılışı (8.2s)
+  ✓  311 [desktop] › tests/storage.spec.ts:12:1 › content locator deterministic, equality ignores order and optional undefined (10ms)
+  ✓  307 [desktop] › tests/session-feedback.spec.ts:115:1 › serbest pratik seçimi ardından süre verilince PDF süreli ve sonuçlar kapalı başlar (3.9s)
+  ✓  310 [desktop] › tests/spaced.spec.ts:27:1 › offline daily review schedules tomorrow and survives reload (4.6s)
+  ✓  313 [desktop] › tests/solve-desk.spec.ts:3:1 › Geçici PDF → yarım çalışma → Bugün → devam (3.8s)
+  ✓  316 [desktop] › tests/study-calendar.spec.ts:21:1 › yerel hafta, bitiş günü ve açık haftaya taşınan tamamlanmış hedef dizisi (54ms)
+  ✓  317 [desktop] › tests/study-calendar.spec.ts:61:1 › sürümlü tercih, eski yedek ve yerel hafta çakışması (22ms)
+  ✓  315 [desktop] › tests/storage.spec.ts:39:1 › blocked old-tab upgrade keeps source data until old connection closes (849ms)
+  ✘  312 [desktop] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups (5.9s)
+  ✘  127 [mobile] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts (3.0m)
+  ✓  319 [desktop] › tests/study-calendar.spec.ts:199:2 › İstanbul takvimi › örnek ölçü dışında, çakışan sekme ve kota hatası hedefi ezmez (3.4s)
+  ✓  320 [desktop] › tests/study-v2.spec.ts:3:1 › V2 öğrenci yolları ve kayıt oluşturmayan önizlemeler (3.7s)
+  ✓  321 [desktop] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Test (5.0s)
+  ✓  318 [desktop] › tests/study-calendar.spec.ts:97:2 › İstanbul takvimi › hafta sınırı, ay detayı, çevrimdışı yenileme ve başka saat dilimine yedek (9.6s)
+  ✓  323 [desktop] › tests/study-v2.spec.ts:58:37 › Kitaplık seçiminden Study oturumuna · Deneme (5.3s)
+  ✓  322 [desktop] › tests/study-v2.spec.ts:35:1 › Kitaplık · çevrimdışı okuma, kalem, yer imi ve ders süzgeci (7.9s)
+  ✓  324 [desktop] › tests/study-v2.spec.ts:75:1 › Kişisel PDF · kaydet, Study ile çöz, kitaba dön, oturuma devam et (6.0s)
+  ✓  325 [desktop] › tests/study-v2.spec.ts:94:1 › Defterim · gerçek PDF, onaylı geçmiş, geri alma (6.7s)
+  ✓  328 [desktop] › tests/swipe-optic.spec.ts:19:1 › question surface prevents native selection without blocking pen input (3.1s)
+  ✓  329 [desktop] › tests/swipe-optic.spec.ts:33:1 › optikten kaydırarak eminlik seçilir, soru değişir; işlem alanı yazısı yok (4.5s)
+  ✓  330 [desktop] › tests/swipe-optic.spec.ts:48:1 › answer tap immediately enables question-surface swiping (3.6s)
+  ✓  331 [desktop] › tests/swipe-optic.spec.ts:56:1 › one continuous drag from an answer marks it and slides to the next question (3.7s)
+  ✓  332 [desktop] › tests/swipe-optic.spec.ts:74:1 › explicit feedback keeps the same question visible and does not animate (4.6s)
+W08 B {"cache":{"root":true,"script":true,"worker":true,"entries":252},"rejectedSockets":2,"network":{"external":[],"local":46,"workerResponses":24,"workerRequests":0,"localPathCount":23},"before":{"attempts":3,"finished":3,"daily":[{"start":"2026-12-13","end":"2026-12-13","questions":["w08-q0","w08-q1","w08-q2"]}],"archive":{"w08-q5":"archived"},"weeklyGoal":{"version":1,"changes":[{"week":"2026-12-07","days":3},{"week":"2026-12-14","days":5}]},"programs":["w08-plan"],"completions":[{"programId":"w08-plan","taskId":"homework","at":1797152406050,"day":"2026-12-13","source":"student"}],"attemptDigest":"75c87db5625fa9f7062a62bed89a533e4aaab5d15c3d9169f088761f79ada9eb","dataDigest":"8d8963287eb3fa72a941817d7327995669083988317f42fa905b2faf35fdcc51"},"after":{"attempts":3,"finished":3,"daily":[{"start":"2026-12-13","end":"2026-12-13","questions":["w08-q0","w08-q1","w08-q2"]}],"archive":{"w08-q5":"archived"},"weeklyGoal":{"version":1,"changes":[{"week":"2026-12-07","days":3},{"week":"2026-12-14","days":5}]},"programs":["w08-plan"],"completions":[{"programId":"w08-plan","taskId":"homework","at":1797152406050,"day":"2026-12-13","source":"student"}],"attemptDigest":"75c87db5625fa9f7062a62bed89a533e4aaab5d15c3d9169f088761f79ada9eb","dataDigest":"8d8963287eb3fa72a941817d7327995669083988317f42fa905b2faf35fdcc51"},"dataDiff":[]}
+  ✓  327 [desktop] › tests/study-web-acceptance.spec.ts:228:1 › W08 B · eski yedek, kapalı video, kısa dönüş ve pazar/pazartesi (13.2s)
+  ✓  333 [desktop] › tests/swipe-optic.spec.ts:97:1 › Boş bırak düğmesi çalışır ve yukarı kaydırma kararsız olarak kaydeder (5.3s)
+  ✓  334 [desktop] › tests/swipe-optic.spec.ts:108:1 › boş soruda bir dakika sonra yön ipuçları görünür (4.3s)
+W08 A {"cache":{"root":true,"script":true,"worker":true,"entries":252},"rejectedSockets":3,"network":{"external":[],"local":65,"workerResponses":40,"workerRequests":0,"localPathCount":30},"freshNetwork":{"external":[],"local":23,"workerResponses":0,"workerRequests":0,"localPathCount":23},"before":{"attempts":2,"finished":2,"daily":[{"start":"2026-12-16","end":"2026-12-16","questions":["14b1181b-032d-4cca-b0b7-c2253de6ec92","eef3ecc9-6844-4721-91ae-d79bd964bb0a","827e17f3-2a96-4dfd-b7e9-997b61f18c72"]}],"archive":{},"programs":[],"completions":[],"attemptDigest":"b20daa02477871abb54f6ab3e62fc23a375ab4c5f8bb55b64afd54eea6821dcc","dataDigest":"d93bad7ba89ca5accb2b0225568f5e658f7f3344c5612e998ce4a9406d4f4099"},"restored":{"attempts":2,"finished":2,"daily":[{"start":"2026-12-16","end":"2026-12-16","questions":["14b1181b-032d-4cca-b0b7-c2253de6ec92","eef3ecc9-6844-4721-91ae-d79bd964bb0a","827e17f3-2a96-4dfd-b7e9-997b61f18c72"]}],"archive":{},"programs":[],"completions":[],"attemptDigest":"b20daa02477871abb54f6ab3e62fc23a375ab4c5f8bb55b64afd54eea6821dcc","dataDigest":"d93bad7ba89ca5accb2b0225568f5e658f7f3344c5612e998ce4a9406d4f4099"},"dataDiff":[]}
+  ✓  326 [desktop] › tests/study-web-acceptance.spec.ts:122:1 › W08 A · örnekten kişisel PDF ve çevrimdışı tekrara, temiz profile geri yükleme (20.2s)
+  ✓  335 [desktop] › tests/swipe-optic.spec.ts:116:1 › immediate reload after confidence selection commits the next question (5.1s)
+  ✓  337 [desktop] › tests/swipe-optic.spec.ts:178:1 › reduced motion commits a swipe without an animated card (4.8s)
+  ✓  340 [desktop] › tests/templates.spec.ts:9:1 › copy dates across year, fresh identities and preserve source materials (43ms)
+  ✓  339 [desktop] › tests/swipe-optic.spec.ts:223:1 › available solution is indicated upfront and long content never hides continue (3.5s)
+  ✓  336 [desktop] › tests/swipe-optic.spec.ts:132:1 › the next real card is promoted without any second layout or image reposition (5.6s)
+  ✓  343 [desktop] › tests/today-recommendation.spec.ts:24:1 › Bugün seçicisi · gerçek çalışma, uygun sıra, günlük tekrar ve kitap (43ms)
+  ✓  344 [desktop] › tests/today-recommendation.spec.ts:47:1 › tek niyet v4 yedekte isteğe bağlıdır, yerel kaldırma tekrar içe aktarmada korunur (10ms)
+  ✓  338 [desktop] › tests/swipe-optic.spec.ts:189:1 › wrong answer notification offers optional reflection and truthful solution availability (4.9s)
+  ✓  342 [desktop] › tests/today-dashboard.spec.ts:4:1 › Günlük hedefler yalnızca Profil altında (1.6s)
+  ✓  347 [desktop] › tests/today-recommendation.spec.ts:146:1 › mevcut Yardım örneği, gerçek deneme önceliği ve yedekte niyet (4.0s)
+  ✓  341 [desktop] › tests/templates.spec.ts:20:1 › create editable template and copy it offline without modifying source (5.8s)
+  ✓  345 [desktop] › tests/today-recommendation.spec.ts:78:1 › temiz ekranda örnek ve PDF yolu, kayıtlı kitap görünürken rafa dönüş (8.2s)
+  ✓  346 [desktop] › tests/today-recommendation.spec.ts:112:1 › offline görev ve tekrar aynı gün · tek seçki, biten görev ve Plan erişimi (7.5s)
+  ✓  351 [desktop] › tests/topic-evidence.spec.ts:30:1 › tam eşikler, 6. ve 7. yerel gün, kararlı tarihler ve kaynak silme (53ms)
+  ✓  352 [desktop] › tests/topic-evidence.spec.ts:47:1 › yedi yerel gün, yaz saati değişiminde saat farkına dönüşmez (6ms)
+  ✓  353 [desktop] › tests/topic-evidence.spec.ts:54:1 › tam pencere son N aileyi alır, bir sonraki oturumdan kanıt geldiğinde tamamlanır (7ms)
+  ✓  354 [desktop] › tests/topic-evidence.spec.ts:66:1 › aynı aile, aynı oturum, önce başlayan oturum ve test örnekleri yeni kanıt sayılmaz (14ms)
+  ✓  355 [desktop] › tests/topic-evidence.spec.ts:82:1 › yardım, belirsizlik ve sonradan düzeltme başarı üretmez, kanıt eksikliği nedenini saklar (30ms)
+  ✓  348 [desktop] › tests/today-recommendation.spec.ts:174:1 › çakışma ve kota hatası kaydedilmiş niyeti korur (4.1s)
+  ✓  350 [desktop] › tests/top-app-bar.spec.ts:4:1 › Top App Bar shows icon-only settings; offline status in Profil on mobile (1.4s)
+  ✓  356 [desktop] › tests/topic-evidence.spec.ts:109:1 › konu bileşeni gerçekleşen aşamaları ve belirsizlik nedenini gösterir (644ms)
+  ✘  349 [desktop] › tests/tonal-surfaces.spec.ts:4:1 › M3E light tokens use cobalt primary and tonal surfaces (6.8s)
+  ✓  357 [desktop] › tests/topic-heatmap.spec.ts:8:1 › Konu inceleme yalnızca işaretlenen sorulardan tekrar başlatır (3.0s)
+  ✓  361 [desktop] › tests/videos.spec.ts:10:1 › safe URLs, topic matching, independent tasks and backup merging (63ms)
+  ✓  358 [desktop] › tests/topic-evidence.spec.ts:136:1 › Gelişim çevrimdışı · eski PDF etiketi yıldız üretmez, ertesi gün G03 kontrolü görünür (4.5s)
+  ✓  363 [desktop] › tests/visual-identity.spec.ts:21:1 › gece teması koyu zemin uygular (1.3s)
+  ✘  359 [desktop] › tests/ui-unify-step05.spec.ts:4:1 › Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY (5.6s)
+  ✓  362 [desktop] › tests/visual-identity.spec.ts:4:1 › açık tema yüklenir ve gece temasına geçilir (1.8s)
+  ✓  365 [desktop] › tests/weekly-report.spec.ts:35:1 › W07 kabulü · 3/5 %60, 6 işaret, 5 farklı soru ve ayrı güven/boş/anahtarsız (95ms)
+  ✓  366 [desktop] › tests/weekly-report.spec.ts:45:1 › pazartesi ayrımı, eş yerel saat ve tamamlanmış hafta karşılaştırması (27ms)
+  ✓  367 [desktop] › tests/weekly-report.spec.ts:66:1 › eski yedek, tarih uyuşmazlığı, yıl değişimi ve DST (84ms)
+  ✓  368 [desktop] › tests/weekly-report.spec.ts:82:1 › G03 haftasında en son uygun kontrol tekildir, sonraki hafta ve beyan geçmişi değiştirmez (16ms)
+  ✓  369 [desktop] › tests/weekly-report.spec.ts:103:1 › rekorlar dönem sonuna kadar, hedef boşluklarında koparak ve haftalık günleri tekil sayarak türetilir (64ms)
+W07 sentetik 10.000 soru, bir tarihli rapor (ms): 119
+  ✓  370 [desktop] › tests/weekly-report.spec.ts:113:1 › 10.000 soruluk geçmişte sayılar ve eski dönem sınırı kararlı kalır (283ms)
+  ✓  364 [desktop] › tests/visual-identity.spec.ts:36:1 › ilk girişte doğrudan Bugün açılır, rol Profil içindedir (1.9s)
+Student video flow: 0 external requests; offline homework persisted.
+  ✓  360 [desktop] › tests/videos.spec.ts:32:1 › öğrenci video atamasını görür, dış istek göndermez ve çevrimdışı ödevi tamamlar (4.9s)
+  ✓  373 [desktop] › tests/weekly-report.spec.ts:181:86 › hafta raporu sonraki eylem · Kitaplığı aç (2.6s)
+  ✓  372 [desktop] › tests/weekly-report.spec.ts:181:86 › hafta raporu sonraki eylem · Planı aç (2.7s)
+  ✓  374 [desktop] › tests/visual-identity.spec.ts:46:1 › Plus Jakarta Sans arayüz fontu yüklenir (1.7s)
+  ✓  371 [desktop] › tests/weekly-report.spec.ts:125:1 › örnek yalıtımı, hafta seçimi, eski yedek ve çevrimdışı rapor (6.6s)
+{"platform":"linux","mode":"origin-down","files":{"blob":23708,"reader":23708},"reload":"Offline control"}
+
+  ✓  375 [webkit-origin] › tests/webkitOrigin.spec.ts:16:1 › WebKit control reads real local files and reloads when the origin disappears (5.7s)
+  ✓  378 [webkit-origin] › tests/webkitOrigin.spec.ts:28:1 › short landscape WebKit keeps the question visible above the optical controls (13.3s)
+Offline navigation webkit 200 true Duayen Study
+PASS webkit cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }
+
+Request failed: http://127.0.0.1:35403/duayenpdf-study/assets/library-CwSwyCt3.css Load request cancelled
+Request failed: http://127.0.0.1:35403/duayenpdf-study/assets/library-CUga9NO-.js Load request cancelled
+
+  ✓  376 [webkit-origin] › tests/webkitOrigin.spec.ts:20:1 › WebKit production shell, Turkish OCR and answer survive origin outage (28.6s)
+  ✘  200 [desktop] › tests/consistency.spec.ts:55:1 › offline late completion appears as current, not as in-period activity (3.0m)
+PASS webkit independent profiles, actual file transfer, old/invalid plan, mocked share cancellation and persisted data reload (origin unavailable)
+
+  ✓  377 [webkit-origin] › tests/webkitOrigin.spec.ts:24:1 › WebKit transfers actual files across three profiles while origin is unreachable (33.1s)
+  ✘  257 [desktop] › tests/learning-filters.spec.ts:4:1 › Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır (3.0m)
+  ✘  292 [desktop] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile (3.0m)
+  ✘  293 [desktop] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot (3.0m)
+  ✘  294 [desktop] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot (3.0m)
+  ✘  298 [desktop] › tests/report.spec.ts:28:1 › offline student report transfer and duplicate coach import (3.0m)
+  ✘  300 [desktop] › tests/revision.spec.ts:33:1 › offline revision preview, apply, reject conflict and retain progress (3.0m)
+  ✘  314 [desktop] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts (3.0m)
+
+
+  1) [mobile] › tests/consistency.spec.ts:55:1 › offline late completion appears as current, not as in-period activity
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Programı yükle', exact: true })
+
+
+      58 |  const z=new JSZip();z.file('manifest.json',JSON.stringify({kind:'duayenplan',schema:1,program:p}));
+      59 |  await context.setOffline(true);await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles({name:'plan.duayenplan',mimeType:'application/zip',buffer:await z.generateAsync({type:'nodebuffer'})});
+    > 60 |  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
+         |                                                                    ^
+      61 |  await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+      62 |  await page.clock.setSystemTime(new Date(2026,11,1,12));await page.clock.runFor(1000);
+      63 |  await page.getByRole('button',{name:'Yarım kalan'}).click();await page.getByRole('button',{name:'Videoyu tamamladım',exact:true}).click();
+        at /study/tests/consistency.spec.ts:60:68
+
+    Error Context: ../tmp/study-test-results/consistency-offline-late-c-33947-t-not-as-in-period-activity-mobile/error-context.md
+
+  2) [mobile] › tests/learning-filters.spec.ts:4:1 › Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('summary').filter({ hasText: 'Öğrenme geçmişim' })
+
+
+       5 |  await enterStudent(page);
+       6 |  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
+    >  7 |  await page.locator('summary').filter({hasText:'Öğrenme geçmişim'}).click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
+         |                                                                     ^
+       8 |  const results=page.getByRole('group',{name:'Sonuç durumu'});
+       9 |  const smart=page.getByRole('group',{name:'Akıllı filtreler'});
+      10 |  await expect(results).toBeVisible();
+        at /study/tests/learning-filters.spec.ts:7:69
+
+    Error Context: ../tmp/study-test-results/learning-filters-Gelişim-ö-edd1a-ve-akıllı-satırlara-ayrılır-mobile/error-context.md
+
+  3) [mobile] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      25 | test('self-generated backup with cleared answer key opens in a fresh profile',async({page,browser})=>{
+      26 |  await enterStudent(page);
+    > 27 |  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+         |  ^
+      28 |  await page.getByRole('button',{name:'Deneme başlat'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+      29 |  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();
+      30 |  const fresh=await browser.newContext();
+        at /study/tests/reliability.spec.ts:27:2
+
+    Error Context: ../tmp/study-test-results/reliability-self-generated-0e0e0-ey-opens-in-a-fresh-profile-mobile/error-context.md
+
+  4) [mobile] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      38 |  await page.reload();await expect(page.getByRole('button',{name:/Birinci sekme ·/})).toBeVisible();await expect(page.getByRole('button',{name:/İkinci sekme ·/})).toBeVisible();
+      39 |  await chooseRole(other,'student');await chooseRole(page,'student');
+    > 40 |  for(const p of [page,other]){await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await p.getByRole('button',{name:'Deneme başlat'}).click();await p.getByRole('radio',{name:'B',exact:true}).click();await p.locator('.swipe-hint').waitFor();await p.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()}
+         |                               ^
+      41 |  await page.reload();await expect(page.getByRole('button',{name:/metin · .*Devam et/})).toHaveCount(2);
+      42 |  const dl=other.waitForEvent('download');await other.getByRole('button',{name:'Ayarlar',exact:true}).click();await other.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const text=await (await import('node:fs/promises')).readFile(path!,'utf8');const backup=parseBackup(text);expect(backup.attempts).toHaveLength(2);expect(backup.programs?.drafts).toHaveLength(2);
+      43 | });
+        at /study/tests/reliability.spec.ts:40:31
+
+    Error Context: ../tmp/study-test-results/reliability-two-stale-tabs-d2f8a-ttempts-and-backup-snapshot-mobile/error-context.md
+
+  5) [mobile] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Geri yükle' })
+
+
+      54 |  await second.getByRole('button',{name:'Ayarlar'}).click();
+      55 |  await second.getByLabel('Yedek dosyası seç').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incoming))});
+    > 56 |  await second.getByRole('button',{name:'Geri yükle'}).click();
+         |                                                       ^
+      57 |  await second.getByRole('button',{name:'Programlar sekmesi',exact:true}).click();await expect(second.getByRole('button',{name:/Sonradan eklenen ·/})).toBeVisible();
+      58 |  await expect(second.getByRole('button',{name:/backup-draft ·/})).toBeVisible();
+      59 | });
+        at /study/tests/reliability.spec.ts:56:55
+
+    Error Context: ../tmp/study-test-results/reliability-stale-edit-con-79900-nst-latest-durable-snapshot-mobile/error-context.md
+
+  6) [mobile] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "answered": 2,
+    +   "answered": 0,
+        "blank": 0,
+    -   "correct": 2,
+    -   "milliseconds": 2000,
+    -   "unique": 1,
+    +   "correct": 0,
+    +   "milliseconds": 0,
+    +   "unique": 0,
+        "unknown": 0,
+        "wrong": 0,
+      }
+
+      13 |  const focus=[{id:'f',label:'Matematik' as const,mode:'pomodoro' as const,startedAt:1,endedAt:2,milliseconds:25*60000,day}];
+      14 |  const r=buildReport(plan,[a,{...a,id:'a2'},{...a,id:'a3',programId:'other'}],[{programId:'p',taskId:'v',at:new Date(2026,10,30,12).getTime(),source:'student'}],'Öğrenci','r',Date.now(),focus);
+    > 15 |  expect(r.metrics).toEqual({unique:1,answered:2,correct:2,wrong:0,unknown:0,blank:0,milliseconds:2000});
+         |                    ^
+      16 |  expect(r.tasks.every(t=>t.done)).toBeTruthy();
+      17 |  expect(r.analysis?.focusMilliseconds).toBe(25*60000);
+      18 |  expect(r.analysis?.questionsSolved).toBe(1);
+        at /study/tests/report.spec.ts:15:20
+
+    Error Context: ../tmp/study-test-results/report-report-counts-dated-0cad0-tions-and-validates-archive-mobile/error-context.md
+
+  7) [mobile] › tests/report.spec.ts:28:1 › offline student report transfer and duplicate coach import
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Programı yükle', exact: true })
+
+
+      43 |  await context.setOffline(true);
+      44 |  await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
+    > 45 |  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
+         |                                                                    ^
+      46 |  await page.getByRole('button',{name:/tamamladım/i}).click();
+      47 |  await page.getByLabel('Öğrenci adı veya rumuzu').fill('Ada');
+      48 |  await page.getByRole('button',{name:'Rapor oluştur'}).click();
+        at /study/tests/report.spec.ts:45:68
+
+    Error Context: ../tmp/study-test-results/report-offline-student-rep-9989a--and-duplicate-coach-import-mobile/error-context.md
+
+  8) [mobile] › tests/revision.spec.ts:33:1 › offline revision preview, apply, reject conflict and retain progress
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Programı yükle', exact: true })
+
+
+      37 |  await context.setOffline(true);
+      38 |  await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();const input=page.getByLabel('Koçumun programını yükle');
+    > 39 |  await input.setInputFiles(await packed(p));await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
+         |                                                                                                               ^
+      40 |  await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+      41 |  await page.getByRole('button',{name:'Ödevi tamamladım',exact:true}).click();
+      42 |  await input.setInputFiles(await packed(next));await expect(page.getByRole('heading',{name:'Program güncellemesi'})).toBeVisible();await expect(page.locator('.revision-preview')).toContainText('1/1 → 1/2 soru');await expect(page.locator('.revision-preview')).toContainText('Eski görev');
+        at /study/tests/revision.spec.ts:39:111
+
+    Error Context: ../tmp/study-test-results/revision-offline-revision--2f57f-onflict-and-retain-progress-mobile/error-context.md
+
+  9) [mobile] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups
+
+    Error: Timed out 5000ms waiting for expect(locator).toHaveCount(expected)
+
+    Locator: getByRole('button', { name: /Eski materyal · .*Devam et/ })
+    Expected: 2
+    Received: 1
+    Call log:
+      - expect.toHaveCount with timeout 5000ms
+      - waiting for getByRole('button', { name: /Eski materyal · .*Devam et/ })
+        2 × locator resolved to 0 elements
+          - unexpected value "0"
+        6 × locator resolved to 1 element
+          - unexpected value "1"
+
+
+      19 |  await page.goto('icon.svg');
+      20 |  await page.evaluate(async({attempts,programs})=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>{const d=r.result,tx=d.transaction('data','readwrite'),s=tx.objectStore('data');s.put(attempts,'attempts');s.put(programs,'programs');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)})},{attempts:[a,{...a,id:'a2'}],programs:{...emptyPrograms(),drafts:[p],received:[p],activeId:p.id}});
+    > 21 |  await page.goto('./');await expect(page.getByRole('button',{name:/Eski materyal · .*Devam et/})).toHaveCount(2);
+         |                                                                                                   ^
+      22 |  const counts=await page.evaluate(()=>new Promise<any>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result,tx=d.transaction(['data','attempts','banks','media']);const requests=[tx.objectStore('data').get('attempts'),tx.objectStore('data').get('programs'),tx.objectStore('attempts').getAll(),tx.objectStore('banks').count(),tx.objectStore('media').count()];tx.oncomplete=()=>{d.close();resolve({legacy:requests[0].result,legacyPrograms:requests[1].result,rows:requests[2].result,banks:requests[3].result,media:requests[4].result,version:d.version})};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)}));
+      23 |  expect(counts.version).toBe(2);expect(counts.legacy).toBeUndefined();expect(counts.legacyPrograms).toBeUndefined();expect(counts.rows).toHaveLength(2);expect(counts.banks).toBe(1);expect(counts.media).toBe(1);expect(counts.rows.every((r:any)=>typeof r.bankRef==='string'&&!r.bank)).toBeTruthy();
+      24 |  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const data=parseBackup(await readFile(path!,'utf8'));
+        at /study/tests/storage.spec.ts:21:99
+
+    Error Context: ../tmp/study-test-results/storage-real-v1-migration--dc334--preserves-portable-backups-mobile/error-context.md
+
+  10) [mobile] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      28 | test('answer writes touch one attempt and index, not shared images or other attempts',async({page})=>{
+      29 |  await page.addInitScript(()=>{const put=IDBObjectStore.prototype.put;(window as any).__writes=[];IDBObjectStore.prototype.put=function(value:any,key?:any){(window as any).__writes.push({store:this.name,key,bytes:JSON.stringify(value).length});return put.call(this,value,key)}});
+    > 30 |  await enterStudent(page);await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await page.getByRole('button',{name:'Deneme başlat'}).click();
+         |                           ^
+      31 |  await page.getByRole('radio',{name:'B',exact:true}).waitFor();await page.evaluate(()=>{(window as any).__writes=[]});
+      32 |  await page.getByRole('radio',{name:'B',exact:true}).click();
+      33 |  await expect.poll(()=>page.evaluate(()=>(window as any).__writes.filter((w:any)=>w.store==='attempts').length)).toBeGreaterThan(0);
+        at /study/tests/storage.spec.ts:30:27
+
+    Error Context: ../tmp/study-test-results/storage-answer-writes-touc-4b8cb-ed-images-or-other-attempts-mobile/error-context.md
+
+  11) [mobile] › tests/tonal-surfaces.spec.ts:4:1 › M3E light tokens use cobalt primary and tonal surfaces
+
+    Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
+
+    Locator: locator('.card').first()
+    Expected: visible
+    Received: <element(s) not found>
+    Call log:
+      - expect.toBeVisible with timeout 5000ms
+      - waiting for locator('.card').first()
+
+
+      22 |  expect(tokens.secondary.toLowerCase()).toBe('#0d9488');
+      23 |  const card=page.locator('.card').first();
+    > 24 |  await expect(card).toBeVisible();
+         |                     ^
+      25 |  const border=await card.evaluate(el=>getComputedStyle(el).borderTopColor);
+      26 |  expect(border).toMatch(/226|e2e8f0|rgb\(226,\s*232,\s*240\)/i);
+      27 | });
+        at /study/tests/tonal-surfaces.spec.ts:24:21
+
+    Error Context: ../tmp/study-test-results/tonal-surfaces-M3E-light-t-7222c--primary-and-tonal-surfaces-mobile/error-context.md
+
+  12) [mobile] › tests/ui-unify-step05.spec.ts:4:1 › Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY
+
+    Error: Timed out 5000ms waiting for expect(locator).toHaveAttribute(expected)
+
+    Locator: getByRole('button', { name: 'Öğrenme bölümü' })
+    Expected string: "true"
+    Received: <element(s) not found>
+    Call log:
+      - expect.toHaveAttribute with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Öğrenme bölümü' })
+
+
+       5 |  await enterStudent(page);
+       6 |  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
+    >  7 |  await expect(page.getByRole('button',{name:'Öğrenme bölümü'})).toHaveAttribute('aria-pressed','true');
+         |                                                                 ^
+       8 |  await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.locator('summary').filter({hasText:'Video görevleri'}).click();
+       9 |  const date=page.getByLabel('Video görevi tarihi').first();
+      10 |  // Kütüphanede video yoksa input da yok olabilir — ekle formu üzerinden değil, boş liste OK
+        at /study/tests/ui-unify-step05.spec.ts:7:65
+
+    Error Context: ../tmp/study-test-results/ui-unify-step05-Gelişim-va-b8dca-nme-video-tarihi-GG-AA-YYYY-mobile/error-context.md
+
+  13) [desktop] › tests/consistency.spec.ts:55:1 › offline late completion appears as current, not as in-period activity
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Programı yükle', exact: true })
+
+
+      58 |  const z=new JSZip();z.file('manifest.json',JSON.stringify({kind:'duayenplan',schema:1,program:p}));
+      59 |  await context.setOffline(true);await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles({name:'plan.duayenplan',mimeType:'application/zip',buffer:await z.generateAsync({type:'nodebuffer'})});
+    > 60 |  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
+         |                                                                    ^
+      61 |  await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+      62 |  await page.clock.setSystemTime(new Date(2026,11,1,12));await page.clock.runFor(1000);
+      63 |  await page.getByRole('button',{name:'Yarım kalan'}).click();await page.getByRole('button',{name:'Videoyu tamamladım',exact:true}).click();
+        at /study/tests/consistency.spec.ts:60:68
+
+    Error Context: ../tmp/study-test-results/consistency-offline-late-c-33947-t-not-as-in-period-activity-desktop/error-context.md
+
+  14) [desktop] › tests/learning-filters.spec.ts:4:1 › Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('summary').filter({ hasText: 'Öğrenme geçmişim' })
+
+
+       5 |  await enterStudent(page);
+       6 |  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
+    >  7 |  await page.locator('summary').filter({hasText:'Öğrenme geçmişim'}).click();await expect(page.getByRole('heading',{name:'Öğrenme geçmişim'})).toBeVisible();
+         |                                                                     ^
+       8 |  const results=page.getByRole('group',{name:'Sonuç durumu'});
+       9 |  const smart=page.getByRole('group',{name:'Akıllı filtreler'});
+      10 |  await expect(results).toBeVisible();
+        at /study/tests/learning-filters.spec.ts:7:69
+
+    Error Context: ../tmp/study-test-results/learning-filters-Gelişim-ö-edd1a-ve-akıllı-satırlara-ayrılır-desktop/error-context.md
+
+  15) [desktop] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      25 | test('self-generated backup with cleared answer key opens in a fresh profile',async({page,browser})=>{
+      26 |  await enterStudent(page);
+    > 27 |  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+         |  ^
+      28 |  await page.getByRole('button',{name:'Deneme başlat'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+      29 |  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();
+      30 |  const fresh=await browser.newContext();
+        at /study/tests/reliability.spec.ts:27:2
+
+    Error Context: ../tmp/study-test-results/reliability-self-generated-0e0e0-ey-opens-in-a-fresh-profile-desktop/error-context.md
+
+  16) [desktop] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      38 |  await page.reload();await expect(page.getByRole('button',{name:/Birinci sekme ·/})).toBeVisible();await expect(page.getByRole('button',{name:/İkinci sekme ·/})).toBeVisible();
+      39 |  await chooseRole(other,'student');await chooseRole(page,'student');
+    > 40 |  for(const p of [page,other]){await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await p.getByRole('button',{name:'Deneme başlat'}).click();await p.getByRole('radio',{name:'B',exact:true}).click();await p.locator('.swipe-hint').waitFor();await p.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()}
+         |                               ^
+      41 |  await page.reload();await expect(page.getByRole('button',{name:/metin · .*Devam et/})).toHaveCount(2);
+      42 |  const dl=other.waitForEvent('download');await other.getByRole('button',{name:'Ayarlar',exact:true}).click();await other.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const text=await (await import('node:fs/promises')).readFile(path!,'utf8');const backup=parseBackup(text);expect(backup.attempts).toHaveLength(2);expect(backup.programs?.drafts).toHaveLength(2);
+      43 | });
+        at /study/tests/reliability.spec.ts:40:31
+
+    Error Context: ../tmp/study-test-results/reliability-two-stale-tabs-d2f8a-ttempts-and-backup-snapshot-desktop/error-context.md
+
+  17) [desktop] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Geri yükle' })
+
+
+      54 |  await second.getByRole('button',{name:'Ayarlar'}).click();
+      55 |  await second.getByLabel('Yedek dosyası seç').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incoming))});
+    > 56 |  await second.getByRole('button',{name:'Geri yükle'}).click();
+         |                                                       ^
+      57 |  await second.getByRole('button',{name:'Programlar sekmesi',exact:true}).click();await expect(second.getByRole('button',{name:/Sonradan eklenen ·/})).toBeVisible();
+      58 |  await expect(second.getByRole('button',{name:/backup-draft ·/})).toBeVisible();
+      59 | });
+        at /study/tests/reliability.spec.ts:56:55
+
+    Error Context: ../tmp/study-test-results/reliability-stale-edit-con-79900-nst-latest-durable-snapshot-desktop/error-context.md
+
+  18) [desktop] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "answered": 2,
+    +   "answered": 0,
+        "blank": 0,
+    -   "correct": 2,
+    -   "milliseconds": 2000,
+    -   "unique": 1,
+    +   "correct": 0,
+    +   "milliseconds": 0,
+    +   "unique": 0,
+        "unknown": 0,
+        "wrong": 0,
+      }
+
+      13 |  const focus=[{id:'f',label:'Matematik' as const,mode:'pomodoro' as const,startedAt:1,endedAt:2,milliseconds:25*60000,day}];
+      14 |  const r=buildReport(plan,[a,{...a,id:'a2'},{...a,id:'a3',programId:'other'}],[{programId:'p',taskId:'v',at:new Date(2026,10,30,12).getTime(),source:'student'}],'Öğrenci','r',Date.now(),focus);
+    > 15 |  expect(r.metrics).toEqual({unique:1,answered:2,correct:2,wrong:0,unknown:0,blank:0,milliseconds:2000});
+         |                    ^
+      16 |  expect(r.tasks.every(t=>t.done)).toBeTruthy();
+      17 |  expect(r.analysis?.focusMilliseconds).toBe(25*60000);
+      18 |  expect(r.analysis?.questionsSolved).toBe(1);
+        at /study/tests/report.spec.ts:15:20
+
+    Error Context: ../tmp/study-test-results/report-report-counts-dated-0cad0-tions-and-validates-archive-desktop/error-context.md
+
+  19) [desktop] › tests/report.spec.ts:28:1 › offline student report transfer and duplicate coach import
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Programı yükle', exact: true })
+
+
+      43 |  await context.setOffline(true);
+      44 |  await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
+    > 45 |  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
+         |                                                                    ^
+      46 |  await page.getByRole('button',{name:/tamamladım/i}).click();
+      47 |  await page.getByLabel('Öğrenci adı veya rumuzu').fill('Ada');
+      48 |  await page.getByRole('button',{name:'Rapor oluştur'}).click();
+        at /study/tests/report.spec.ts:45:68
+
+    Error Context: ../tmp/study-test-results/report-offline-student-rep-9989a--and-duplicate-coach-import-desktop/error-context.md
+
+  20) [desktop] › tests/revision.spec.ts:33:1 › offline revision preview, apply, reject conflict and retain progress
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Programı yükle', exact: true })
+
+
+      37 |  await context.setOffline(true);
+      38 |  await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();const input=page.getByLabel('Koçumun programını yükle');
+    > 39 |  await input.setInputFiles(await packed(p));await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
+         |                                                                                                               ^
+      40 |  await page.getByRole('button',{name:'Soruları çöz'}).click();await page.getByRole('radio',{name:'A',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+      41 |  await page.getByRole('button',{name:'Ödevi tamamladım',exact:true}).click();
+      42 |  await input.setInputFiles(await packed(next));await expect(page.getByRole('heading',{name:'Program güncellemesi'})).toBeVisible();await expect(page.locator('.revision-preview')).toContainText('1/1 → 1/2 soru');await expect(page.locator('.revision-preview')).toContainText('Eski görev');
+        at /study/tests/revision.spec.ts:39:111
+
+    Error Context: ../tmp/study-test-results/revision-offline-revision--2f57f-onflict-and-retain-progress-desktop/error-context.md
+
+  21) [desktop] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups
+
+    Error: Timed out 5000ms waiting for expect(locator).toHaveCount(expected)
+
+    Locator: getByRole('button', { name: /Eski materyal · .*Devam et/ })
+    Expected: 2
+    Received: 1
+    Call log:
+      - expect.toHaveCount with timeout 5000ms
+      - waiting for getByRole('button', { name: /Eski materyal · .*Devam et/ })
+        2 × locator resolved to 0 elements
+          - unexpected value "0"
+        6 × locator resolved to 1 element
+          - unexpected value "1"
+
+
+      19 |  await page.goto('icon.svg');
+      20 |  await page.evaluate(async({attempts,programs})=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>{const d=r.result,tx=d.transaction('data','readwrite'),s=tx.objectStore('data');s.put(attempts,'attempts');s.put(programs,'programs');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)})},{attempts:[a,{...a,id:'a2'}],programs:{...emptyPrograms(),drafts:[p],received:[p],activeId:p.id}});
+    > 21 |  await page.goto('./');await expect(page.getByRole('button',{name:/Eski materyal · .*Devam et/})).toHaveCount(2);
+         |                                                                                                   ^
+      22 |  const counts=await page.evaluate(()=>new Promise<any>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result,tx=d.transaction(['data','attempts','banks','media']);const requests=[tx.objectStore('data').get('attempts'),tx.objectStore('data').get('programs'),tx.objectStore('attempts').getAll(),tx.objectStore('banks').count(),tx.objectStore('media').count()];tx.oncomplete=()=>{d.close();resolve({legacy:requests[0].result,legacyPrograms:requests[1].result,rows:requests[2].result,banks:requests[3].result,media:requests[4].result,version:d.version})};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)}));
+      23 |  expect(counts.version).toBe(2);expect(counts.legacy).toBeUndefined();expect(counts.legacyPrograms).toBeUndefined();expect(counts.rows).toHaveLength(2);expect(counts.banks).toBe(1);expect(counts.media).toBe(1);expect(counts.rows.every((r:any)=>typeof r.bankRef==='string'&&!r.bank)).toBeTruthy();
+      24 |  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const data=parseBackup(await readFile(path!,'utf8'));
+        at /study/tests/storage.spec.ts:21:99
+
+    Error Context: ../tmp/study-test-results/storage-real-v1-migration--dc334--preserves-portable-backups-desktop/error-context.md
+
+  22) [desktop] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      28 | test('answer writes touch one attempt and index, not shared images or other attempts',async({page})=>{
+      29 |  await page.addInitScript(()=>{const put=IDBObjectStore.prototype.put;(window as any).__writes=[];IDBObjectStore.prototype.put=function(value:any,key?:any){(window as any).__writes.push({store:this.name,key,bytes:JSON.stringify(value).length});return put.call(this,value,key)}});
+    > 30 |  await enterStudent(page);await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await page.getByRole('button',{name:'Deneme başlat'}).click();
+         |                           ^
+      31 |  await page.getByRole('radio',{name:'B',exact:true}).waitFor();await page.evaluate(()=>{(window as any).__writes=[]});
+      32 |  await page.getByRole('radio',{name:'B',exact:true}).click();
+      33 |  await expect.poll(()=>page.evaluate(()=>(window as any).__writes.filter((w:any)=>w.store==='attempts').length)).toBeGreaterThan(0);
+        at /study/tests/storage.spec.ts:30:27
+
+    Error Context: ../tmp/study-test-results/storage-answer-writes-touc-4b8cb-ed-images-or-other-attempts-desktop/error-context.md
+
+  23) [desktop] › tests/tonal-surfaces.spec.ts:4:1 › M3E light tokens use cobalt primary and tonal surfaces
+
+    Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
+
+    Locator: locator('.card').first()
+    Expected: visible
+    Received: <element(s) not found>
+    Call log:
+      - expect.toBeVisible with timeout 5000ms
+      - waiting for locator('.card').first()
+
+
+      22 |  expect(tokens.secondary.toLowerCase()).toBe('#0d9488');
+      23 |  const card=page.locator('.card').first();
+    > 24 |  await expect(card).toBeVisible();
+         |                     ^
+      25 |  const border=await card.evaluate(el=>getComputedStyle(el).borderTopColor);
+      26 |  expect(border).toMatch(/226|e2e8f0|rgb\(226,\s*232,\s*240\)/i);
+      27 | });
+        at /study/tests/tonal-surfaces.spec.ts:24:21
+
+    Error Context: ../tmp/study-test-results/tonal-surfaces-M3E-light-t-7222c--primary-and-tonal-surfaces-desktop/error-context.md
+
+  24) [desktop] › tests/ui-unify-step05.spec.ts:4:1 › Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY
+
+    Error: Timed out 5000ms waiting for expect(locator).toHaveAttribute(expected)
+
+    Locator: getByRole('button', { name: 'Öğrenme bölümü' })
+    Expected string: "true"
+    Received: <element(s) not found>
+    Call log:
+      - expect.toHaveAttribute with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Öğrenme bölümü' })
+
+
+       5 |  await enterStudent(page);
+       6 |  await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
+    >  7 |  await expect(page.getByRole('button',{name:'Öğrenme bölümü'})).toHaveAttribute('aria-pressed','true');
+         |                                                                 ^
+       8 |  await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.locator('summary').filter({hasText:'Video görevleri'}).click();
+       9 |  const date=page.getByLabel('Video görevi tarihi').first();
+      10 |  // Kütüphanede video yoksa input da yok olabilir — ekle formu üzerinden değil, boş liste OK
+        at /study/tests/ui-unify-step05.spec.ts:7:65
+
+    Error Context: ../tmp/study-test-results/ui-unify-step05-Gelişim-va-b8dca-nme-video-tarihi-GG-AA-YYYY-desktop/error-context.md
+
+  24 failed
+    [mobile] › tests/consistency.spec.ts:55:1 › offline late completion appears as current, not as in-period activity
+    [mobile] › tests/learning-filters.spec.ts:4:1 › Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır
+    [mobile] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile
+    [mobile] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot
+    [mobile] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot
+    [mobile] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive
+    [mobile] › tests/report.spec.ts:28:1 › offline student report transfer and duplicate coach import
+    [mobile] › tests/revision.spec.ts:33:1 › offline revision preview, apply, reject conflict and retain progress
+    [mobile] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups
+    [mobile] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts
+    [mobile] › tests/tonal-surfaces.spec.ts:4:1 › M3E light tokens use cobalt primary and tonal surfaces
+    [mobile] › tests/ui-unify-step05.spec.ts:4:1 › Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY
+    [desktop] › tests/consistency.spec.ts:55:1 › offline late completion appears as current, not as in-period activity
+    [desktop] › tests/learning-filters.spec.ts:4:1 › Gelişim öğrenme filtreleri sonuç ve akıllı satırlara ayrılır
+    [desktop] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile
+    [desktop] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot
+    [desktop] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot
+    [desktop] › tests/report.spec.ts:11:1 › report counts dated linked activity, preserves distinct questions and validates archive
+    [desktop] › tests/report.spec.ts:28:1 › offline student report transfer and duplicate coach import
+    [desktop] › tests/revision.spec.ts:33:1 › offline revision preview, apply, reject conflict and retain progress
+    [desktop] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups
+    [desktop] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts
+    [desktop] › tests/tonal-surfaces.spec.ts:4:1 › M3E light tokens use cobalt primary and tonal surfaces
+    [desktop] › tests/ui-unify-step05.spec.ts:4:1 › Gelişim varsayılan Öğrenme + video tarihi GG.AA.YYYY
+  1 skipped
+  353 passed (7.5m)

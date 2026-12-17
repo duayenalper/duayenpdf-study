@@ -1,0 +1,10 @@
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/g05b.spec.ts --project=mobile --grep görünüm .*320 --workers=1 --output=/tmp/study-w08-small
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 [mobile] › tests/g05b.spec.ts:149:2 › G05-B • görünüm light 320 (11.1s)
+  ✓  2 [mobile] › tests/g05b.spec.ts:149:2 › G05-B • görünüm night 320 (11.9s)
+
+  2 passed (28.4s)

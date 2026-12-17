@@ -1,0 +1,15 @@
+PASS numbered pairs, tables, scoped keys, conflicts and non-key text
+PASS KPSS dual-series key matching
+PASS no answer copy when all questions mislabeled GY
+PASS page-spanning key schema and numbering gaps
+PASS text cluster fills missing positional lower band
+PASS unlabelled repeated sections with a missing printed number
+PASS synthetic inline PDF: 120/120 questions and crop bounds
+PASS synthetic vertical PDF: 225/225 questions and crop bounds
+PASS synthetic mixed PDF: 60/120 questions and crop bounds
+PASS synthetic image PDF: 0/225 questions and crop bounds
+PASS synthetic graphic PDF: 0/1 questions and crop bounds
+PASS synthetic image PDF: 0/1 questions and crop bounds
+PASS OCR anchors and single-column shared stem
+PASS malformed font and four/five option validation
+PASS narrow-column markers and shared cloze ranges
