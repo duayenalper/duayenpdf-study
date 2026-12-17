@@ -191,3 +191,5 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 [Haftalık çalışma hedefi ve takvim](docs/study-web/W02.md), bitmiş kişisel girişimin kayıtlı yerel gününü kullanır. Profil ve Gelişim aynı isteğe bağlı 1–7 günlük hedefi düzenler.
 
 [`todayRecommendation.ts` ve `TodayActions.tsx`](docs/study-web/W03.md), Bugün'ün önceliğini ve en fazla iki ikincil eylemi belirler. Plan görev ayrıntılarını, Profil isteğe bağlı çalışma niyetini yönetir.
+
+[`dailyReview.ts` ve `dailyReviewStorage.ts`](docs/study-web/W04.md), mevcut G04 sırasından normal ve kısa tekrar seçeneklerini çıkarır. Üç yerel takvim günlük aradan sonra uygun sorularla kısa dönüş sunulur. İki seçenek aynı günlük hakkı kullanır.

@@ -58,6 +58,8 @@ export function studyCalendar(attempts:Attempt[]){
  const dates=new Map<string,Attempt[]>();
  const studied=new Set<string>();
  let undated=false;
+ let lastDatedTime=0,lastUndatedTime=0;
+ let lastStudyDay:string|undefined;
  for(const attempt of attempts){
   if(!Number.isFinite(attempt.finished)||!attempt.finished)continue;
   const answered=attempt.bank.questions.some(question=>{
@@ -65,13 +67,20 @@ export function studyCalendar(attempts:Attempt[]){
    return !!answer&&question.labels.includes(answer)&&codeOf(attempt,question)?.id!=='skip';
   });
   const day=attempt.reviewedDay;
-  if(!validDay(day)){undated||=answered;continue}
+  if(!validDay(day)){
+   if(answered){undated=true;lastUndatedTime=Math.max(lastUndatedTime,attempt.finished!)}
+   continue;
+  }
   const entries=dates.get(day);
   if(entries)entries.push(attempt);
   else dates.set(day,[attempt]);
-  if(answered)studied.add(day);
+  if(answered){
+   studied.add(day);
+   lastDatedTime=Math.max(lastDatedTime,attempt.finished!);
+   if(!lastStudyDay||day>lastStudyDay)lastStudyDay=day;
+  }
  }
- return {dates,studied,undated};
+ return {dates,studied,undated,lastStudyDay:lastUndatedTime>=lastDatedTime?undefined:lastStudyDay};
 }
 
 export function studiedDaysInWeek(studied:ReadonlySet<string>,week:string,today:string){

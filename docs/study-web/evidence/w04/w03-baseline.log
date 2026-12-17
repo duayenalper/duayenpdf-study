@@ -1,0 +1,127 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/storage.spec.ts tests/reliability.spec.ts --project=mobile --fully-parallel --workers=5 --grep real v1 migration|answer writes|self-generated backup|two stale tabs|stale edit conflicts --output=/tmp/w04-baseline
+
+
+Running 5 tests using 5 workers
+
+  ✘  1 [mobile] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups (7.1s)
+  ✘  2 [mobile] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile (3.0m)
+  ✘  3 [mobile] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts (3.0m)
+  ✘  4 [mobile] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot (3.0m)
+  ✘  5 [mobile] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot (3.0m)
+
+
+  1) [mobile] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      25 | test('self-generated backup with cleared answer key opens in a fresh profile',async({page,browser})=>{
+      26 |  await enterStudent(page);
+    > 27 |  await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');
+         |  ^
+      28 |  await page.getByRole('button',{name:'Deneme başlat'}).click();await page.getByRole('radio',{name:'B',exact:true}).click();await page.locator('.swipe-hint').waitFor();await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
+      29 |  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();
+      30 |  const fresh=await browser.newContext();
+        at /study/tests/reliability.spec.ts:27:2
+
+    Error Context: ../tmp/w04-baseline/reliability-self-generated-0e0e0-ey-opens-in-a-fresh-profile-mobile/error-context.md
+
+  2) [mobile] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      38 |  await page.reload();await expect(page.getByRole('button',{name:/Birinci sekme ·/})).toBeVisible();await expect(page.getByRole('button',{name:/İkinci sekme ·/})).toBeVisible();
+      39 |  await chooseRole(other,'student');await chooseRole(page,'student');
+    > 40 |  for(const p of [page,other]){await p.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await p.getByRole('button',{name:'Deneme başlat'}).click();await p.getByRole('radio',{name:'B',exact:true}).click();await p.locator('.swipe-hint').waitFor();await p.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()}
+         |                               ^
+      41 |  await page.reload();await expect(page.getByRole('button',{name:/metin · .*Devam et/})).toHaveCount(2);
+      42 |  const dl=other.waitForEvent('download');await other.getByRole('button',{name:'Ayarlar',exact:true}).click();await other.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const text=await (await import('node:fs/promises')).readFile(path!,'utf8');const backup=parseBackup(text);expect(backup.attempts).toHaveLength(2);expect(backup.programs?.drafts).toHaveLength(2);
+      43 | });
+        at /study/tests/reliability.spec.ts:40:31
+
+    Error Context: ../tmp/w04-baseline/reliability-two-stale-tabs-d2f8a-ttempts-and-backup-snapshot-mobile/error-context.md
+
+  3) [mobile] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Geri yükle' })
+
+
+      54 |  await second.getByRole('button',{name:'Ayarlar'}).click();
+      55 |  await second.getByLabel('Yedek dosyası seç').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incoming))});
+    > 56 |  await second.getByRole('button',{name:'Geri yükle'}).click();
+         |                                                       ^
+      57 |  await second.getByRole('button',{name:'Programlar sekmesi',exact:true}).click();await expect(second.getByRole('button',{name:/Sonradan eklenen ·/})).toBeVisible();
+      58 |  await expect(second.getByRole('button',{name:/backup-draft ·/})).toBeVisible();
+      59 | });
+        at /study/tests/reliability.spec.ts:56:55
+
+    Error Context: ../tmp/w04-baseline/reliability-stale-edit-con-79900-nst-latest-durable-snapshot-mobile/error-context.md
+
+  4) [mobile] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups
+
+    Error: Timed out 5000ms waiting for expect(locator).toHaveCount(expected)
+
+    Locator: getByRole('button', { name: /Eski materyal · .*Devam et/ })
+    Expected: 2
+    Received: 1
+    Call log:
+      - expect.toHaveCount with timeout 5000ms
+      - waiting for getByRole('button', { name: /Eski materyal · .*Devam et/ })
+        2 × locator resolved to 0 elements
+          - unexpected value "0"
+        5 × locator resolved to 1 element
+          - unexpected value "1"
+
+
+      19 |  await page.goto('icon.svg');
+      20 |  await page.evaluate(async({attempts,programs})=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>{const d=r.result,tx=d.transaction('data','readwrite'),s=tx.objectStore('data');s.put(attempts,'attempts');s.put(programs,'programs');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)})},{attempts:[a,{...a,id:'a2'}],programs:{...emptyPrograms(),drafts:[p],received:[p],activeId:p.id}});
+    > 21 |  await page.goto('./');await expect(page.getByRole('button',{name:/Eski materyal · .*Devam et/})).toHaveCount(2);
+         |                                                                                                   ^
+      22 |  const counts=await page.evaluate(()=>new Promise<any>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result,tx=d.transaction(['data','attempts','banks','media']);const requests=[tx.objectStore('data').get('attempts'),tx.objectStore('data').get('programs'),tx.objectStore('attempts').getAll(),tx.objectStore('banks').count(),tx.objectStore('media').count()];tx.oncomplete=()=>{d.close();resolve({legacy:requests[0].result,legacyPrograms:requests[1].result,rows:requests[2].result,banks:requests[3].result,media:requests[4].result,version:d.version})};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)}));
+      23 |  expect(counts.version).toBe(2);expect(counts.legacy).toBeUndefined();expect(counts.legacyPrograms).toBeUndefined();expect(counts.rows).toHaveLength(2);expect(counts.banks).toBe(1);expect(counts.media).toBe(1);expect(counts.rows.every((r:any)=>typeof r.bankRef==='string'&&!r.bank)).toBeTruthy();
+      24 |  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const data=parseBackup(await readFile(path!,'utf8'));
+        at /study/tests/storage.spec.ts:21:99
+
+    Error Context: ../tmp/w04-baseline/storage-real-v1-migration--dc334--preserves-portable-backups-mobile/error-context.md
+
+  5) [mobile] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for locator('input[accept="application/pdf"]')
+
+
+      28 | test('answer writes touch one attempt and index, not shared images or other attempts',async({page})=>{
+      29 |  await page.addInitScript(()=>{const put=IDBObjectStore.prototype.put;(window as any).__writes=[];IDBObjectStore.prototype.put=function(value:any,key?:any){(window as any).__writes.push({store:this.name,key,bytes:JSON.stringify(value).length});return put.call(this,value,key)}});
+    > 30 |  await enterStudent(page);await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await page.getByRole('button',{name:'Deneme başlat'}).click();
+         |                           ^
+      31 |  await page.getByRole('radio',{name:'B',exact:true}).waitFor();await page.evaluate(()=>{(window as any).__writes=[]});
+      32 |  await page.getByRole('radio',{name:'B',exact:true}).click();
+      33 |  await expect.poll(()=>page.evaluate(()=>(window as any).__writes.filter((w:any)=>w.store==='attempts').length)).toBeGreaterThan(0);
+        at /study/tests/storage.spec.ts:30:27
+
+    Error Context: ../tmp/w04-baseline/storage-answer-writes-touc-4b8cb-ed-images-or-other-attempts-mobile/error-context.md
+
+  5 failed
+    [mobile] › tests/reliability.spec.ts:25:1 › self-generated backup with cleared answer key opens in a fresh profile
+    [mobile] › tests/reliability.spec.ts:33:1 › two stale tabs retain both independent programs, attempts and backup snapshot
+    [mobile] › tests/reliability.spec.ts:44:1 › stale edit conflicts explicitly; restore merges against latest durable snapshot
+    [mobile] › tests/storage.spec.ts:18:1 › real v1 migration deduplicates shared material and preserves portable backups
+    [mobile] › tests/storage.spec.ts:28:1 › answer writes touch one attempt and index, not shared images or other attempts

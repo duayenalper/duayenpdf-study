@@ -549,3 +549,9 @@ html[data-visual=night] #root .sample-bar~.optical :is(.arrow,.swipe-hint-title 
 #root .study-day .today-plan-link,
 #root .study-day .example-link {min-height: 44px}
 #root .study-day .today-preferences select {min-height: 44px}
+#root .study-day .hero .review-alternate {
+ display: block;
+ min-height: 44px;
+ margin-top: 8px;
+ text-align: start;
+}

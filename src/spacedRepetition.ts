@@ -35,7 +35,7 @@ export function buildReviewSchedule(attempts:Attempt[]):Map<string,ReviewState>{
 export function validReview({a,q}:Entry){
  if(!q||typeof q.id!=='string'||!q.id.trim()||typeof a.id!=='string'||!a.id.trim()||!a.answers||!a.flags)return false;
  const answer=a.answers[q.id];
- return !!a.finished&&Number.isInteger(q.number)&&q.number>0&&
+ return !!a.finished&&codeOf(a,q)?.id!=='skip'&&Number.isInteger(q.number)&&q.number>0&&
   !!q.answer&&Array.isArray(q.labels)&&q.labels.length>=2&&q.labels.every(x=>typeof x==='string'&&x.trim())&&
   new Set(q.labels).size===q.labels.length&&q.labels.includes(q.answer)&&(!answer||q.labels.includes(answer))&&
   Array.isArray(q.images)&&q.images.length>0&&q.images.every(img=>typeof img==='string'&&/^data:image\/[^,]+,.+/.test(img.slice(0,128)));

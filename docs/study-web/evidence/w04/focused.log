@@ -1,0 +1,31 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/daily-return.spec.ts --fully-parallel --workers=4 --output=/tmp/w04-targeted-final
+
+
+Running 12 tests using 4 workers
+
+  ✓  3 [mobile] › tests/daily-return.spec.ts:30:1 › G04 sıralaması ve gerçek sayı · 0/1/3/5/11 kayıt, aynı görsel ve 2/3/30 yerel gün (252ms)
+  ✓  5 [mobile] › tests/daily-return.spec.ts:53:1 › anahtar ve arşiv seçimde tekrar kontrol edilir, atlama veya geçersiz veri geri gelmez (94ms)
+  ✓  4 [mobile] › tests/daily-return.spec.ts:186:1 › yarım deneme ve bugünün görevi kısa dönüşten önce kalır (2.5s)
+  ✓  6 [mobile] › tests/daily-return.spec.ts:209:1 › tek uygun soru, kota hatasında günlük hakkı tüketmez (3.2s)
+  ✓  1 [mobile] › tests/daily-return.spec.ts:161:1 › eski öneri güncellenir, normal set seçilebilir ve iki sekme tek günlük oturum açar (5.0s)
+  ✓  7 [desktop] › tests/daily-return.spec.ts:30:1 › G04 sıralaması ve gerçek sayı · 0/1/3/5/11 kayıt, aynı görsel ve 2/3/30 yerel gün (113ms)
+  ✓  9 [desktop] › tests/daily-return.spec.ts:53:1 › anahtar ve arşiv seçimde tekrar kontrol edilir, atlama veya geçersiz veri geri gelmez (36ms)
+  ✓  10 [desktop] › tests/daily-return.spec.ts:186:1 › yarım deneme ve bugünün görevi kısa dönüşten önce kalır (3.4s)
+  ✓  8 [desktop] › tests/daily-return.spec.ts:161:1 › eski öneri güncellenir, normal set seçilebilir ve iki sekme tek günlük oturum açar (5.5s)
+  ✓  2 [mobile] › tests/daily-return.spec.ts:99:1 › kısa dönüş sabit kalır, sonraki gün ikinci hak açılmaz, bekleyenler ve çift yükleme korunur (11.9s)
+  ✓  12 [desktop] › tests/daily-return.spec.ts:209:1 › tek uygun soru, kota hatasında günlük hakkı tüketmez (2.8s)
+  ✓  11 [desktop] › tests/daily-return.spec.ts:99:1 › kısa dönüş sabit kalır, sonraki gün ikinci hak açılmaz, bekleyenler ve çift yükleme korunur (9.5s)
+
+  12 passed (20.0s)
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/daily-return.spec.ts --project=mobile --grep G04 sıralaması --output=/tmp/w04-dst-final
+
+
+Running 1 test using 1 worker
+
+  ✓  1 [mobile] › tests/daily-return.spec.ts:30:1 › G04 sıralaması ve gerçek sayı · 0/1/3/5/11 kayıt, aynı görsel ve 2/3/30 yerel gün (75ms)
+
+  1 passed (875ms)

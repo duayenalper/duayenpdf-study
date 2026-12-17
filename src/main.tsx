@@ -32,7 +32,9 @@ import {
 } from './studyTrack';
 import {extractKeys,matchKeys,manualKeys,isKeyPage,pageTest,testCoverage,type KeyMatch} from './answerKey';
 import {ANSWERED_SWIPES,BLANK_SWIPES,BLANK_HINT_MS,useReviewSwipe,useSwipe,type SwipeDir} from './swipeCode';
-import {codes,codeOf,outcome,priority,dailyQuestions,dailyBreakdown,latestQuestions,smartFilters,matchesFilter,localDay,type Code} from './learning';
+import {codes,codeOf,outcome,priority,dailyBreakdown,latestQuestions,smartFilters,matchesFilter,localDay,type Code} from './learning';
+import {dailyReviewOptions} from './dailyReview';
+import {openDailyReview} from './dailyReviewStorage';
 import {dailyStats,trackQuestion} from './activity';
 import {makeBackup,mergeBackup,parseBackup,normalizeAttempts,type PersonalBackup,type PersonalData,type Archive} from './backup';
 import {emptyPrograms,type ProgramData,type Program,type Task} from './program';
@@ -216,7 +218,8 @@ function App(){
   }
  }
  useEffect(()=>{const timer=setInterval(()=>{const t=Date.now();setNow(t);accrue();const a=current.current;if(a&&!a.finished&&a.end&&t>=a.end)persist({...a,finished:a.end})},1000);const visibility=()=>{tick.current=Date.now();const a=current.current;if(a&&!a.finished&&a.end&&Date.now()>=a.end)persist({...a,finished:a.end})};document.addEventListener('visibilitychange',visibility);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',visibility)}},[]);
- function resume(a:Attempt){setMode('pen');setZoom(1);setSettings(false);setTransition(null);setSlideOut(null);tick.current=Date.now();setReview(false);if(a.end&&a.end<=Date.now()&&!a.finished)persist({...a,finished:a.end})
+ function resetAttemptView(){setMode('pen');setZoom(1);setSettings(false);setTransition(null);setSlideOut(null);tick.current=Date.now();setReview(false)}
+ function resume(a:Attempt){resetAttemptView();if(a.end&&a.end<=Date.now()&&!a.finished)persist({...a,finished:a.end})
  else persist(a.finished?a:trackQuestion(a,a.bank.questions[a.index].id,tick.current))}
  function start(b:Bank,extra:Partial<Attempt>={}){setPages([]);setBank(null);
  const id=uid();
@@ -518,10 +521,8 @@ function App(){
   return m?(s?`${m} dk ${s} sn`:`${m} dk`):`${s} sn`;
  };
  const feedbackOptions=<section className="card feedback-options" aria-labelledby="feedback-title"><div className="prep-feedback-heading"><h2 id="feedback-title">Cevapları ne zaman gör?</h2><span>Geri bildirim</span></div><div className="feedback-choices"><label className="feedback-choice"><input type="radio" name="feedback" aria-label="Deneme bitince" checked={feedback==='end'} onChange={()=>setFeedback('end')}/><span>Deneme sonunda</span></label><label className="feedback-choice"><input type="radio" name="feedback" aria-label="Her soru tamamlanınca" checked={feedback==='instant'} onChange={()=>setFeedback('instant')}/><span>Her soruda</span></label></div><label className="confidence-choice"><input type="checkbox" checked={prompt} onChange={e=>setPromptPreference(e.target.checked)}/><span>Cevap işaretleyince eminliğimi sor</span></label></section>;
- const entries=latestQuestions(attempts);
+ const entries=useMemo(()=>latestQuestions(attempts),[attempts]);
  const rows=useMemo(()=>records(attempts,archive),[attempts,archive]);
- const openIds=new Set(rows.filter(r=>r.current).map(r=>r.id));
- const eligible=entries.filter(({a,q})=>openIds.has(a.id+'/'+q.id));
  const topicStats=useMemo(()=>buildTopicStats(attempts,programs),[attempts,programs]);
  const day=localDay(new Date(now));
  const stats=dailyStats(attempts,day,'completed');
@@ -530,7 +531,11 @@ function App(){
  const scheduleSnapshot=JSON.stringify([...schedule.values()]);
  useEffect(()=>{if(loaded)save('reviewSchedule',JSON.parse(scheduleSnapshot)).catch(e=>setError(String(e)))},[loaded,scheduleSnapshot]);
  const summary=reviewSummary(entries,archive,schedule,day);
- const candidates=dailyQuestions(dueReviews(eligible,archive,schedule,day),archive);
+ const questionCalendar=useMemo(()=>studyCalendar(attempts),[attempts]);
+ const reviewOptions=useMemo(()=>dailyReviewOptions(day,questionCalendar.lastStudyDay,entries,archive,schedule),
+  [day,questionCalendar.lastStudyDay,entries,archive,schedule]);
+ const candidates=reviewOptions.normal;
+ const dailyLaunching=useRef(false);
  function launchTask(p:Program,t:Task){
   const material=p.materials.find(b=>b.id===t.bankId);if(!material)return;
   const questions=material.questions.filter(q=>t.questionIds?.includes(q.id)).map(q=>({...q,section:t.subject||q.section,objective:q.objective||t.topic||undefined}));
@@ -542,14 +547,18 @@ function App(){
   const d=programRef.current,p=d.drafts.find(p=>p.id===materialPlan);if(!p)return;
   try{await changePrograms({...d,drafts:d.drafts.map(x=>x.id===p.id?{...p,version:p.version+1,materials:[...p.materials.filter(m=>m.id!==b.id),{...b,questions:b.questions.map(q=>({...q,answer:q.answer||undefined}))}]}:x)});setBank(null);setMaterialPlan(null)}catch(e){setError(String(e))}
  }
- function launchDaily(){
-  const existing=dailySession(all.current,day);
-  if(existing){resume(existing);return}
-  if(!candidates.length)return;
-  start({id:uid(),title:brand.dailyTitle,questions:candidates.map(e=>e.q)},{
-   dailyDay:day,end:null,feedback:'end',
-   previousWrong:candidates.filter(e=>outcome(e.a,e.q)==='Yanlış').map(e=>e.q.id)
-  });
+ async function launchDaily(size:'normal'|'short'='normal'){
+  if(dailyLaunching.current||(!daily&&!reviewOptions[size].length))return;
+  dailyLaunching.current=true;
+  setError('');
+  setBusy('Tekrar açılıyor…');
+  try{
+   const saved=await trackWrite(openDailyReview({day,size,shown:reviewOptions[size],title:brand.dailyTitle,prompt}));
+   all.current=saved.attempts;setAttempts(saved.attempts);updateArchive(saved.archive);setNow(Date.now());
+   if(!saved.attempt){setError('Tekrar listesi güncellendi. Bugün’den yeniden seçebilirsin.');return}
+   resetAttemptView();current.current=saved.attempt;setActive(saved.attempt);
+  }catch(e){setError('Tekrar açılamadı: '+errorText(e))}
+  finally{dailyLaunching.current=false;setBusy('')}
  }
  const secondsField=<label>Soru başı süre (saniye)<input type="number" min="0" aria-label="Soru başı süre (saniye)" value={secondsPerQuestion} onChange={e=>setSecondsPerQuestion(Math.max(0,+e.target.value))}/><small>{secondsPerQuestion>0?'Toplam süre, soru sayısı × '+secondsPerQuestion+' sn olarak hesaplanır.':'0 = süresiz deneme.'}</small></label>;
  const [low,high]=range.split('-').map(Number);
@@ -607,12 +616,11 @@ function App(){
  async function switchRole(role:ProgramData['role']){if(role===programs.role)return;try{await changePrograms({...programs,role},programs);(role==="coach"?setCoachTab:setStudentTab)(role==="coach"?"coach-programs":"today");setMaterialPlan(null);setSettings(false);window.scrollTo(0,0)}catch(e){setError(String(e))}}
  const todayProgram=programs.received.find(p=>p.id===programs.activeId);
  const decision=selectToday({attempts,programs,day,now,hasBook,reviewDue:candidates.length>0&&!daily,reviewFinished:!!daily?.finished});
- const reviewDetails=dailyBreakdown(candidates);
+ const reviewDetails='Tekrar zamanı geldi · '+dailyBreakdown(candidates);
  const reviewSchedule='İnceleme takvimi · '+summary.due+' zamanı gelen · '+summary.future+' planlanan'+(summary.next?' · Sonraki: '+summary.next:'');
  const intentControl=<StudyIntentControl value={studyIntent} busy={intentBusy||restoreBusy} save={changeStudyIntent}/>;
  const focusTodayMs=focusMsForDay(focusSessions,day);
  const studiedMs=stats.milliseconds+focusTodayMs;
- const questionCalendar=useMemo(()=>studyCalendar(attempts),[attempts]);
  const weeklyControl=<WeeklyGoalControl goal={weeklyGoal} day={day} busy={weeklyGoalBusy||restoreBusy} save={changeWeeklyGoal}/>;
  const goalPanel=<><section className="card goal-card"><div className="goal-head"><h2>{brand.goalTitle}</h2><div className="goal-value"><strong>{stats.unique}</strong>{dailyGoal!==null?' / '+dailyGoal+' soru':' farklı soru'}</div></div>{dailyGoal!==null&&<><progress max={dailyGoal} value={Math.min(stats.unique,dailyGoal)} aria-label="Günlük hedef ilerlemesi"/><p>%{Math.round(stats.unique/dailyGoal*100)} tamamlandı</p></>}<div className="goal-chips" role="group" aria-label="Hedef seçimi">{goalChips.map(n=><button key={n} type="button" aria-pressed={dailyGoal===n} aria-label={n+' soru'} onClick={()=>applyGoal(n)}>{n}</button>)}<button type="button" aria-pressed={goalCustom||(dailyGoal!==null&&!goalChips.includes(dailyGoal as 20|40|60|100))} onClick={()=>{setGoalCustom(true);setGoalDraft(dailyGoal&&!goalChips.includes(dailyGoal as 20|40|60|100)?String(dailyGoal):'')}}>Özel</button><button type="button" aria-pressed={dailyGoal===null&&!goalCustom} onClick={()=>applyGoal(null)}>Yok</button></div>{goalCustom&&<div className="goal-custom"><label>Özel hedef<input aria-label="Günlük soru hedefi" type="number" min="1" max="10000" value={goalDraft} placeholder="örn. 35" onChange={e=>setGoalDraft(e.target.value)}/></label><button type="button" onClick={()=>applyGoal()}>Kaydet</button></div>}</section></>;
  const pdfCards=<><div className="cards drop-cards"><label className={'card pick pick-pdf'+(dropOver==='pdf'?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver('pdf')}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(null)} onDrop={e=>{e.preventDefault();setDropOver(null);acceptDrop('pdf',e.dataTransfer.files)}}><div className="pick-top"><span className="pick-symbol"><BrandIcon name="pdf"/></span><span className="pick-tag">PDF</span></div><h2>{brand.pdfTitle}</h2><p>{brand.pdfBody}</p><span className="pick-cta">{brand.pdfCta} · sürükle-bırak <BrandIcon name="arrow"/></span><input type="file" accept="application/pdf" onChange={e=>e.target.files?.[0]&&open(e.target.files[0])}/></label><label className={'card pick pick-zip'+(dropOver==='zip'?' is-drop':'')} onDragEnter={e=>{e.preventDefault();setDropOver('zip')}} onDragOver={e=>e.preventDefault()} onDragLeave={()=>setDropOver(null)} onDrop={e=>{e.preventDefault();setDropOver(null);acceptDrop('zip',e.dataTransfer.files)}}><div className="pick-top"><span className="pick-symbol"><BrandIcon name="zip"/></span><span className="pick-tag">ZIP</span></div><h2>{brand.zipTitle}</h2><p>{brand.zipBody}</p><span className="pick-cta">{brand.zipCta} · sürükle-bırak <BrandIcon name="arrow"/></span><input type="file" accept=".zip,application/zip" onChange={async e=>{try{if(e.target.files?.[0]){setKeyMatches({});setKeyReviewed(true);setBank(await importBank(e.target.files[0]))}}catch(e){setError(String(e))}}}/></label></div></>;
@@ -649,6 +657,7 @@ function App(){
  const library=()=>navigate('library'),addBook=()=>{library();setAdding(true)},plan=()=>navigate('program');
  const {resumable}=decision;
  function openToday(choice:TodayChoice){
+  if(dailyLaunching.current)return;
   switch(choice.kind){
    case 'resume': resume(choice.attempt);break;
    case 'task':
@@ -662,6 +671,11 @@ function App(){
   }
  }
  const nextToday=todayText(decision.main,brand.dailyTitle,reviewDetails);
+ const shortCount=decision.main.kind==='review'?reviewOptions.short.length:0;
+ const shortAction=shortCount?{
+  label:shortCount+' soruyla geri dön',info:'Tekrar zamanı geldi · '+dailyBreakdown(reviewOptions.short),
+  alternate:candidates.length>shortCount?{label:'Normal tekrarı başlat · '+candidates.length+' soru',go:()=>void launchDaily()}:undefined
+ }:undefined;
  if(studyIntent?.value==='routine'&&(decision.main.kind==='add'||decision.main.kind==='library'))nextToday.info='Düzen kurmak için kendi kitabından bir çalışma seç';
  const profile=<div className="stack profile-list"><h1>Profil</h1>
  <details className="extra"><summary>Hedefim</summary>{trackSettings}{goalPanel}{isStudent&&weeklyControl}</details>
@@ -757,7 +771,9 @@ function App(){
 {materialPlan&&programs.role==='coach'?<><section className="card"><h2>Programa materyal ekle</h2><p>Aşağıdan PDF veya ZIP seç; hazırlama ekranında programa kaydet.</p><button onClick={()=>setMaterialPlan(null)}>İptal</button></section>{pdfCards}</>:tab==='profile'?profile:programs.role==='coach'?tab==='coach-reports'?<><h1>{brand.reportsTitle}</h1><ReportPanel key="coach" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/></>:<><h1>{brand.coachTitle}</h1><ProgramPanel library={library} data={programs} change={changePrograms} attempts={attempts} day={day} launch={launchTask} prepare={id=>{setMaterialPlan(id);window.scrollTo(0,0)}} selected={selectedPlan} select={setSelectedPlan} error={setError}/></>:tab==='library'?(busy?null:<Books adding={adding} personal={!demo||personal} begin={beginBook} target={target} confidence={prompt} duration={duration} upload={async f=>{try{setAdding(false);if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){setFeedback("end");setSecondsPerQuestion(duration);await open(f);return}setKeyMatches({});setKeyReviewed(true);setBank(await importBank(f))}catch(err){setError(String(err))}}}/>):tab==='program'?<><h1>Plan</h1><ProgramPanel focusTaskId={focusTaskId} library={library} data={programs} change={changePrograms} attempts={attempts} day={day} launch={launchTask} prepare={id=>{setMaterialPlan(id);window.scrollTo(0,0)}} selected={selectedPlan} select={setSelectedPlan} error={setError}/>{todayProgram?.tasks.some(t=>t.kind==='video')&&<details className="extra"><summary>Video görevleri</summary>{videoPanel}</details>}</>:tab==='solve'?solveDesk:tab==='progress'?growth:<>
  <div className="study-day">
  <div className="ds between date"><h1>Bugün</h1><small><CalendarDays/>{new Date().toLocaleDateString('tr',{weekday:'long',day:'numeric',month:'long'})}</small>{homeScreen&&programs.role==='student'&&<button className={'focus-trigger'+(focusClock.active?' timing':'')} aria-label="Odak" title="Odak" aria-expanded={focusOpen} onClick={()=>focus(!focusOpen)}><Timer size={18}/><span>{focusClock.active?formatClock(focusClock.displaySeconds):'Odak'}</span></button>}</div>
- <Today {...nextToday} go={()=>openToday(decision.main)} example={decision.firstVisit?mini:undefined}/>
+ <Today {...nextToday} action={shortAction?.label??nextToday.action} info={shortAction?.info??nextToday.info}
+  go={()=>shortAction?void launchDaily('short'):openToday(decision.main)} alternate={shortAction?.alternate}
+  example={decision.firstVisit?mini:undefined}/>
  <p className="weekly-progress">{weeklyProgressText(questionCalendar.studied,weeklyGoal,day)}</p>
  <TodayActions {...{decision,reviewDetails,reviewSchedule}} dailyTitle={brand.dailyTitle}
   intent={studyIntent?.value} act={openToday} showPlan={plan}

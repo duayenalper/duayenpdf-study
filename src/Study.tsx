@@ -13,8 +13,9 @@ export function Sheet({title,close,children}:{title:string;close:()=>void;childr
  return <dialog className="ds sheet" ref={ref} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
  <div className="stack"><div className="between"><h2>{title}</h2><button aria-label="Kapat" onClick={close}><X/></button></div>{children}</div></dialog>
 }
-export function Today({title,info,action,go,example}:{title:string;info:string;action:string;go:()=>void;example?:()=>void}){
- return <div className="ds stack"><div className="hero"><div><small><NotebookPen/> {info}</small><h2>{title}</h2>{action==='Kitabını ekle'&&<p className="first-copy">Kendi kitabını ekle, sorularını çöz ve zorlandığın soruları tekrar çalış.</p>}<button className="solid" aria-label={action==='Devam et'?title+' · '+info+' · Devam et':undefined} onClick={go}>{action}<ArrowRight/></button></div>
+export function Today({title,info,action,go,example,alternate}:{title:string;info:string;action:string;go:()=>void;example?:()=>void;alternate?:{label:string;go:()=>void}}){
+ return <div className="ds stack"><div className="hero"><div><small><NotebookPen/> {info}</small><h2>{title}</h2>{action==='Kitabını ekle'&&<p className="first-copy">Kendi kitabını ekle, sorularını çöz ve zorlandığın soruları tekrar çalış.</p>}<button className="solid" aria-label={action==='Devam et'?title+' · '+info+' · Devam et':undefined} onClick={go}>{action}<ArrowRight/></button>
+ {alternate&&<button type="button" className="review-alternate" onClick={alternate.go}>{alternate.label}</button>}</div>
  <svg viewBox="0 0 260 220" className="drawing" aria-hidden="true">
  <defs><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13V0H13" fill="none" stroke="#c9dcf7"/></pattern></defs>
  <circle cx="132" cy="114" r="98" fill="#c8ddff"/>
