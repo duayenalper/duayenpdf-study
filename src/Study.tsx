@@ -5,6 +5,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {History,RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,SlidersHorizontal,CheckSquare,Square,ArrowRight,BookOpen,CalendarDays,ChevronRight,Check,Clock3,FileText,Layers,LibraryBig,NotebookPen,Plus,Search,X} from 'lucide-react'
 import type {Attempt,Question} from './storage'
 import {historyIndex,describeAttempt,historySummary} from "./questionHistory"
+import {sessionSummary} from './sessionFeedback'
 import {type Entry,localDay,codeOf,outcome,explicitBlank,reviewGroup,type Row} from './learning'
 
 export function Sheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
@@ -99,23 +100,25 @@ function QuestionLine({a,q,num,open,selected,concealed}:{concealed?:boolean;a:At
  {selected===undefined?<ChevronRight/>:selected?<CheckSquare/>:<Square/>}
  <span className="spoken">{status} {alert?'Emin olup yanıldın':flag?.label}</span></button>
 }
-export function ResultSheet({a,open,retry,actions,sample}:{sample?:React.ReactNode;a:Attempt;open:(i:number)=>void;retry:(qs:Question[])=>void;actions:React.ReactNode}){
+export function ResultSheet({a,open,retry,actions,sample,example=false,history=[],archive={},next}:{sample?:React.ReactNode;example?:boolean;a:Attempt;open:(i:number)=>void;retry:(qs:Question[])=>void;actions:React.ReactNode;history?:Attempt[];archive?:Record<string,string>;next?:React.ReactNode}){
  const [filter,set]=useState('')
  const entries=a.bank.questions.map((q,i)=>({q,i,status:grade(a,q)}))
  const options=['Doğru','Yanlış','Boş','Yanıtsız','Anahtarsız']
  const group=(status:string)=>options.includes(status)?status:'Yanıtsız'
  const list=entries.filter(x=>!filter||group(x.status)===filter)
- const practice=entries.filter(({q})=>reviewGroup(a,q)>=0).map(x=>x.q)
+ const demo=example||!!sample;
+ const {practice,requested,recovered,answered}=sessionSummary(a,demo?[]:history,demo?{}:archive)
  const duration=entries.reduce((sum,{q})=>sum+(a.times[q.id]||0),0)
  return <section className="paper-report">
- <div className="report-head"><h1>{sample?'Örnek çalışma sonucu':a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
+ <div className="report-head"><h1>{demo?'Örnek çalışma sonucu':a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
  <div className="scores">{options.map((name,i)=>{
   const n=entries.filter(x=>group(x.status)===name).length
   return i>2&&!n?null:<button key={name} disabled={!n} data-grade={name} aria-pressed={filter===name} onClick={()=>set(filter===name?'':name)}><b>{n}</b>{name}</button>
  })}</div>
- {a.dailyDay&&<p>{entries.filter(x=>a.answers[x.q.id]).length} soru cevaplandı · {practice.length} soru tekrar gerektiriyor.</p>}
- {a.dailyDay&&<p>{entries.filter(x=>a.previousWrong?.includes(x.q.id)&&x.status==='Doğru').length} önceki yanlışını bu kez doğru cevapladın.</p>}
- {sample??(!!practice.length&&<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>)}
+ <p className="session-summary">Çalışma tamamlandı · {answered} soru cevaplandı{!demo&&practice.length?` · ${practice.length} soru tekrar gerektiriyor`:''}.</p>
+ {!demo&&recovered>0&&<p>{recovered} önceki yanlışını bu kez ilk işarette doğru cevapladın.</p>}
+ {!demo&&requested>0&&<p>{requested} soru için tekrar çalışmayı seçtin.</p>}
+ {sample??(example?<p>Örnek sonuçlar kişisel geçmişine eklenmez.</p>:practice.length>0?<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>:next)}
  <div className="report-actions">{filter?<button onClick={()=>set('')}>Tümünü göster</button>:<span>Cevaplar</span>}{actions}</div>
  <div className="answer-sheet"><TableHead/>{list.map(({q,i})=><QuestionLine key={q.id} a={a} q={q} num={i+1} open={()=>open(i)}/>)}</div>
  </section>
@@ -126,8 +129,9 @@ export function ReviewActions({solution,toggleSolution,showing,next,last,coach,u
 }){
  const [show,set]=useState(false)
  return <div className="inspect-actions" role="group" aria-label="Soru işlemleri">
-  {solution?<><button onClick={toggleSolution??(()=>set(true))}>{showing?'Soruya dön':'Çözümü gör'}</button>
-  {show&&<Sheet title="Çözüm" close={()=>set(false)}><p>{solution}</p></Sheet>}</>:<button disabled={saving||asked||coachDisabled} title={coachDisabled?'Örnek çalışma koç listesine eklenmez':undefined} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>}
+ {solution&&<><button onClick={toggleSolution??(()=>set(true))}>{showing?'Soruya dön':'Çözümü gör'}</button>
+  {show&&<Sheet title="Çözüm" close={()=>set(false)}><p>{solution}</p></Sheet>}</>}
+ {(!solution||!coachDisabled)&&<button disabled={saving||asked||coachDisabled} title={coachDisabled?'Örnek çalışma koç listesine eklenmez':undefined} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>}
   <button disabled={saving||done} onClick={understood}>{label==='Geri al'?<RotateCcw aria-hidden/>:<CheckCircle2 aria-hidden/>}{label}</button>
   <button disabled={saving} onClick={next}>{last?<Check aria-hidden/>:<ArrowRight aria-hidden/>}{last?'Bitir':'Sonraki soru'}</button>
  </div>
@@ -231,7 +235,7 @@ function Inspection({sample,entries,entry,close,change,saving,err,coach,asked,ad
    </div>
    {err&&<div role="alert">{err}</div>}
    <ReviewActions solution={sample?q.solution:undefined} showing={mode==='solution'}
-    toggleSolution={()=>setMode(mode==='solution'?'question':'solution')} saving={saving} last={!adjacent[1]} next={()=>adjacent[1]?move(adjacent[1]):close()} coach={coach} asked={asked}
+    toggleSolution={()=>setMode(mode==='solution'?'question':'solution')} saving={saving} last={!adjacent[1]} next={()=>adjacent[1]?move(adjacent[1]):close()} coach={coach} asked={asked} coachDisabled={sample}
     done={!restore&&understood} label={restore&&understood?'Geri al':'Anladım'}
     understood={()=>change({understanding:restore&&understood?'review':'understood'})}/>
   </section>

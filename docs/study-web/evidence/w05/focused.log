@@ -1,0 +1,25 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/session-feedback.spec.ts --fully-parallel --workers=3 --output=/tmp/w05-confirm
+
+
+Running 16 tests using 3 workers
+
+  ✓  3 [mobile] › tests/session-feedback.spec.ts:37:1 › geri bildirim kipi ve sonuç kanıtı · ilk işaret, son cevap, eski yanlış ve tekrar beyanı (46ms)
+  ✓  2 [mobile] › tests/session-feedback.spec.ts:102:12 › süreli yarım oturumda eski kontrol işareti anahtarı açmaz (2.0s)
+  ✓  4 [mobile] › tests/session-feedback.spec.ts:102:12 › koç görevi yarım oturumda eski kontrol işareti anahtarı açmaz (1.9s)
+  ✓  5 [mobile] › tests/session-feedback.spec.ts:102:12 › Günün Beşi yarım oturumda eski kontrol işareti anahtarı açmaz (1.4s)
+  ✓  6 [mobile] › tests/session-feedback.spec.ts:102:12 › belirsiz eski kip yarım oturumda eski kontrol işareti anahtarı açmaz (1.6s)
+  ✓  8 [mobile] › tests/session-feedback.spec.ts:128:1 › kontrol kaydedilemezse cevap anahtarı açılmaz (1.3s)
+  ✓  7 [mobile] › tests/session-feedback.spec.ts:115:1 › serbest pratik seçimi ardından süre verilince PDF süreli ve sonuçlar kapalı başlar (2.5s)
+  ✓  9 [desktop] › tests/session-feedback.spec.ts:37:1 › geri bildirim kipi ve sonuç kanıtı · ilk işaret, son cevap, eski yanlış ve tekrar beyanı (21ms)
+  ✓  1 [mobile] › tests/session-feedback.spec.ts:49:1 › çevrimdışı serbest pratikte açık kontrol, ilk işaret, anahtarsız durum ve sonuç tekrar açılışı (6.7s)
+  ✓  10 [desktop] › tests/session-feedback.spec.ts:102:12 › süreli yarım oturumda eski kontrol işareti anahtarı açmaz (1.5s)
+  ✓  12 [desktop] › tests/session-feedback.spec.ts:102:12 › Günün Beşi yarım oturumda eski kontrol işareti anahtarı açmaz (1.7s)
+  ✓  13 [desktop] › tests/session-feedback.spec.ts:102:12 › koç görevi yarım oturumda eski kontrol işareti anahtarı açmaz (1.6s)
+  ✓  14 [desktop] › tests/session-feedback.spec.ts:102:12 › belirsiz eski kip yarım oturumda eski kontrol işareti anahtarı açmaz (1.7s)
+  ✓  16 [desktop] › tests/session-feedback.spec.ts:128:1 › kontrol kaydedilemezse cevap anahtarı açılmaz (1.2s)
+  ✓  15 [desktop] › tests/session-feedback.spec.ts:115:1 › serbest pratik seçimi ardından süre verilince PDF süreli ve sonuçlar kapalı başlar (2.6s)
+  ✓  11 [desktop] › tests/session-feedback.spec.ts:49:1 › çevrimdışı serbest pratikte açık kontrol, ilk işaret, anahtarsız durum ve sonuç tekrar açılışı (5.9s)
+
+  16 passed (14.7s)

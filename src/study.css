@@ -555,3 +555,12 @@ html[data-visual=night] #root .sample-bar~.optical :is(.arrow,.swipe-hint-title 
  margin-top: 8px;
  text-align: start;
 }
+
+#root .exam-main .check-answer {
+ grid-column: 1 / -1;
+ min-height: 44px;
+ justify-self: center;
+ align-self: center;
+}
+#root .question-feedback .feedback-solution-content {overflow-wrap: anywhere}
+#root .question-feedback .feedback-body:focus-visible {outline: 2px solid var(--brand)}

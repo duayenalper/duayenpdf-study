@@ -1,0 +1,13 @@
+PASS explicit feedback, partial key, reflection, and reload
+PASS scoped key and instant feedback 1-4 [
+  'C', 'D', 'D',
+  'B', 'C', 'B',
+  'E', 'B'
+]
+PASS scoped key and instant feedback 3-4 [ 'C', 'B', 'E', 'B' ]
+PASS scoped key and instant feedback 1-4 [
+  'C', 'D', 'D',
+  'B', 'C', 'B',
+  'E', 'B'
+]
+PASS real offline OCR key on mixed PDF

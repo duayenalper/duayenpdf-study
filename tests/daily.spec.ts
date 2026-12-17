@@ -33,7 +33,7 @@ test('daily review from independent completed attempts survives offline reload',
  await page.getByRole('button',{name:'Denemeyi bitir'}).click();
  await page.getByRole('dialog').getByRole('button',{name:'Sonuçları gör'}).click();
  await expect(page.getByRole('heading',{name:'Bugünün tekrar özeti'})).toBeVisible();
- await expect(page.getByText('1 önceki yanlışını bu kez doğru cevapladın.')).toBeVisible();
+ await expect(page.getByText('1 önceki yanlışını bu kez ilk işarette doğru cevapladın.')).toBeVisible();
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click();
  await expect(page.locator('.daily-card')).toContainText('Bugünkü tekrar tamamlandı.');
  await page.reload();

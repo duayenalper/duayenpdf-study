@@ -1,0 +1,36 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test --project=webkit-origin --workers=1 --output=/tmp/w05-webkit
+
+
+Running 4 tests using 1 worker
+
+{"platform":"linux","mode":"origin-down","files":{"blob":23708,"reader":23708},"reload":"Offline control"}
+
+  ✓  1 [webkit-origin] › tests/webkitOrigin.spec.ts:16:1 › WebKit control reads real local files and reloads when the origin disappears (5.6s)
+Offline navigation webkit 200 true Duayen Study
+PASS webkit cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }
+
+Request failed: http://127.0.0.1:46221/duayenpdf-study/assets/library-CwSwyCt3.css Load request cancelled
+Request failed: http://127.0.0.1:46221/duayenpdf-study/assets/library-CUga9NO-.js Load request cancelled
+
+  ✓  2 [webkit-origin] › tests/webkitOrigin.spec.ts:20:1 › WebKit production shell, Turkish OCR and answer survive origin outage (1.2m)
+PASS webkit independent profiles, actual file transfer, old/invalid plan, mocked share cancellation and persisted data reload (origin unavailable)
+
+  ✓  3 [webkit-origin] › tests/webkitOrigin.spec.ts:24:1 › WebKit transfers actual files across three profiles while origin is unreachable (1.8m)
+  ✓  4 [webkit-origin] › tests/webkitOrigin.spec.ts:28:1 › short landscape WebKit keeps the question visible above the optical controls (31.5s)
+
+  4 passed (3.7m)
+
+> pdfden-denemeye@1.0.0 test:smoke
+> node scripts/smoke.mjs
+
+OCR ready 1280
+offline OCR detected 2 questions
+PASS { width: 1280, height: 900 }
+OCR ready 390
+offline OCR detected 2 questions
+PASS { width: 390, height: 844 }
+Offline navigation chromium 200 true Duayen Study
+Request failed: http://127.0.0.1:38209/duayenpdf-study/kitaplik/index.html?seconds=70&confidence=1 net::ERR_ABORTED
+PASS chromium cache, offline cold tab/reload, local scanned PDF, Turkish OCR, and saved answer after reconnect { root: true, script: true, worker: true, entries: 252 }

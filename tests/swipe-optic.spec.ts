@@ -6,7 +6,7 @@ async function startExam(page:Page,instantFeedback=false){
 
  await singlePdf(page);
  await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();
- if(instantFeedback)await page.getByLabel('Her soru tamamlanınca').check();
+ if(instantFeedback)await page.getByLabel('Serbest pratik').check();
  await page.getByRole('button',{name:'Deneme başlat'}).click();
  await expect(page.locator('.exam-chrome')).toBeVisible();
 }
@@ -71,13 +71,15 @@ test('one continuous drag from an answer marks it and slides to the next questio
  await expect(page.getByRole('button',{name:/Tahmin ettim/})).toHaveAttribute('aria-pressed','true');
 });
 
-test('instant feedback overlays the same question and animates only on continue',async({page})=>{
+test('explicit feedback keeps the same question visible and does not animate',async({page})=>{
  await startExam(page,true);
  const sheet=page.locator('.question-sheet.is-front');
  const original=await sheet.getAttribute('data-card-id');
  await page.getByRole('radio',{name:'B',exact:true}).click();
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
- const feedback=page.getByRole('dialog',{name:'Cevap geri bildirimi'});
+ const feedback=page.getByRole('region',{name:'Cevap geri bildirimi'});
+ await expect(feedback).toHaveCount(0);
+ await page.getByRole('button',{name:'Kontrol et',exact:true}).click();
  await expect(feedback).toBeVisible();
  await expect(sheet).toHaveAttribute('data-card-id',original!);
  await expect(sheet).not.toHaveClass(/is-exiting/);
@@ -188,13 +190,15 @@ test('wrong answer notification offers optional reflection and truthful solution
  await enterStudent(page);
  await singlePdf(page);
  await expect(page.getByRole('heading',{name:'4 soru bulundu'})).toBeVisible();
- await page.getByLabel('Her soru tamamlanınca').check();
+ await page.getByLabel('Serbest pratik').check();
  await page.getByText('İsteğe bağlı cevap anahtarı').click();
  await page.getByLabel(/Doğrulanmış cevap anahtarı/).fill('1-B');
  await page.getByRole('button',{name:'Deneme başlat'}).click();
  await page.getByRole('radio',{name:'C',exact:true}).click();
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
- const card=page.getByRole('dialog',{name:'Cevap geri bildirimi'});
+ const card=page.getByRole('region',{name:'Cevap geri bildirimi'});
+ await expect(card).toHaveCount(0);
+ await page.getByRole('button',{name:'Kontrol et',exact:true}).click();
  await expect(card.getByText('Doğru cevap: B')).toBeVisible();
  await expect(card.getByRole('button',{name:'Devam et'})).toBeInViewport();
  await card.getByRole('button',{name:'Tekrar çalışmalıyım'}).click();
@@ -228,11 +232,13 @@ test('available solution is indicated upfront and long content never hides conti
  const library=page.frameLocator('.study-library');
  await library.getByRole('button',{name:'Kaynak ekle'}).click();
  await library.locator('#zip').setInputFiles({name:'cozum.zip',mimeType:'application/zip',buffer:await zip.generateAsync({type:'nodebuffer'})});
- await page.getByLabel('Her soru tamamlanınca').check();
+ await page.getByLabel('Serbest pratik').check();
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await page.getByRole('radio',{name:'C',exact:true}).click();
  await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
- const card=page.getByRole('dialog',{name:'Cevap geri bildirimi'});
+ const card=page.getByRole('region',{name:'Cevap geri bildirimi'});
+ await expect(card).toHaveCount(0);
+ await page.getByRole('button',{name:'Kontrol et',exact:true}).click();
  const solution=card.getByRole('button',{name:'Çözümü incele — çözüm mevcut'});
  const proceed=card.getByRole('button',{name:'Devam et'});
  await expect(solution.getByText('Var',{exact:true})).toBeVisible();

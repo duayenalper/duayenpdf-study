@@ -221,3 +221,5 @@ W01, çevrimdışı açılış ve koç videosu ağ sınırı kanıtlarını [W01
 [W03](docs/study-web/W03.md), ilk örnek çalışmayı, Bugün önerisini ve mevcut Plan görevlerine geçişi izler.
 
 [W04](docs/study-web/W04.md), G04 sıralamasıyla kısa dönüşü ve gece yarısını aşan tek günlük oturumu izler.
+
+[W05](docs/study-web/W05.md), serbest pratikte açık geri bildirim ve sonuç ekranındaki kanıtı izler.
