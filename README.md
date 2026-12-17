@@ -201,3 +201,12 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 [`weeklyReport.ts` ve `WeeklyReport.tsx`](docs/study-web/W07.md), Gelişim’deki kişisel hafta raporunu bitmiş çalışmaların kayıtlı yerel bitiş günlerinden türetir. Doğruluk payı ve paydası, geçmiş hedefler ve kişisel rekorlar ayrı görülebilir.
 
 [Study Web kabulü](docs/study-web/WEB-KABUL.md), öğrenci ve koç akışlarının birleşik web kanıtını, içerik ve cihaz sınırlarını ve öğrenci gözlem görevlerini toplar.
+
+### Bugün → Matematik → TYT
+
+Öğrenci görünümünde YKS hedefi seçildiğinde veya henüz hedef seçilmediğinde dersler görünür. Matematik üzerinden 1.1 Temel Kavramlar açılır. Diğer dersler ve AYT pasiftir.
+
+- `src/course/CourseShelf.tsx` ders seçimini, `Course.tsx` konu yolunu ve çalışma ekranını yönetir.
+- `parts.json` anlatımı, soru ve çözümleri sıralar. `figures.webp` içindeki çizimler ilgili adım veya çözümle gösterilir.
+- `model.ts` ilerlemeyi, `Ink.tsx` soru başına çizimleri cihazdaki IndexedDB'de saklar. Konumlar parça ve adım sırasına bağlıdır. İçeriği yeniden sıralarken kayıtları taşı veya anahtar sürümünü değiştir. Ders kayıtları deneme yedeğine dahil değildir.
+- `tests/course.spec.ts` içerik sırasını, hedef seçimini ve çevrimdışı çalışmayı kontrol eder.

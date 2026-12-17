@@ -229,3 +229,7 @@ W01, çevrimdışı açılış ve koç videosu ağ sınırı kanıtlarını [W01
 [W07](docs/study-web/W07.md), öğrenciye ait haftalık rapor, karşılaştırma ve kişisel rekor kanıtını izler.
 
 [W08](docs/study-web/W08.md), web serisinin bütünleşik kabulü ve durma noktasıdır. [Web kabul raporu](docs/study-web/WEB-KABUL.md).
+
+### TYT Matematik · 1.1 Temel Kavramlar
+
+Web uygulamasında tamamlandı. Bugün ekranından 15 alt konuya, 60 parçaya, 179 numaralı örneğe ve bir yönlendirmeli alıştırmaya erişilir. Öğrenci çizim yapabilir, çözümü açabilir ve aynı tarayıcıda kaldığı adımdan devam edebilir. AYT ve diğer dersler henüz kapalıdır. Fiziksel cihaz kabulü ayrıdır.

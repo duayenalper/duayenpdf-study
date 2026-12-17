@@ -1,0 +1,3330 @@
+[
+ {
+  "title": "Sayı kümeleri",
+  "steps": [
+   {
+    "text": [
+     "Üç elmayı sayarken 3 yazarız. On iki elmayı dört kişiye eşit paylaştırınca da kişi başına 3 elma düşer.",
+     "Aynı sayıyı iki farklı biçimde yazdık. Peki, bu sayının hangi kümelere ait olduğunu nasıl anlarız?"
+    ],
+    "formula": "12/4 = 3"
+   },
+   {
+    "text": [
+     "ℕ   Doğal sayılar sıfırla başlar ve birer birer artar.",
+     "ℤ   Tam sayılar, doğal sayıları ve negatif tam sayıları içerir.",
+     "ℚ   Rasyonel sayılar iki tam sayının oranı olarak yazılabilir. Payda sıfır olamaz.",
+     "ℝ   Gerçek sayılar, sayı doğrusundaki bütün noktalara karşılık gelir."
+    ],
+    "figure": "1",
+    "caption": "Her küme, kendisini çevreleyen kümenin içinde yer alır.",
+    "height": 483
+   },
+   {
+    "text": [
+     "Soldan sağa ilerle. Sayıyı içeren ilk küme, bu dört küme arasında en dar olanıdır. Sayı, onun sağındaki kümelerin de elemanıdır."
+    ],
+    "formula": "ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ",
+    "note": [
+     "Sıfırın yeri",
+     "0 ∈ ℕ ve 0 ∈ ℤ ifadelerinin ikisi de doğrudur. Sıfırın en dar kümesi ℕ’dir."
+    ]
+   },
+   {
+    "text": [
+     "12/4 için en dar küme hangisidir? Peki −5 rasyonel midir?"
+    ],
+    "answer": {
+     "text": [
+      "12/4 = 3 olduğundan ilk küme ℕ’dir. −5’i ise paydası 1 olan bir kesir biçiminde yazabiliriz."
+     ],
+     "formula": "−5 = −5/1 ∈ ℚ"
+    }
+   },
+   {
+    "text": [
+     "−15/5 ve 0/7 sayılarının en dar kümelerini bulunuz. Her birinin ait olduğu tüm kümeleri yazınız."
+    ],
+    "number": 1,
+    "answer": {
+     "text": [
+      "−15/5 = −3 negatif bir tam sayıdır. Bu yüzden ℤ’den başlarız. 0/7 = 0 doğal sayıdır. En dar kümesi ℕ’dir."
+     ],
+     "formula": "−3 ∈ ℤ, −3 ∈ ℚ, −3 ∈ ℝ     0 ∈ ℕ, 0 ∈ ℤ, 0 ∈ ℚ, 0 ∈ ℝ"
+    }
+   }
+  ]
+ },
+ {
+  "title": "Bir sayıyı sınıflandırmak",
+  "steps": [
+   {
+    "text": [
+     "Bir kesri sadeleştirince tam sayı elde edebiliriz. Benzer biçimde, virgülle yazılmış bir sayı da tam sayı olabilir. Örneğin 4,0 ile 4 sayı doğrusunda aynı noktayı gösterir."
+    ],
+    "figure": "2",
+    "caption": "Virgülden sonraki sıfır, sayının değerini değiştirmez.",
+    "note": [
+     "Üyelik ve kapsama",
+     "Bir sayı için −2 ∈ ℤ yazarız. İki küme arasındaki ilişkiyi ise ℤ ⊂ ℚ biçiminde gösteririz."
+    ],
+    "height": 126
+   },
+   {
+    "text": [
+     "Adım adım",
+     "1. Önce işlemi yap. Sonuç sıfır ya da pozitif bir tam sayıysa ℕ’den başla.",
+     "2. Negatif bir tam sayı bulduysan ilk kümen ℤ’dir.",
+     "3. Tam sayı olmayan bir değeri iki tam sayının oranı olarak yazabiliyorsan ℚ’dan başla. Böyle yazılamayan bir gerçek sayı için yalnızca ℝ kalır."
+    ]
+   },
+   {
+    "text": [
+     "2,5 ve −8/4 sayılarını sınıflandırınız."
+    ],
+    "number": 2,
+    "answer": {
+     "text": [
+      "Ondalık gösterimi önce kesre çevirelim.",
+      "İlk sayı 2 ile 3 arasındadır. Tam sayı olamaz, dolayısıyla yalnız ℚ ve ℝ’ye aittir. İkinci sayı negatif bir tam sayıdır. ℤ, ℚ ve ℝ’ye aittir."
+     ],
+     "formula": "2,5  =  25/10  =  5/2                     −8/4  =  −2"
+    }
+   },
+   {
+    "text": [
+     "−18/6, 0/4 ve 9/2 sayılarının tüm üyeliklerini bulunuz."
+    ],
+    "number": 3,
+    "answer": {
+     "text": [
+      "Bölme işlemi her satırda farklı bir başlangıç verir.",
+      "Her satırda en dar kümeden başlayarak sağa doğru ilerledik."
+     ],
+     "table": [
+      [
+       "Değer",
+       "En dar küme",
+       "Tüm üyelikler"
+      ],
+      [
+       "−18/6 = −3",
+       "ℤ",
+       "ℤ, ℚ, ℝ"
+      ],
+      [
+       "0/4 = 0",
+       "ℕ",
+       "ℕ, ℤ, ℚ, ℝ"
+      ],
+      [
+       "9/2 = 4,5",
+       "ℚ",
+       "ℚ, ℝ"
+      ]
+     ],
+     "note": [
+      "Pay ve payda",
+      "0/4 tanımlıdır ve değeri 0’dır. 4/0 ise tanımsızdır. Sıfırın hangi tarafta olduğunu kontrol et."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Üyelik ve en dar küme",
+  "steps": [
+   {
+    "text": [
+     "Aşağıdaki sayıların hangisi için en dar küme ℤ’dir?"
+    ],
+    "number": 4,
+    "choices": [
+     "0/5",
+     "14/7",
+     "−9/3",
+     "−5/2",
+     "4,0"
+    ],
+    "answer": {
+     "text": [
+      "0, 2 ve 4 doğal sayıdır. −5/2 ise −3 ile −2 arasındadır. Yalnız −9/3 = −3 negatif tam sayıdır. Cevap C."
+     ],
+     "figure": "3",
+     "caption": "−2,5 iki tam sayının tam ortasındadır.",
+     "height": 141
+    }
+   },
+   {
+    "text": [
+     "Aşağıdaki ifadelerden hangisi yanlıştır?"
+    ],
+    "number": 5,
+    "choices": [
+     "0 hem doğal hem rasyoneldir.",
+     "−10/2 sayısı ℤ, ℚ ve ℝ’ye aittir.",
+     "16/4 kesir biçiminde yazıldığı için en dar kümesi ℚ’dur.",
+     "Her doğal sayı aynı zamanda bir gerçek sayıdır.",
+     "−3/4 rasyonel bir sayıdır ve tam sayı değildir."
+    ],
+    "answer": {
+     "text": [
+      "16/4 = 4 olduğundan en dar küme ℕ’dir. Sayının ℚ’ya da ait olması bu sonucu değiştirmez. Cevap C."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Defne, “−12/4 kesir biçiminde yazıldığı için en dar kümesi ℚ’dur. Negatif olduğu için de ℝ’ye girmez.” diyor. İki hatayı açıklayınız."
+    ],
+    "number": 6,
+    "answer": {
+     "text": [
+      "Bölüm −3’tür. Bu yüzden ilk küme ℤ’dir. Ayrıca −3 sayı doğrusunda sıfırın üç birim solundadır. Dolayısıyla gerçek sayıdır."
+     ],
+     "note": [
+      "Bir karşı örnek",
+      "“Her tam sayı doğaldır” iddiasını çürütmek için tek bir negatif tam sayı göstermek yeterlidir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir makinede ℕ, ℤ, ℚ ve ℝ için birer ışık var. Girilen sayı hangi kümelere aitse o ışıklar yanıyor. Tam iki ışık yakan pozitif bir kesir ve dört ışık yakan bir kesir bulunuz."
+    ],
+    "number": 7,
+    "answer": {
+     "text": [
+      "3/2 tam sayı olmadığı için yalnız ℚ ve ℝ ışıklarını yakar. 8/2 = 4 doğal sayı olduğundan dört ışığı da yakar."
+     ],
+     "figure": "4",
+     "caption": "Dolu noktalar yanan ışıkları gösterir.",
+     "height": 171
+    }
+   }
+  ]
+ },
+ {
+  "title": "Karşı örnek ve uygulama",
+  "steps": [
+   {
+    "text": [
+     "0, −12/6, 6/3, 5/4 ve −7/2 sayılarının kaçı tam sayıdır?"
+    ],
+    "number": 8,
+    "choices": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "answer": {
+     "text": [
+      "İlk üç değer 0, −2 ve 2’dir. Son iki değer 1,25 ve −3,5 olduğundan tam sayı sayısı üçtür. Cevap C."
+     ]
+    }
+   },
+   {
+    "text": [
+     "“Her tam sayı doğaldır.” önermesini çürüten seçenek hangisidir?"
+    ],
+    "number": 9,
+    "choices": [
+     "0/8",
+     "10/5",
+     "−1/3",
+     "−16/4",
+     "3,5"
+    ],
+    "answer": {
+     "text": [
+      "Aradığımız sayı hem tam sayı olmalı hem de ℕ’nin dışında kalmalıdır. −16/4 = −4 bu koşulları sağlar. Cevap D."
+     ],
+     "note": [
+      "Neden C olamaz?",
+      "−1/3 doğal sayı değildir. Ancak tam sayı da değildir. Bu nedenle tam sayılarla ilgili önermeyi çürütemez."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Kerem, “İki tam sayının oranında payda sıfır değilse en dar küme her zaman ℚ’dur.” diyor. En dar kümeleri farklı iki karşı örnek veriniz."
+    ],
+    "number": 10,
+    "answer": {
+     "text": [
+      "Aşağıdaki oranlardan ilki doğal sayı, ikincisi negatif tam sayıdır. Her ikisi de iddiayı çürütür."
+     ],
+     "formula": "6/2  =  3  ∈  ℕ                  −8/2  =  −4  ∈  ℤ"
+    }
+   },
+   {
+    "text": [
+     "Bir arşivde her dosya, etiketindeki sayının ait olduğu en dar kümenin rafına konuyor. Aşağıdaki etiketlerden hangileri ℤ ve ℚ raflarına gider? Kaç etiket rasyonel sayı taşır?"
+    ],
+    "number": 11,
+    "formula": "0/6          −15/3          18/9          −4/5          3,2          −1",
+    "answer": {
+     "text": [
+      "0 ve 2 doğal sayı rafına gider. ℤ rafına −5 ve −1, ℚ rafına −4/5 ve 3,2 yerleşir. Tam sayılar da rasyonel olduğundan altı etiketin tamamı rasyonel sayı taşır."
+     ],
+     "figure": "5",
+     "caption": "Bir etiketin konduğu raf ile ait olduğu kümeler farklı bilgiler verir.",
+     "height": 262
+    }
+   }
+  ]
+ },
+ {
+  "title": "Doğal sayılar",
+  "steps": [
+   {
+    "text": [
+     "Bir rafta hiç kitap yoksa kitap sayısı sıfırdır. “Rafta en az bir kitap var.” dediğimizde ise sıfır artık bir seçenek değildir. Hangi değerlerin kullanılabileceğini sorudaki koşullar belirler.",
+     "Sıfır bir doğal sayıdır. Pozitif doğal sayılar 1 ile başlar."
+    ],
+    "formula": "ℕ  =  {0, 1, 2, 3, …}       ℕ⁺  =  {1, 2, 3, …}",
+    "figure": "6",
+    "caption": "Dolu noktalar kümeye ait değerleri gösterir.",
+    "height": 316
+   },
+   {
+    "text": [
+     "Hangi değerler kullanılabilir?",
+     "“En az 2” koşulu 2’yi içerir. “2’den büyük” koşulunda ise ilk doğal sayı 3’tür. Benzer biçimde “en çok 6” denirse 6’yı kullanabiliriz."
+    ]
+   },
+   {
+    "text": [
+     "a ∈ ℕ ve b ∈ ℕ⁺ ise 3a + 2b en az kaçtır?"
+    ],
+    "number": 12,
+    "answer": {
+     "text": [
+      "Her iki terim de kendi değişkeni arttıkça büyür. a için 0, b için 1 seçebiliriz. Böylece 3 · 0 + 2 · 1 = 2 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a ve b birbirinden farklı doğal sayılardır. 5a + 4b ifadesinin alabileceği en küçük değer kaçtır?"
+    ],
+    "number": 13,
+    "answer": {
+     "text": [
+      "İkisi birden 0 olamaz. a en az 1 olursa toplam en az 5 olur. a = 0 seçersek en küçük b değeri 1’dir. Böylece toplam 4 olur."
+     ],
+     "note": [
+      "Farklılık koşulu",
+      "a ≠ b koşulu sıfırı yasaklamaz. Yalnızca iki değişkenin aynı değeri almasını engeller."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x ∈ ℕ ve x ≤ 6 ise 20 − 3x ifadesinin en büyük ve en küçük değerlerini bulunuz."
+    ],
+    "number": 14,
+    "answer": {
+     "text": [
+      "x her 1 arttığında sonuç 3 azalır. En büyük değer x = 0 için 20, en küçük değer x = 6 için 20 − 18 = 2 olur."
+     ],
+     "figure": "7",
+     "caption": "Seçili değerlerdeki değişim.",
+     "height": 255
+    }
+   }
+  ]
+ },
+ {
+  "title": "Birden fazla koşulu birleştirmek",
+  "steps": [
+   {
+    "text": [
+     "Bir çıkarma işleminin sonucu doğal sayı olacaksa sonuç sıfır olabilir. Bu yüzden iki sayının eşit olduğu durumu da denemek gerekir.",
+     "x ve a tam sayı olduğunda"
+    ],
+    "formula": "x − a ∈ ℕ  ⇔  x ≥ a          a − x ∈ ℕ  ⇔  x ≤ a",
+    "note": [
+     "Tam sayı koşulu",
+     "Örneğin x = 4,5 için x − 4 pozitiftir. Ancak 0,5 doğal sayı değildir. Sadece işarete bakmak yetmez."
+    ]
+   },
+   {
+    "text": [
+     "x bir tam sayı ve x − 4 ∈ ℕ olduğuna göre x’in alabileceği en küçük iki farklı değerin toplamı kaçtır?"
+    ],
+    "number": 15,
+    "answer": {
+     "text": [
+      "x − 4 sıfır olabilir. Bu yüzden x = 4 ile başlarız. Sonraki değer 5’tir. İstenen toplam 4 + 5 = 9 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x tam sayı olmak üzere hem x − 2 hem de 5 − x doğal sayıysa x kaç farklı değer alabilir?"
+    ],
+    "number": 16,
+    "answer": {
+     "text": [
+      "İlk koşul x ≥ 2, ikinci koşul x ≤ 5 anlamına gelir. İkisini birden sağlayan değerler 2, 3, 4 ve 5’tir. Toplam 4 değer vardır."
+     ],
+     "figure": "8",
+     "caption": "Son sırada iki koşulu da sağlayan değerler kalır.",
+     "height": 438
+    }
+   },
+   {
+    "text": [
+     "x bir doğal sayıdır. Aşağıdaki ifade de doğal sayı olduğuna göre x’in alabileceği değerlerin toplamı kaçtır?"
+    ],
+    "number": 17,
+    "formula": "12/(x − 3)",
+    "answer": {
+     "text": [
+      "x = 3 paydayı sıfır yapar. Daha küçük değerlerde bölüm negatiftir. Bölümün tam sayı olması için x − 3, 12’nin pozitif bölenlerinden biri olmalıdır.",
+      "Her birine 3 ekleyip toplarız. 4 + 5 + 6 + 7 + 9 + 15 = 46."
+     ],
+     "formula": "x − 3 ∈ {1, 2, 3, 4, 6, 12}",
+     "note": [
+      "Payda sıfır olamaz",
+      "Örnek 16’da farkın sıfır olmasına izin vardı. Burada aynı fark paydada olduğu için sıfır olamaz."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Toplam sabitken ne değişir?",
+  "steps": [
+   {
+    "text": [
+     "Bir sıralı ikilide ilk sayı a’yı, ikinci sayı b’yi gösterir. Bu yüzden (1, 5) ile (5, 1) farklıdır. Toplamları aynı olsa da ilk bileşenleri farklıdır."
+    ]
+   },
+   {
+    "text": [
+     "a + b = 6 koşulunda kaç sıralı (a, b) ikilisi vardır? Önce doğal sayıları, sonra pozitif doğal sayıları, son olarak da birbirinden farklı pozitif doğal sayıları kullanınız."
+    ],
+    "number": 18,
+    "answer": {
+     "text": [
+      "a’yı seçtiğimizde b = 6 − a belirlenir. Dolayısıyla uygun a değerlerini saymak yeterlidir.",
+      "Önce (0, 6) ve (6, 0), sonra (3, 3) elenir."
+     ],
+     "table": [
+      [
+       "Koşul",
+       "Olası a değerleri",
+       "İkili sayısı"
+      ],
+      [
+       "Doğal",
+       "0, 1, 2, 3, 4, 5, 6",
+       "7"
+      ],
+      [
+       "Pozitif doğal",
+       "1, 2, 3, 4, 5",
+       "5"
+      ],
+      [
+       "Pozitif ve farklı",
+       "1, 2, 4, 5",
+       "4"
+      ]
+     ],
+     "figure": "9",
+     "caption": "Her nokta toplamı 6 olan bir sıralı ikiliyi gösterir.",
+     "height": 399
+    }
+   },
+   {
+    "text": [
+     "a + b = 8 ise a · b en az kaçtır? Sıfıra izin verilen ve her iki sayının da pozitif olduğu durumları karşılaştırınız."
+    ],
+    "number": 19,
+    "answer": {
+     "text": [
+      "Doğal sayılarda (0, 8) çarpımı 0 yapar. Pozitif doğal sayılarda ise olası çarpımlar 1 · 7 = 7, 2 · 6 = 12, 3 · 5 = 15 ve 4 · 4 = 16’dır. En küçüğü 7’dir."
+     ],
+     "note": [
+      "Sıra ne zaman önemli?",
+      "(1, 7) ile (7, 1) iki ayrı ikilidir. Çarpımları ise aynıdır. Bu yüzden çarpımı incelerken birini hesaplamak yeterlidir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a ve b doğal sayı, a + b = 10 ise a · b en çok kaçtır? a ≠ b koşulu eklenirse yanıt nasıl değişir?"
+    ],
+    "number": 20,
+    "answer": {
+     "text": [
+      "Çarpımlar sırasıyla 0, 9, 16, 21, 24 ve 25’tir. En büyük değer 5 · 5 = 25 olur. Eşitlik yasaklandığında geriye kalan en büyük değer 4 · 6 = 24’tür."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Koşulu değiştir, sonucu sına",
+  "steps": [
+   {
+    "text": [
+     "Bir çözümü kontrol ederken iki soruyu ayır. Bulduğun değer bütün koşulları sağlıyor mu? Daha iyi bir sonuç veren başka bir seçim olabilir mi?"
+    ]
+   },
+   {
+    "text": [
+     "Ali, “x ve y doğal sayı, x + y = 7 ise en küçük çarpım 1 · 6 = 6 olur.” diyor. Ali hangi olasılığı atlamıştır?"
+    ],
+    "number": 21,
+    "answer": {
+     "text": [
+      "Ali iki sayıyı da pozitif kabul etmiş. Oysa (0, 7) de koşulu sağlar. Çarpım 0’dır. Doğal sayıların çarpımı negatif olamayacağı için daha küçük bir sonuç yoktur."
+     ],
+     "note": [
+      "Tek sözcük",
+      "Soruda “pozitif doğal sayı” denseydi Ali’nin yanıtı doğru olurdu."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a, b ve c birbirinden farklı doğal sayılardır. a + 2b + 3c = 25 ise a en çok kaç olabilir?"
+    ],
+    "number": 22,
+    "choices": [
+     "25",
+     "23",
+     "22",
+     "20",
+     "18"
+    ],
+    "answer": {
+     "text": [
+      "a’yı büyütmek için 2b + 3c toplamını küçültelim. b ve c aynı anda sıfır olamaz. c en az 1 ise bu toplam en az 3 olur. c = 0 seçildiğinde b en az 1 olmalıdır.",
+      "23, 1 ve 0 birbirinden farklıdır. Bu nedenle 23’e ulaşılabilir. Cevap B."
+     ],
+     "formula": "a  =  25 − 2 · 1 − 3 · 0  =  23",
+     "note": [
+      "Neden 25 olamaz?",
+      "a = 25 için 2b + 3c = 0 gerekir. Doğal sayılarda bu ancak b = c = 0 ile mümkündür. Farklılık koşulu bunu engeller."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir kırtasiyeci 10 defteri üst ve alt rafa paylaştırıyor. Her rafta en az bir defter bulunacak ve iki raftaki defter sayıları farklı olacak. Kaç farklı (üst raf, alt raf) sayı ikilisi vardır?"
+    ],
+    "number": 23,
+    "answer": {
+     "text": [
+      "Üst rafta 1’den 9’a kadar defter bulunabilir. Alt raftaki sayı böylece belirlenir. Yalnızca (5, 5) eşitlik oluşturur. Bu ikiliyi çıkarınca 9 − 1 = 8 farklı dağılım kalır."
+     ],
+     "figure": "10",
+     "caption": "(3, 7) ve (7, 3) farklı raf dağılımlarıdır.",
+     "height": 216
+    }
+   }
+  ]
+ },
+ {
+  "title": "Tam sayılar",
+  "steps": [
+   {
+    "text": [
+     "Doğal sayıların soluna negatif tam sayıları da yerleştirdiğimizde sayı doğrusu üzerinde iki yönde de ilerleyebiliriz. Her tam sayının bir solunda kendisinden bir küçük, bir sağında ise bir büyük tam sayı vardır."
+    ],
+    "formula": "ℤ = {…, −3, −2, −1, 0, 1, 2, 3, …}",
+    "note": [
+     "Sıfırın konumu",
+     "Sıfır hem doğal sayı hem tam sayıdır. Ne pozitiftir ne de negatif."
+    ]
+   },
+   {
+    "text": [
+     "−7, 0, −2, −11 ve 3 sayılarını küçükten büyüğe sıralayınız. Verilen negatif sayılardan en büyüğü hangisidir?"
+    ],
+    "number": 24,
+    "answer": {
+     "text": [
+      "Sayı doğrusunda sağa doğru ilerledikçe değer büyür. İki negatif sayıdan sıfıra daha yakın olanı daha büyüktür.",
+      "Listedeki en büyük negatif sayı −2’dir. Tüm negatif tam sayılar içinde en büyük olan ise −1’dir."
+     ],
+     "formula": "−11 < −7 < −2 < 0 < 3"
+    }
+   },
+   {
+    "text": [
+     "Adımları mı, noktaları mı sayıyoruz?",
+     "−4’ten 5’e birer birim ilerleyiniz. Kaç adım attınız? Başlangıç dahil kaç farklı tam sayıya uğradınız?"
+    ],
+    "number": 25,
+    "answer": {
+     "text": [
+      "−4’ten 0’a dört, 0’dan 5’e beş adım atarız. Toplam 9 adım atılmıştır. İlk adımı atmadan önce de bir noktada olduğumuz için 10 noktaya uğrarız."
+     ],
+     "figure": "11",
+     "caption": "Dokuz birimlik yolu on tam sayı noktası belirler.",
+     "height": 65
+    }
+   },
+   {
+    "text": [
+     "Ardışık tam sayıları iki uç da dahil olacak şekilde sayarken"
+    ],
+    "formula": "Eleman sayısı = Son tam sayı − İlk tam sayı + 1"
+   },
+   {
+    "text": [
+     "−8’den 6’ya kadar, iki uç dahil kaç tam sayı vardır?"
+    ],
+    "number": 26,
+    "answer": {
+     "text": [
+      "6 − (−8) + 1 = 15. Bunu 8 negatif tam sayı, sıfır ve 6 pozitif tam sayı olarak da sayabiliriz."
+     ],
+     "note": [
+      "Kısa kontrol",
+      "Başlangıç ile bitiş aynı sayıysa hiç adım atılmaz. Yine de bir nokta vardır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Aralıkların uçları",
+  "steps": [
+   {
+    "text": [
+     "Köşeli parantez, yanındaki sınırın aralığa ait olduğunu gösterir. Yuvarlak parantez ise o sınırı dışarıda bırakır. Aşağıdaki dört satırda a < b olduğunu varsayalım."
+    ],
+    "table": [
+     [
+      "Aralık",
+      "Koşul",
+      "Dahil olan uçlar"
+     ],
+     [
+      "[a, b]",
+      "a ≤ x ≤ b",
+      "İkisi de"
+     ],
+     [
+      "(a, b)",
+      "a < x < b",
+      "Hiçbiri"
+     ],
+     [
+      "[a, b)",
+      "a ≤ x < b",
+      "Yalnız a"
+     ],
+     [
+      "(a, b]",
+      "a < x ≤ b",
+      "Yalnız b"
+     ]
+    ],
+    "figure": "12",
+    "caption": "Dolu nokta aralığa dahildir. Boş nokta aralığın dışında kalır.",
+    "height": 522
+   },
+   {
+    "text": [
+     "[−3, 4], (−3, 4) ve [−3, 4) aralıklarının her birinde kaç tam sayı bulunduğunu hesaplayınız."
+    ],
+    "number": 27,
+    "answer": {
+     "text": [
+      "Kapalı aralıkta 4 − (−3) + 1 = 8 tam sayı vardır. İki ucu da çıkarırsak 6, yalnızca 4’ü çıkarırsak 7 tam sayı kalır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Sınırlar tam sayı değilse",
+     "−2,4 < x ≤ 3,7 koşulunu sağlayan kaç tam sayı vardır?"
+    ],
+    "number": 28,
+    "answer": {
+     "text": [
+      "−2,4’ün sağındaki ilk tam sayı −2’dir. 3,7’yi aşmayan son tam sayı ise 3’tür. Aradığımız sayılar şunlardır.",
+      "Böylece 3 − (−2) + 1 = 6 tam sayı buluruz."
+     ],
+     "formula": "−2,   −1,   0,   1,   2,   3",
+     "note": [
+      "Yuvarlama tuzağı",
+      "3,7’yi en yakın tam sayıya yuvarlarsan 4 bulursun. Oysa 4, verilen üst sınırı aşar."
+     ]
+    }
+   },
+   {
+    "text": [
+     "−1 < x < 0 ve −2,4 < x < −1,2 koşullarını ayrı ayrı ele alınız. Her biri için uygun tam sayıları yazınız."
+    ],
+    "number": 29,
+    "answer": {
+     "text": [
+      "İlk aralıkta hiç tam sayı yoktur. İkinci aralıkta ise yalnız −2 bulunur. Eleman sayıları sırasıyla 0 ve 1’dir."
+     ],
+     "note": [
+      "Boş olan nedir?",
+      "−1 ile 0 arasında −0,5 gibi gerçek sayılar vardır. Burada boş olan, koşulu sağlayan tam sayıların kümesidir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "İki koşulu birlikte okumak",
+  "steps": [
+   {
+    "text": [
+     "Bir sayının iki aralıkta birden bulunması isteniyorsa ortak bölgeyi ararız. En az bir aralıkta bulunması yeterliyse iki aralığın kapsadığı bütün değerleri alırız.",
+     "Kesişim  (A ∩ B)     Hem A’da hem B’de olanlar.",
+     "Birleşim  (A ∪ B)     A’da veya B’de ya da her ikisinde olanlar."
+    ]
+   },
+   {
+    "text": [
+     "Hem −5 ≤ x < 4 hem de −2 < x ≤ 7 koşulunu sağlayan kaç x tam sayısı vardır?"
+    ],
+    "number": 30,
+    "answer": {
+     "text": [
+      "İkinci koşul −2 ve solunu, ilk koşul ise 4 ve sağını dışarıda bırakır. Ortak aralık −2 < x < 4 olur.",
+      "İlk tam sayı −1, son tam sayı 3’tür. Toplam 5 değer vardır."
+     ],
+     "formula": "x ∈ {−1, 0, 1, 2, 3}",
+     "figure": "13",
+     "caption": "Ortak bölgenin iki ucu da açıktır.",
+     "height": 507
+    }
+   },
+   {
+    "text": [
+     "[−4, 2] ve [0, 5] aralıklarından en az birinde bulunan kaç farklı tam sayı vardır?"
+    ],
+    "number": 31,
+    "answer": {
+     "text": [
+      "İlk aralıkta 7, ikincisinde 6 tam sayı bulunur. 0, 1 ve 2 iki listede de vardır. Her birini bir kez saymak için 7 + 6 − 3 = 10 buluruz."
+     ],
+     "note": [
+      "Başka bir yol",
+      "Aralıklar örtüştüğü için birleşimleri [−4, 5] olur. Doğrudan sayarsak 5 − (−4) + 1 = 10 elde ederiz."
+     ]
+    }
+   },
+   {
+    "text": [
+     "k bir tam sayı olsun. (−3, k] aralığında tam 8 tam sayı varsa k kaçtır?"
+    ],
+    "number": 32,
+    "answer": {
+     "text": [
+      "−3 dışarıda kaldığından ilk sayı −2’dir. Sekizinci sayıya ulaşmak için yedi adım ilerleriz."
+     ],
+     "formula": "k = −2 + 7 = 5"
+    }
+   }
+  ]
+ },
+ {
+  "title": "Eleman sayısını sınamak",
+  "steps": [
+   {
+    "text": [
+     "Bir aralıkta kaç tam sayı olduğunu bulmak için önce içerideki ilk ve son tam sayıyı belirle. Arada tam sayı yoksa sonuç sıfırdır. Varsa iki ucu da saymayı unutma."
+    ]
+   },
+   {
+    "text": [
+     "Ece, “−6 < x < 2 koşulunu sağlayan 2 − (−6) = 8 tam sayı vardır.” diyor. Hesapladığı 8 neyi gösterir? Doğru yanıtı bulunuz."
+    ],
+    "number": 33,
+    "answer": {
+     "text": [
+      "8, iki sınır arasındaki uzaklıktır. Sınırlar aralığa dahil olmadığı için ilk tam sayı −5, son tam sayı 1 olur."
+     ],
+     "formula": "1 − (−5) + 1 = 7",
+     "figure": "14",
+     "caption": "İki boş uç arasında yedi dolu nokta vardır.",
+     "height": 71
+    }
+   },
+   {
+    "text": [
+     "m bir tam sayıdır. −4,6 < x ≤ m eşitsizliğini sağlayan 9 farklı x tam sayısı olduğuna göre m kaçtır?"
+    ],
+    "number": 34,
+    "choices": [
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "answer": {
+     "text": [
+      "−4,6’dan büyük ilk tam sayı −4’tür. Sağ uç dahil olduğu için son tam sayı m’dir.",
+      "−4’ten 4’e kadar dört negatif, bir sıfır ve dört pozitif tam sayı vardır. Cevap B."
+     ],
+     "formula": "m − (−4) + 1 = 9        ⇒        m = 4",
+     "note": [
+      "Tersine kontrol",
+      "Bulduğun m değerini eşitsizliğe geri yaz. En küçük değerden başlayıp dokuzuncu değerin gerçekten m olduğunu kontrol et."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir soğuk hava deposunda alarm yalnızca sıcaklık −8,5 °C’den yüksek ve 2,3 °C’den düşükken kapalıdır. Kaç farklı tam sayı sıcaklık değerinde alarm kapalıdır?"
+    ],
+    "number": 35,
+    "answer": {
+     "text": [
+      "−8,5 < T < 2,3 aralığında ilk tam sayı −8, son tam sayı 2’dir. Böylece 2 − (−8) + 1 = 11 farklı değer bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Rasyonel sayılar",
+  "steps": [
+   {
+    "text": [
+     "Bir bütünü sekiz eş parçaya bölüp üçünü alırsak 3/8 elde ederiz. Pay, alınan parça sayısını, payda ise bütünün kaç eş parçaya ayrıldığını gösterir."
+    ],
+    "formula": "a/b ∈ ℚ      (a, b ∈ ℤ  ve  b ≠ 0)",
+    "note": [
+     "Sıfırın yeri",
+     "0/8 sıfıra eşittir. 8/0 ise tanımsızdır. Bir ifadede birden çok payda varsa her birini ayrı denetle."
+    ],
+    "figure": "15",
+    "caption": "Boyalı parçaların bütüne oranı",
+    "height": 101
+   },
+   {
+    "text": [
+     "3/8 kesri bir bütünün hangi parçasını gösterir, payı ve paydası kaçtır?"
+    ],
+    "number": 36,
+    "answer": {
+     "text": [
+      "Bütün 8 eş parçaya bölünmüş, 3 parçası alınmıştır. Pay 3, payda 8’dir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "(x + 2) / (x − 5) ifadesini tanımsız yapan x tam sayısı kaçtır?"
+    ],
+    "number": 37,
+    "answer": {
+     "text": [
+      "Payda sıfır olamaz. x − 5 = 0 eşitliğinden x = 5 için ifade tanımsızdır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "4 / (x − 1) + 5 / (x + 3) ifadesini tanımsız yapan x değerlerinin toplamı kaçtır?"
+    ],
+    "number": 38,
+    "answer": {
+     "text": [
+      "Paydaları sıfırlayan değerler x = 1 ve x = −3’tür. Toplam 1 + (−3) = −2 olur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Eşdeğer kesirler",
+  "steps": [
+   {
+    "text": [
+     "Bir kesrin payı ve paydası sıfırdan farklı aynı tam sayıyla çarpıldığında kesrin değeri korunur. Bu işlemi tersine uygulayarak kesri sadeleştirebiliriz."
+    ],
+    "formula": "3/4 = 6/8 = 18/24",
+    "note": [
+     "Ortak çarpan",
+     "2/3 ile aynı değerdeki bir kesri (2k)/(3k) biçiminde yazabiliriz. Burada k sıfırdan farklı bir tam sayıdır."
+    ],
+    "figure": "16",
+    "caption": "Boyalı parçaların bütüne oranı",
+    "height": 230
+   },
+   {
+    "text": [
+     "18/24 kesrinin en sade hâlini bulunuz."
+    ],
+    "number": 39,
+    "answer": {
+     "text": [
+      "Pay ve payda 6 ile bölünerek 18/24 = 3/4 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "−3/5 = 12/k eşitliğinde k tam sayısı kaçtır?"
+    ],
+    "number": 40,
+    "answer": {
+     "text": [
+      "Pay −4 ile çarpıldığından payda da −4 ile çarpılır. k = 5·(−4) = −20 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Pay ve paydasının toplamı 35 olan, 2/3 kesrine denk kesrin payı kaçtır?"
+    ],
+    "number": 41,
+    "answer": {
+     "text": [
+      "Kesir (2k)/(3k) biçimindedir. 2k + 3k = 35 ⇒ 5k = 35 ⇒ k = 7 olduğundan pay 2·7 = 14’tür."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Kesirleri karşılaştırmak",
+  "steps": [
+   {
+    "text": [
+     "Paydaları pozitif ve eşit iki kesirde, payı büyük olan kesir daha büyüktür. İki sayıyı da −1 ile çarptığımızda sıralama tersine döner."
+    ],
+    "formula": "2/3 < 5/7       ⇒       −2/3 > −5/7",
+    "note": [
+     "Parçanın büyüklüğü",
+     "Aynı bütünü beşe böldüğünde her parça, yediye böldüğünde elde ettiğin bir parçadan büyüktür."
+    ],
+    "figure": "17",
+    "caption": "Boyalı parçaların bütüne oranı",
+    "height": 230
+   },
+   {
+    "text": [
+     "2/3 ve 5/7 kesirlerini karşılaştırınız."
+    ],
+    "number": 42,
+    "answer": {
+     "text": [
+      "Paydalar 21’de eşitlenir. 14/21 < 15/21 olduğundan 2/3 < 5/7 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "−7/3 sayısı sayı doğrusunda hangi iki ardışık tam sayı arasındadır?"
+    ],
+    "number": 43,
+    "answer": {
+     "text": [
+      "−7/3 = −2 − 1/3 biçiminde yazılır. Dolayısıyla −3 ile −2 arasındadır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Can, \"4/5 < 4/7 çünkü 5 < 7’dir\" diyor. Hatayı bulup düzeltiniz."
+    ],
+    "number": 44,
+    "answer": {
+     "text": [
+      "Pozitif kesirlerde paylar eşitken payda büyüdükçe her parça küçülür. Doğrusu 4/5 > 4/7’dir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Bütün değiştiğinde",
+  "steps": [
+   {
+    "text": [
+     "Bir miktarın belli bir kesrini hesaplarken önce bütünün ne olduğunu belirle. İkinci işlem kalan miktara uygulanıyorsa artık başlangıçtaki miktarı kullanamazsın."
+    ],
+    "formula": "48 · 3/8 = 18",
+    "note": [
+     "Bir payın değeri",
+     "İki doluluk oranının farkını bul. Bu farka karşılık gelen litre miktarı, deponun toplam hacmini belirlemeye yeter."
+    ],
+    "figure": "18",
+    "caption": "Boyalı parçaların bütüne oranı",
+    "height": 230
+   },
+   {
+    "text": [
+     "48 sayfalık kitabın 3/8’ini okuyan öğrenci kaç sayfa daha okursa kitabı bitirir?"
+    ],
+    "number": 45,
+    "answer": {
+     "text": [
+      "48·3/8 = 18 sayfa okunmuştur. Kalan 48 − 18 = 30 sayfadır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir deponun 3/5’i doludur. 12 litre su eklenince 4/5’i doluyor. Deponun tamamı kaç litredir?"
+    ],
+    "number": 46,
+    "choices": [
+     "40",
+     "50",
+     "60",
+     "75",
+     "80"
+    ],
+    "answer": {
+     "text": [
+      "Artış 4/5 − 3/5 = 1/5’tir. 1/5’i 12 litre ise tamamı 12·5 = 60 litredir, cevap C."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir aşçı 2400 gram unun 1/4’ünü börek, kalanının 2/3’ünü ekmek için kullanıyor. Geriye kaç gram un kalır?"
+    ],
+    "number": 47,
+    "answer": {
+     "text": [
+      "Börek için 2400/4 = 600 g gider, 1800 g kalır. Ekmek için 1800·2/3 = 1200 g kullanılır, geriye 1800 − 1200 = 600 g un kalır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "İrrasyonel sayılar",
+  "steps": [
+   {
+    "text": [
+     "İki tam sayının oranı olarak yazılamayan gerçek sayılara irrasyonel sayı denir. Bir doğal sayının karekökü, sayı tam kareyse doğal sayı, aksi hâlde irrasyoneldir."
+    ],
+    "formula": "√36 = 6             3 < √15 < 4",
+    "note": [
+     "Karekök",
+     "√36 gösterimi, karesi 36 olan negatif olmayan sayıyı belirtir. Bu yüzden √36 yalnızca 6’dır."
+    ],
+    "figure": "19",
+    "caption": "Birim kareler",
+    "height": 268
+   },
+   {
+    "text": [
+     "√36, √49 ve √15 sayılarından hangileri rasyonel, hangileri irrasyoneldir?"
+    ],
+    "number": 48,
+    "answer": {
+     "text": [
+      "36 ve 49 tam karedir. √36 = 6 ve √49 = 7 rasyoneldir. 15 tam kare olmadığı için √15 irrasyoneldir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "√81 − √25 + √0 işleminin sonucu hangi en dar kümededir?"
+    ],
+    "number": 49,
+    "answer": {
+     "text": [
+      "√81 = 9, √25 = 5 ve √0 = 0 olduğundan 9 − 5 + 0 = 4 bulunur. 4 doğal sayı olduğu için en dar kümesi ℕ’dir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "√12, √16, √1, √20, √100 sayılarından kaç tanesi irrasyoneldir?"
+    ],
+    "number": 50,
+    "answer": {
+     "text": [
+      "√16 = 4, √1 = 1 ve √100 = 10 rasyoneldir. 12 ve 20 tam kare olmadığından √12 ve √20 irrasyoneldir, toplam 2 tanedir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Karekökün sayı doğrusundaki yeri",
+  "steps": [
+   {
+    "text": [
+     "Tam kare olmayan bir doğal sayıyı ardışık iki doğal sayının kareleri arasına yerleştir. Böylece karekökün hangi iki tam sayı arasında kaldığını görürsün."
+    ],
+    "formula": "4² < 22 < 5²       ⇒       4 < √22 < 5",
+    "note": [
+     "Yakınlık testi",
+     "5 ile 6’nın tam ortası 5,5’tir. √30’u bu değerle karşılaştırırken 5,5’in karesini kullan."
+    ],
+    "figure": "20",
+    "caption": "Sayı doğrusu",
+    "height": 158
+   },
+   {
+    "text": [
+     "√22 sayısı hangi iki ardışık tam sayı arasındadır?"
+    ],
+    "number": 51,
+    "answer": {
+     "text": [
+      "16 < 22 < 25 olduğundan √16 < √22 < √25, yani 4 < √22 < 5 elde edilir. Sayı 4 ile 5 arasındadır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "−√30 sayısı hangi iki ardışık tam sayı arasındadır ve hangisine daha yakındır?"
+    ],
+    "number": 52,
+    "answer": {
+     "text": [
+      "5² < 30 < 5,5² = 30,25 olduğundan 5 < √30 < 5,5 bulunur. Böylece −6 < −√30 < −5 olur. Sayı −5’e daha yakındır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "√10 ile √50 arasında kaç tane tam sayı vardır?"
+    ],
+    "number": 53,
+    "answer": {
+     "text": [
+      "3 < √10 < 4 ve 7 < √50 < 8 olduğundan bu aralıktaki tam sayılar 4, 5, 6, 7’dir. Toplam 4 tanedir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Ondalık gösterim ve devir",
+  "steps": [
+   {
+    "text": [
+     "Sonlu veya bir basamaktan sonra aynı rakam grubunun sürekli tekrar ettiği ondalık gösterimler rasyoneldir. Sonsuza kadar süren ve hiçbir zaman devretmeyen açılımlar irrasyoneldir."
+    ],
+    "formula": "0,75 = 3/4                0,333… = 1/3",
+    "note": [
+     "Yaklaşık değer",
+     "π ile 22/7 birbirine yakındır. Birkaç basamağın aynı olması iki sayının eşit olduğunu göstermez."
+    ],
+    "figure": "21",
+    "caption": "Karşılaştırma",
+    "height": 170
+   },
+   {
+    "text": [
+     "0,75 ve 0,333... (3 devirli) sayıları rasyonel midir, irrasyonel midir?"
+    ],
+    "number": 54,
+    "answer": {
+     "text": [
+      "0,75 = 3/4 sonlu, 0,333... = 1/3 devirli ondalık olduğundan ikisi de rasyoneldir (ℚ)."
+     ]
+    }
+   },
+   {
+    "text": [
+     "π = 3,141592... ve 22/7 sayılarının küme üyeliklerini karşılaştırınız."
+    ],
+    "number": 55,
+    "answer": {
+     "text": [
+      "22/7 iki tam sayının oranıdır. π ise irrasyoneldir. İkisi de ℝ’ye aittir, ancak yalnızca 22/7 sayısı ℚ’ya aittir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "D seçeneğinde ardışık 1’ler arasındaki sıfır sayısı her defasında bir artıyor. Hangi sayı irrasyoneldir?"
+    ],
+    "number": 56,
+    "choices": [
+     "0,25",
+     "1,444…",
+     "√64",
+     "0,1010010001…",
+     "−9/4"
+    ],
+    "answer": {
+     "text": [
+      "A sonlu, B devirli, C tam sayı ve E bir kesirdir. D’de sıfır dizileri sınırsız uzadığı için sabit bir grup sürekli tekrarlanamaz. Cevap D."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Köklü ifadelerde işlem",
+  "steps": [
+   {
+    "text": [
+     "İki irrasyonel sayıyla yapılan işlem rasyonel bir sonuç verebilir. Sonucu belirlemek için verilen sayılarla işlemi yapmak gerekir."
+    ],
+    "formula": "√2 · √2 = 2          √2 − √2 = 0",
+    "note": [
+     "Alan ve uzunluk",
+     "Bir karenin alanı 40 m² ise kenar uzunluğu √40 metredir. Yaklaşık değer yerine iki tam sayı sınırı yeterlidir."
+    ],
+    "figure": "22",
+    "caption": "Sayı doğrusu",
+    "height": 158
+   },
+   {
+    "text": [
+     "Mert, \"√9 + √16 = √(9 + 16) = √25 = 5’tir\" diyor. Hatayı bulup düzeltiniz."
+    ],
+    "number": 57,
+    "answer": {
+     "text": [
+      "Ayrı kökler tek kök altında toplanamaz. Doğrusu √9 + √16 = 3 + 4 = 7’dir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Toplamı rasyonel ve çarpımı rasyonel olan ikişer irrasyonel sayıya birer örnek veriniz."
+    ],
+    "number": 58,
+    "answer": {
+     "text": [
+      "Toplam için √2 ve −√2 (√2 + (−√2) = 0 ∈ ℚ), çarpım için √3 ve √3 (√3·√3 = 3 ∈ ℚ) verilebilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Alanı 40 m² olan kare bahçenin bir kenarı için birer metrelik paneller alınacaktır. Son panel kesilebildiğine göre en az kaç panel alınmalıdır?"
+    ],
+    "number": 59,
+    "answer": {
+     "text": [
+      "Bir kenar √40 metredir. 36 < 40 < 49 olduğundan 6 < √40 < 7 olur. Altı panel yetmez. Yedinci panel kesilerek kalan kısım kapatılır. En az 7 panel alınır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Gerçek sayılar",
+  "steps": [
+   {
+    "text": [
+     "Sayı doğrusunun her noktası tam olarak bir gerçek sayıyı gösterir. Rasyonel sayılar ile irrasyonel sayılar bu doğrunun tamamını oluşturur."
+    ],
+    "formula": "ℝ = ℚ ∪ ℚ′         ℚ ∩ ℚ′ = ∅",
+    "note": [
+     "Gösterim",
+     "Bu bölümde ℚ′, gerçek sayılar içinde rasyonel olmayan sayıların kümesidir."
+    ],
+    "figure": "23",
+    "caption": "Sayı doğrusu",
+    "height": 158
+   },
+   {
+    "text": [
+     "−3, 0, 5/2 ve √7 sayılarından hangileri ℚ, hangileri ℚ’ kümesindedir?"
+    ],
+    "number": 60,
+    "answer": {
+     "text": [
+      "Dördü de ℝ’dedir; −3, 0 ve 5/2 rasyonel (ℚ), √7 ise irrasyoneldir (ℚ’)."
+     ]
+    }
+   },
+   {
+    "text": [
+     "√13, −4/3 ve 3,5 sayılarını küçükten büyüğe sıralayınız."
+    ],
+    "number": 61,
+    "answer": {
+     "text": [
+      "−4/3 negatiftir. 3,5 = √12,25 < √13 olduğundan sıralama −4/3 < 3,5 < √13 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "2 noktasına √5 birim uzaklıktaki iki gerçek sayı hangi ardışık tam sayılar arasındadır?"
+    ],
+    "number": 62,
+    "answer": {
+     "text": [
+      "2 < √5 < 3 olduğundan 2+√5 sayısı 4 ile 5, 2−√5 sayısı −1 ile 0 arasındadır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "İki sayı arasına bir sayı koymak",
+  "steps": [
+   {
+    "text": [
+     "Farklı iki gerçek sayının tam ortasında her zaman başka bir sayı vardır. Bu işlemi tekrar tekrar yapabiliriz. Her açık aralıkta sonsuz sayıda rasyonel ve irrasyonel sayı bulunur."
+    ],
+    "formula": "1,4 < 1,45 < 1,5",
+    "note": [
+     "Orta nokta",
+     "İki rasyonel sayının toplamını ikiye bölersen yine rasyonel bir sayı elde edersin."
+    ],
+    "figure": "24",
+    "caption": "Sayı doğrusu",
+    "height": 159
+   },
+   {
+    "text": [
+     "1/3 ile 1/2 arasında bir rasyonel sayı bulunuz."
+    ],
+    "number": 63,
+    "answer": {
+     "text": [
+      "Aritmetik ortalama aralarındadır. (1/3 + 1/2)/2 = 5/12 bu aralıktaki bir rasyonel sayıdır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "2 ile 3 arasında biri rasyonel, biri irrasyonel iki sayı yazınız."
+    ],
+    "number": 64,
+    "answer": {
+     "text": [
+      "2,5 = 5/2 rasyoneldir. 4 < 5 < 9 olduğu için 2 < √5 < 3 olur. 5 tam kare olmadığından √5 irrasyoneldir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Selin, \"1,4 ile 1,5 arasında gerçek sayı yoktur\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 65,
+    "answer": {
+     "text": [
+      "Yoğunluk gereği aralarında sonsuz sayı vardır. Örneğin 1,45 rasyonel ve √2 ≈ 1,414 irrasyonel sayıları bu aralıktadır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Gerçek sayı aralıkları",
+  "steps": [
+   {
+    "text": [
+     "Bir aralıkta hiç tam sayı bulunmasa bile aralığın uçları farklıysa aralarında sonsuz sayıda gerçek sayı vardır. Uç noktaların dahil olup olmadığını ayrıca kontrol et."
+    ],
+    "formula": "1 < √2 < 2",
+    "note": [
+     "Ortak bölge",
+     "Bir uç noktanın kesişimde bulunması için iki aralığın da o noktayı içermesi gerekir."
+    ],
+    "figure": "25",
+    "caption": "Sayı doğrusu",
+    "height": 157
+   },
+   {
+    "text": [
+     "−2 < x ≤ 3 koşulunu sağlayan gerçek sayıların kümesini aralık biçiminde yazınız. Kaç elemanı vardır?"
+    ],
+    "number": 66,
+    "answer": {
+     "text": [
+      "(−2, 3] yarı açık aralığıdır. x gerçek sayı olduğundan sonsuz eleman içerir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "[−1, 4) ile (2, 6] aralıklarının kesişimi ve birleşimi nedir?"
+    ],
+    "number": 67,
+    "answer": {
+     "text": [
+      "Ortak aralık 2 < x < 4 için kesişim (2, 4), tüm kapsam için birleşim [−1, 6] olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Hangisi doğrudur?"
+    ],
+    "number": 68,
+    "choices": [
+     "(0, 1)’de tam sayı vardır",
+     "[2, 3] sonludur",
+     "√2 ∈ (1, 2)",
+     "ℝ = ℚ",
+     "İki irrasyonelin toplamı hep irrasyoneldir"
+    ],
+    "answer": {
+     "text": [
+      "A, B, D ve E (√2−√2=0) yanlıştır. 1 < √2 < 2 olduğundan C doğrudur, cevap C."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Aynı doğru üzerinde farklı kümeler",
+  "steps": [
+   {
+    "text": [
+     "Bir sayının kümesini belirlerken önce işlemi tamamla. Sonra doğal sayı, tam sayı ve rasyonel sayı olma koşullarını sırayla incele."
+    ],
+    "formula": "ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ",
+    "note": [
+     "Sıfırın etkisi",
+     "Bir sayıya sıfır eklemek o sayıyı korur. Sıfırla çarpmak ise sonucu her zaman sıfır yapar."
+    ],
+    "figure": "26",
+    "caption": "Karşılaştırma",
+    "height": 154
+   },
+   {
+    "text": [
+     "√25, −12/4, 0,666… (6 devirli) ve √11 için ℕ, ℤ, ℚ, ℚ′ arasında her birini içeren en dar kümeyi bulunuz."
+    ],
+    "number": 69,
+    "answer": {
+     "text": [
+      "√25 = 5 ∈ ℕ, −12/4 = −3 ∈ ℤ, 0,666... = 2/3 ∈ ℚ ve √11 ∈ ℚ’ olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a = 0 ve b ∈ ℚ’ için a·b ile a+b hangi kümededir?"
+    ],
+    "number": 70,
+    "answer": {
+     "text": [
+      "a·b = 0 rasyonel (en dar ℕ), a+b = b irrasyonel (ℚ’) olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir laboratuvar cihazı [18,5. 21,5] °C’de normal çalışır. Sıcaklık √380 °C iken normal çalışır mı?"
+    ],
+    "number": 71,
+    "answer": {
+     "text": [
+      "18,5²=342,25 ve 21,5²=462,25. 342,25 < 380 < 462,25 olduğundan √380 aralıktadır, evet normal çalışır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Dört işlem ve işlem önceliği",
+  "steps": [
+   {
+    "text": [
+     "Çarpma ve bölmeyi toplama ve çıkarmadan önce yap. Çarpma ile bölme aynı önceliktedir. Toplama ile çıkarma için de aynı durum geçerlidir. Eş öncelikli işlemlerde soldan sağa ilerle."
+    ],
+    "formula": "24 ÷ 6 · 2 = (24 ÷ 6) · 2",
+    "note": [
+     "Aynı işaretler",
+     "24 ÷ (6 · 2) ifadesinde ise bölen 12 olur. Parantez sonucu 8’den 2’ye değiştirir."
+    ],
+    "figure": "27",
+    "caption": "Karşılaştırma",
+    "height": 158
+   },
+   {
+    "text": [
+     "12 − 4 + 3 işleminin sonucu kaçtır?"
+    ],
+    "number": 72,
+    "answer": {
+     "text": [
+      "Toplama ve çıkarma eş önceliklidir. Soldan sağa 12 − 4 = 8, ardından 8 + 3 = 11 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "24 ÷ 6 · 2 işleminin sonucu kaçtır?"
+    ],
+    "number": 73,
+    "answer": {
+     "text": [
+      "Bölme ve çarpma eş önceliklidir. Soldan sağa 24 ÷ 6 = 4, sonra 4 · 2 = 8 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "18 − 12 ÷ 3 · 2 + 5 işleminin sonucu kaçtır?"
+    ],
+    "number": 74,
+    "answer": {
+     "text": [
+      "Önce soldan sağa 12 ÷ 3 = 4 ve 4 · 2 = 8 yapılır. Ardından 18 − 8 + 5 = 10 + 5 = 15 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "İç içe parantezler",
+  "steps": [
+   {
+    "text": [
+     "En içteki parantezden başla. Her adımda yalnızca tamamladığın işlemin yerine sonucunu yaz. Dışarıdaki işaretleri aynen taşı."
+    ],
+    "formula": "30 ÷ [2 · (8 − 5)] = 30 ÷ [2 · 3]",
+    "note": [
+     "Eksi işareti",
+     "Çıkarılan ifadenin tamamını bulmadan başındaki eksi işaretini kaldırma."
+    ],
+    "figure": "28",
+    "caption": "İşlem adımları",
+    "height": 154
+   },
+   {
+    "text": [
+     "3 · (4 + 5) − 7 işleminin sonucu kaçtır?"
+    ],
+    "number": 75,
+    "answer": {
+     "text": [
+      "Önce parantez içi 4 + 5 = 9 yapılır. Sonra 3 · 9 = 27 ve 27 − 7 = 20 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "30 ÷ [2 · (8 − 5)] işleminin sonucu kaçtır?"
+    ],
+    "number": 76,
+    "answer": {
+     "text": [
+      "En içten başlanır. 8 − 5 = 3, sonra 2 · 3 = 6 ve son olarak 30 ÷ 6 = 5 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "40 − {12 + 2 · [9 − (3 + 4)]} işleminin sonucu kaçtır?"
+    ],
+    "number": 77,
+    "answer": {
+     "text": [
+      "Sırayla 3 + 4 = 7, 9 − 7 = 2, 2 · 2 = 4, 12 + 4 = 16 ve 40 − 16 = 24 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Kesir çizgisi ve üs",
+  "steps": [
+   {
+    "text": [
+     "Kesir çizgisi payı ve paydayı ayrı ayrı gruplar. Her grupta önce parantez içini, sonra üsleri, ardından çarpma ve bölmeleri, son olarak toplama ve çıkarmaları hesapla."
+    ],
+    "formula": "−3² = −(3 · 3)          (−3)² = (−3) · (−3)",
+    "note": [
+     "Taban hangisi?",
+     "Birinci ifadede yalnız 3’ün karesi alınır. İkincisinde taban −3’tür."
+    ],
+    "figure": "29",
+    "caption": "Karşılaştırma",
+    "height": 159
+   },
+   {
+    "text": [
+     "2 + 3 · 2³ işleminin sonucu kaçtır?"
+    ],
+    "number": 78,
+    "answer": {
+     "text": [
+      "Önce üs 2³ = 8 hesaplanır. Ardından 3 · 8 = 24 ve 2 + 24 = 26 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "(14 + 6) / (2² + 1) işleminin sonucu kaçtır?"
+    ],
+    "number": 79,
+    "answer": {
+     "text": [
+      "Pay 14 + 6 = 20, payda 2² + 1 = 4 + 1 = 5 olur. 20 / 5 = 4 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "−3² + (−3)² − 12 / (2 · 3) işleminin sonucu kaçtır?"
+    ],
+    "number": 80,
+    "answer": {
+     "text": [
+      "−3² = −9, (−3)² = 9 ve 12 / 6 = 2 olduğundan −9 + 9 − 2 = −2 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "İşlemi metinden kurmak",
+  "steps": [
+   {
+    "text": [
+     "Bir problemi işleme çevirirken hangi miktarın paylaştırıldığını belirle. Toplam tutar üzerinden yapılan indirimi, tutarı kişi sayısına bölmeden önce çıkar."
+    ],
+    "formula": "Kişi başına ödeme = (Tutar − İndirim) ÷ Kişi sayısı",
+    "note": [
+     "Geriye doğru kontrol",
+     "Kişi başına ödemeyi kişi sayısıyla çarpıp indirimi ekle. İlk tutarı elde etmelisin."
+    ],
+    "figure": "30",
+    "caption": "İşlem adımları",
+    "height": 222
+   },
+   {
+    "text": [
+     "Emre, \"20 − 8 ÷ 2 = 12 ÷ 2 = 6\" yazıyor. Hatayı bulup düzeltiniz."
+    ],
+    "number": 81,
+    "answer": {
+     "text": [
+      "Çıkarma bölmeden önce yapılamaz. Önce 8 ÷ 2 = 4 bulunur, doğrusu 20 − 4 = 16’dır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "16 ÷ 4 · (2 + 2) − 3² işleminin sonucu kaçtır?"
+    ],
+    "number": 82,
+    "choices": [
+     "−8",
+     "1",
+     "5",
+     "7",
+     "16"
+    ],
+    "answer": {
+     "text": [
+      "Önce parantez (2 + 2 = 4) ve üs (3² = 9) hesaplanır. Soldan sağa 16 ÷ 4 = 4, 4 · 4 = 16 ve 16 − 9 = 7 bulunur, cevap D."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Tanesi 45 TL olan 3 defter ile tanesi 20 TL olan 2 kaleme kasada toplam 15 TL indirim yapılıyor. Kalan tutarı 2 kardeş eşit paylaşırsa her biri kaç TL öder?"
+    ],
+    "number": 83,
+    "answer": {
+     "text": [
+      "İşlem [(3 · 45 + 2 · 20) − 15] ÷ 2 olur; (135 + 40 − 15) ÷ 2 = 160 ÷ 2 = 80 TL öder."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Pozitif ve negatif sayılar",
+  "steps": [
+   {
+    "text": [
+     "Sayı doğrusunda sıfırın sağındaki sayılar pozitif, solundakiler negatiftir. Sıfır bu iki gruba da girmez. Bir sayının önüne eksi yazmak o sayının toplama işlemine göre tersini verir."
+    ],
+    "formula": "a + (−a) = 0",
+    "note": [
+     "İşaret değişimi",
+     "Bir ifadeyi iki kez ters işaretlisiyle değiştirdiğinde ilk değere dönersin."
+    ],
+    "figure": "31",
+    "caption": "Sayı doğrusu",
+    "height": 154
+   },
+   {
+    "text": [
+     "a = −4 ise −a ve −(−a) değer ve işaretleri nedir?"
+    ],
+    "number": 84,
+    "answer": {
+     "text": [
+      "−a = 4 (+), −(−a) = −4 (−) olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a < 0 < b için −a, −b ve 0·a işaretleri nedir?"
+    ],
+    "number": 85,
+    "answer": {
+     "text": [
+      "−a > 0 (+), −b < 0 (−) ve 0·a = 0 (işaretsiz) olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x < 0 için x², x³ ve −x³ işaretleri sırasıyla nedir?"
+    ],
+    "number": 86,
+    "answer": {
+     "text": [
+      "Çift kuvvet x² > 0 (+), tek kuvvet x³ < 0 (−) ve −x³ > 0 (+) olur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Çarpım ve bölümün işareti",
+  "steps": [
+   {
+    "text": [
+     "Sıfırdan farklı iki sayının çarpımında ve bölümünde aynı işaretler pozitif, farklı işaretler negatif sonuç verir. Bölmede bölenin sıfır olamayacağını unutma."
+    ],
+    "formula": "(−2) · (−3) = 6             (−2) · 3 = −6",
+    "note": [
+     "Sıfır varsa",
+     "Çarpanlardan biri sıfırsa çarpım sıfırdır. Çarpım kesinlikle pozitifse iki çarpan da sıfırdan farklıdır."
+    ],
+    "figure": "32",
+    "caption": "İşlem adımları",
+    "height": 221
+   },
+   {
+    "text": [
+     "(−3)·(−5) ve (−24) ÷ 6 sonuçları kaçtır?"
+    ],
+    "number": 87,
+    "answer": {
+     "text": [
+      "Aynı işaretli (−3)·(−5) = 15 (+), zıt işaretli (−24) ÷ 6 = −4 (−) olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a·b < 0 ve b < 0 ise a/b ile a·(−b) işaretleri nedir?"
+    ],
+    "number": 88,
+    "answer": {
+     "text": [
+      "a > 0 çıkar. Zıt işaretli a/b < 0 (−), aynı işaretli a·(−b) > 0 (+) olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Arda, \"a·b > 0 ise a ve b kesin pozitiftir\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 89,
+    "answer": {
+     "text": [
+      "İki negatifin çarpımı da pozitiftir; (−2)·(−3) = 6 > 0 olduğundan ikisi de negatif olabilir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Toplam ve farkın işareti",
+  "steps": [
+   {
+    "text": [
+     "Aynı işaretli sayıların toplamı da o işareti taşır. Zıt işaretli sayılarda sıfıra daha uzak olanın işareti belirleyicidir. Uzaklıklar eşitse toplam sıfırdır."
+    ],
+    "formula": "a < b      ⇒      a − b < 0",
+    "note": [
+     "Sıralamaya bak",
+     "Farkın işaretini bulmak için sayıları tek tek seçmek gerekmez. İlk sayının ikinciye göre konumu yeterlidir."
+    ],
+    "figure": "33",
+    "caption": "Karşılaştırma",
+    "height": 151
+   },
+   {
+    "text": [
+     "a < 0 < b için a−b ve b−a işaretleri nedir?"
+    ],
+    "number": 90,
+    "answer": {
+     "text": [
+      "a < b olduğundan a−b < 0 (−), b−a > 0 (+) olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x < y < 0 için x+y, x−y ve y−x işaretleri nedir?"
+    ],
+    "number": 91,
+    "answer": {
+     "text": [
+      "İki negatif sayının toplamı negatiftir. x < y olduğundan x − y < 0 ve y − x > 0 olur. Sıra (−, −, +) biçimindedir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a < 0 < b ve a sıfıra b’den uzaksa a+b işareti nedir?"
+    ],
+    "number": 92,
+    "answer": {
+     "text": [
+      "Sıfıra uzak olan a negatif olduğundan a+b < 0 (−) olur. Örneğin −5+2 = −3 < 0."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Koşullardan işaret çıkarmak",
+  "steps": [
+   {
+    "text": [
+     "Birden çok koşul verildiğinde işareti kesin olan terimden başla. Bilinen bir işaretin diğer değişkenler üzerinde nasıl bir sınırlama getirdiğini sırayla incele."
+    ],
+    "formula": "a ≠ 0      ⇒      a² > 0",
+    "note": [
+     "Kesinlik",
+     "Tek örnek, bir sonucun mümkün olduğunu gösterir. Kesin bir sonuç için bütün geçerli seçimleri kapsayan bir gerekçe gerekir."
+    ],
+    "figure": "34",
+    "caption": "İşlem adımları",
+    "height": 215
+   },
+   {
+    "text": [
+     "a²·b < 0, b·c > 0 ve a·c < 0 ise a, b, c işaretleri nedir?"
+    ],
+    "number": 93,
+    "answer": {
+     "text": [
+      "Çarpım negatif olduğundan a sıfır olamaz. a² pozitif olduğu için b negatiftir. b ve c aynı, a ve c zıt işaretlidir. Sıra (+, −, −) olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a < 0 < b < c için hangisi kesin negatiftir?"
+    ],
+    "number": 94,
+    "choices": [
+     "a+c",
+     "b−c",
+     "c−a",
+     "a·(b−c)",
+     "b+c"
+    ],
+    "answer": {
+     "text": [
+      "b < c olduğundan b − c negatiftir. C ve E pozitiftir. D iki negatifin çarpımıdır. A ise a’nın değerine bağlıdır. Cevap B."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Saat 08.00’de sıcaklık −6 °C’dir. Öğleye kadar saatte 2 °C artıyor, sonra akşama kadar toplam 5 °C düşüyor. Öğlen ve akşam sıcaklık kaç derecedir?"
+    ],
+    "number": 95,
+    "answer": {
+     "text": [
+      "Öğlen −6+4·2 = 2 °C, akşam 2−5 = −3 °C olur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Tek ve çift sayılar",
+  "steps": [
+   {
+    "text": [
+     "Bir tam sayıyı 2’ye böldüğümüzde kalan 0 ise sayı çift, 1 ise tektir. Bu ayrım negatif tam sayılar ve sıfır için de geçerlidir."
+    ],
+    "formula": "Çift sayı  2k          Tek sayı  2k + 1          k ∈ ℤ",
+    "note": [
+     "Negatif tek sayılar",
+     "−11 sayısını 2 · (−6) + 1 biçiminde yazabilirsin. Kalan 1’dir."
+    ],
+    "figure": "35",
+    "caption": "Sayı modeli",
+    "height": 219
+   },
+   {
+    "text": [
+     "−6, 0, −11 ve 3/2 sayılarının teklik-çiftlik durumlarını belirleyiniz."
+    ],
+    "number": 96,
+    "answer": {
+     "text": [
+      "−6 ve 0 ikiye tam bölündüğünden çift, −11 tek olur. 3/2 tam sayı olmadığından tek ya da çift değildir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "n bir tam sayı olmak üzere 2n + 4 ve 2n − 3 ifadelerinin türünü bulunuz."
+    ],
+    "number": 97,
+    "answer": {
+     "text": [
+      "2n + 4 = 2(n + 2) çift, 2n − 3 = 2(n − 2) + 1 ise tektir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Zeynep, \"0 işaretsiz olduğu için ne tek ne çifttir, −4 de negatif olduğundan çift sayılamaz\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 98,
+    "answer": {
+     "text": [
+      "0 = 2·0 ve −4 = 2·(−2) ikiye tam bölündüğünden her ikisi de çifttir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Toplama ve çıkarma",
+  "steps": [
+   {
+    "text": [
+     "İki tam sayı aynı türdense hem toplamları hem farkları çifttir. Biri tek, diğeri çiftse toplam da fark da tektir. Burada T tek, Ç çift anlamına gelir."
+    ],
+    "formula": "T + T = Ç          T − Ç = T          Ç − Ç = Ç",
+    "note": [
+     "Çift eklemek",
+     "Bir tam sayıya iki eklemek yeni bir çift oluşturur. Sayının tek ya da çift olma durumu değişmez."
+    ],
+    "figure": "36",
+    "caption": "İşlem adımları",
+    "height": 214
+   },
+   {
+    "text": [
+     "a tek, b çift tam sayı ise a + b, a − b ve 3a + 2b ifadelerinin türünü bulunuz."
+    ],
+    "number": 99,
+    "answer": {
+     "text": [
+      "a+b tek, a−b tek olur. 3a tek ve 2b çift olduğundan 3a + 2b tek çıkar."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a ve b tam sayılar, a + 2b tek ise a − 4b ve a + 3 ifadeleri tek midir çift midir?"
+    ],
+    "number": 100,
+    "answer": {
+     "text": [
+      "2b çift olduğundan a tektir. Buradan a − 4b (T − Ç) tek, a + 3 (T + T) çift olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x ve y tam sayılar, 3x − y çift ise x + y ve 5x + 3y ifadelerinin türünü bulunuz."
+    ],
+    "number": 101,
+    "answer": {
+     "text": [
+      "3x ve y (dolayısıyla x ile y) aynı türdendir. Bu nedenle x + y çift, 5x + 3y çift olur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Çarpım ve kuvvet",
+  "steps": [
+   {
+    "text": [
+     "Bir tam sayı çarpımının tek olması için tüm çarpanlar tek olmalıdır. Çarpanlardan biri bile çiftse çarpım çifttir. Pozitif tam sayı kuvvetlerinde aynı çarpan tekrarlanır."
+    ],
+    "formula": "T · T = T          T · Ç = Ç          Ç · Ç = Ç",
+    "note": [
+     "Sıfırıncı kuvvet",
+     "Sıfırdan farklı bir sayının sıfırıncı kuvveti 1’dir. Üs doğal sayıysa sıfır olasılığını ayrıca incele."
+    ],
+    "figure": "37",
+    "caption": "Karşılaştırma",
+    "height": 151
+   },
+   {
+    "text": [
+     "a tek, b çift tam sayı ise a·b, a⁵ ve b⁴ ifadelerinin türünü bulunuz."
+    ],
+    "number": 102,
+    "answer": {
+     "text": [
+      "b çift olduğundan a·b çift. Pozitif üs türü değiştirmediğinden a⁵ tek, b⁴ çift olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a, b, c tam sayılar ve a·b·c tek ise a + b + c ile a² + b·c ifadelerinin türünü bulunuz."
+    ],
+    "number": 103,
+    "answer": {
+     "text": [
+      "Çarpım tek olduğundan a, b, c’nin üçü de tektir. T+T+T tek, T + T·T = T + T çift olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "n ∈ ℕ olmak üzere 4ⁿ + 3 ifadesi her zaman tek midir? Gerekçesiyle açıklayınız."
+    ],
+    "number": 104,
+    "answer": {
+     "text": [
+      "n ≥ 1 için 4ⁿ çift olduğundan 4ⁿ + 3 tektir. Ancak n = 0 için 4⁰ + 3 = 1 + 3 = 4 çift çıkar, dolayısıyla her zaman tek değildir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Sonuçtan koşula dönmek",
+  "steps": [
+   {
+    "text": [
+     "Verilen ifadeyi önce tek veya çift olduğu kesin olan parçalara ayır. İki değişkenden hangisinin tek olduğunu bilmeden de toplamın türünü belirleyebilirsin."
+    ],
+    "formula": "T + T = Ç             Ç + Ç = Ç",
+    "note": [
+     "Tek katsayı",
+     "3a = 2a + a yazılabilir. İlk terim çift olduğundan 3a ile a aynı türdendir."
+    ],
+    "figure": "38",
+    "caption": "İşlem adımları",
+    "height": 214
+   },
+   {
+    "text": [
+     "a ve b tam sayılar, 3a + 5b = 18 olduğuna göre a + b kesinlikle çift midir?"
+    ],
+    "number": 105,
+    "answer": {
+     "text": [
+      "3a + 5b = 18 çift olduğundan 3a ile 5b (dolayısıyla a ile b) aynı türdendir. Bu yüzden a + b kesinlikle çifttir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x, y, z tam sayılar ve x·(y + z) tek ise hangisi kesinlikle çifttir?"
+    ],
+    "number": 106,
+    "choices": [
+     "x + y",
+     "x + z",
+     "y + z",
+     "x·y + z",
+     "x + y + z"
+    ],
+    "answer": {
+     "text": [
+      "x ve y + z tektir. İki tekin toplamı olan x + y + z çifttir. A ile B değişebilir. C tektir. D de y + z ile aynı türdendir. Cevap E."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir tiyatro salonunda her sıradaki koltuk sayısı tek tam sayıdır. Salonda tek sayıda sıra varsa toplam koltuk sayısı çift olabilir mi?"
+    ],
+    "number": 107,
+    "answer": {
+     "text": [
+      "Her sıradaki koltuk sayısı tektir. Sıraları ikişer ikişer eşleyince her çiftin toplamı çift olur. Bir sıra arttığı için genel toplam tektir. Çift olamaz."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Ardışık sayılar",
+  "steps": [
+   {
+    "text": [
+     "Küçükten büyüğe sıralanmış ardışık tam sayılarda her terim bir öncekinden 1 fazladır. İki sayının hangisinin büyük olduğu verilmemişse iki sırayı da dene."
+    ],
+    "formula": "n − 1,    n,    n + 1",
+    "note": [
+     "Merkezden başla",
+     "Üç ardışık tam sayıdaki ilk ve son terimin toplamı, ortadakinin iki katıdır."
+    ],
+    "figure": "39",
+    "caption": "İşlem adımları",
+    "height": 214
+   },
+   {
+    "text": [
+     "Ardışık üç tam sayının toplamı 39 ise en büyüğü kaçtır?"
+    ],
+    "number": 108,
+    "answer": {
+     "text": [
+      "Sayılar n, n+1, n+2 olsun. 3n+3 = 39 ⇒ 3n = 36 ⇒ n = 12, en büyüğü 12+2 = 14’tür."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a < b < c ardışık tam sayılar ise (a−c)·(b−a) sonucu kaçtır?"
+    ],
+    "number": 109,
+    "answer": {
+     "text": [
+      "Ardışık olduklarından a−c = −2 ve b−a = 1 olur; (−2)·1 = −2 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "2x−1 ve x+4 ardışık tam sayılar ise x’in alabileceği değerler toplamı kaçtır?"
+    ],
+    "number": 110,
+    "answer": {
+     "text": [
+      "Farkları 1 veya −1’dir. (2x−1)−(x+4) = x−5 = 1 ⇒ x = 6 ve x−5 = −1 ⇒ x = 4. Toplam 6+4 = 10’dur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Ardışık tek ve çift sayılar",
+  "steps": [
+   {
+    "text": [
+     "Bir sayıya 1 eklediğimizde tek ve çift olma durumu değişir. Aynı türden bir sonraki tam sayıya ulaşmak için iki adım atarız."
+    ],
+    "formula": "2k,  2k + 2,  2k + 4        (k ∈ ℤ)",
+    "note": [
+     "Başlangıcı denetle",
+     "n, n + 2 ve n + 4 yazmak tek başına çiftliği garantilemez. Bulduğun n değerinin çift olduğunu da kontrol et."
+    ],
+    "figure": "40",
+    "caption": "İşlem adımları",
+    "height": 100
+   },
+   {
+    "text": [
+     "Ardışık üç çift tam sayının toplamı 54 ise en küçüğü kaçtır?"
+    ],
+    "number": 111,
+    "answer": {
+     "text": [
+      "n+(n+2)+(n+4) = 54 ⇒ 3n+6 = 54 ⇒ 3n = 48 ⇒ n = 16 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x < y < z ardışık tek sayılar ise (z−x)/(y−z) oranı kaçtır?"
+    ],
+    "number": 112,
+    "answer": {
+     "text": [
+      "İkişer arttığından z−x = 4 ve y−z = −2 olur. 4/(−2) = −2 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Defne, \"Ardışık tek sayılar 1’er artar, çünkü 1 tek sayıdır\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 113,
+    "answer": {
+     "text": [
+      "Tek sayıya 1 eklenirse çift olur. Ardışık tek sayılar ikişer artar (örneğin 3, 5, 7)."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Kaç terim var?",
+  "steps": [
+   {
+    "text": [
+     "Düzenli artan bir sayı dizisinde son terim ile ilk terim arasındaki farkı artış miktarına böl. Böylece kaç adım atıldığını bulursun. Başlangıç terimini de saymak için 1 ekle."
+    ],
+    "formula": "Terim sayısı = (Son − İlk) ÷ Artış + 1",
+    "note": [
+     "Son terim",
+     "İlk terimden son terime ulaşmak için terim sayısından bir eksik sayıda adım atılır."
+    ],
+    "figure": "41",
+    "caption": "İşlem adımları",
+    "height": 154
+   },
+   {
+    "text": [
+     "5, 8, 11, ..., 47 dizisinde kaç terim vardır?"
+    ],
+    "number": 114,
+    "answer": {
+     "text": [
+      "İlk 5, son 47, artış 3’tür; [(47−5)/3]+1 = 14+1 = 15 terim vardır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "−10’dan 26’ya kadar (uçlar dahil) kaç çift tam sayı vardır?"
+    ],
+    "number": 115,
+    "answer": {
+     "text": [
+      "İlk −10, son 26, artış 2’dir; [(26−(−10))/2]+1 = 18+1 = 19 tanedir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Üçer artan bir dizinin ilk terimi 7 ve toplam 14 terimi varsa son terimi kaçtır?"
+    ],
+    "number": 116,
+    "answer": {
+     "text": [
+      "[(Son−7)/3]+1 = 14 ⇒ (Son−7)/3 = 13 ⇒ Son−7 = 39 ⇒ Son = 46 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Orta terim ve ortalama",
+  "steps": [
+   {
+    "text": [
+     "Eşit adımlı sonlu bir dizide ilk ve son terimin ortalaması bütün terimlerin ortalamasıdır. Terim sayısı tekse bu değer aynı zamanda ortadaki terimdir."
+    ],
+    "formula": "Toplam = Terim sayısı · Ortalama",
+    "note": [
+     "İki orta sıra",
+     "Sekiz sıranın ortasındaki iki sırada 18 ve 20 koltuk vardır. İkisinin ortalaması 19’dur."
+    ],
+    "figure": "42",
+    "caption": "İşlem adımları",
+    "height": 214
+   },
+   {
+    "text": [
+     "1+2+3+...+20 toplamı kaçtır?"
+    ],
+    "number": 117,
+    "answer": {
+     "text": [
+      "İlk ve son terimi, sonra ikinci ve sondan ikinci terimi eşleştir. Her çiftin toplamı 21’dir. On çift olduğu için toplam 10 · 21 = 210 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Ardışık 5 tek tam sayının toplamı 95 ise en büyüğü kaçtır?"
+    ],
+    "number": 118,
+    "choices": [
+     "19",
+     "21",
+     "23",
+     "25",
+     "27"
+    ],
+    "answer": {
+     "text": [
+      "Orta terim 95/5 = 19’dur. İkişer artarak 21 ve 23 bulunur, en büyüğü 23’tür, cevap C."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir salonda ilk sırada 12 koltuk, sonraki her sırada bir öncekinden 2 fazla koltuk olmak üzere 8 sıra varsa toplam kaç koltuk vardır?"
+    ],
+    "number": 119,
+    "answer": {
+     "text": [
+      "Son sıra 12 + 7 · 2 = 26 koltukludur. Ortalama (12 + 26)/2 = 19 olur. Toplam 8 · 19 = 152 koltuk vardır. Dört çift sıranın her birinde 38 koltuk sayarak da 152 buluruz."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Asal sayılar",
+  "steps": [
+   {
+    "text": [
+     "Yalnızca iki farklı pozitif böleni olan doğal sayılara asal sayı denir. Bu bölenler 1 ve sayının kendisidir. 1’den büyük, asal olmayan doğal sayılar ise bileşik sayılardır."
+    ],
+    "formula": "2,  3,  5,  7,  11,  13,  17,  19, …",
+    "note": [
+     "Çift asal",
+     "2’den büyük her çift sayı 2’ye bölünür. Bu yüzden tek çift asal sayı 2’dir."
+    ],
+    "figure": "43",
+    "caption": "İşlem adımları",
+    "height": 158
+   },
+   {
+    "text": [
+     "−3, 0, 1, 2 ve 9 sayılarından hangisi asaldır?"
+    ],
+    "number": 120,
+    "answer": {
+     "text": [
+      "Negatifler, 0 ve 1 asal değildir. 9 = 3·3 olduğundan asal değildir. Yalnız 2 asaldır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "İki basamaklı en küçük asal sayı ile bir basamaklı en büyük asal sayının toplamı kaçtır?"
+    ],
+    "number": 121,
+    "answer": {
+     "text": [
+      "İki basamaklı en küçük asal 11, bir basamaklı en büyük asal 7’dir. 11 + 7 = 18 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Kerem, \"1 yalnız 1’e ve kendisine bölünür, o hâlde en küçük asal sayı 1’dir\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 122,
+    "answer": {
+     "text": [
+      "Asal sayıların tam iki farklı pozitif böleni olmalıdır. 1’in tek böleni olduğundan asal değildir, en küçük asal 2’dir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Bölen aramayı nerede bırakırız?",
+  "steps": [
+   {
+    "text": [
+     "Bir bileşik sayıyı iki doğal sayının çarpımı olarak yazdığında çarpanların ikisi de karekökten büyük olamaz. Bu yüzden 1’den büyük n sayısı için √n’yi aşmayan asal bölenleri denemek yeterlidir."
+    ],
+    "formula": "7² < 97 < 11²",
+    "note": [
+     "Sınırı dahil et",
+     "49’u incelerken 7’yi atlama. Karekök tam sayıysa onun da bölen olup olmadığına bak."
+    ],
+    "figure": "44",
+    "caption": "İşlem adımları",
+    "height": 215
+   },
+   {
+    "text": [
+     "51 ve 53 sayılarından hangisi asaldır?"
+    ],
+    "number": 123,
+    "answer": {
+     "text": [
+      "51’in rakamları toplamı 6 olduğundan 3’e bölünür (51 = 3·17). 53 ise 2, 3, 5 ve 7’ye bölünmediğinden asaldır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "91 sayısı asal mıdır? Gerekçesiyle belirleyiniz."
+    ],
+    "number": 124,
+    "answer": {
+     "text": [
+      "91 sayısı 2, 3 ve 5’e bölünmez ama 7’ye tam bölünür (91 = 7·13). Dolayısıyla asal değildir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "97 sayısının asal olduğunu göstermek için hangi asal bölenleri denemek yeterlidir?"
+    ],
+    "number": 125,
+    "answer": {
+     "text": [
+      "11² = 121 sayısı 97’yi geçtiğinden yalnız 2, 3, 5 ve 7’yi denemek yeterlidir. Hiçbirine bölünmediği için 97 asaldır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Asal çarpanlara ayırma",
+  "steps": [
+   {
+    "text": [
+     "Bileşik bir sayıyı iki çarpana ayır. Her bir bileşik çarpan için aynı işlemi sürdür. Sonunda yalnızca asal çarpanlar kalır. Tekrarlanan çarpanları üs kullanarak gösterebiliriz."
+    ],
+    "formula": "36 = 2 · 2 · 3 · 3 = 2² · 3²",
+    "note": [
+     "Farklı çarpanlar",
+     "120’nin çarpanlarına ayrılışında 2 üç kez görülür. Farklı asal çarpanlar sorulduğunda 2’yi bir kez sayarız."
+    ],
+    "figure": "45",
+    "caption": "İşlem adımları",
+    "height": 214
+   },
+   {
+    "text": [
+     "36 sayısını asal çarpanlarının çarpımı biçiminde yazınız."
+    ],
+    "number": 126,
+    "answer": {
+     "text": [
+      "36 = 4·9 = 2²·3² şeklinde yazılır. Farklı asal çarpanları 2 ve 3’tür."
+     ]
+    }
+   },
+   {
+    "text": [
+     "120 sayısının farklı asal çarpanlarının toplamı kaçtır?"
+    ],
+    "number": 127,
+    "answer": {
+     "text": [
+      "120 = 2³·3·5 olduğundan farklı asal çarpanlar 2, 3 ve 5’tir. Toplam 2 + 3 + 5 = 10 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a ve b asal sayılar olmak üzere a·b = 34 ise a + b toplamı kaçtır?"
+    ],
+    "number": 128,
+    "answer": {
+     "text": [
+      "34 = 2·17 biçiminde tek türlü asal çarpanlara ayrılır. a + b = 2 + 17 = 19 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Asallık koşulunu kullanmak",
+  "steps": [
+   {
+    "text": [
+     "Bir aralıkta asalları ararken önce 1’i ve 1’den küçük sayıları ele. Sonra küçük asal sayıların kendilerini koruyarak onların daha büyük katlarını listeden çıkar."
+    ],
+    "formula": "1 < p < 10     ⇒     p ∈ {2, 3, 5, 7}    (p asal)",
+    "note": [
+     "Tek fark",
+     "İki tek sayının farkı çifttir. İki asal sayının farkı tek ise biri mutlaka 2’dir."
+    ],
+    "figure": "46",
+    "caption": "İşlem adımları",
+    "height": 158
+   },
+   {
+    "text": [
+     "10 ile 30 arasında kaç tane asal sayı vardır?"
+    ],
+    "number": 129,
+    "answer": {
+     "text": [
+      "Bu aralıktaki asallar 11, 13, 17, 19, 23 ve 29’dur. Toplam 6 tanedir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "p ve q asal sayılar, p − q = 17 olduğuna göre p + q toplamı kaçtır?"
+    ],
+    "number": 130,
+    "choices": [
+     "19",
+     "21",
+     "23",
+     "25",
+     "27"
+    ],
+    "answer": {
+     "text": [
+      "Fark tekse asallardan biri çifttir. Tek çift asal olan 2 en küçük asal olduğundan q = 2 olur. p = 19 asaldır. Toplam 21’dir. Cevap B."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir okulda 1’den 25’e kadar numaralanmış dolaplardan yalnızca asal numaralı olanlar maviye boyanacaktır. Kaç dolap boyanmadan kalır?"
+    ],
+    "number": 131,
+    "answer": {
+     "text": [
+      "1’den 25’e kadar asallar 2, 3, 5, 7, 11, 13, 17, 19 ve 23 olmak üzere 9 tanedir. 25 − 9 = 16 dolap boyanmadan kalır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Aralarında asal sayılar",
+  "steps": [
+   {
+    "text": [
+     "İki pozitif tam sayının tek ortak pozitif böleni 1 ise bu sayılar aralarında asaldır. Bunu sınamak için her iki sayının pozitif bölenlerini listeleyip ortak olanları bulabilirsin."
+    ],
+    "formula": "EBOB(a, b) = 1",
+    "note": [
+     "EBOB",
+     "En büyük ortak bölenin kısaltmasıdır. 1’in tek pozitif böleni 1’dir. Bu nedenle 1, her pozitif tam sayıyla aralarında asaldır."
+    ],
+    "figure": "47",
+    "caption": "İşlem adımları",
+    "height": 154
+   },
+   {
+    "text": [
+     "8 ve 15 sayıları aralarında asal mıdır?"
+    ],
+    "number": 132,
+    "answer": {
+     "text": [
+      "8’in bölenleri 1, 2, 4, 8 ve 15’in bölenleri 1, 3, 5, 15’tir. Ortak pozitif bölenleri yalnız 1 olduğundan aralarında asaldır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "12 ile aralarında asal olan 10’dan küçük pozitif tam sayılar kaç tanedir?"
+    ],
+    "number": 133,
+    "answer": {
+     "text": [
+      "12 = 2²·3 olduğundan 2 ve 3’e bölünmeyenler seçilir. 1, 5 ve 7 olmak üzere 3 tanedir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "1 ile 18 ve 14 ile 21 çiftlerinden hangileri aralarında asaldır?"
+    ],
+    "number": 134,
+    "answer": {
+     "text": [
+      "1 her pozitif tam sayıyla aralarında asal olduğundan 1 ile 18 aralarında asaldır. 14 ile 21’in ortak böleni 7 olduğu için aralarında asal değildir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Ardışık sayılar ve ortak bölen",
+  "steps": [
+   {
+    "text": [
+     "İki tam sayıyı bölen bir sayı, farklarını da böler. Ardışık iki pozitif tam sayının farkı 1 olduğundan ortak pozitif bölenleri yalnızca 1 olabilir."
+    ],
+    "formula": "(n + 1) − n = 1",
+    "note": [
+     "Ortak çarpan",
+     "İki sayının ayrı ayrı bileşik olması, ortak bir asal çarpanları olduğunu göstermez."
+    ],
+    "figure": "48",
+    "caption": "Karşılaştırma",
+    "height": 151
+   },
+   {
+    "text": [
+     "9 ve 10 sayıları asal olmamasına rağmen aralarında asal mıdır?"
+    ],
+    "number": 135,
+    "answer": {
+     "text": [
+      "9 ve 10 ardışık pozitif tam sayılar olduğundan 1’den başka ortak bölenleri yoktur. Aralarında asaldır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Ece, \"Aralarında asal sayıların her ikisi de asal olmalıdır, bu yüzden 4 ile 9 aralarında asal değildir\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 136,
+    "answer": {
+     "text": [
+      "Sayıların asal olması şart değildir. 4 = 2² ve 9 = 3² ortak asal çarpan içermediğinden aralarında asaldır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "n pozitif bir tam sayı olsun. 2n − 1 ve 2n + 1 sayılarının en büyük ortak böleni kaçtır?"
+    ],
+    "number": 137,
+    "answer": {
+     "text": [
+      "Ortak bölen, iki sayının farkı olan 2’yi de bölmelidir. Sayılar tek olduğu için 2 ortak bölen olamaz. Geriye yalnız 1 kalır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Kesrin en sade hâli",
+  "steps": [
+   {
+    "text": [
+     "Pozitif tam sayılardan oluşan bir kesrin payı ve paydası aralarında asalsa kesir en sade hâlindedir. Birbirine eşit iki kesir de bu koşulu sağlıyorsa payları ve paydaları aynıdır."
+    ],
+    "formula": "18/24 = 3/4",
+    "note": [
+     "İşlem sırası",
+     "Önce sağdaki kesri sadeleştir. Solda aralarında asal olduğu verilen ifadeleri birlikte ele al."
+    ],
+    "figure": "49",
+    "caption": "Boyalı parçaların bütüne oranı",
+    "height": 230
+   },
+   {
+    "text": [
+     "x ve y aralarında asal pozitif tam sayılar, x/y = 18/24 ise x + y kaçtır?"
+    ],
+    "number": 138,
+    "answer": {
+     "text": [
+      "18/24 kesri 6 ile sadeleşip 3/4 olur. 3 ile 4 aralarında asal olduğundan x = 3, y = 4 ve x + y = 7 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a − 2 ile b + 1 aralarında asal pozitif tam sayılardır. (a − 2)/(b + 1) = 15/25 ise a + b kaçtır?"
+    ],
+    "number": 139,
+    "answer": {
+     "text": [
+      "15/25 = 3/5 (aralarında asal) olduğundan a − 2 = 3 ⇒ a = 5 ve b + 1 = 5 ⇒ b = 4. Toplam 5 + 4 = 9 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "2x + y ile x − y aralarında asal pozitif tam sayılardır. (2x + y)/(x − y) = 35/10 ise x · y kaçtır?"
+    ],
+    "number": 140,
+    "answer": {
+     "text": [
+      "35/10 = 7/2 olur. 2x + y = 7 ve x − y = 2 toplanırsa 3x = 9 ⇒ x = 3 ve y = 1 bulunur. x·y = 3·1 = 3’tür."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Üç sayının ortak bölenleri",
+  "steps": [
+   {
+    "text": [
+     "Üç sayının ortak bölenini ararken her üçünü birden bölen sayılara bakarız. İkişer ikişer aralarında asal olma koşuluysa her çifti ayrı ayrı incelemeyi gerektirir."
+    ],
+    "formula": "EBOB(6, 10, 15) = 1",
+    "note": [
+     "Çarpanları ayırma",
+     "36 = 2² · 3². Aralarında asal iki çarpan elde etmek için aynı asalın kopyalarını iki tarafa dağıtamazsın."
+    ],
+    "figure": "50",
+    "caption": "İşlem adımları",
+    "height": 154
+   },
+   {
+    "text": [
+     "6, 10 ve 15 sayıları topluca aralarında asal mıdır, ikişer ikişer aralarında asal mıdır?"
+    ],
+    "number": 141,
+    "answer": {
+     "text": [
+      "Üçünün birden ortak böleni yalnız 1 olduğundan topluca aralarında asaldır. Fakat 6 ile 10’un ortak böleni 2 olduğu için ikişer ikişer aralarında asal değildir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a ve b aralarında asal pozitif tam sayılar, a·b = 36 olduğuna göre a + b toplamı en az kaçtır?"
+    ],
+    "number": 142,
+    "choices": [
+     "12",
+     "13",
+     "15",
+     "20",
+     "37"
+    ],
+    "answer": {
+     "text": [
+      "36’nın aralarında asal çarpan çiftleri (1, 36) ve (4, 9)’dur. Toplamları 37 ve 13 olur, en az 13’tür, cevap B."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir atölyede 18 cm ve 25 cm uzunluğundaki iki şerit, her ikisi de tam sayı uzunlukta eşit parçalara bölünecektir. Parça uzunluğu en çok kaç cm olur?"
+    ],
+    "number": 143,
+    "answer": {
+     "text": [
+      "18 = 2·3² ve 25 = 5² aralarında asal olduğundan tek ortak pozitif bölenleri 1’dir. Parça uzunluğu en çok 1 cm olur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Faktöriyel",
+  "steps": [
+   {
+    "text": [
+     "Pozitif bir n tam sayısı için 1’den n’ye kadar bütün tam sayıların çarpımına n faktöriyel denir. Bu bölümde faktöriyel yalnızca doğal sayılar için tanımlıdır."
+    ],
+    "formula": "0! = 1           1! = 1           4! = 4 · 3 · 2 · 1",
+    "note": [
+     "Neden 1?",
+     "1! = 1 · 0! bağıntısının geçerli kalması için 0! değeri 1 olmalıdır."
+    ],
+    "figure": "51",
+    "caption": "İşlem adımları",
+    "height": 214
+   },
+   {
+    "text": [
+     "0! + 1! + 4! işleminin sonucu kaçtır?"
+    ],
+    "number": 144,
+    "answer": {
+     "text": [
+      "0! = 1, 1! = 1 ve 4! = 24 olduğundan 1 + 1 + 24 = 26 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "(n − 3)! + (5 − n)! ifadesi tanımlıysa n tam sayılarının toplamı kaçtır?"
+    ],
+    "number": 145,
+    "answer": {
+     "text": [
+      "Faktöriyel içi negatif olamaz. n ≥ 3 ve n ≤ 5 ⇒ n ∈ {3, 4, 5}. Toplam 3 + 4 + 5 = 12 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Mert, \"0! = 0 ve 3! + 2! = 5! olur\" diyor. İki hatayı düzeltiniz."
+    ],
+    "number": 146,
+    "answer": {
+     "text": [
+      "Tanım gereği 0! = 1’dir. Ayrıca faktöriyeller doğrudan toplanmaz, 3! + 2! = 6 + 2 = 8 ≠ 5! olur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Faktöriyel oranlarını sadeleştirme",
+  "steps": [
+   {
+    "text": [
+     "Büyük faktöriyeli küçük olanın bulunduğu yere kadar aç. Payda ve paydaki ortak çarpanları sadeleştirince geriye az sayıda işlem kalır."
+    ],
+    "formula": "(n + 2)! = (n + 2) · (n + 1) · n!",
+    "note": [
+     "Sadeleştirme",
+     "n doğal sayı olduğunda n! daima pozitiftir. Bu nedenle iki tarafı n! ile bölebilirsin."
+    ],
+    "figure": "52",
+    "caption": "İşlem adımları",
+    "height": 154
+   },
+   {
+    "text": [
+     "8! / 6! işleminin sonucu kaçtır?"
+    ],
+    "number": 147,
+    "answer": {
+     "text": [
+      "8! = 8·7·6! yazılır. 6!’ler sadeleşince 8·7 = 56 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "(9! · 4!) / (7! · 5!) işleminin sonucu kaçtır?"
+    ],
+    "number": 148,
+    "answer": {
+     "text": [
+      "9!/7! = 9·8 = 72 ve 4!/5! = 1/5 olduğundan sonuç 72/5 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "(n + 2)! / n! = 42 ise n doğal sayısı kaçtır?"
+    ],
+    "number": 149,
+    "answer": {
+     "text": [
+      "Sadeleşince (n + 2)·(n + 1) = 42 = 7·6 olur. n + 1 = 6 ⇒ n = 5 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Toplam ve farkta ortak çarpan",
+  "steps": [
+   {
+    "text": [
+     "Bir toplamın veya farkın yalnız bir terimini payda ile sadeleştiremeyiz. Önce bütün terimlerde bulunan ortak çarpanı parantez dışına alırız."
+    ],
+    "formula": "(n + 1)! − n! = [(n + 1) − 1] · n! = n · n!",
+    "note": [
+     "Sık yapılan hata",
+     "7! + 6! toplamında 6! dışarı alınırsa ikinci terimden geriye 1 kalır. Bu 1’i unutma."
+    ],
+    "figure": "53",
+    "caption": "İşlem adımları",
+    "height": 160
+   },
+   {
+    "text": [
+     "(7! + 6!) / 6! işleminin sonucu kaçtır?"
+    ],
+    "number": 150,
+    "answer": {
+     "text": [
+      "7! = 7·6! yazılıp ortak paranteze alınır. 6!·(7 + 1) / 6! = 8 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "(10! − 9!) / (9! + 8!) işleminin sonucu kaçtır?"
+    ],
+    "number": 151,
+    "answer": {
+     "text": [
+      "8! parantezinde 8!·(90 − 9) / [8!·(9 + 1)] = 81/10 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "(n + 1)! − n! = 96 ise n doğal sayısı kaçtır?"
+    ],
+    "number": 152,
+    "choices": [
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "answer": {
+     "text": [
+      "n! parantezinde n·n! = 96 olur. n = 4 için 4·24 = 96 sağlandığından cevap B."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Sondaki sıfırlar",
+  "steps": [
+   {
+    "text": [
+     "Bir sayının sonundaki her sıfır bir 10 çarpanına karşılık gelir. Faktöriyelde 2 çarpanı 5’ten daha fazladır. Bu yüzden 5 çarpanlarını saymak yeterlidir."
+    ],
+    "formula": "10 = 2 · 5             25 = 5 · 5",
+    "note": [
+     "İkinci 5",
+     "25’in katları en az iki tane 5 çarpanı içerir. 125’in katları üçüncü kez sayılır. Bu işlem daha büyük kuvvetlerde de sürer."
+    ],
+    "figure": "54",
+    "caption": "İşlem adımları",
+    "height": 154
+   },
+   {
+    "text": [
+     "24! sayısının sonunda kaç sıfır vardır?"
+    ],
+    "number": 153,
+    "answer": {
+     "text": [
+      "1’den 24’e kadar 5’in katları 5, 10, 15 ve 20’dir. Hiçbiri 25’in katı değildir. Dört tane 5 çarpanı bulunduğundan sonuç 4 sıfırdır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "35! sayısının sonunda kaç sıfır vardır?"
+    ],
+    "number": 154,
+    "answer": {
+     "text": [
+      "35’e kadar 5’in yedi katı vardır. 25’in içindeki ikinci 5’i de sayınca 7 + 1 = 8 bulunur. 35! sayısı 8 sıfırla biter."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir yazılım 28! sayısının sonundaki tüm sıfırları silerek kod üretiyor. Kaç sıfır silinir ve 28! sayısı en çok 10’un kaçıncı kuvvetine tam bölünür?"
+    ],
+    "number": 155,
+    "answer": {
+     "text": [
+      "5, 10, 15, 20 ve 25 birer 5 çarpanı verir. 25 bir 5 daha verir. Altı sıfır silinir. 28! sayısı 10⁶ ile tam bölünür, 10⁷ ile bölünmez."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Sayıların toplamı",
+  "steps": [
+   {
+    "text": [
+     "1’den n’ye kadar sayıları önce düz, sonra ters sırada alt alta yaz. Her sütunun toplamı n + 1 olur. n sütunun toplamı aradığın toplamın iki katıdır."
+    ],
+    "formula": "1 + 2 + … + n = n · (n + 1) ÷ 2",
+    "note": [
+     "Ortada kalan terim",
+     "1’den 15’e kadar yedi ayrı çift 16 verir. Ortadaki 8’i de ekle. 7 · 16 + 8 = 120 olur."
+    ],
+    "figure": "55",
+    "caption": "İşlem adımları",
+    "height": 214
+   },
+   {
+    "text": [
+     "1 + 2 + 3 + ... + 15 toplamı kaçtır?"
+    ],
+    "number": 156,
+    "answer": {
+     "text": [
+      "Baştan ve sondan eşleştirme veya formülle 15·16/2 = 15·8 = 120 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "1 + 2 + 3 + ... + n = 78 ise n doğal sayısı kaçtır?"
+    ],
+    "number": 157,
+    "answer": {
+     "text": [
+      "n·(n + 1)/2 = 78 ⇒ n·(n + 1) = 156 = 12·13 olduğundan n = 12 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "A = 1 + 2 + ... + 30 toplamındaki her terim 2 artırılırsa yeni toplam kaç artar?"
+    ],
+    "number": 158,
+    "answer": {
+     "text": [
+      "Toplamda 30 terim vardır. Her biri 2 arttığından toplam 30·2 = 60 artar."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Belirli bir aralıktaki toplam",
+  "steps": [
+   {
+    "text": [
+     "İlk terim her zaman 1 olmayabilir. Başlangıçtan önceki terimleri toplamdan çıkarabilir veya terim sayısıyla terimlerin ortalamasını çarpabilirsin."
+    ],
+    "formula": "11 + 12 + … + 20 = 210 − 55",
+    "note": [
+     "Alt sınır",
+     "11’den başlamak istiyorsan 10’a kadar çıkar. İlk toplanacak sayıyı da çıkarırsan toplam bir terim eksik kalır."
+    ],
+    "figure": "56",
+    "caption": "Karşılaştırma",
+    "height": 151
+   },
+   {
+    "text": [
+     "11 + 12 + ... + 20 toplamı kaçtır?"
+    ],
+    "number": 159,
+    "answer": {
+     "text": [
+      "Uçlar dahil 20 − 11 + 1 = 10 terim vardır. Ortalama (11 + 20)/2 = 31/2 olduğundan toplam 10 · 31/2 = 155 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "−7’den 10’a kadar (uçlar dahil) tüm tam sayıların toplamı kaçtır?"
+    ],
+    "number": 160,
+    "answer": {
+     "text": [
+      "−7 ile +7 arasındaki sayılar birbirini sıfırlar. Geriye 8 + 9 + 10 = 27 kalır."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Kaan, \"6 + 7 + ... + 15 toplamı, 1’den 15’e kadar toplamdan 1’den 6’ya kadar toplam çıkarılarak bulunur\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 161,
+    "answer": {
+     "text": [
+      "6 toplama dahil olduğundan 1’den 5’e kadar olan kısım çıkarılmalıdır. Doğrusu 15·16/2 − 5·6/2 = 120 − 15 = 105’tir."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Tek ve çift sayıların toplamı",
+  "steps": [
+   {
+    "text": [
+     "İlk n pozitif çift sayının toplamı, 1’den n’ye kadar olan toplamın iki katıdır. Her çift sayıdan 1 çıkarırsak ilk n pozitif tek sayıyı elde ederiz."
+    ],
+    "formula": "Çiftlerin toplamı n(n + 1)         Teklerin toplamı n²",
+    "note": [
+     "Nereden geliyor?",
+     "n terimin her birinden 1 çıkarılınca toplam n azalır. Bu nedenle n(n + 1) − n = n² olur."
+    ],
+    "figure": "57",
+    "caption": "İşlem adımları",
+    "height": 215
+   },
+   {
+    "text": [
+     "2 + 4 + 6 + ... + 24 toplamı kaçtır?"
+    ],
+    "number": 162,
+    "answer": {
+     "text": [
+      "2n = 24 ⇒ n = 12 olur. Formülle 12·13 = 156 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "1 + 3 + 5 + ... + 19 toplamı kaçtır?"
+    ],
+    "number": 163,
+    "answer": {
+     "text": [
+      "2n − 1 = 19 ⇒ n = 10 olur. Toplam n² = 10² = 100 elde edilir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "7 + 9 + 11 + ... + 21 toplamı kaçtır?"
+    ],
+    "number": 164,
+    "answer": {
+     "text": [
+      "1’den 21’e (n = 11) toplam 11² = 121, eksik 1 + 3 + 5 = 9’dur. 121 − 9 = 112 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Eksik terimi bulmak",
+  "steps": [
+   {
+    "text": [
+     "Bütün terimler yerinde olsaydı toplam kaç olurdu? Bu sorunun cevabıyla verilen toplam arasındaki fark, unutulan terimi verir."
+    ],
+    "formula": "Tam toplam − Eksik toplam = Unutulan terim",
+    "note": [
+     "Artış sayısı",
+     "12 günlük bir planda ilk gün başlangıçtır. İlk günden son güne kadar 11 artış gerçekleşir."
+    ],
+    "figure": "58",
+    "caption": "İşlem adımları",
+    "height": 222
+   },
+   {
+    "text": [
+     "1’den 10’a kadar doğal sayılar toplanırken bir sayı unutulmuş ve sonuç 48 bulunmuştur. Unutulan sayı kaçtır?"
+    ],
+    "number": 165,
+    "answer": {
+     "text": [
+      "Tam toplam 10·11/2 = 55’tir. Unutulan sayı 55 − 48 = 7 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "1’den n’ye kadar olan doğal sayıların toplamından 14 sayısı çıkarıldığında kalan toplam 196 oluyor. n kaçtır?"
+    ],
+    "number": 166,
+    "choices": [
+     "18",
+     "19",
+     "20",
+     "21",
+     "22"
+    ],
+    "answer": {
+     "text": [
+      "Tam toplam 196 + 14 = 210’dur. n·(n + 1)/2 = 210 ⇒ n·(n + 1) = 420 = 20·21 olduğundan n = 20 bulunur, cevap C."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Bir öğrenci 12 gün boyunca ilk gün 10 sayfa, sonraki her gün bir önceki günden 2 sayfa fazla okuyarak kitabını bitiriyor. Kitap kaç sayfadır?"
+    ],
+    "number": 167,
+    "answer": {
+     "text": [
+      "Son gün 10 + 11·2 = 32 sayfa okur. Toplam sayfa 12·(10 + 32)/2 = 12·21 = 252 sayfadır."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "En büyük ve en küçük değer",
+  "steps": [
+   {
+    "text": [
+     "Önce her değişkenin hangi değerleri alabildiğini yaz. Birbirinden bağımsız iki değişkende, pozitif katsayılı terim değişken büyüdükçe artar. Negatif katsayılı terim ise azalır."
+    ],
+    "formula": "x arttıkça 3x artar,  −2x azalır.",
+    "note": [
+     "Açık uç",
+     "x bir tam sayı ve x < 3 ise en büyük x değeri 2’dir. Gerçek sayılarda aynı koşulun en büyük değeri yoktur."
+    ],
+    "figure": "59",
+    "caption": "Karşılaştırma",
+    "height": 158
+   },
+   {
+    "text": [
+     "a ve b rakam olmak üzere 4a − 3b en çok kaçtır?"
+    ],
+    "number": 168,
+    "answer": {
+     "text": [
+      "Rakamlar 0’dan 9’a kadardır. a=9 ve b=0 için 4·9 − 3·0 = 36 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x, y ∈ ℕ⁺ ve x ≤ 8, y ≤ 5 iken 2x − 5y en az kaçtır?"
+    ],
+    "number": 169,
+    "answer": {
+     "text": [
+      "En küçük x=1, en büyük y=5 seçilir. 2·1 − 5·5 = −23 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x, y ∈ ℤ ve −4 ≤ x < 3, −2 < y ≤ 6 ise 3x − 2y en çok kaçtır?"
+    ],
+    "number": 170,
+    "answer": {
+     "text": [
+      "En büyük x=2, en küçük y=−1 alınır. 3·2 − 2·(−1) = 8 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Farklı değerler ve katsayılar",
+  "steps": [
+   {
+    "text": [
+     "Küçük toplamı ararken büyük katsayıyla küçük değeri eşleştir. İki değerin yerini değiştirip toplamları karşılaştırarak nedenini görebilirsin."
+    ],
+    "formula": "5 · 0 + 2 · 1 < 5 · 1 + 2 · 0",
+    "note": [
+     "Son kontrol",
+     "En küçük veya en büyük değeri bulduktan sonra değişkenlerin birbirinden farklı kaldığını doğrula."
+    ],
+    "figure": "60",
+    "caption": "İşlem adımları",
+    "height": 220
+   },
+   {
+    "text": [
+     "a, b, c farklı rakamlar ise 5a + 3b + 2c en az kaçtır?"
+    ],
+    "number": 171,
+    "answer": {
+     "text": [
+      "En büyük katsayıya en küçük rakamı verelim. a = 0, b = 1 ve c = 2 seçersek en küçük değer 0 + 3 + 4 = 7 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x, y, z farklı pozitif tam sayılar ve 2x + 3y + 4z = 40 ise x en çok kaçtır?"
+    ],
+    "number": 172,
+    "answer": {
+     "text": [
+      "Farklı pozitif y, z için 3y + 4z en az 3 · 2 + 4 · 1 = 10 olur. O hâlde 2x ≤ 30. (x, y, z) = (15, 2, 1) tüm koşulları sağlar. En büyük x değeri 15’tir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "Defne, \"a, b farklı rakamlar ise 5a + 2b en az 5·1 + 2·0 = 5’tir\" diyor. Hatayı düzeltiniz."
+    ],
+    "number": 173,
+    "answer": {
+     "text": [
+      "Büyük katsayıya en küçük rakam verilmelidir. a=0 ve b=1 için 5·0 + 2·1 = 2 bulunur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Sabit toplam ve sabit çarpım",
+  "steps": [
+   {
+    "text": [
+     "Pozitif tam sayılarda toplam sabitse birbirine yakın değerler çarpımı büyütür. Çarpım sabitse birbirine yakın çarpanların toplamı daha küçüktür."
+    ],
+    "formula": "6 · 6 = 36           4 · 9 = 36           1 · 36 = 36",
+    "note": [
+     "İşareti gözden geçir",
+     "Pozitif bir çarpımın iki çarpanı da negatif olabilir. Sayı kümesinin tüm tam sayılara genişlemesi en küçük toplamı değiştirir."
+    ],
+    "figure": "61",
+    "caption": "İşlem adımları",
+    "height": 274
+   },
+   {
+    "text": [
+     "a, b ∈ ℕ⁺ ve a + b = 14 ise a·b en çok ve en az kaçtır?"
+    ],
+    "number": 174,
+    "answer": {
+     "text": [
+      "En çok a=b=7 için 49, en az a=1, b=13 için 13 bulunur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a, b ∈ ℕ⁺ ve a·b = 36 ise a + b en az ve en çok kaçtır?"
+    ],
+    "number": 175,
+    "answer": {
+     "text": [
+      "En az a=b=6 için 12, en çok a=1, b=36 için 37 olur."
+     ]
+    }
+   },
+   {
+    "text": [
+     "a, b ∈ ℤ ve a·b = 24 ise a + b en az kaçtır?"
+    ],
+    "number": 176,
+    "answer": {
+     "text": [
+      "Pozitif çarpan çiftleri (1, 24), (2, 12), (3, 8) ve (4, 6) olur. İki çarpan da negatif seçilirse en küçük toplam −1 − 24 = −25 olur."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "title": "Sınır değerine ulaşılabilir mi?",
+  "steps": [
+   {
+    "text": [
+     "Önce olası sonuçları sınırlayan bir eşitsizlik bul. Ardından bu sınıra ulaşan ve bütün koşulları sağlayan bir seçim göster. Sınır tam sayı koşuluna uymuyorsa sıradaki adayı dene."
+    ],
+    "formula": "x + 2y + 3z = 26,   z ≥ 0     ⇒     x + 2y ≤ 26"
+   },
+   {
+    "text": [
+     "a, b ∈ ℕ⁺ ve 3a + 5b = 43 ise a en çok kaçtır?"
+    ],
+    "number": 177,
+    "answer": {
+     "text": [
+      "b arttıkça a azalır. b = 1 için 3a = 38 olur ve a tam sayı çıkmaz. b = 2 için 3a = 33 olur. Dolayısıyla a en çok 11’dir."
+     ]
+    }
+   },
+   {
+    "text": [
+     "x, y, z farklı doğal sayılar ve x + 2y + 3z = 26 ise x·y en çok kaçtır?"
+    ],
+    "number": 178,
+    "choices": [
+     "64",
+     "72",
+     "80",
+     "84",
+     "90"
+    ],
+    "answer": {
+     "text": [
+      "x ve 2y’nin toplamı en çok 26’dır. Bu yüzden x · 2y ≤ 13 · 13 = 169. Çarpım çift olduğundan en fazla 168 olabilir. (14, 6, 0) seçimi x · y = 84 verir. Cevap D."
+     ],
+     "note": [
+      "Birden çok yol",
+      "Örnek 178’de (14, 6, 0) ve (12, 7, 0) aynı en büyük çarpımı verir. En büyük değer tek olsa da onu veren seçim tek olmayabilir."
+     ],
+     "figure": "62",
+     "caption": "Karşılaştırma",
+     "height": 151
+    }
+   },
+   {
+    "text": [
+     "Tanesi 15 TL olan defter ve 25 TL olan kalemlerden en az birer tane alarak 170 TL harcayan kişi en çok kaç ürün alır?"
+    ],
+    "number": 179,
+    "answer": {
+     "text": [
+      "3d + 5k = 34 olur. k = 1 için d tam sayı çıkmaz. k = 2 için d = 8’dir. 3(d + k) = 34 − 2k olduğundan k arttıkça toplam azalır. En çok 10 ürün alınır."
+     ]
+    }
+   }
+  ]
+ }
+]
