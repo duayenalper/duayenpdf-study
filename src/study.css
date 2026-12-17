@@ -532,3 +532,20 @@ html[data-visual=night] #root .sample-bar+.exam-chrome button[aria-pressed=true]
 html[data-visual=night] #root .sample-bar+.exam-chrome{background:var(--card)}
 html[data-visual=night] #root .sample-bar+.exam-chrome .ui-icon,
 html[data-visual=night] #root .sample-bar~.optical :is(.arrow,.swipe-hint-title span){color:#bcd4ff!important}
+
+#root .study-day .today-plan .item {
+ display: grid;
+ grid-template-columns: minmax(0,1fr) auto auto;
+ gap: 6px;
+ width: 100%;
+ min-height: 44px;
+ overflow-wrap: anywhere;
+}
+#root .study-day .today-plan .daily-card {
+ margin: 0;
+ display: block;
+}
+#root .study-day .today-action-label {font-size: .8rem}
+#root .study-day .today-plan-link,
+#root .study-day .example-link {min-height: 44px}
+#root .study-day .today-preferences select {min-height: 44px}

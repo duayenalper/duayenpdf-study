@@ -1,0 +1,21 @@
+
+> pdfden-denemeye@1.0.0 test
+> playwright test tests/today-recommendation.spec.ts --fully-parallel --workers=4 --output=/tmp/w03-focused
+
+
+Running 12 tests using 4 workers
+
+  ✓  2 [mobile] › tests/today-recommendation.spec.ts:24:1 › Bugün seçicisi · gerçek çalışma, uygun sıra, günlük tekrar ve kitap (72ms)
+  ✓  4 [mobile] › tests/today-recommendation.spec.ts:47:1 › tek niyet v4 yedekte isteğe bağlıdır, yerel kaldırma tekrar içe aktarmada korunur (126ms)
+  ✓  3 [mobile] › tests/today-recommendation.spec.ts:146:1 › mevcut Yardım örneği, gerçek deneme önceliği ve yedekte niyet (3.9s)
+  ✓  6 [mobile] › tests/today-recommendation.spec.ts:174:1 › çakışma ve kota hatası kaydedilmiş niyeti korur (3.5s)
+  ✓  7 [desktop] › tests/today-recommendation.spec.ts:24:1 › Bugün seçicisi · gerçek çalışma, uygun sıra, günlük tekrar ve kitap (42ms)
+  ✓  9 [desktop] › tests/today-recommendation.spec.ts:47:1 › tek niyet v4 yedekte isteğe bağlıdır, yerel kaldırma tekrar içe aktarmada korunur (70ms)
+  ✓  5 [mobile] › tests/today-recommendation.spec.ts:112:1 › offline görev ve tekrar aynı gün · tek seçki, biten görev ve Plan erişimi (6.6s)
+  ✓  1 [mobile] › tests/today-recommendation.spec.ts:78:1 › temiz ekranda örnek ve PDF yolu, kayıtlı kitap görünürken rafa dönüş (8.0s)
+  ✓  10 [desktop] › tests/today-recommendation.spec.ts:112:1 › offline görev ve tekrar aynı gün · tek seçki, biten görev ve Plan erişimi (6.6s)
+  ✓  8 [desktop] › tests/today-recommendation.spec.ts:78:1 › temiz ekranda örnek ve PDF yolu, kayıtlı kitap görünürken rafa dönüş (8.0s)
+  ✓  12 [desktop] › tests/today-recommendation.spec.ts:174:1 › çakışma ve kota hatası kaydedilmiş niyeti korur (4.6s)
+  ✓  11 [desktop] › tests/today-recommendation.spec.ts:146:1 › mevcut Yardım örneği, gerçek deneme önceliği ve yedekte niyet (5.3s)
+
+  12 passed (17.2s)

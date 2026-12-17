@@ -10,9 +10,9 @@ type Props={
  active:Attempt;previous:Attempt[];day:string
  open:(index:number)=>void;retry:(questions:Question[])=>void
  edit:React.ComponentProps<typeof Reviews>['edit']
- restart:()=>void;book:()=>void;home:()=>void
+ restart:()=>void;book:()=>void;bookLabel:string;home:()=>void
 }
-export function SampleResult({active,previous,day,open,retry,edit,restart,book,home}:Props){
+export function SampleResult({active,previous,day,open,retry,edit,restart,book,bookLabel,home}:Props){
  const [notes,setNotes]=useState(false)
  const [pdf,output]=useState<Row[]>()
  const attempts=useMemo(()=>[active,...previous],[active,previous])
@@ -24,9 +24,8 @@ export function SampleResult({active,previous,day,open,retry,edit,restart,book,h
  const sure=qs.filter(q=>reviewGroup(active,q)===0&&codeOf(active,q)?.id==='sure').length
  const complete=qs.every(q=>active.answers[q.id])
  const next=<section className="card stack">
-  <h2>Şimdi kendi kitabınla çalış</h2>
-  <p>PDF’ni ekle, sorularını çöz ve tekrarlarını kendi çalışma geçmişinden oluştur.</p>
-  <button className="solid" onClick={book}>Kitabımı ekle</button>
+  <p>Örnek sonuçlar kişisel geçmişine eklenmez. Sayfayı yenilersen örnek sona erer.</p>
+  <button className="solid" onClick={book}>{bookLabel}</button>
   <button onClick={home}>Bugüne dön</button>
  </section>
  return <div className="ds stack sample-results">
@@ -37,8 +36,8 @@ export function SampleResult({active,previous,day,open,retry,edit,restart,book,h
   coach={async()=>false} asked={()=>false} tools={null}
   request={<details className="extra"><summary>Özel deneme iste</summary><p>Kendi kitabında zorlandığın soruları seçerek sana özel bir deneme hazırlanmasını isteyebilirsin. Örnek çalışmadan talep gönderilmez.</p></details>}/>
  {pdf&&<Selection sample rows={pdf} day={day} attempts={attempts} close={()=>output(undefined)}/>}
- {!!due.length&&<section className="card stack"><h2>Günün Beşi</h2><strong>{dailyBreakdown(due)}</strong>
- <p>Tekrar zamanı gelen soruların burada karşına çıkar.</p>
+ {!!due.length&&<section className="card stack"><h2>Örnek tekrar</h2><strong>{dailyBreakdown(due)}</strong>
+ <p>Bu örnekte zorlandığın soruları yeniden deneyebilirsin.</p>
  <button className="solid" onClick={()=>retry(due.map(e=>e.q))}>Tekrarı dene</button></section>}
  </>:<ResultSheet a={active} open={open} retry={retry} actions={<button onClick={restart}>Yeniden dene</button>}
  sample={<div className="stack">

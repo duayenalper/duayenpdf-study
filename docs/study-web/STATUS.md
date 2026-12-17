@@ -5,7 +5,7 @@
 | W00 | Tüm web kapsamı, envanter | Güncel main | verified | [W00](W00.md), [test günlüğü](evidence/w00/playwright.log) | Başlangıç kanıtı tamamlandı. Kırılan Vite offline açılışı W01 önceliği. |
 | W01 | Çevrimdışı/video sınırı | W00 | verified | [W01](W01.md) | Yerel kaynak kesintisi ve video sınırı doğrulandı. Sırada W02. |
 | W02 | ST02 veri, ST15, ST16 | W01 | verified | [W02](W02.md) | Yerel hedef, takvim ve yedek kanıtı tamamlandı. Sırada W03. |
-| W03 | ST01, ST02, ST03, ST04, ST14 | W02 | pending | W03.md | İlk deneyim ve tek öneri |
+| W03 | ST01, ST02, ST03, ST04, ST14 | W02 | verified | [W03](W03.md), [odaklı testler](evidence/w03/focused.log), [çevrimdışı günlük](evidence/w03/offline.log) | İlk deneyim, tek öneri ve Plan geçişi doğrulandı. Sırada W04. |
 | W04 | ST05, ST12, ST17 | W03 | pending | W04.md | G04 ve kısa dönüş |
 | W05 | ST09, ST18 | W04 | pending | W05.md | Geri bildirim ve sonuç |
 | W06 | ST08, ST13 | W05 | pending | W06.md | G03 ve doğrulanmış konu kanıtı |

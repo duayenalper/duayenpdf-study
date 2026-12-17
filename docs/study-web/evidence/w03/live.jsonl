@@ -1,0 +1,3 @@
+{"name":"clean-today","value":"İlk çalışman\nPDF’inden test çöz\n\nKendi kitabını ekle, sorularını çöz ve zorlandığın soruları tekrar çalış.\n\nKitabını ekle"}
+{"name":"example","value":"Örnek çalışma · 5 soru · TYT Matematik\nBu çalışma kişisel sonuçlarına eklenmez.\nKitabımı ekle"}
+{"name":"requests","value":[{"url":"https://pdf.duayenalper.com/","type":"document","worker":false}]}

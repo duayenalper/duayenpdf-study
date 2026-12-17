@@ -217,3 +217,5 @@ Kullanıcının bağımsız web paketleri [Study Web durumunda](docs/study-web/S
 W01, çevrimdışı açılış ve koç videosu ağ sınırı kanıtlarını [W01 tesliminde](docs/study-web/W01.md) izler. G ve M3E paket durumları kendi listelerindedir.
 
 [W02](docs/study-web/W02.md), haftalık çalışma günü hedefinin, takvim ve yedek dönüşünün web kanıtını izler.
+
+[W03](docs/study-web/W03.md), ilk örnek çalışmayı, Bugün önerisini ve mevcut Plan görevlerine geçişi izler.

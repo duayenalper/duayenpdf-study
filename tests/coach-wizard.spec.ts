@@ -63,5 +63,6 @@ test('Koç programı indirir; öğrenci yükleyince görevler gelir',async({page
  await expect(page.locator('.task-book').getByText(/öğrenci oynatması kapalı/)).toBeVisible();
  await page.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();
  await expect(page.locator('.today-plan')).toContainText('İndirme testi');
- await expect(page.locator('.today-plan')).toContainText(/Limit özeti|Video/);
+ await expect(page.locator('.hero')).toContainText('Limit özeti');
+ await expect(page.locator('.today-plan')).not.toContainText('Video ders');
 });

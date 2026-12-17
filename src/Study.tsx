@@ -13,7 +13,7 @@ export function Sheet({title,close,children}:{title:string;close:()=>void;childr
  return <dialog className="ds sheet" ref={ref} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
  <div className="stack"><div className="between"><h2>{title}</h2><button aria-label="Kapat" onClick={close}><X/></button></div>{children}</div></dialog>
 }
-export function Today({title,info,action,go,library,reviews,plan,count}:{title:string;info:string;action:string;go:()=>void;library:()=>void;reviews:()=>void;plan:()=>void;count:number}){
+export function Today({title,info,action,go,example}:{title:string;info:string;action:string;go:()=>void;example?:()=>void}){
  return <div className="ds stack"><div className="hero"><div><small><NotebookPen/> {info}</small><h2>{title}</h2>{action==='Kitabını ekle'&&<p className="first-copy">Kendi kitabını ekle, sorularını çöz ve zorlandığın soruları tekrar çalış.</p>}<button className="solid" aria-label={action==='Devam et'?title+' · '+info+' · Devam et':undefined} onClick={go}>{action}<ArrowRight/></button></div>
  <svg viewBox="0 0 260 220" className="drawing" aria-hidden="true">
  <defs><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13V0H13" fill="none" stroke="#c9dcf7"/></pattern></defs>
@@ -23,7 +23,7 @@ export function Today({title,info,action,go,library,reviews,plan,count}:{title:s
  <g stroke="#3163cc" fill="none" strokeWidth="3" strokeLinecap="round"><path d="M96 100l28-49 33 49Z" fill="#dfedff"/><path d="M124 52v48m-7-1v-7h7" strokeDasharray="4 4"/><path d="M97 122h64m-64 12h43m-43 12h53"/></g><path d="M108 167l8 7 18-20" stroke="#09a48e" strokeWidth="5" fill="none" strokeLinecap="round"/></g>
  <g transform="rotate(32 196 102)"><rect x="185" y="26" width="20" height="128" rx="5" fill="#ffb339"/><path d="M198 42h7v112h-7" fill="#e88120"/><path d="M185 154h20l-10 24Z" fill="#ffe2ab"/><path d="M191 168h8l-4 10Z" fill="#172942"/><path d="M185 42h20" stroke="#172942" strokeWidth="5"/></g>
  <path d="M30 49v24M18 61h24m180 94v18m-9-9h18" stroke="#4672d9" strokeWidth="4" strokeLinecap="round"/></svg></div>
- {action==='Kitabını ekle'&&<><button className="example-link" onClick={reviews}>Örnek soruları dene <ArrowRight/></button><small className="example-time">5 soru · Yaklaşık 3 dakika</small></>}</div>
+ {example&&<><button className="example-link" aria-label="Örnek soruları dene" aria-describedby="example-note" onClick={example}>Örnek soruları dene · 5 soru <ArrowRight/></button><small className="example-time" id="example-note">Beş soruluk örnek yenilemeyle sona erer.</small></>}</div>
 }
 export const categories=['Yanlışlarım','Boşlarım','Emin olmadığım doğrular']
 export {records,type Row} from './learning'

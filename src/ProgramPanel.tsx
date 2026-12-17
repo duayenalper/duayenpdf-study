@@ -12,7 +12,7 @@ import {localDay} from './learning';
 import {createTemplate,templates} from './templates';
 import {YoutubeEmbed} from './YoutubeEmbed';
 import {fetchYoutubeMeta,normalizeVideoUrl} from './videoRecommendations';
-type Props={library?:()=>void;data:ProgramData;change:(d:ProgramData,base?:ProgramData,undo?:ProgramData["completions"][number])=>Promise<void>;attempts:Attempt[];day:string;launch:(p:Program,t:Task)=>void;prepare:(id:string)=>void;error:(s:string)=>void;selected:string;select:(id:string)=>void};
+type Props={focusTaskId?:string;library?:()=>void;data:ProgramData;change:(d:ProgramData,base?:ProgramData,undo?:ProgramData["completions"][number])=>Promise<void>;attempts:Attempt[];day:string;launch:(p:Program,t:Task)=>void;prepare:(id:string)=>void;error:(s:string)=>void;selected:string;select:(id:string)=>void};
 const WEEK_LABELS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const COACH_NAME_KEY='duayen-coach-name';
 const WIZARD_STEPS=[{id:1,label:'Öğrenci & tarih'},{id:2,label:'Görevler & materyaller'},{id:3,label:'Önizle & paylaş'}] as const;
@@ -57,7 +57,7 @@ function VideoMetadataButton({url,save}:{url:string;save:(url:string,meta:{title
   {notice&&<small role="status">{notice}</small>}
  </div>;
 }
-export function ProgramPanel({library,data,change:commit,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
+export function ProgramPanel({focusTaskId,library,data,change:commit,attempts,day,launch,prepare,error,selected,select:setSelected}:Props){
  const change=(next:ProgramData)=>commit(next,data);
  const latestData=useRef(data);
  latestData.current=data;
@@ -85,6 +85,15 @@ export function ProgramPanel({library,data,change:commit,attempts,day,launch,pre
  },[selected,wizardStep]);
  const revision=incoming?previewRevision(data.received.find(p=>p.id===incoming.id),incoming):null;
  const active=data.received.find(p=>p.id===data.activeId);
+ useEffect(()=>{
+  if(!focusTaskId||data.role!=='student')return;
+  const detail=document.getElementById('task-'+focusTaskId)?.querySelector('details');
+  if(!detail)return;
+  detail.open=true;
+  detail.querySelector('summary')?.focus({preventScroll:true});
+  detail.scrollIntoView({block:'nearest'});
+ },[focusTaskId,data.role]);
+
  const template=templates.find(t=>t.key===templateId)!;
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);try{await fn()}catch(e){error(String(e))}finally{setBusy(false)}};
  const patch=(p:Program)=>void change({...data,drafts:data.drafts.map(x=>x.id===p.id?{...p,version:p.version+1}:x)}).catch(e=>error(String(e)));

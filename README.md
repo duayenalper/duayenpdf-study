@@ -20,7 +20,7 @@ Genel bakış ve Konular, seçilen dönemdeki tamamlanmış çalışmalarda her 
 
 ## V2 öğrenci arayüzü
 
-- Bugün tek bir başlangıç eylemi önerir. Öncelik yarım oturum, bugünkü görev, açık tekrar ve son olarak kaynak seçimidir. Yeni öğrenciler geçici mini testle başlayabilir.
+- Bugün tek bir başlangıç eylemi önerir. Öncelik yarım oturum, bugünkü uygun görev, vadesi gelen tekrar ve son olarak kendi kitabındır. İlk ekranda kitap ekleme ve bellekte çalışan beş soruluk örnek bulunur.
 - Kitaplık kişisel rafta açılır. Raf boşsa yedi örnek gösterilir. `/#demo` örnekleri doğrudan açar. Örnek oturumlar geçicidir. **Kaynak ekle** menüsünden PDF ekleyebilir, rafa eklemeden çalışabilir veya ZIP paketi açabilirsiniz.
 - **Defterim** yanlışları, bilinçli boşları ve emin olunmayan doğruları gösterir. Girmediğiniz sorular boş sayılmaz. `src/Study.tsx` filtreleme ve incelemeyi, `src/notebookPdf.ts` cihaz içi A4 üretimini yönetir. Öğrenci indirmeyi doğruladıktan sonra seçilen kayıtlar Güncel listesinden çıkar. Geçmiş tüm tarihleri kapsar. Güncele geri alma mümkündür.
 - **Plan** haftalık görevleri ve video çalışmalarını toplar. **Gelişim** dönem özeti, konu analizi, tamamlanan denemeler ve haftalık raporu içerir. Hedef ve koç modu Profil’dedir.
@@ -189,3 +189,5 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 [Web planı](docs/study-web/PLAN.md), [paket durumu](docs/study-web/STATUS.md) ve [başlangıç kanıtı](docs/study-web/W00.md) bağımsız W00–W08 çalışmasını izler.
 
 [Haftalık çalışma hedefi ve takvim](docs/study-web/W02.md), bitmiş kişisel girişimin kayıtlı yerel gününü kullanır. Profil ve Gelişim aynı isteğe bağlı 1–7 günlük hedefi düzenler.
+
+[`todayRecommendation.ts` ve `TodayActions.tsx`](docs/study-web/W03.md), Bugün'ün önceliğini ve en fazla iki ikincil eylemi belirler. Plan görev ayrıntılarını, Profil isteğe bağlı çalışma niyetini yönetir.

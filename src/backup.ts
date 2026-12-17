@@ -1,3 +1,4 @@
+import {validStudyIntent,type StudyIntentPreference} from './todayRecommendation';
 import {mergeWeeklyGoals,validWeeklyGoal,type WeeklyGoal} from './studyCalendar';
 import {normalizeActivity} from './activity';
 import {validCoachQuestions,mergeCoachQuestions,type CoachQuestion} from './insights';
@@ -6,7 +7,7 @@ import {emptyPrograms,mergePrograms,validProgramData,type ProgramData} from './p
 import type {Attempt} from './storage';
 
 export type Archive=Record<string,'archived'|'hidden'>;
-export type PersonalData={attempts:Attempt[];archive:Archive;emojiPrompt:boolean;dailyGoal:number|null;weeklyGoal?:WeeklyGoal;programs?:ProgramData;coachQuestions?:CoachQuestion[]};
+export type PersonalData={attempts:Attempt[];archive:Archive;emojiPrompt:boolean;dailyGoal:number|null;weeklyGoal?:WeeklyGoal;studyIntent?:StudyIntentPreference;programs?:ProgramData;coachQuestions?:CoachQuestion[]};
 export type PersonalBackup=PersonalData&{kind:'duayen-personal-backup';version:4};
 
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -45,13 +46,15 @@ export function parseBackup(text:string):PersonalBackup{
  const v:unknown=JSON.parse(text);
  if(!object(v)||!((v.version===2&&v.kind===undefined)||((v.version===3||v.version===4)&&v.kind==='duayen-personal-backup'))||!Array.isArray(v.attempts)||!v.attempts.every(validAttempt)||new Set(v.attempts.map(a=>a.id)).size!==v.attempts.length||
  !map(v.archive,x=>x==='archived'||x==='hidden')||typeof v.emojiPrompt!=='boolean'||(v.version!==2&&!goal(v.dailyGoal))||(v.version===4&&!validProgramData(v.programs))||(v.coachQuestions!==undefined&&!validCoachQuestions(v.coachQuestions)))throw Error('Geçersiz veya desteklenmeyen kişisel yedek.');
+ const studyIntent=v.studyIntent;
+ if(studyIntent!==undefined&&(v.version!==4||!validStudyIntent(studyIntent)))throw Error('Geçersiz çalışma niyeti.');
  const weeklyGoal=v.weeklyGoal;
  if(weeklyGoal!==undefined&&(v.version!==4||!validWeeklyGoal(weeklyGoal)))throw Error('Geçersiz haftalık hedef geçmişi.');
  if(v.version===4&&v.coachQuestions!==undefined){
   const refs=new Map(v.attempts.map(a=>[a.id,new Set(a.bank.questions.map(q=>q.id))]));
   if(!(v.coachQuestions as CoachQuestion[]).every(x=>refs.get(x.attemptId)?.has(x.questionId)))throw Error('Kişisel yedekte koç sorusu referansı eksik.');
  }
- return {kind:'duayen-personal-backup',version:4,attempts:normalizeAttempts(v.attempts),archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===2?null:v.dailyGoal as number|null,...(weeklyGoal?{weeklyGoal}:{}),programs:v.version===4?v.programs as ProgramData:emptyPrograms(),coachQuestions:v.version===4?(v.coachQuestions as CoachQuestion[]|undefined)??[]:[]};
+ return {kind:'duayen-personal-backup',version:4,attempts:normalizeAttempts(v.attempts),archive:v.archive as Archive,emojiPrompt:v.emojiPrompt,dailyGoal:v.version===2?null:v.dailyGoal as number|null,...(weeklyGoal?{weeklyGoal}:{}),...(studyIntent?{studyIntent}:{}),programs:v.version===4?v.programs as ProgramData:emptyPrograms(),coachQuestions:v.version===4?(v.coachQuestions as CoachQuestion[]|undefined)??[]:[]};
 }
 
 export function makeBackup(data:PersonalData):PersonalBackup{return {kind:'duayen-personal-backup',version:4,...data,attempts:normalizeAttempts(data.attempts),programs:data.programs??emptyPrograms(),coachQuestions:data.coachQuestions??[]}}
@@ -74,6 +77,7 @@ export function mergeBackup(local:PersonalData,incoming:PersonalBackup){
  });
  const knownQuestions=new Set(local.attempts.flatMap(a=>a.bank.questions.map(q=>q.id)));
  const incomingArchive=Object.fromEntries(Object.entries(incoming.archive).filter(([id])=>!knownQuestions.has(id)));
+ const studyIntent=local.studyIntent??incoming.studyIntent;
  const weeklyGoal=mergeWeeklyGoals(local.weeklyGoal,incoming.weeklyGoal);
- return {data:{...(weeklyGoal?{weeklyGoal}:{}),attempts:mergedAttempts,archive:{...incomingArchive,...local.archive},emojiPrompt:fresh?incoming.emojiPrompt:local.emojiPrompt,dailyGoal:fresh&&local.dailyGoal===null?incoming.dailyGoal:local.dailyGoal,programs:mergePrograms(local.programs??emptyPrograms(),incoming.programs??emptyPrograms()),coachQuestions:markers},added:added.length,skipped:incoming.attempts.length-added.length};
+ return {data:{...(weeklyGoal?{weeklyGoal}:{}),...(studyIntent?{studyIntent}:{}),attempts:mergedAttempts,archive:{...incomingArchive,...local.archive},emojiPrompt:fresh?incoming.emojiPrompt:local.emojiPrompt,dailyGoal:fresh&&local.dailyGoal===null?incoming.dailyGoal:local.dailyGoal,programs:mergePrograms(local.programs??emptyPrograms(),incoming.programs??emptyPrograms()),coachQuestions:markers},added:added.length,skipped:incoming.attempts.length-added.length};
 }

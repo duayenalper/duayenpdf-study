@@ -12,6 +12,48 @@ function valid(r:BookRequest){
   (r.confidence===undefined||typeof r.confidence==="boolean") && r.from>=1 && r.to>=r.from;
 }
 
+// The existing Library schema stores metadata in books, PDF bytes in documents.
+function hasPersonalBook():Promise<boolean>{
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('duayen-library');
+  request.onupgradeneeded=()=>request.transaction?.abort();
+  request.onerror=()=>request.error?.name==='AbortError'?resolve(false):reject(request.error);
+  request.onsuccess=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('books')){db.close();resolve(false);return}
+   const tx=db.transaction('books','readonly');
+   const cursor=tx.objectStore('books').openCursor();
+   let found=false;
+   tx.oncomplete=()=>{db.close();resolve(found)};
+   tx.onabort=()=>{db.close();reject(tx.error)};
+   cursor.onsuccess=()=>{
+    const row=cursor.result;
+    if(!row)return;
+    if(!row.value.archived){found=true;return}
+    row.continue();
+   };
+  };
+ });
+}
+
+export function usePersonalBook(enabled:boolean){
+ const [found,setFound]=useState<boolean>();
+ useEffect(()=>{
+  if(!enabled)return;
+  let generation=0;
+  const refresh=()=>{
+   const token=++generation;
+   void hasPersonalBook().then(value=>{if(token===generation)setFound(value)}).catch(()=>{
+    if(token===generation)setFound(previous=>previous??false);
+   });
+  };
+  refresh();
+  window.addEventListener('focus',refresh);
+  return ()=>{generation++;window.removeEventListener('focus',refresh)};
+ },[enabled]);
+ return found;
+}
+
 export function Books({adding,personal,begin,target,upload,duration,confidence}:{target:string;upload:(file:File)=>void;duration:number;confidence:boolean;adding:boolean;personal:boolean;begin:(r:BookRequest)=>void}){
  const frame=useRef<HTMLIFrameElement>(null);
  const [expanded,expand]=useState(false);
