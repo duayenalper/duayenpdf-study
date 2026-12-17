@@ -5,7 +5,7 @@ import {read,save,type Stroke,type Point} from '../storage'
 export function Ink({label,storageKey,children,fail}:{label:string,storageKey:string,children:React.ReactNode,fail:()=>void}){
  const [lines,setLines]=useState<Stroke[]>([])
  const [undo,setUndo]=useState<Stroke[][]>([]),[redo,setRedo]=useState<Stroke[][]>([])
- const [mode,setMode]=useState<'move'|'pen'|'erase'>('move')
+ const [mode,setMode]=useState<'move'|'pen'|'erase'>('pen')
  const draft=useRef<{pointer:number,points:Point[]}|null>(null)
  const [live,setLive]=useState<Point[]>([])
  const [ready,setReady]=useState(false)
@@ -42,7 +42,7 @@ export function Ink({label,storageKey,children,fail}:{label:string,storageKey:st
  {children}
  <div className="tk-pad">{!lines.length&&!live.length&&(mode==='pen'?'İşlemlerini buraya yazabilirsin':mode==='erase'?'Silmek için çizgiye dokun':'Kalemle çöz')}</div>
  <svg aria-label="Çizim alanı" viewBox="0 0 1000 1000" preserveAspectRatio="none"
- style={{pointerEvents:mode==='move'?'none':'auto',touchAction:'none'}}
+ style={{pointerEvents:!ready||mode==='move'?'none':'auto',touchAction:'none'}}
  onPointerDown={e=>{
   if(!e.isPrimary||e.button!==0||draft.current)return
   e.currentTarget.setPointerCapture(e.pointerId)
@@ -54,6 +54,16 @@ export function Ink({label,storageKey,children,fail}:{label:string,storageKey:st
   if(!d||d.pointer!==e.pointerId)return
   draw(e)
   if(mode==='pen'){
+   // A tap selects a choice. A stroke across choices still draws.
+   const [x,y]=d.points[0],r=e.currentTarget.getBoundingClientRect()
+   if(d.points.every(([a,b])=>Math.hypot((a-x)*r.width,(b-y)*r.height)<5)){
+    const buttons=e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('.tk-choices button')
+    const hit=Array.from(buttons??[]).find(button=>{
+     const rect=button.getBoundingClientRect()
+     return e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom
+    })
+    if(hit){cancel();hit.click();return}
+   }
    if(d.points.length===1)d.points.push([d.points[0][0]+.001,d.points[0][1]])
    commit([...lines,{part:-1,points:d.points}])
   }else if(mode==='erase'){

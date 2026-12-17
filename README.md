@@ -210,3 +210,5 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 - `parts.json` anlatımı, soru ve çözümleri sıralar. `figures.webp` içindeki çizimler ilgili adım veya çözümle gösterilir.
 - `model.ts` ilerlemeyi, `Ink.tsx` soru başına çizimleri cihazdaki IndexedDB'de saklar. Konumlar parça ve adım sırasına bağlıdır. İçeriği yeniden sıralarken kayıtları taşı veya anahtar sürümünü değiştir. Ders kayıtları deneme yedeğine dahil değildir.
 - `tests/course.spec.ts` içerik sırasını, hedef seçimini ve çevrimdışı çalışmayı kontrol eder.
+
+Her soru kalem açık başlar. Çizim alanı alt düğmelere kadar uzanır. Seçeneğe dokunarak işaretleyebilir, el simgesiyle sayfayı kaydırabilirsin.

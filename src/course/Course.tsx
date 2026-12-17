@@ -119,22 +119,22 @@ export default function Course({close}:{close:()=>void}){
     <p>60 parçanın {p.done.length} tanesini bitirdin.</p>
     {!allDone&&<button className="tk-primary" onClick={()=>go(p.done.includes(p.part)?parts.findIndex((_,i)=>!p.done.includes(i)):p.part,0)}>Devam et <ArrowRight size={18}/></button>}
     <button onClick={()=>show('map')}><Route size={18}/>Konu yoluna dön</button></div>:
-   <article className="tk-lesson" key={current}>
+   <React.Fragment key={current}>
+   <article className={step.answer?"tk-lesson tk-work":"tk-lesson"}>
     <div className="tk-meta" aria-live="polite"><span>Parça {p.part+1} / 60</span><span>Adım {p.step+1} / {part.steps.length}</span></div>
     <div className="tk-meter">{part.steps.map((_,i)=><i key={i} className={i===p.step?'here':p.seen.includes(id({part:p.part,step:i}))?'seen':''}/>)}</div>
     <h1>{part.title}</h1>
     {!step.answer?<div className="tk-reading"><Content panel={step}/></div>:
-     <>
       <div className="tk-question">
        <Ink label={step.number?'ÖRNEK '+step.number:'ALIŞTIRMA'} storageKey={key+':ink:'+current} fail={fail}>
         <Content panel={step}/>
         {step.choices&&<div className={'tk-choices'+(step.choices.some(s=>s.length>7)?' long':'')}>{step.choices.map((s,i)=>
          <button key={i} aria-pressed={choice===i} onClick={()=>choose(i===choice?-1:i)}><b>{'ABCDE'[i]}</b>{s}</button>)}</div>}
        </Ink>
-      </div>
-      {answer&&<div className="tk-answer" ref={solution} role="region" aria-label="Çözüm"><h2>Çözüm</h2><Content panel={step.answer}/></div>}
-     </>}
-   </article>}
+      </div>}
+   </article>
+   {step.answer&&answer&&<div className="tk-lesson tk-solution"><div className="tk-answer" ref={solution} role="region" aria-label="Çözüm"><h2>Çözüm</h2><Content panel={step.answer}/></div></div>}
+   </React.Fragment>}
   </div>
   {ready&&view==='study'&&<div className="tk-bottom">
    <button onClick={previous} aria-label="Önceki adım"><ArrowLeft size={19}/></button>

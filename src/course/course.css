@@ -76,7 +76,7 @@
 .tk-tools button:disabled{opacity:.36!important}
 .tk-sheet{position:relative}
 .tk-sheet>svg{width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;user-select:none;-webkit-user-select:none}
-.tk-pad{min-height:clamp(104px,22dvh,220px);margin-top:14px;background:radial-gradient(var(--edge) 1px,transparent 1px) 0 0/16px 16px;color:var(--soft);display:grid;place-items:center;font-size:12px;user-select:none}
+.tk-pad{flex:1 0 auto;min-height:104px;margin-top:14px;background:radial-gradient(var(--edge) 1px,transparent 1px) 0 0/16px 16px;color:var(--soft);display:grid;place-items:center;font-size:12px;user-select:none}
 .tk-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 #root .tk-choices button{flex:1;flex-direction:column;gap:4px;padding:6px;min-width:42px;border-radius:10px;font:16px Georgia,serif}
 .tk-choices b{font:700 12px Arial,sans-serif;color:var(--accent)}
@@ -161,3 +161,9 @@
  .tk-sheet:has(.tk-choices) .tk-pad{min-height:65px;margin-top:6px}
  .tk-sheet .tk-choices{gap:4px}
 }
+
+/* Keep the solution below the writing surface so revealing it never resizes strokes. */
+.tk-lesson.tk-work{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding-bottom:8px}
+.tk-work .tk-question,.tk-work .tk-sheet{display:flex;flex-direction:column;flex:1 0 auto}
+.tk-lesson.tk-solution{padding-top:0}
+.tk-solution .tk-answer{margin-top:0}
