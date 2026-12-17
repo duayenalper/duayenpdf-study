@@ -81,3 +81,20 @@
 .topic-evidence ol{display:grid;gap:6px;list-style:none;margin:6px 0;padding:0}
 .topic-evidence li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .topic-evidence time{font-size:.85em}
+
+.week-report{padding:12px 16px}
+.week-report>summary,.week-accuracy>summary{min-height:44px;align-content:center;cursor:pointer}
+.week-report>summary{font-weight:700}
+.week-report-body{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.week-report-body label{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.week-report-body input,.week-report-body button{min-height:44px}
+.week-report-body input{color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:4px 8px;max-width:100%}
+.week-report-body p,.week-report-body h3,.week-measures{margin:0}
+.week-range{font-size:.875rem;color:var(--soft)}
+.week-measures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.week-measures>div{background:var(--tint);border-radius:8px;padding:8px}
+.week-measures dt{font-size:.8rem;color:var(--soft)}
+.week-measures dd{margin:2px 0 0;font-weight:700}
+.week-compare,.week-records{border-top:1px solid var(--edge);padding-top:8px;display:grid;gap:4px}
+.week-compare h3,.week-records h3{font-size:1rem}
+.week-next{justify-self:start}

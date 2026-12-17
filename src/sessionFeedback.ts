@@ -9,14 +9,19 @@ export function verifiedKey(q:Question){
  return q.answer&&q.labels.includes(q.answer)?q.answer:undefined;
 }
 
+export function firstMarkedCorrect(a:Attempt,q:Question){
+ const key=verifiedKey(q),mark=a.firstMarks?.[q.id];
+ return !!(a.finished&&key&&mark?.answer===key&&a.answers[q.id]===key&&
+  mark.at>=a.start&&mark.at<=a.finished&&codeOf(a,q)?.id!=='skip');
+}
+
 export function sessionSummary(a:Attempt,history:readonly Attempt[],archive:Record<string,string>){
  const practice=a.bank.questions.filter(q=>!archive[q.id]&&!a.reflections?.[q.id]?.pdfArchived&&
   (reviewGroup(a,q)>=0||a.reflections?.[q.id]?.understanding==='review'));
  const requested=a.bank.questions.filter(q=>isOpen(a,q,archive)&&a.reflections?.[q.id]?.understanding==='review').length;
  const improved=new Map<string,string>();
  for(const q of a.bank.questions){
-  const key=verifiedKey(q),mark=a.firstMarks?.[q.id];
-  if(a.finished&&key&&mark?.answer===key&&a.answers[q.id]===key&&mark.at>=a.start&&mark.at<=a.finished&&codeOf(a,q)?.id!=='skip')improved.set(q.id,key);
+  if(firstMarkedCorrect(a,q))improved.set(q.id,verifiedKey(q)!);
  }
  const recovered=new Set<string>();
  if(improved.size)for(const earlier of history){

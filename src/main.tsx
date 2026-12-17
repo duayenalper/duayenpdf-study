@@ -752,7 +752,11 @@ function App(){
  const solveDesk=<><h1>Defterim</h1><Reviews request={<ExamRequest {...{attempts,rows,programs,day}}/>} checkLearning={checkLearning} attempts={attempts} rows={rows} output={output} repeat={retry} edit={editRows}
  coach={r=>askCoach(r.a,r.q)} asked={q=>coachQuestions.some(x=>x.questionId===q.id&&x.state==='open')}
  tools={<details id="coach-list" className="extra"><summary>Koçuma sor</summary>{coachPanel}</details>}/></>
- const growth=<Growth calendar={{data:questionCalendar,goal:weeklyGoal,controls:weeklyControl}} attempts={attempts} programs={programs} rows={rows} day={day} sessions={focusSessions}
+ const weeklyReview=daily?!daily.finished:candidates.length>0;
+ const weeklyPlan=todayProgram&&todayProgram.start<=day&&todayProgram.end>=day&&todayProgram.tasks.some(task=>task.date>=day&&task.kind!=='video');
+ const weeklyNext=weeklyReview?{label:'Bugün’de tekrara git',go:()=>navigate('today')}:
+  weeklyPlan?{label:'Planı aç',go:plan}:{label:'Kitaplığı aç',go:library};
+ const growth=<Growth calendar={{data:questionCalendar,goal:weeklyGoal,controls:weeklyControl}} attempts={attempts} programs={programs} rows={rows} day={day} now={now} weeklyNext={weeklyNext} sessions={focusSessions}
   state={growthState} setState={setGrowthState} retry={retry} open={resume} library={library}
   report={todayProgram?<ReportPanel key="student" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/>:null}/>
 

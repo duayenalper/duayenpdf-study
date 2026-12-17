@@ -99,7 +99,7 @@ try{
  await s.getByRole('alert').waitFor();
  await s.locator('.agenda-total').getByText(/1\/1 görev/).waitFor();
  await button(s,'Gelişim sekmesi').click();
- await s.locator('summary').filter({hasText:'Haftalık rapor'}).click();
+ await s.locator('summary').filter({hasText:/^Koç programı raporu$/}).click();
  await s.getByLabel('Öğrenci adı veya rumuzu').fill('Öğrenci B');
  await button(s,'Rapor oluştur').click();const report=await download(s,'Raporu indir');
  await button(c,'Raporlar sekmesi').click();await c.getByLabel('Öğrenci raporunu yükle').setInputFiles(report.path);

@@ -11,6 +11,7 @@ import {FocusHistory} from './FocusHistory'
 import type {FocusSession} from './focusSessions'
 import {StudyCalendar} from './StudyCalendar'
 import {TopicEvidence} from './TopicEvidence'
+import {WeeklyReport} from './WeeklyReport'
 import {weekDays} from './studyCalendar'
 import './growth.css'
 
@@ -19,6 +20,7 @@ type State=typeof defaultGrowth
 type Props={
  calendar:Omit<React.ComponentProps<typeof StudyCalendar>,'day'|'renderDay'>
  attempts:Attempt[];rows:Row[];programs:ProgramData;day:string;sessions:FocusSession[]
+ now:number;weeklyNext:React.ComponentProps<typeof WeeklyReport>['next']
  state:State;setState:React.Dispatch<React.SetStateAction<State>>
  retry:(qs:Question[])=>void;open:(a:Attempt)=>void;library:()=>void;report:React.ReactNode
 }
@@ -105,8 +107,9 @@ function CheckSummary({attempts}:{attempts:Attempt[]}){
  </section>
 }
 
-export function Growth({calendar,attempts,rows,programs,day,sessions,state,setState,retry,open,library,report}:Props){
+export function Growth({calendar,attempts,rows,programs,day,now,weeklyNext,sessions,state,setState,retry,open,library,report}:Props){
  const {tab,period,query,subject,topic}=state
+ const [weeklyOpen,setWeeklyOpen]=React.useState(false)
  const update=(patch:Partial<State>)=>setState(v=>({...v,...patch}))
  const week=weekDays(day)
  const from=[day,week[0],day.slice(0,8)+'01',''][period]
@@ -121,12 +124,13 @@ export function Growth({calendar,attempts,rows,programs,day,sessions,state,setSt
   [a.bank.title,...a.bank.questions.map(q=>q.section)].some(x=>x.toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr'))))
  const empty=<section className="g-panel g-empty"><BookOpen/><h2>{completed.length?'Bu dönemde kayıt yok':'İlk çalışmanı tamamla'}</h2>
  <p>{completed.length?'Diğer tarihlerdeki sonuçlarına bakabilirsin.':'Testini bitirdiğinde sonuçların ve tekrar önerilerin burada görünecek.'}</p>
- <button onClick={()=>completed.length?update({period:3,subject:'',query:''}):library()}>{completed.length?'Tüm zamanı göster':'Kitaplığı aç'}<ArrowRight/></button></section>
+ {completed.length||tab!==0||!weeklyOpen||weeklyNext.label!=='Kitaplığı aç'?<button onClick={()=>completed.length?update({period:3,subject:'',query:''}):library()}>{completed.length?'Tüm zamanı göster':'Kitaplığı aç'}<ArrowRight/></button>:null}</section>
  return <div className="growth">
  <div className="g-title"><h1>Gelişim</h1>
  <select aria-label="Dönem" value={period} onChange={e=>update({period:+e.target.value,subject:'',query:'',topic:''})}>
  {['Bugün','Bu hafta','Bu ay','Tüm zamanlar'].map((x,i)=><option key={x} value={i}>{x}</option>)}</select></div>
  <div className="note-tabs" role="group" aria-label="Gelişim bölümleri">{['Genel bakış','Konular','Geçmiş'].map((x,i)=><button key={x} aria-pressed={i===tab} onClick={()=>update({tab:i})}>{x}</button>)}</div>
+ {tab===0&&<WeeklyReport calendar={calendar.data} goal={calendar.goal} day={day} now={now} next={weeklyNext} open={weeklyOpen} setOpen={setWeeklyOpen}/>}
  {!pool.length?<>{empty}{tab===0&&<CheckSummary attempts={completed}/>}</>:tab===0?<>
  <section className="g-panel g-overview">
  <div className="g-head"><h2>{total} farklı soru</h2><small><Clock3/>{duration(ms)} soru süresi</small></div>
@@ -175,6 +179,6 @@ export function Growth({calendar,attempts,rows,programs,day,sessions,state,setSt
   return entries?.length?<Sessions pool={[...entries].sort((a,b)=>b.finished!-a.finished!||b.id.localeCompare(a.id))} open={open} showDate={false}/>:<p>Bu gün bitmiş çalışma yok.</p>;
  }}/>}
  {tab===0&&!!focus.length&&<details className="extra"><summary>Odak süreleri · {duration(focus.reduce((sum,x)=>sum+x.milliseconds,0))}</summary><FocusHistory sessions={focus} day={day}/></details>}
- {tab===0&&report&&<details className="extra"><summary>Haftalık rapor</summary>{report}</details>}
+ {tab===0&&report&&<details className="extra"><summary>Koç programı raporu</summary>{report}</details>}
  </div>
 }

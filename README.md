@@ -197,3 +197,5 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 [`sessionFeedback.ts` ve `QuestionFeedback.tsx`](docs/study-web/W05.md), serbest pratikte açık kontrolü ve oturum özeti kanıtını işler. Deneme, koç görevi ve otomatik tekrar sonuçları oturum sonunda açılır.
 
 [W06](docs/study-web/W06.md), G03’ün aynı soru için gecikmeli kontrolünü Gelişim’de gösterir. Konu detayı doğrulanmış soru ailesi sayısını kullanır. Üç aşama doğrulanmış içerik sözleşmesini bekler.
+
+[`weeklyReport.ts` ve `WeeklyReport.tsx`](docs/study-web/W07.md), Gelişim’deki kişisel hafta raporunu bitmiş çalışmaların kayıtlı yerel bitiş günlerinden türetir. Doğruluk payı ve paydası, geçmiş hedefler ve kişisel rekorlar ayrı görülebilir.

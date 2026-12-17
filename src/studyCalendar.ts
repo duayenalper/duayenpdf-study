@@ -1,5 +1,5 @@
 import {codeOf,localDay} from './learning';
-import type {Attempt} from './storage';
+import type {Attempt,Question} from './storage';
 
 export type WeeklyGoalChange={week:string;days:number|null};
 export type WeeklyGoal={version:1;changes:WeeklyGoalChange[]};
@@ -54,6 +54,11 @@ export function mergeWeeklyGoals(local:WeeklyGoal|undefined,incoming:WeeklyGoal|
  return {version:1,changes:[...weeks.values()].sort((a,b)=>a.week.localeCompare(b.week))};
 }
 
+export function markedStudyAnswer(a:Attempt,q:Question){
+ const answer=a.answers[q.id];
+ return !!answer&&q.labels.includes(answer)&&codeOf(a,q)?.id!=='skip';
+}
+
 export function studyCalendar(attempts:Attempt[]){
  const dates=new Map<string,Attempt[]>();
  const studied=new Set<string>();
@@ -62,10 +67,7 @@ export function studyCalendar(attempts:Attempt[]){
  let lastStudyDay:string|undefined;
  for(const attempt of attempts){
   if(!Number.isFinite(attempt.finished)||!attempt.finished)continue;
-  const answered=attempt.bank.questions.some(question=>{
-   const answer=attempt.answers[question.id];
-   return !!answer&&question.labels.includes(answer)&&codeOf(attempt,question)?.id!=='skip';
-  });
+  const answered=attempt.bank.questions.some(q=>markedStudyAnswer(attempt,q));
   const day=attempt.reviewedDay;
   if(!validDay(day)){
    if(answered){undated=true;lastUndatedTime=Math.max(lastUndatedTime,attempt.finished!)}
