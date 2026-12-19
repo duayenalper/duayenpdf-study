@@ -235,3 +235,5 @@ W01, çevrimdışı açılış ve koç videosu ağ sınırı kanıtlarını [W01
 Web uygulamasında tamamlandı. Bugün ekranından 15 alt konuya, 60 parçaya, 179 numaralı örneğe ve bir yönlendirmeli alıştırmaya erişilir. Öğrenci çizim yapabilir, çözümü açabilir ve aynı tarayıcıda kaldığı adımdan devam edebilir. AYT ve diğer dersler henüz kapalıdır. Fiziksel cihaz kabulü ayrıdır.
 
 Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullanılabilir yüksekliğe uyarlanıyor.
+
+[TYT bakım kaydı](docs/study-web/TYT-CI.md), Playwright test toplama hatasını ve dar ekranda ilk çalışma eylemlerini doğrular.

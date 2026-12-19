@@ -212,3 +212,5 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 - `tests/course.spec.ts` içerik sırasını, hedef seçimini ve çevrimdışı çalışmayı kontrol eder.
 
 Her soru kalem açık başlar. Çizim alanı alt düğmelere kadar uzanır. Seçeneğe dokunarak işaretleyebilir, el simgesiyle sayfayı kaydırabilirsin.
+
+Bugün’de dersler, ana çalışma önerisi ve örnek bağlantısından sonra gelir. TYT’nin CI ve çevrimdışı doğrulaması [bakım kaydında](docs/study-web/TYT-CI.md).

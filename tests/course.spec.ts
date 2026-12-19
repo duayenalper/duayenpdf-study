@@ -1,8 +1,10 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
 import {enterStudent} from './helpers'
-import parts from '../src/course/parts.json'
+import type {Part} from '../src/course/model'
 
 test('Temel Kavramlar kaynağı tam ve sıralı',()=>{
+ const parts:Part[]=JSON.parse(readFileSync(new URL('../src/course/parts.json',import.meta.url),'utf8'))
  expect(parts).toHaveLength(60)
  const steps=parts.flatMap(p=>p.steps)
  const numbered=steps.filter(s=>'number' in s)
@@ -68,4 +70,20 @@ test('YKS dışındaki hedeflerde TYT dersi gösterilmez',async({page})=>{
  await enterStudent(page)
  await expect(page.locator('.study-day')).toBeVisible()
  await expect(page.locator('.tk-shelf')).toHaveCount(0)
+})
+
+test('dar YKS ekranında kitap ve örnek ilk ekranda kalır',async({page})=>{
+ await page.setViewportSize({width:320,height:640})
+ await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
+ await enterStudent(page)
+ const actions=page.getByRole('button',{name:/^(Kitabını ekle|Örnek soruları dene)$/})
+ await expect(actions).toHaveCount(2)
+ await expect(page.getByRole('region',{name:'Dersler',exact:true})).toBeVisible()
+ const navigation=page.getByRole('navigation',{name:'Öğrenci menüsü'})
+ const navTop=(await navigation.boundingBox())!.y
+ for(const action of await actions.all()){
+  const box=(await action.boundingBox())!
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.y+box.height).toBeLessThanOrEqual(navTop)
+ }
 })

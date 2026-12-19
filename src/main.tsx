@@ -805,7 +805,6 @@ function App(){
 {materialPlan&&programs.role==='coach'?<><section className="card"><h2>Programa materyal ekle</h2><p>Aşağıdan PDF veya ZIP seç; hazırlama ekranında programa kaydet.</p><button onClick={()=>setMaterialPlan(null)}>İptal</button></section>{pdfCards}</>:tab==='profile'?profile:programs.role==='coach'?tab==='coach-reports'?<><h1>{brand.reportsTitle}</h1><ReportPanel key="coach" data={programs} attempts={attempts} change={next=>changePrograms(next,programs)} error={setError} focusSessions={focusSessions}/></>:<><h1>{brand.coachTitle}</h1><ProgramPanel library={library} data={programs} change={changePrograms} attempts={attempts} day={day} launch={launchTask} prepare={id=>{setMaterialPlan(id);window.scrollTo(0,0)}} selected={selectedPlan} select={setSelectedPlan} error={setError}/></>:tab==='library'?(busy?null:<Books adding={adding} personal={!demo||personal} begin={beginBook} target={target} confidence={prompt} duration={duration} upload={async f=>{try{setAdding(false);if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){setFeedback("end");setSecondsPerQuestion(duration);await open(f);return}setFeedback('end');setSecondsPerQuestion(duration);setKeyMatches({});setKeyReviewed(true);setBank(await importBank(f))}catch(err){setError(String(err))}}}/>):tab==='program'?<><h1>Plan</h1><ProgramPanel focusTaskId={focusTaskId} library={library} data={programs} change={changePrograms} attempts={attempts} day={day} launch={launchTask} prepare={id=>{setMaterialPlan(id);window.scrollTo(0,0)}} selected={selectedPlan} select={setSelectedPlan} error={setError}/>{todayProgram?.tasks.some(t=>t.kind==='video')&&<details className="extra"><summary>Video görevleri</summary>{videoPanel}</details>}</>:tab==='solve'?solveDesk:tab==='progress'?growth:<>
  <div className="study-day">
  <div className="ds between date"><h1>Bugün</h1><small><CalendarDays/>{new Date().toLocaleDateString('tr',{weekday:'long',day:'numeric',month:'long'})}</small>{homeScreen&&programs.role==='student'&&<button className={'focus-trigger'+(focusClock.active?' timing':'')} aria-label="Odak" title="Odak" aria-expanded={focusOpen} onClick={()=>focus(!focusOpen)}><Timer size={18}/><span>{focusClock.active?formatClock(focusClock.displaySeconds):'Odak'}</span></button>}</div>
- <CourseShelf track={studyTrack}/>
  <Today {...nextToday} action={shortAction?.label??nextToday.action} info={shortAction?.info??nextToday.info}
   go={()=>shortAction?void launchDaily('short'):openToday(decision.main)} alternate={shortAction?.alternate}
   example={decision.firstVisit?mini:undefined}/>
@@ -813,6 +812,7 @@ function App(){
  <TodayActions {...{decision,reviewDetails,reviewSchedule}} dailyTitle={brand.dailyTitle}
   intent={studyIntent?.value} act={openToday} showPlan={plan}
   intro={<details className="extra today-preferences"><summary>Hedefin ve çalışma niyetin</summary>{weeklyControl}{intentControl}</details>}/>
+ <CourseShelf track={studyTrack}/>
  {!!dueSessions.length&&<div className="ds"><button className="item" onClick={()=>{
   if(dueSessions.length===1)resume(dueSessions[0])
   else{setGrowthState({...defaultGrowth,tab:2,period:3});navigate('progress')}
