@@ -203,14 +203,9 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 [Study Web kabulü](docs/study-web/WEB-KABUL.md), öğrenci ve koç akışlarının birleşik web kanıtını, içerik ve cihaz sınırlarını ve öğrenci gözlem görevlerini toplar.
 
 ### Bugün → Matematik → TYT
+F01 Sayılar ve Temel Kavramlar, F02 Bölme ve Bölünebilme, F03 Rasyonel Sayılar ayrı kitap olarak açılır. Her kitap 0. Formüller ve yöntemler, hazırlık, konu özeti, ders, çözülmüş örnek, sıra sende, alıştırmalar ve karma testler sırasıyla işlenir. Formüllere her zaman dönülebilir. Soru başında kalem açıktır; test cevapları değerlendirmeden önce gösterilmez.
 
-Öğrenci görünümünde YKS hedefi seçildiğinde veya henüz hedef seçilmediğinde dersler görünür. Matematik üzerinden 1.1 Temel Kavramlar açılır. Diğer dersler ve AYT pasiftir.
-
-- `src/course/CourseShelf.tsx` ders seçimini, `Course.tsx` konu yolunu ve çalışma ekranını yönetir.
-- `parts.json` anlatımı, soru ve çözümleri sıralar. `figures.webp` içindeki çizimler ilgili adım veya çözümle gösterilir.
-- `model.ts` ilerlemeyi, `Ink.tsx` soru başına çizimleri cihazdaki IndexedDB'de saklar. Konumlar parça ve adım sırasına bağlıdır. İçeriği yeniden sıralarken kayıtları taşı veya anahtar sürümünü değiştir. Ders kayıtları deneme yedeğine dahil değildir.
-- `tests/course.spec.ts` içerik sırasını, hedef seçimini ve çevrimdışı çalışmayı kontrol eder.
-
-Her soru kalem açık başlar. Çizim alanı alt düğmelere kadar uzanır. Seçeneğe dokunarak işaretleyebilir, el simgesiyle sayfayı kaydırabilirsin.
-
-Bugün’de dersler, ana çalışma önerisi ve örnek bağlantısından sonra gelir. TYT’nin CI ve çevrimdışı doğrulaması [bakım kaydında](docs/study-web/TYT-CI.md).
+- Kaynaklar: `src/course/books/Fxx/`, otomatik katalog: `books.ts`. 
+- Soru ve ders kimlikleri sabittir; eski F01 v1 çizimleri silinmez, yeni kitaplara yanlışlıkla bağlanmaz. Yeni ilerleme ve çizimler cihazda IndexedDB ile ayrı kitap alanlarında saklanır.
+- Yeni yayın için `python3 scripts/import-course.py /path/to/new.zip --verify` ve normal main push; alternatif olarak onaylı ZIP'i [course-inbox](course-inbox/README.md) dizinine koy. Build öncesi şema ve sayılar doğrulanır, katalog otomatik oluşur, GitHub Pages aynı akışta yayınlar.
+- `tests/course.spec.ts` içerik, formül, kalem, test ve çevrimdışı akışları denetler.

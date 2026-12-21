@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node scripts/assets.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 3000",
     "test": "playwright test",
-    "test:smoke": "node scripts/smoke.mjs"
+    "test:smoke": "node scripts/smoke.mjs",
+    "prebuild": "python3 scripts/import-course.py --inbox --verify"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.2.5",

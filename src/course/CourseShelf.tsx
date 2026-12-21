@@ -28,7 +28,7 @@ export function CourseShelf({track}:{track:StudyTrackId}){
    </button>
   })}</div>
   {math&&<div id="tk-levels">
-   <button onClick={()=>setOpen(true)} aria-label="TYT Matematik"><span>TYT <small>Temel Kavramlar</small></span><ArrowRight size={18}/></button>
+   <button onClick={()=>setOpen(true)} aria-label="TYT Matematik"><span>TYT <small>Fasiküller</small></span><ArrowRight size={18}/></button>
    <button disabled><span>AYT <small>Yakında</small></span><LockKeyhole size={15}/></button>
   </div>}
   <dialog ref={dialog} className="tk" aria-label="TYT Matematik" onCancel={e=>{e.preventDefault();setOpen(false)}}>

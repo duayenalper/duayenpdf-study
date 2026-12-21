@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Import an approved Duayen release ZIP, without executing its scripts."""
+import argparse,json,pathlib,re,zipfile
+ROOT=pathlib.Path(__file__).resolve().parents[1]/'src/course/books'
+def validate(meta,data):
+    bid=meta['id']; assert re.fullmatch(r'F\d{2}',bid)
+    chapters=data['chapters']; tests=data['tests']; formulas=data['formulas']; expected=meta['expected']
+    lessons=[l for c in chapters for l in c['lessons']]
+    practice=[q for l in lessons for q in l['qs']]
+    testqs=[q for t in tests for q in t['qs']]
+    for k, v in [('chapters',chapters),('lessons',lessons),('practice',practice),('tests',tests),('test_items',testqs)]: assert len(v)==expected[k],(bid,k,len(v),expected[k])
+    assert [q['num'] for q in practice+testqs]==list(range(1,len(practice+testqs)+1))
+    assert len({q['id'] for q in practice+testqs})==len(practice+testqs)
+    assert len({c['id'] for c in chapters})==len(chapters)
+    assert len({l['id'] for l in lessons})==len(lessons)
+    assert all(l['chapter']==c['id'] for c in chapters for l in c['lessons'])
+    assert all(q['micro']==l['id'] for l in lessons for q in l['qs'])
+    assert len({f['id'] for f in formulas})==len(formulas) and formulas
+    assert all(f['chapter'] in {c['id'] for c in chapters} for f in formulas)
+    assert all(q['id'].startswith(bid+'-') and q['stem'] and q['solution'] and q['answer'] and q['hint'] for q in practice+testqs)
+    assert all(len(q['options'])==5 and [o['letter'] for o in q['options']]==list('ABCDE') and next(o['value'] for o in q['options'] if o['letter']==q['letter'])==q['answer'] for q in testqs)
+    assert all(c['summary']['opening'] and c['summary']['self'] and c['summary']['answer'] for c in chapters)
+    step_ids=['formulas']+[c['id']+'-summary' for c in chapters]+[c['id']+'-KD' for c in chapters]+[l['id'] for l in lessons]+[l['support_id'] for l in lessons]+[q['id'] for q in practice+testqs]
+    assert len(step_ids)==len(set(step_ids)), 'Tekrarlı adım kimliği'
+    visuals=[c['summary']['visual'] for c in chapters]+[q.get('visual') for q in practice+testqs]
+    for v in filter(None,visuals):
+        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR'},v
+        elif not v.startswith(('AX:','TREE:')):
+            rows=v.removeprefix('T:').split('~')
+            assert len(set(len(r.split('/')) for r in rows))==1, v
+    return len(lessons),len(formulas),len(practice+testqs)
+def loadzip(path):
+    with zipfile.ZipFile(path) as z:
+        names=[n for n in z.namelist() if n.endswith('kaynak/Icerik.json')]
+        assert len(names)==1, names
+        n=names[0]; base=n.rsplit('/',1)[0]
+        return json.loads(z.read(base+'/book.json')),json.loads(z.read(n))
+def write(path,d):
+    path.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+def importzip(path):
+    meta,data=loadzip(path); counts=validate(meta,data)
+    book=ROOT/meta['id'];book.mkdir(parents=True,exist_ok=True)
+    records={'meta.json':{**meta,'formulas':data['formulas']}}
+    records.update({f"chapter-{c['id']}.json":c for c in data['chapters']})
+    records.update({f"test-{t['id']}.json":t for t in data['tests']})
+    for name,d in records.items():write(book/name,d)
+    for old in book.glob('*.json'):
+        if old.name not in records:old.unlink()
+    print(meta['id'],*counts)
+def verify():
+    for book in sorted(ROOT.iterdir()):
+        if not book.is_dir():continue
+        meta=json.loads((book/'meta.json').read_text())
+        data={'chapters':[json.loads(p.read_text()) for p in sorted(book.glob('chapter-*.json'))], 'tests':[json.loads(p.read_text()) for p in sorted(book.glob('test-*.json'))], 'formulas':meta['formulas']}
+        print(meta['id'],*validate(meta,data))
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('archives',nargs='*');p.add_argument('--verify',action='store_true');p.add_argument('--inbox',action='store_true');a=p.parse_args()
+    for path in a.archives:importzip(path)
+    if a.inbox:
+        for path in sorted((ROOT.parents[2]/'course-inbox').glob('*.zip')):importzip(path)
+    if a.verify:verify()

@@ -167,3 +167,51 @@
 .tk-work .tk-question,.tk-work .tk-sheet{display:flex;flex-direction:column;flex:1 0 auto}
 .tk-lesson.tk-solution{padding-top:0}
 .tk-solution .tk-answer{margin-top:0}
+
+/* Duayen series typography and lavender identity (DUAYEN-TYPE-1.0). */
+@font-face{font-family:DuayenDM;src:url('./fonts/dm.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:DuayenSerif;src:url('./fonts/serif.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DuayenSerif;src:url('./fonts/serif-bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:DuayenLora;src:url('./fonts/lora.woff') format('woff');font-style:italic;font-display:swap}
+@font-face{font-family:DuayenSTIX;src:url('./fonts/stix.woff') format('woff');font-display:swap}
+.du-course{--du-accent:#67509a;--du-soft:#eee9f8}
+#root .du-course .tk-banner{background:linear-gradient(130deg,#392653,#6950a3)}
+#root .du-course :is(h1,h2,strong,b,button,summary,.tk-tag,.tk-meta){font-family:DuayenDM,DuayenSerif,serif}
+#root .du-course .tk-primary{background:#67509a;color:white}
+#root .du-course .tk-tag{background:var(--du-soft);color:#48356a}
+#root .du-course .tk-top button{color:var(--du-accent)}
+#root .du-course .tk-block p,#root .du-course .tk-block table,#root .du-course .du-reading p,#root .du-course .du-reading aside,#root .du-course .du-review p,#root .du-course .tk-choices button{font:400 19px/1.55 DuayenSerif,DuayenSTIX,serif;overflow-wrap:anywhere}
+#root .du-course h2{font-size:18px;margin:18px 0 8px;color:var(--du-accent)}
+#root .du-course .du-lede{font-weight:700}
+.du-books,.du-map-list{display:grid;gap:10px}
+#root .du-books button{justify-content:flex-start;text-align:left;min-height:86px;padding:14px;gap:14px}
+.du-books button>span:nth-child(2){flex:1}
+.du-book-code{display:grid;place-items:center;width:52px;height:58px;background:#ede6f8;color:#49326d;border-radius:9px;flex:none;font-size:15px}
+#root .du-map-list>button{display:block;text-align:left;padding:14px}
+.du-map-list>details,.du-review>details{border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:12px}
+.du-map-list>details summary,.du-review>details summary{cursor:pointer;min-height:30px}
+#root .du-map-list details button{width:100%;justify-content:flex-start;margin-top:8px;text-align:left}
+.du-map-list details button small{margin-left:auto}
+.du-formula{border-bottom:1px solid var(--edge);padding:14px 0}
+.du-formula strong{color:var(--du-accent)}
+.du-formula p{margin:5px 0}
+.du-rule{font:700 21px/1.6 DuayenSerif,DuayenSTIX,serif;color:var(--ink);padding:10px 0}
+.du-formula-group{margin:14px 0 24px}
+.du-note{color:var(--soft)}
+.du-intro{font-family:DuayenLora,DuayenSerif,serif!important;font-style:italic}
+.du-example{border-left:3px solid #9276c2;padding:4px 14px;background:var(--paper)}
+.du-frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.1;margin:0 .14em;max-width:100%;font-size:.94em}
+.du-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .14em .08em}
+.du-frac>span:last-child{padding:.08em .14em 0}
+.du-overline{text-decoration:overline}
+.du-table{overflow-x:auto;margin:12px 0}
+#root .du-table table{min-width:100%;width:auto;border-collapse:collapse;text-align:center}
+#root .du-table td,#root .du-table th{padding:8px;text-align:center;border:1px solid var(--edge);white-space:normal;min-width:40px}
+#root .du-table th{background:#eee9f8;color:#48356a}
+.du-visual{width:100%;max-width:500px;display:block;margin:12px auto;background:white;border-radius:8px}
+#root .du-course .du-ref{align-self:flex-start;font-size:12px;margin-bottom:10px}
+.du-course .tk-pad{min-height:180px}
+.du-course .tk-lesson.tk-work{min-height:100%}
+.du-course .tk-choices.long button{justify-content:flex-start}
+.du-review details{margin:8px 0}
+@media(max-width:420px){#root .du-course .tk-block p,#root .du-course .du-reading p,#root .du-course .tk-choices button{font-size:18px}.du-rule{font-size:19px}}

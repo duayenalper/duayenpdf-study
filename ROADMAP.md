@@ -237,3 +237,9 @@ Web uygulamasında tamamlandı. Bugün ekranından 15 alt konuya, 60 parçaya, 1
 Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullanılabilir yüksekliğe uyarlanıyor.
 
 [TYT bakım kaydı](docs/study-web/TYT-CI.md), Playwright test toplama hatasını ve dar ekranda ilk çalışma eylemlerini doğrular.
+
+### TYT Matematik · Duayen F01–F03 seri aktarımı
+
+- [x] Kaynak ZIP doğrulama ve otomatik fasikül kataloğu.
+- [x] 0. adım formüller, kitap sırası, kalemli alıştırmalar ve değerlendirme sonrası test çözümleri.
+- [ ] Fiziksel iPhone kabulü; yayın CI sonucu ayrıca takip edilir.

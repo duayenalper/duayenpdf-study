@@ -1,0 +1,57 @@
+import React from 'react'
+// The publisher's F{numerator}{denominator}, P{base}{power}, B{digits} notation.
+export function MathText({text}:{text:string}){
+ const chunks=text.split(/(F\{[^{}]+\}\{[^{}]+\}|P\{[^{}]+\}\{[^{}]+\}|B\{[^{}]+\}|[−-]?\d+[⁄/][−-]?\d+|~)/g)
+ return <>{chunks.map((s,i)=>{
+  const f=s.match(/^F\{([^{}]+)\}\{([^{}]+)\}$/)||s.match(/^([−-]?\d+)[⁄\/]([−-]?\d+)$/)
+  const p=s.match(/^P\{([^{}]+)\}\{([^{}]+)\}$/),b=s.match(/^B\{([^{}]+)\}$/)
+  return f?<span key={i} className="du-frac" aria-label={f[1]+' bölü '+f[2]}><span>{f[1]}</span><span>{f[2]}</span></span>:p?<span key={i}>{p[1]}<sup>{p[2]}</sup></span>:b?<span key={i} className="du-overline">{b[1]}</span>:s==='~'?<br key={i}/>:<React.Fragment key={i}>{s}</React.Fragment>
+ })}</>
+}
+const blue='#6950a3',lav='#c7b8e8',ink='#48356a'
+export function Visual({code}:{code?:string|null}){
+ if(!code)return null
+ if(!/^(VIS:|AX:|TREE:)/.test(code)){
+  const rows=code.replace(/^T:/,'').split('~').map(r=>r.split('/'))
+  return <div className="du-table"><table><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=>i===0?<th scope="col" key={j}><MathText text={v}/></th>:<td key={j}><MathText text={v}/></td>)}</tr>)}</tbody></table></div>
+ }
+ const parts=code.split(':'),kind=parts[0]==='VIS'?parts[1]:parts[0],a=parts.slice(parts[0]==='VIS'?2:1)
+ const n=a.map(Number)
+ const label=(x:number,y:number,s:string,k?:string|number)=><text key={k} x={x} y={y} textAnchor="middle" fontSize="13" fill={ink}>{s}</text>
+ const line=(x1:number,y1:number,x2:number,y2:number,k?:string|number)=><line key={k} {...{x1,y1,x2,y2}} stroke={blue} strokeWidth="1.5"/>
+ const dot=(x:number,y:number,open=false)=><circle cx={x} cy={y} r="4" fill={open?'white':blue} stroke={blue}/>
+ let h=80,body:React.ReactNode
+ if(['X','COL','WHOLE','XX'].includes(kind)){
+  const total=n[0],w=Math.min(25,300/total)
+  function strip(row:number,c1:number,c2=0,name=''){return <g key={row}>{name&&label(16,21+row*25,name)}{Array.from({length:total},(_,j)=><rect key={j} x={28+j*w} y={6+row*25} width={w-.8} height={19} stroke={ink} strokeWidth=".7" fill={j<c1?blue:j<c1+c2?lav:'white'}/>)}</g>}
+  const count=kind==='WHOLE'?n[1]+1:kind==='XX'?2:1;h=count*25+8
+  body=kind==='WHOLE'?Array.from({length:count},(_,i)=>strip(i,i<count-1?total:n[2])):kind==='XX'?[strip(0,n[1],0,'A'),strip(1,n[2],0,'B')]:strip(0,n[1],kind==='COL'?n[2]:0)
+ }else if(kind==='GFR'){
+  const [cols,marked,rows,markedRows]=n,w=Math.min(24,310/cols);h=rows*15+10
+  body=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=><rect key={r+'-'+c} x={18+c*w} y={5+r*15} width={w-1} height={14} stroke={ink} strokeWidth=".6" fill={c<marked&&r<markedRows?blue:c<marked||r<markedRows?lav:'white'}/>))
+ }else if(['NFR','N2FR','ABFR','MFR','AX','LINE','INT'].includes(kind)){
+  h=76;let lo:string,hi:string,ticks:number,points:Record<number,string>={}
+  if(kind==='NFR'){[lo,hi]=a;ticks=n[2];points[n[3]]='P'}
+  else if(kind==='N2FR'){lo='0';hi='1';ticks=n[0];points[n[1]]='A';points[n[2]]='B'}
+  else if(kind==='ABFR'||kind==='MFR'){[lo,hi]=a;ticks=2;points={0:'A',2:'B'};if(kind==='MFR')points[1]='P'}
+  else if(kind==='AX'){[lo,hi]=a;ticks=n[1]-n[0];for(const v of a[2].split(',').map(Number))points[v-n[0]]=String(v)}
+  else{lo=a[0];hi=a.at(-1)!;ticks=n.at(-1)!-n[0];for(const v of n)points[v-n[0]]=String(v)}
+  const at=(i:number)=>30+280*i/Math.max(ticks,1)
+  const allTicks=['NFR','N2FR','AX'].includes(kind)
+  const positions=allTicks?Array.from({length:ticks+1},(_,i)=>i):Object.keys(points).map(Number)
+  body=<>{line(19,31,321,31)}{kind==='INT'&&<line x1={30} y1={31} x2={310} y2={31} stroke={blue} strokeWidth={3}/>}
+    {positions.map(i=><g key={i}>{allTicks&&line(at(i),27,at(i),35)}{points[i]!==undefined&&<>{dot(at(i),31,kind==='INT'&&i===ticks)}{kind!=='AX'&&label(at(i),20,points[i])}</>}{kind==='AX'&&label(at(i),53,String(n[0]+i).replace('-','−'))}</g>)}
+    {kind!=='AX'&&kind!=='LINE'&&kind!=='INT'&&<>{label(30,53,lo)}{label(310,53,hi)}</>}</>
+ }else if(kind==='FLOW'){
+  const w=300/a.length;h=55;body=a.map((v,i)=><g key={i}><rect x={20+i*w} y={8} width={w-5} height={35} rx={4} fill={lav}/>{label(20+i*w+(w-5)/2,29,v)}{i<a.length-1&&line(20+(i+1)*w-5,25,20+(i+1)*w,25)}</g>)
+ }else if(kind==='RECT'){
+  h=78;body=<><rect x="108" y="22" width="124" height="38" fill={lav} stroke={blue}/>{label(170,16,a[1]+(a[1]==='?'?'':' cm'))}{label(78,44,a[0]+(a[0]==='?'?'':' cm'))}{a[2]&&label(170,44,a[2]+' cm²')}</>
+ }else if(kind==='CYCLE'){
+  h=110;body=<><circle cx="170" cy="55" r="36" fill="none" stroke={blue}/>{a.map((v,i)=>{const angle=2*Math.PI*i/a.length,x=170+36*Math.sin(angle),y=55-36*Math.cos(angle);return <g key={i}><circle cx={x} cy={y} r="12" fill={lav}/>{label(x,y+4,v)}</g>})}</>
+ }else if(kind==='TREE'){
+  h=105;const vals=parts[0]==='TREE'?a[0].split('/'):a
+  const nodes=parts[0]==='TREE'?[[170,16,vals[0]],[100,64,vals[1]],[240,64,vals[2]]]:[[170,13,'?'],[100,43,'?'],[240,43,'?'],...vals.map((v,i)=>[40+i*85,84,v])]
+  body=<>{line(170,20,100,45)}{line(170,20,240,45)}{parts[0]!=='TREE'&&[40,125,210,295].map((x,i)=>line(i<2?100:240,47,x,84,i))}{nodes.map(([x,y,v],i)=><g key={i}><rect x={Number(x)-18} y={Number(y)-12} width="36" height="23" rx="4" fill={lav}/>{label(Number(x),Number(y)+4,String(v))}</g>)}</>
+ }else return <p role="alert">Görsel biçimi desteklenmiyor.</p>
+ return <svg role="img" aria-label="Sorudaki matematiksel şekil" className="du-visual" viewBox={'0 0 340 '+h}>{body}</svg>
+}

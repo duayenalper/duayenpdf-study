@@ -1,0 +1,2 @@
+# Fasikül yayın kuyruğu
+Onaylanmış Duayen F04+ ZIP paketlerini bu dizine koy ve Study main dalına normal commit/push yap. `npm run build` önce ZIP içindeki yalnız kaynak JSON verilerini doğrular ve işler; mevcut kitap kataloğu kendiliğinden genişler. ZIP içindeki kod çalıştırılmaz. Var olan kitap ID ile güncellenir; soru/dersten kalem çizimleri sabit ID ile kaydedilir. Hatalı paket derlemeyi durdurur. Daha küçük commit için `python3 scripts/import-course.py /path/to/F04.zip --verify` çalıştırıp yalnız src/course/books/F04 dosyalarını da commit edebilirsin.
