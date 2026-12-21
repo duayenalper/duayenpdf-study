@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 const manifest=JSON.parse(await readFile('dist/course-release.json','utf8'))
 assert.equal(new Set(manifest.books.map(b=>b.id)).size,manifest.books.length)
 assert.ok(manifest.books.some(b=>b.id==='F14'&&b.title==='Polinomlar'&&b.questions===192))
+assert.ok(manifest.books.some(b=>b.id==='F15'&&b.title==='İkinci Dereceden Denklemler'&&b.questions===192))
 const src=await readFile('dist/sw.js','utf8')
 const root='https://study.test/'
 const callbacks={};let online=true,networkCalls=0

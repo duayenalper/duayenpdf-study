@@ -2,10 +2,10 @@ import {test,expect} from '@playwright/test'
 import {readFileSync,readdirSync} from 'node:fs'
 import {enterStudent} from './helpers'
 
-test('on dört fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
+test('on beş fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
  const root=new URL('../src/course/books/',import.meta.url)
  const ids=readdirSync(root).filter(n=>/^F\d\d$/.test(n))
- expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F13','F14']))
+ expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F13','F14','F15']))
  const read=(book:string,file:string)=>JSON.parse(readFileSync(new URL(book+'/'+file,root),'utf8'))
  for(const id of ids){
   const meta=read(id,'meta.json'),files=readdirSync(new URL(id+'/',root))
@@ -24,7 +24,7 @@ const open=async(page:any)=>{
  await page.getByRole('button',{name:'TYT Matematik',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Matematik fasikülleri'})).toBeVisible()
 }
-test('F01–F14, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
+test('F01–F15, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
  await enterStudent(page)
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
@@ -124,4 +124,13 @@ test('F14 polinom kapsamı, bölüm ve kalan',()=>{
  expect(chapters.every(c=>c.summary.visual.startsWith('T:')&&c.lessons.length===2)).toBeTruthy()
  const titles=chapters.flatMap(c=>c.lessons.map(l=>l.title))
  expect(titles).toEqual(expect.arrayContaining(['Uzun bölme algoritması','Kökten katsayı belirleme','İki noktadan kalan çıkarma']))
+})
+
+test('F15 ikinci derece denklemler kapsamı',()=>{
+ const root=new URL('../src/course/books/F15/',import.meta.url)
+ const chapters=readdirSync(root).filter(f=>f.startsWith('chapter-')).map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')))
+ expect(chapters).toHaveLength(15)
+ expect(chapters.every(c=>c.summary.visual.startsWith('T:')&&c.lessons.length===2)).toBeTruthy()
+ const titles=chapters.flatMap(c=>c.lessons.map(l=>l.title))
+ expect(titles).toEqual(expect.arrayContaining(['Diskriminant hesabı','Negatif diskriminanttan kökler','Kökler toplamı','Verilen köklerden denklem kurma']))
 })

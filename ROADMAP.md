@@ -274,3 +274,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F14
 - [x] Polinomlar: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; katsayı, değer, çarpım, bölüm, kalan ve köklerin sembolik doğrulaması.
+
+### TYT Matematik · F15
+- [x] İkinci Dereceden Denklemler: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; diskriminant, tam kare, gerçek ve karmaşık kökler, parametreler ve kök-katsayı ilişkileri.
