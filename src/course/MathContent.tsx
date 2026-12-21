@@ -21,7 +21,23 @@ export function Visual({code}:{code?:string|null}){
  const line=(x1:number,y1:number,x2:number,y2:number,k?:string|number)=><line key={k} {...{x1,y1,x2,y2}} stroke={blue} strokeWidth="1.5"/>
  const dot=(x:number,y:number,open=false)=><circle cx={x} cy={y} r="4" fill={open?'white':blue} stroke={blue}/>
  let h=80,body:React.ReactNode
- if(['X','COL','WHOLE','XX'].includes(kind)){
+ if(kind==='PLANE'){
+  // Clip the shaded polygon against the actual inequalities, not a guessed triangle.
+  const [aa,bb,cc]=n,mode=a[3],lo=-1,hi=5
+  const at=(x:number,y:number)=>[94+(x-lo)*29,12+(hi-y)*29]
+  const clip=(poly:number[][],A:number,B:number,C:number)=>poly.flatMap((p,i)=>{
+   const q=poly[(i+1)%poly.length],f=A*p[0]+B*p[1]-C,g=A*q[0]+B*q[1]-C
+   const out:number[][]=f<=0?[p]:[];if((f<=0)!==(g<=0)){const t=f/(f-g);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}return out
+  })
+  let poly=clip([[lo,lo],[hi,lo],[hi,hi],[lo,hi]],aa,bb,cc)
+  if(mode==='quad')poly=clip(clip(poly,-1,0,0),0,-1,0)
+  const ends:number[][]=[]
+  for(const x of [lo,hi]){const y=(cc-aa*x)/bb;if(y>=lo&&y<=hi)ends.push([x,y])}
+  for(const y of [lo,hi]){const x=(cc-bb*y)/aa;if(x>=lo&&x<=hi&&!ends.some(p=>p[0]===x&&p[1]===y))ends.push([x,y])}
+  const seg=(u:number[],v:number[],k:string|number,stroke=blue,dash?:string)=>{const [x1,y1]=at(u[0],u[1]),[x2,y2]=at(v[0],v[1]);return <line key={k} {...{x1,y1,x2,y2}} stroke={stroke} strokeWidth={stroke===lav?.7:1.6} strokeDasharray={dash}/>}
+  const op=mode==='eq'?'=':mode==='lt'?'<':'≤';h=228
+  body=<>{mode!=='eq'&&<polygon points={poly.map(p=>at(p[0],p[1]).join(',')).join(' ')} fill={lav} opacity=".7"/>}{Array.from({length:7},(_,i)=>i+lo).flatMap(i=>[seg([i,lo],[i,hi],'x'+i,lav),seg([lo,i],[hi,i],'y'+i,lav)])}{seg([lo,0],[hi,0],'xaxis',ink)}{seg([0,lo],[0,hi],'yaxis',ink)}{ends.length>=2&&seg(ends[0],ends[1],'boundary',blue,mode==='lt'?'6 4':undefined)}{[0,1,2,3,4].map(i=>label(at(i,0)[0],at(i,0)[1]+14,String(i),'xl'+i))}{[1,2,3,4].map(i=>label(at(0,i)[0]-11,at(0,i)[1]+4,String(i),'yl'+i))}{label(280,at(hi,0)[1],'x')}{label(at(0,hi)[0],10,'y')}{a[4]!=='hide'&&label(170,209,aa+'x+'+bb+'y'+op+cc)}{mode==='quad'&&a[4]!=='hide'&&label(170,225,'x≥0, y≥0')}</>
+ }else if(['X','COL','WHOLE','XX'].includes(kind)){
   const total=n[0],w=Math.min(25,300/total)
   function strip(row:number,c1:number,c2=0,name=''){return <g key={row}>{name&&label(16,21+row*25,name)}{Array.from({length:total},(_,j)=><rect key={j} x={28+j*w} y={6+row*25} width={w-.8} height={19} stroke={ink} strokeWidth=".7" fill={j<c1?blue:j<c1+c2?lav:'white'}/>)}</g>}
   const count=kind==='WHOLE'?n[1]+1:kind==='XX'?2:1;h=count*25+8
