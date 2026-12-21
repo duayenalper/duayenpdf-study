@@ -277,3 +277,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F15
 - [x] İkinci Dereceden Denklemler: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; diskriminant, tam kare, gerçek ve karmaşık kökler, parametreler ve kök-katsayı ilişkileri.
+
+### TYT Matematik · F16
+- [x] Sayma ve Olasılık: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; sayma, faktöriyel, permütasyon, kombinasyon, binom, bağımlı ve bağımsız olaylar, koşullu olasılık.
