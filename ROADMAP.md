@@ -243,3 +243,8 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 - [x] Kaynak ZIP doğrulama ve otomatik fasikül kataloğu.
 - [x] 0. adım formüller, kitap sırası, kalemli alıştırmalar ve değerlendirme sonrası test çözümleri.
 - [ ] Fiziksel iPhone kabulü; yayın CI sonucu ayrıca takip edilir.
+
+### TYT Matematik · F04–F06
+
+- [x] F04, F05 ve F06 bağımsız fasikül olarak katalogda; F06: 15 konu, 30 ders, 43 formül/yöntem, 192 soru. Mevcut kimlikler ve öğrenci çizimleri korunur.
+- [ ] Fiziksel cihaz ve bağımsız öğrenci pilotu.

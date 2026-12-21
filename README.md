@@ -203,7 +203,7 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 [Study Web kabulü](docs/study-web/WEB-KABUL.md), öğrenci ve koç akışlarının birleşik web kanıtını, içerik ve cihaz sınırlarını ve öğrenci gözlem görevlerini toplar.
 
 ### Bugün → Matematik → TYT
-F01 Sayılar ve Temel Kavramlar, F02 Bölme ve Bölünebilme, F03 Rasyonel Sayılar ayrı kitap olarak açılır. Her kitap 0. Formüller ve yöntemler, hazırlık, konu özeti, ders, çözülmüş örnek, sıra sende, alıştırmalar ve karma testler sırasıyla işlenir. Formüllere her zaman dönülebilir. Soru başında kalem açıktır; test cevapları değerlendirmeden önce gösterilmez.
+F01 Sayılar ve Temel Kavramlar, F02 Bölme ve Bölünebilme, F03 Rasyonel Sayılar, F04 Denklemler ve Eşitsizlikler, F05 Mutlak Değer ve F06 Üslü ve Köklü İfadeler ayrı kitap olarak açılır. Her kitap 0. Formüller ve yöntemler, hazırlık, konu özeti, ders, çözülmüş örnek, sıra sende, alıştırmalar ve karma testler sırasıyla işlenir. Formüllere her zaman dönülebilir. Soru başında kalem açıktır; test cevapları değerlendirmeden önce gösterilmez.
 
 - Kaynaklar: `src/course/books/Fxx/`, otomatik katalog: `books.ts`. 
 - Soru ve ders kimlikleri sabittir; eski F01 v1 çizimleri silinmez, yeni kitaplara yanlışlıkla bağlanmaz. Yeni ilerleme ve çizimler cihazda IndexedDB ile ayrı kitap alanlarında saklanır.

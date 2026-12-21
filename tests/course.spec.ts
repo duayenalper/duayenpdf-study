@@ -2,10 +2,10 @@ import {test,expect} from '@playwright/test'
 import {readFileSync,readdirSync} from 'node:fs'
 import {enterStudent} from './helpers'
 
-test('üç fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
+test('altı fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
  const root=new URL('../src/course/books/',import.meta.url)
  const ids=readdirSync(root).filter(n=>/^F\d\d$/.test(n))
- expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03']))
+ expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06']))
  const read=(book:string,file:string)=>JSON.parse(readFileSync(new URL(book+'/'+file,root),'utf8'))
  for(const id of ids){
   const meta=read(id,'meta.json'),files=readdirSync(new URL(id+'/',root))
@@ -24,13 +24,13 @@ const open=async(page:any)=>{
  await page.getByRole('button',{name:'TYT Matematik',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Matematik fasikülleri'})).toBeVisible()
 }
-test('F01 F02 F03, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
+test('F01–F06, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
  await enterStudent(page)
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
  await context.setOffline(true)
  await open(page)
- for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar']){
+ for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar','Denklemler ve Eşitsizlikler','Mutlak Değer','Üslü ve Köklü İfadeler']){
   await page.getByRole('button',{name:new RegExp(title)}).click()
   await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible()
   await page.getByRole('button',{name:/0\. Formüller/}).click()
