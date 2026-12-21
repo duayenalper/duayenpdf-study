@@ -248,3 +248,8 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 - [x] F04, F05 ve F06 bağımsız fasikül olarak katalogda; F06: 15 konu, 30 ders, 43 formül/yöntem, 192 soru. Mevcut kimlikler ve öğrenci çizimleri korunur.
 - [ ] Fiziksel cihaz ve bağımsız öğrenci pilotu.
+
+### TYT Matematik · F07
+
+- [x] Özdeşlikler ve Çarpanlara Ayırma: 15 konu, 30 ders, 30 formül/yöntem, 192 soru. Mevcut kitap kimlikleri korunur.
+- [ ] Fiziksel cihaz ve bağımsız öğrenci pilotu.
