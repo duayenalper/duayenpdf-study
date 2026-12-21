@@ -265,3 +265,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F11
 - [x] Mantık: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; doğruluk tabloları, niceleyiciler ve ispat, 2957 bağımsız doğruluk tablosu satırı denetimi.
+
+### TYT Matematik · F12
+- [x] Kümeler: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; iki ve üç kümeli Venn şemaları, 3477 bağımsız üyelik/alt küme/ikili taraması ve bölge kontrolleri.

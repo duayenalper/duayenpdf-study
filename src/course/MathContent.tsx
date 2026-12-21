@@ -21,7 +21,14 @@ export function Visual({code}:{code?:string|null}){
  const line=(x1:number,y1:number,x2:number,y2:number,k?:string|number)=><line key={k} {...{x1,y1,x2,y2}} stroke={blue} strokeWidth="1.5"/>
  const dot=(x:number,y:number,open=false)=><circle cx={x} cy={y} r="4" fill={open?'white':blue} stroke={blue}/>
  let h=80,body:React.ReactNode
- if(['BOUND','PAIR','RAY'].includes(kind)){
+ if(kind==='VENN3'){
+  h=160
+  const positions=[[270,137],[115,48],[225,48],[170,34],[170,127],[140,91],[200,91],[170,69]]
+  body=<><rect x={60} y={4} width={220} height={151} rx={4} fill="none" stroke={ink}/>{[[142,49],[198,49],[170,96]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={47} fill={lav} fillOpacity=".15" stroke={blue} strokeWidth="1.5"/>)}{label(72,20,'E')}{label(103,18,'A')}{label(237,18,'B')}{label(230,145,'C')}{positions.map(([x,y],i)=>label(x,y,String(n[i]),i))}</>
+ }else if(kind==='VENN'){
+  const [left,common,right,outside]=n;h=124
+  body=<><rect x={65} y={6} width={210} height={110} rx={4} fill="none" stroke={ink}/><circle cx={142} cy={61} r={43} fill={lav} fillOpacity=".2" stroke={blue} strokeWidth="1.5"/><circle cx={198} cy={61} r={43} fill={lav} fillOpacity=".2" stroke={blue} strokeWidth="1.5"/>{label(80,23,'E')}{label(120,29,'A')}{label(220,29,'B')}{label(130,66,String(left))}{label(170,66,String(common))}{label(210,66,String(right))}{label(260,107,String(outside))}</>
+ }else if(['BOUND','PAIR','RAY'].includes(kind)){
   const parts=kind==='PAIR'?[n.slice(0,4),n.slice(4,8)]:[n]
   if(kind==='RAY'){
    const [v,dir,cl]=n,ex=dir===1?310:30;h=72
@@ -95,5 +102,5 @@ export function Visual({code}:{code?:string|null}){
   const nodes=parts[0]==='TREE'?[[170,16,vals[0]],[100,64,vals[1]],[240,64,vals[2]]]:[[170,13,'?'],[100,43,'?'],[240,43,'?'],...vals.map((v,i)=>[40+i*85,84,v])]
   body=<>{line(170,20,100,45)}{line(170,20,240,45)}{parts[0]!=='TREE'&&[40,125,210,295].map((x,i)=>line(i<2?100:240,47,x,84,i))}{nodes.map(([x,y,v],i)=><g key={i}><rect x={Number(x)-18} y={Number(y)-12} width="36" height="23" rx="4" fill={lav}/>{label(Number(x),Number(y)+4,String(v))}</g>)}</>
  }else return <p role="alert">Görsel biçimi desteklenmiyor.</p>
- return <svg role="img" aria-label={kind==='STAT'?a[0]+' grafiği: '+a[2]:'Sorudaki matematiksel şekil'} className="du-visual" viewBox={'0 0 340 '+h}>{body}</svg>
+ return <svg role="img" aria-label={kind==='STAT'?a[0]+' grafiği: '+a[2]:kind==='VENN3'?'Üç kümeli Venn şeması: hiçbiri '+n[0]+', yalnız A '+n[1]+', yalnız B '+n[2]+', yalnız A ve B '+n[3]+', yalnız C '+n[4]+', yalnız A ve C '+n[5]+', yalnız B ve C '+n[6]+', üçü de '+n[7]:kind==='VENN'?'Venn şeması: yalnız A '+n[0]+', her ikisi '+n[1]+', yalnız B '+n[2]+', hiçbiri '+n[3]:'Sorudaki matematiksel şekil'} className="du-visual" viewBox={'0 0 340 '+h}>{body}</svg>
 }

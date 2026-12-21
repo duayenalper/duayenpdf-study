@@ -27,6 +27,8 @@ def validate(meta,data):
         if v.startswith('VIS:PLANE:'):
             parts=v.split(':');assert len(parts) in (6,7) and (len(parts)==6 or parts[6]=='hide'),v
             _,_,a,b,c,mode=parts[:6];assert int(a)>0 and int(b)>0 and int(c)>0 and mode in {'eq','le','lt','quad'},v
+        if v.startswith(('VIS:VENN:','VIS:VENN3:')):
+            parts=v.split(':');assert len(parts)==(10 if parts[1]=='VENN3' else 6) and all(re.fullmatch(r'\d+',n) for n in parts[2:]),v
         if v.startswith('VIS:STAT:'):
             _,_,kind,unit,raw=v.split(':')
             pairs=[(key,int(value)) for key,value in (z.split('=') for z in raw.split(','))]
@@ -35,7 +37,7 @@ def validate(meta,data):
             if kind=='hist':
                 bins=[tuple(map(int,k.split('–'))) for k,_ in pairs]
                 assert len({b-a for a,b in bins})==1 and all(b>a for a,b in bins) and all(b==c for (_,b),(c,_) in zip(bins,bins[1:])),v
-        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE','V','BOUND','RAY','PAIR','STAT'},v
+        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE','V','BOUND','RAY','PAIR','STAT','VENN','VENN3'},v
         elif not v.startswith(('AX:','TREE:')):
             rows=v.removeprefix('T:').split('~')
             assert len(set(len(r.split('/')) for r in rows))==1, v

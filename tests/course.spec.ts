@@ -2,10 +2,10 @@ import {test,expect} from '@playwright/test'
 import {readFileSync,readdirSync} from 'node:fs'
 import {enterStudent} from './helpers'
 
-test('on bir fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
+test('on iki fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
  const root=new URL('../src/course/books/',import.meta.url)
  const ids=readdirSync(root).filter(n=>/^F\d\d$/.test(n))
- expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11']))
+ expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12']))
  const read=(book:string,file:string)=>JSON.parse(readFileSync(new URL(book+'/'+file,root),'utf8'))
  for(const id of ids){
   const meta=read(id,'meta.json'),files=readdirSync(new URL(id+'/',root))
@@ -24,13 +24,13 @@ const open=async(page:any)=>{
  await page.getByRole('button',{name:'TYT Matematik',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Matematik fasikülleri'})).toBeVisible()
 }
-test('F01–F11, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
+test('F01–F12, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
  await enterStudent(page)
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
  await context.setOffline(true)
  await open(page)
- for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar','Denklemler ve Eşitsizlikler','Mutlak Değer','Üslü ve Köklü İfadeler','Özdeşlikler ve Çarpanlara Ayırma','Oran ve Orantı','Problemler','Veri ve İstatistik','Mantık']){
+ for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar','Denklemler ve Eşitsizlikler','Mutlak Değer','Üslü ve Köklü İfadeler','Özdeşlikler ve Çarpanlara Ayırma','Oran ve Orantı','Problemler','Veri ve İstatistik','Mantık','Kümeler']){
   await page.getByRole('button',{name:new RegExp(title)}).click()
   await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible()
   await page.getByRole('button',{name:/0\. Formüller/}).click()
@@ -85,4 +85,26 @@ test('F10 gerçek grafik veri sözleşmesi',()=>{
  expect(visuals).toHaveLength(26)
  expect(new Set(visuals.map(v=>v.split(':')[2]))).toEqual(new Set(['bar','hist','line','pie']))
  for(const v of visuals){const [,,kind,,raw]=v.split(':');const values=raw.split(',').map(p=>Number(p.split('=')[1]));expect(values.every(n=>n>0)).toBeTruthy();if(kind==='pie')expect(values.reduce((a,b)=>a+b,0)).toBe(360)}
+})
+
+test('F12 Venn bölgeleri kaynak verisi ile tutarlı',()=>{
+ const root=new URL('../src/course/books/F12/',import.meta.url)
+ const chapters=readdirSync(root).filter(f=>f.startsWith('chapter-')).map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')))
+ const examples=chapters.flatMap(c=>c.lessons.flatMap((l:any)=>l.qs)).filter(q=>q.visual?.startsWith('VIS:VENN'))
+ expect(examples).toHaveLength(10)
+ expect(chapters.filter(c=>c.summary.visual.startsWith('VIS:VENN'))).toHaveLength(7)
+ for(const q of examples){
+  const parts=q.visual.split(':'),values=parts.slice(2).map(Number)
+  expect(values.length).toBe(parts[1]==='VENN3'?8:4)
+  expect(values.every(v=>Number.isInteger(v)&&v>=0)).toBeTruthy()
+  const stem=q.stem
+  if(parts[1]==='VENN3'){
+   const result=stem.includes('yalnız A ve B')?values[3]:stem.includes('tam bir')?values[1]+values[2]+values[4]:values.reduce((a,b)=>a+b,0)
+   expect(q.answer).toBe(String(result))
+  }else{
+   const [l,i,r,o]=values
+   const result=stem.includes('yalnız B')?r:stem.includes('yalnız birinde')?l+r:stem.includes('hiçbirinde')?o:stem.includes('en az birinde')?l+i+r:i
+   expect(q.answer).toBe(String(result))
+  }
+ }
 })
