@@ -21,7 +21,14 @@ export function Visual({code}:{code?:string|null}){
  const line=(x1:number,y1:number,x2:number,y2:number,k?:string|number)=><line key={k} {...{x1,y1,x2,y2}} stroke={blue} strokeWidth="1.5"/>
  const dot=(x:number,y:number,open=false)=><circle cx={x} cy={y} r="4" fill={open?'white':blue} stroke={blue}/>
  let h=80,body:React.ReactNode
- if(kind==='VENN3'){
+ if(kind==='FUNC'){
+  h=200
+  const pts=a[0].split(';').map(p=>p.split(',').map(Number))
+  const lo=Math.min(-1,...pts.map(p=>p[0])),hi=Math.max(1,...pts.map(p=>p[0])),low=Math.min(-1,...pts.map(p=>p[1])),high=Math.max(1,...pts.map(p=>p[1]))
+  const scale=Math.min(245/(hi-lo),155/(high-low)),at=(u:number,v:number)=>[170+(u-(lo+hi)/2)*scale,16+(high-v)*scale]
+  const seg=(u:number[],v:number[],key:string,color=blue,width=1.5)=>{const [x1,y1]=at(u[0],u[1]),[x2,y2]=at(v[0],v[1]);return <line key={key} {...{x1,y1,x2,y2}} stroke={color} strokeWidth={width}/>}
+  body=<>{Array.from({length:hi-lo+1},(_,i)=>lo+i).map(i=>seg([i,low],[i,high],'v'+i,lav,.6))}{Array.from({length:high-low+1},(_,i)=>low+i).map(i=>seg([lo,i],[hi,i],'h'+i,lav,.6))}{seg([lo,0],[hi,0],'x',ink)}{seg([0,low],[0,high],'y',ink)}{pts.slice(1).map((p,i)=>seg(pts[i],p,'f'+i,blue,2.4))}{pts.map(([u,v],i)=><g key={'p'+i}>{dot(at(u,v)[0],at(u,v)[1])}{label(at(u,low)[0],at(u,low)[1]+17,String(u))}</g>)}{Array.from({length:high-low+1},(_,i)=>low+i).map(v=>label(at(lo,v)[0]-13,at(lo,v)[1]+4,String(v),'yl'+v))}{label(at(hi,0)[0]+12,at(hi,0)[1]+4,'x')}{label(at(0,high)[0]-8,at(0,high)[1]-5,'y')}</>
+ }else if(kind==='VENN3'){
   h=160
   const positions=[[270,137],[115,48],[225,48],[170,34],[170,127],[140,91],[200,91],[170,69]]
   body=<><rect x={60} y={4} width={220} height={151} rx={4} fill="none" stroke={ink}/>{[[142,49],[198,49],[170,96]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={47} fill={lav} fillOpacity=".15" stroke={blue} strokeWidth="1.5"/>)}{label(72,20,'E')}{label(103,18,'A')}{label(237,18,'B')}{label(230,145,'C')}{positions.map(([x,y],i)=>label(x,y,String(n[i]),i))}</>
@@ -102,5 +109,5 @@ export function Visual({code}:{code?:string|null}){
   const nodes=parts[0]==='TREE'?[[170,16,vals[0]],[100,64,vals[1]],[240,64,vals[2]]]:[[170,13,'?'],[100,43,'?'],[240,43,'?'],...vals.map((v,i)=>[40+i*85,84,v])]
   body=<>{line(170,20,100,45)}{line(170,20,240,45)}{parts[0]!=='TREE'&&[40,125,210,295].map((x,i)=>line(i<2?100:240,47,x,84,i))}{nodes.map(([x,y,v],i)=><g key={i}><rect x={Number(x)-18} y={Number(y)-12} width="36" height="23" rx="4" fill={lav}/>{label(Number(x),Number(y)+4,String(v))}</g>)}</>
  }else return <p role="alert">Görsel biçimi desteklenmiyor.</p>
- return <svg role="img" aria-label={kind==='STAT'?a[0]+' grafiği: '+a[2]:kind==='VENN3'?'Üç kümeli Venn şeması: hiçbiri '+n[0]+', yalnız A '+n[1]+', yalnız B '+n[2]+', yalnız A ve B '+n[3]+', yalnız C '+n[4]+', yalnız A ve C '+n[5]+', yalnız B ve C '+n[6]+', üçü de '+n[7]:kind==='VENN'?'Venn şeması: yalnız A '+n[0]+', her ikisi '+n[1]+', yalnız B '+n[2]+', hiçbiri '+n[3]:'Sorudaki matematiksel şekil'} className="du-visual" viewBox={'0 0 340 '+h}>{body}</svg>
+ return <svg role="img" aria-label={kind==='FUNC'?'Fonksiyon grafiği, soldan sağa birleşen noktalar: '+a[0]:kind==='STAT'?a[0]+' grafiği: '+a[2]:kind==='VENN3'?'Üç kümeli Venn şeması: hiçbiri '+n[0]+', yalnız A '+n[1]+', yalnız B '+n[2]+', yalnız A ve B '+n[3]+', yalnız C '+n[4]+', yalnız A ve C '+n[5]+', yalnız B ve C '+n[6]+', üçü de '+n[7]:kind==='VENN'?'Venn şeması: yalnız A '+n[0]+', her ikisi '+n[1]+', yalnız B '+n[2]+', hiçbiri '+n[3]:'Sorudaki matematiksel şekil'} className="du-visual" viewBox={'0 0 340 '+h}>{body}</svg>
 }

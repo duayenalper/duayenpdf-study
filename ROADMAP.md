@@ -268,3 +268,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F12
 - [x] Kümeler: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; iki ve üç kümeli Venn şemaları, 3477 bağımsız üyelik/alt küme/ikili taraması ve bölge kontrolleri.
+
+### TYT Matematik · F13
+- [x] Fonksiyonlar: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; ölçekli fonksiyon grafikleri, bileşke ve ters fonksiyon.
