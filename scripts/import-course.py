@@ -27,7 +27,7 @@ def validate(meta,data):
         if v.startswith('VIS:PLANE:'):
             parts=v.split(':');assert len(parts) in (6,7) and (len(parts)==6 or parts[6]=='hide'),v
             _,_,a,b,c,mode=parts[:6];assert int(a)>0 and int(b)>0 and int(c)>0 and mode in {'eq','le','lt','quad'},v
-        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE'},v
+        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE','V','BOUND','RAY','PAIR'},v
         elif not v.startswith(('AX:','TREE:')):
             rows=v.removeprefix('T:').split('~')
             assert len(set(len(r.split('/')) for r in rows))==1, v

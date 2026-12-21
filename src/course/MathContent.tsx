@@ -21,7 +21,23 @@ export function Visual({code}:{code?:string|null}){
  const line=(x1:number,y1:number,x2:number,y2:number,k?:string|number)=><line key={k} {...{x1,y1,x2,y2}} stroke={blue} strokeWidth="1.5"/>
  const dot=(x:number,y:number,open=false)=><circle cx={x} cy={y} r="4" fill={open?'white':blue} stroke={blue}/>
  let h=80,body:React.ReactNode
- if(kind==='PLANE'){
+ if(['BOUND','PAIR','RAY'].includes(kind)){
+  const parts=kind==='PAIR'?[n.slice(0,4),n.slice(4,8)]:[n]
+  if(kind==='RAY'){
+   const [v,dir,cl]=n,ex=dir===1?310:30;h=72
+   body=<>{line(20,28,320,28)}<line x1={170} y1={28} x2={ex} y2={28} stroke={blue} strokeWidth={3}/>{line(ex,28,ex-8*dir,22)}{line(ex,28,ex-8*dir,34)}{dot(170,28,!cl)}{label(170,51,String(v))}</>
+  }else{
+   const lo=Math.min(...parts.map(p=>p[0]))-1,hi=Math.max(...parts.map(p=>p[1]))+1,at=(x:number)=>30+280*(x-lo)/(hi-lo)
+   h=parts.length*57+8
+   body=parts.map(([l,r,cl,cr],i)=>{const y=22+i*57;return <g key={i}>{line(20,y,320,y)}<line x1={at(l)} y1={y} x2={at(r)} y2={y} stroke={blue} strokeWidth={3}/>{dot(at(l),y,!cl)}{dot(at(r),y,!cr)}{label(at(l),y+22,String(l))}{label(at(r),y+22,String(r))}{parts.length>1&&label(20,y-8,'AB'[i])}</g>})
+  }
+ }else if(kind==='V'){
+  const [c,k]=n,lo=Math.min(-1,c-3),hi=Math.max(1,c+3),low=Math.min(0,k)-1,high=Math.max(0,k+3)+1
+  const scale=Math.min(230/(hi-lo),170/(high-low)),at=(u:number,v:number)=>[170-(hi-lo)*scale/2+(u-lo)*scale,12+(high-v)*scale]
+  const seg=(u:number[],v:number[],key:string,color=blue,width=1.5)=>{const [x1,y1]=at(u[0],u[1]),[x2,y2]=at(v[0],v[1]);return <line key={key} {...{x1,y1,x2,y2}} stroke={color} strokeWidth={width}/>}
+  h=210
+  body=<>{Array.from({length:hi-lo+1},(_,i)=>lo+i).map(i=>seg([i,low],[i,high],'v'+i,lav,.6))}{Array.from({length:high-low+1},(_,i)=>low+i).map(i=>seg([lo,i],[hi,i],'h'+i,lav,.6))}{seg([lo,0],[hi,0],'x',ink)}{seg([0,low],[0,high],'y',ink)}{seg([c-3,k+3],[c,k],'vl')}{seg([c,k],[c+3,k+3],'vr')}{dot(at(c,k)[0],at(c,k)[1])}{[...new Set([0,c])].map(i=>label(at(i,low)[0],at(i,low)[1]+15,String(i),'xl'+i))}{[...new Set([k,k+2])].filter(i=>i!==0).map(i=>label(at(lo,i)[0]-12,at(lo,i)[1]+4,String(i),'yl'+i))}{label(at(hi,0)[0]+10,at(hi,0)[1]+4,'x')}{label(at(0,high)[0]-9,at(0,high)[1],'y')}</>
+ }else if(kind==='PLANE'){
   // Clip the shaded polygon against the actual inequalities, not a guessed triangle.
   const [aa,bb,cc]=n,mode=a[3],lo=-1,hi=5
   const at=(x:number,y:number)=>[94+(x-lo)*29,12+(hi-y)*29]
