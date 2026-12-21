@@ -253,3 +253,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 - [x] Özdeşlikler ve Çarpanlara Ayırma: 15 konu, 30 ders, 30 formül/yöntem, 192 soru. Mevcut kitap kimlikleri korunur.
 - [ ] Fiziksel cihaz ve bağımsız öğrenci pilotu.
+
+### TYT Matematik · F08
+- [x] Oran ve Orantı: 15 konu, 30 ders, 30 formül/yöntem, 192 soru. Mevcut kitap kimlikleri korunur.
