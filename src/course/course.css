@@ -215,3 +215,7 @@
 .du-course .tk-choices.long button{justify-content:flex-start}
 .du-review details{margin:8px 0}
 @media(max-width:420px){#root .du-course .tk-block p,#root .du-course .du-reading p,#root .du-course .tk-choices button{font-size:18px}.du-rule{font-size:19px}}
+
+/* Preserve brand action contrast through high-specificity hover styles. */
+#root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled){background:#67509a;color:#fff;border-color:#67509a}
+#root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):hover,#root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):focus-visible{background:#49326d;color:#fff;border-color:#49326d}
