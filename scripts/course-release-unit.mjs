@@ -6,6 +6,8 @@ assert.equal(new Set(manifest.books.map(b=>b.id)).size,manifest.books.length)
 assert.ok(manifest.books.some(b=>b.id==='F14'&&b.title==='Polinomlar'&&b.questions===192))
 assert.ok(manifest.books.some(b=>b.id==='F15'&&b.title==='İkinci Dereceden Denklemler'&&b.questions===192))
 assert.ok(manifest.books.some(b=>b.id==='F16'&&b.title==='Sayma ve Olasılık'&&b.questions===192))
+assert.equal(manifest.books.length,25)
+for (const b of manifest.books.filter(b=>Number(b.id.slice(1))>=17)){assert.equal(b.questions,192);assert.equal(b.lessons,30);for(const file of Object.values(b.pdfs)){const pdf=await readFile('dist/'+file);assert.equal(pdf.subarray(0,5).toString(),'%PDF-')}}
 const src=await readFile('dist/sw.js','utf8')
 const root='https://study.test/'
 const callbacks={};let online=true,networkCalls=0

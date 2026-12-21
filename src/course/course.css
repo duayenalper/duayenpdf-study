@@ -219,3 +219,5 @@
 /* Preserve brand action contrast through high-specificity hover styles. */
 #root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled){background:#67509a;color:#fff;border-color:#67509a}
 #root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):hover,#root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):focus-visible{background:#49326d;color:#fff;border-color:#49326d}
+
+.du-pdf-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.du-pdf-links a{border:1px solid var(--edge);border-radius:10px;padding:9px 12px;text-decoration:none;color:inherit;background:var(--card);font-weight:600;font-size:13px}.du-pdf-links a:hover,.du-pdf-links a:focus-visible{text-decoration:underline}

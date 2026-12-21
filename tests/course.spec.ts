@@ -2,10 +2,10 @@ import {test,expect} from '@playwright/test'
 import {readFileSync,readdirSync} from 'node:fs'
 import {enterStudent} from './helpers'
 
-test('on altı fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
+test('yirmi beş fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
  const root=new URL('../src/course/books/',import.meta.url)
  const ids=readdirSync(root).filter(n=>/^F\d\d$/.test(n))
- expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F13','F14','F15','F16']))
+ expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F13','F14','F15','F16','F17','F18','F19','F20','F21','F22','F23','F24','F25']))
  const read=(book:string,file:string)=>JSON.parse(readFileSync(new URL(book+'/'+file,root),'utf8'))
  for(const id of ids){
   const meta=read(id,'meta.json'),files=readdirSync(new URL(id+'/',root))
@@ -24,13 +24,14 @@ const open=async(page:any)=>{
  await page.getByRole('button',{name:'TYT Matematik',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Matematik fasikülleri'})).toBeVisible()
 }
-test('F01–F16, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
+test('F01–F25, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
+ test.setTimeout(300000)
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
  await enterStudent(page)
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
  await context.setOffline(true)
  await open(page)
- for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar','Denklemler ve Eşitsizlikler','Mutlak Değer','Üslü ve Köklü İfadeler','Özdeşlikler ve Çarpanlara Ayırma','Oran ve Orantı','Problemler','Veri ve İstatistik','Mantık','Kümeler','Fonksiyonlar','Polinomlar','İkinci Dereceden Denklemler','Sayma ve Olasılık']){
+ for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar','Denklemler ve Eşitsizlikler','Mutlak Değer','Üslü ve Köklü İfadeler','Özdeşlikler ve Çarpanlara Ayırma','Oran ve Orantı','Problemler','Veri ve İstatistik','Mantık','Kümeler','Fonksiyonlar','Polinomlar','İkinci Dereceden Denklemler','Sayma ve Olasılık','Açılar ve Üçgenler','Üçgenlerde Eşlik ve Benzerlik','Üçgenin Yardımcı Elemanları','Dik Üçgen ve Trigonometri','Üçgende Alan','Çokgenler ve Dörtgenler','Çember ve Daire','Analitik Geometri ve Geometrik Dönüşümler','Katı Cisimler ve Ölçme']){
   await page.getByRole('button',{name:new RegExp(title)}).click()
   await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible()
   await page.getByRole('button',{name:/0\. Formüller/}).click()
@@ -142,4 +143,15 @@ test('F16 sayma ve olasılık kapsamı',()=>{
  expect(chapters.every(c=>c.summary.visual.startsWith('T:')&&c.lessons.length===2)).toBeTruthy()
  const titles=chapters.flatMap(c=>c.lessons.map(l=>l.title))
  expect(titles).toEqual(expect.arrayContaining(['Toplama ilkesi','Faktöriyel hesabı','Kombinasyon hesabı','Koşullu olasılık','Geri koymadan çekim','Kombinasyonla olasılık']))
+})
+
+test('F17–F25 geometrik şekiller ve PDF bağlantıları',()=>{
+ const root=new URL('../src/course/books/',import.meta.url)
+ for(let i=17;i<=25;i++){
+  const dir=new URL('F'+i+'/',root),meta=JSON.parse(readFileSync(new URL('meta.json',dir),'utf8'))
+  expect(Object.keys(meta.pdfs)).toHaveLength(3)
+  const chapters=readdirSync(dir).filter(f=>f.startsWith('chapter-')).map(f=>JSON.parse(readFileSync(new URL(f,dir),'utf8')))
+  expect(chapters).toHaveLength(15)
+  expect(chapters.every(c=>c.summary.visual.startsWith('VIS:GEO:')&&c.lessons.length===2)).toBeTruthy()
+ }
 })

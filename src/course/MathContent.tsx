@@ -1,4 +1,5 @@
 import React from 'react'
+import geometry from './geometry.json'
 // The publisher's F{numerator}{denominator}, P{base}{power}, B{digits} notation.
 export function MathText({text}:{text:string}){
  const chunks=text.split(/(F\{[^{}]+\}\{[^{}]+\}|P\{[^{}]+\}\{[^{}]+\}|B\{[^{}]+\}|[−-]?\d+[⁄/][−-]?\d+|~)/g)
@@ -21,7 +22,14 @@ export function Visual({code}:{code?:string|null}){
  const line=(x1:number,y1:number,x2:number,y2:number,k?:string|number)=><line key={k} {...{x1,y1,x2,y2}} stroke={blue} strokeWidth="1.5"/>
  const dot=(x:number,y:number,open=false)=><circle cx={x} cy={y} r="4" fill={open?'white':blue} stroke={blue}/>
  let h=80,body:React.ReactNode
- if(kind==='FUNC'){
+ if(kind==='GEO'){
+  const fig=geometry[a[0] as keyof typeof geometry]
+  if(!fig)return <p role="alert">Geometri şekli bulunamadı.</p>
+  h=176
+  const scale=1.5,at=(x:number,y:number)=>[20+x*scale,8+y*scale]
+  const seg=(coord:number[],i:number,dashed=false)=>{const [x1,y1]=at(coord[0],coord[1]),[x2,y2]=at(coord[2],coord[3]);return <line key={i} {...{x1,y1,x2,y2}} stroke={blue} strokeWidth="1.7" strokeDasharray={dashed?'4 3':undefined}/>}
+  body=<>{fig.lines.map((p,i)=>seg(p,i))}{fig.dash.map((p,i)=>seg(p,100+i,true))}{fig.circles.map(([x,y,r],i)=><circle key={i} cx={at(x,y)[0]} cy={at(x,y)[1]} r={r*scale} stroke={blue} strokeWidth="1.6" fill="none"/>)}{fig.labels.map(([x,y,t],i)=>label(at(Number(x),Number(y))[0],at(Number(x),Number(y))[1],String(t),i))}{label(170,172,'Şematik çizim')}</>
+ }else if(kind==='FUNC'){
   h=200
   const pts=a[0].split(';').map(p=>p.split(',').map(Number))
   const lo=Math.min(-1,...pts.map(p=>p[0])),hi=Math.max(1,...pts.map(p=>p[0])),low=Math.min(-1,...pts.map(p=>p[1])),high=Math.max(1,...pts.map(p=>p[1]))

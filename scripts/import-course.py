@@ -29,6 +29,8 @@ def validate(meta,data):
             _,_,a,b,c,mode=parts[:6];assert int(a)>0 and int(b)>0 and int(c)>0 and mode in {'eq','le','lt','quad'},v
         if v.startswith(('VIS:VENN:','VIS:VENN3:')):
             parts=v.split(':');assert len(parts)==(10 if parts[1]=='VENN3' else 6) and all(re.fullmatch(r'\d+',n) for n in parts[2:]),v
+        if v.startswith('VIS:GEO:'):
+            shapes=json.loads((ROOT.parent/'geometry.json').read_text());assert v.split(':')[2] in shapes,v
         if v.startswith('VIS:FUNC:'):
             raw=v.split(':')[2]; pts=[tuple(map(int,p.split(','))) for p in raw.split(';')]
             assert 2<=len(pts)<=8 and all(re.fullmatch(r'-?\d+,-?\d+',p) for p in raw.split(';')),v
@@ -41,7 +43,7 @@ def validate(meta,data):
             if kind=='hist':
                 bins=[tuple(map(int,k.split('–'))) for k,_ in pairs]
                 assert len({b-a for a,b in bins})==1 and all(b>a for a,b in bins) and all(b==c for (_,b),(c,_) in zip(bins,bins[1:])),v
-        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE','V','BOUND','RAY','PAIR','STAT','VENN','VENN3','FUNC'},v
+        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE','V','BOUND','RAY','PAIR','STAT','VENN','VENN3','FUNC','GEO'},v
         elif not v.startswith(('AX:','TREE:')):
             rows=v.removeprefix('T:').split('~')
             assert len(set(len(r.split('/')) for r in rows))==1, v
@@ -56,6 +58,19 @@ def write(path,d):
     path.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
 def importzip(path):
     meta,data=loadzip(path); counts=validate(meta,data)
+    # Validate every optional PDF before mutating any catalogue or public file.
+    pdf_bytes={}
+    if meta.get('pdfs'):
+        expected={'Dijital PDF':('dijital','-Dijital.pdf'),'Baskı PDF':('baski','-Baski.pdf'),'Çözüm PDF':('cozumler','-Cozumler.pdf')}
+        assert set(meta['pdfs'])==set(expected)
+        with zipfile.ZipFile(path) as z:
+            for label,(kind,suffix) in expected.items():
+                rel=f'fasikuller/{meta["id"]}/{kind}.pdf'
+                assert meta['pdfs'][label]==rel
+                names=[n for n in z.namelist() if n.rsplit('/',1)[-1].startswith('Duayen-'+meta['id']+'-') and n.endswith(suffix)]
+                assert len(names)==1,(meta['id'],label,names)
+                content=z.read(names[0]);assert content.startswith(b'%PDF-') and b'%%EOF' in content[-1024:],names[0]
+                pdf_bytes[rel]=content
     book=ROOT/meta['id'];book.mkdir(parents=True,exist_ok=True)
     records={'meta.json':{**meta,'formulas':data['formulas']}}
     records.update({f"chapter-{c['id']}.json":c for c in data['chapters']})
@@ -63,6 +78,8 @@ def importzip(path):
     for name,d in records.items():write(book/name,d)
     for old in book.glob('*.json'):
         if old.name not in records:old.unlink()
+    for rel,content in pdf_bytes.items():
+        dest=ROOT.parents[2]/'public'/rel;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(content)
     print(meta['id'],*counts)
 def verify():
     for book in sorted(ROOT.iterdir()):

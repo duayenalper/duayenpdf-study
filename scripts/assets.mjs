@@ -13,11 +13,11 @@ await mkdir('dist/pdf',{recursive:true});await cp('node_modules/pdfjs-dist/cmaps
 const courseBooks=[];
 for(const id of (await readdir('src/course/books')).filter(s=>/^F\d{2}$/.test(s)).sort()){
  const m=JSON.parse(await readFile('src/course/books/'+id+'/meta.json','utf8'));
- courseBooks.push({id:m.id,title:m.title,lessons:m.expected.lessons,questions:m.expected.practice+m.expected.test_items});
+ courseBooks.push({id:m.id,title:m.title,lessons:m.expected.lessons,questions:m.expected.practice+m.expected.test_items,...(m.pdfs?{pdfs:m.pdfs}:{})});
 }
 const assetsHash=createHash('sha256').update(await readFile('dist/index.html')).digest('hex');
 await writeFile('dist/course-release.json',JSON.stringify({revision:assetsHash,books:courseBooks},null,2)+'\n');
-const files=(await walk('dist')).filter(f=>f!=='dist/sw.js'&&f!=='dist/404.html'&&(!f.startsWith('dist/ocr/')||f.endsWith('/manifest.json'))).map(f=>f.slice(5));
+const files=(await walk('dist')).filter(f=>f!=='dist/sw.js'&&f!=='dist/404.html'&&!f.startsWith('dist/fasikuller/')&&(!f.startsWith('dist/ocr/')||f.endsWith('/manifest.json'))).map(f=>f.slice(5));
 const worker=`const APP='duayenpdf-study-app-__REV__', OCR='duayenpdf-study-ocr-v1';
 const paths=${JSON.stringify(files)};
 const scope=self.registration.scope;
@@ -33,7 +33,7 @@ self.addEventListener('activate',e=>e.waitUntil(
 ));
 self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
-  if(e.request.method!=='GET'||url.origin!==location.origin)return;
+  if(e.request.method!=='GET'||url.origin!==location.origin||url.pathname.startsWith(new URL('fasikuller/',scope).pathname))return;
   const libraryPage=url.origin+url.pathname===library;
   const entry=url.origin+url.pathname===new URL('./',scope).href;
   const release=url.origin+url.pathname===new URL('course-release.json',scope).href;

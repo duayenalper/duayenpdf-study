@@ -203,7 +203,7 @@ Duayen talep alıcısı henüz tanımlanmadı. Doğrulanmış hizmet adresi geld
 [Study Web kabulü](docs/study-web/WEB-KABUL.md), öğrenci ve koç akışlarının birleşik web kanıtını, içerik ve cihaz sınırlarını ve öğrenci gözlem görevlerini toplar.
 
 ### Bugün → Matematik → TYT
-F01 Sayılar ve Temel Kavramlar, F02 Bölme ve Bölünebilme, F03 Rasyonel Sayılar, F04 Denklemler ve Eşitsizlikler, F05 Mutlak Değer, F06 Üslü ve Köklü İfadeler, F07 Özdeşlikler ve Çarpanlara Ayırma, F08 Oran ve Orantı, F09 Problemler, F10 Veri ve İstatistik, F11 Mantık, F12 Kümeler, F13 Fonksiyonlar, F14 Polinomlar, F15 İkinci Dereceden Denklemler ve F16 Sayma ve Olasılık ayrı kitap olarak açılır. Her kitap 0. Formüller ve yöntemler, hazırlık, konu özeti, ders, çözülmüş örnek, sıra sende, alıştırmalar ve karma testler sırasıyla işlenir. Formüllere her zaman dönülebilir. Soru başında kalem açıktır; test cevapları değerlendirmeden önce gösterilmez.
+F01 Sayılar ve Temel Kavramlar, F02 Bölme ve Bölünebilme, F03 Rasyonel Sayılar, F04 Denklemler ve Eşitsizlikler, F05 Mutlak Değer, F06 Üslü ve Köklü İfadeler, F07 Özdeşlikler ve Çarpanlara Ayırma, F08 Oran ve Orantı, F09 Problemler, F10 Veri ve İstatistik, F11 Mantık, F12 Kümeler, F13 Fonksiyonlar, F14 Polinomlar, F15 İkinci Dereceden Denklemler, F16 Sayma ve Olasılık, F17 Açılar ve Üçgenler, F18 Üçgenlerde Eşlik ve Benzerlik, F19 Üçgenin Yardımcı Elemanları, F20 Dik Üçgen ve Trigonometri, F21 Üçgende Alan, F22 Çokgenler ve Dörtgenler, F23 Çember ve Daire, F24 Analitik Geometri ve Geometrik Dönüşümler, F25 Katı Cisimler ve Ölçme ayrı kitap olarak açılır. Her kitap 0. Formüller ve yöntemler, hazırlık, konu özeti, ders, çözülmüş örnek, sıra sende, alıştırmalar ve karma testler sırasıyla işlenir. Formüllere her zaman dönülebilir. Soru başında kalem açıktır; test cevapları değerlendirmeden önce gösterilmez.
 
 - Kaynaklar: `src/course/books/Fxx/`, otomatik katalog: `books.ts`. 
 - Soru ve ders kimlikleri sabittir; eski F01 v1 çizimleri silinmez, yeni kitaplara yanlışlıkla bağlanmaz. Yeni ilerleme ve çizimler cihazda IndexedDB ile ayrı kitap alanlarında saklanır.
@@ -211,3 +211,5 @@ F01 Sayılar ve Temel Kavramlar, F02 Bölme ve Bölünebilme, F03 Rasyonel Sayı
 - `tests/course.spec.ts` içerik, formül, kalem, test ve çevrimdışı akışları denetler.
 
 Yayın kontrolü: `course-release.json` derlenen katalog kimliklerini gösterir. Ana giriş ve sürüm dosyası çevrimiçiyken ağı önce dener; çevrimdışında önbellekten açılır. Öğrenci ilerlemesi ve çizimler ayrı depolanır.
+
+F17–F25 geometri kitaplarında ortak vektör şekiller ve isteğe bağlı dijital, baskı, çözüm PDF bağlantıları vardır. PDF dosyaları ilk çevrimdışı uygulama kurulumunda zorla indirilmez.

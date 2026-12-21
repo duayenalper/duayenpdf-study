@@ -280,3 +280,14 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F16
 - [x] Sayma ve Olasılık: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; sayma, faktöriyel, permütasyon, kombinasyon, binom, bağımlı ve bağımsız olaylar, koşullu olasılık.
+
+### TYT Matematik · F17–F25 geometri
+- [x] F17 Açılar ve Üçgenler: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F18 Üçgenlerde Eşlik ve Benzerlik: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F19 Üçgenin Yardımcı Elemanları: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F20 Dik Üçgen ve Trigonometri: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F21 Üçgende Alan: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F22 Çokgenler ve Dörtgenler: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F23 Çember ve Daire: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F24 Analitik Geometri ve Geometrik Dönüşümler: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
+- [x] F25 Katı Cisimler ve Ölçme: 15 konu, 30 ders, 192 bağımsız soru, PDF sürümleri ve ortak şekil verisi.
