@@ -262,3 +262,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F10
 - [x] Veri ve İstatistik: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; 26 ölçekli istatistik grafiği ve 267 istatistik kontrolü.
+
+### TYT Matematik · F11
+- [x] Mantık: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; doğruluk tabloları, niceleyiciler ve ispat, 2957 bağımsız doğruluk tablosu satırı denetimi.
