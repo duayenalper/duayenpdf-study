@@ -74,6 +74,16 @@ export function Visual({code}:{code?:string|null}){
   body=<>{line(19,31,321,31)}{kind==='INT'&&<line x1={30} y1={31} x2={310} y2={31} stroke={blue} strokeWidth={3}/>}
     {positions.map(i=><g key={i}>{allTicks&&line(at(i),27,at(i),35)}{points[i]!==undefined&&<>{dot(at(i),31,kind==='INT'&&i===ticks)}{kind!=='AX'&&label(at(i),20,points[i])}</>}{kind==='AX'&&label(at(i),53,String(n[0]+i).replace('-','−'))}</g>)}
     {kind!=='AX'&&kind!=='LINE'&&kind!=='INT'&&<>{label(30,53,lo)}{label(310,53,hi)}</>}</>
+ }else if(kind==='STAT'){
+  const [chart,unit,raw]=a;const pairs=raw.split(',').map(z=>{const [k,v]=z.split('=');return {k,v:Number(v)}})
+  h=150
+  if(chart==='pie'){
+   let theta=-Math.PI/2;const colors=['#603ca3','#b7a5db','#dbd3ec','#8170a3']
+   body=<>{pairs.map(({k,v},i)=>{const start=theta;theta+=v*Math.PI/180;const x=(t:number)=>88+59*Math.cos(t),y=(t:number)=>75+59*Math.sin(t);return <g key={k}><path d={`M 88 75 L ${x(start)} ${y(start)} A 59 59 0 ${v>180?1:0} 1 ${x(theta)} ${y(theta)} Z`} fill={colors[i%colors.length]} stroke="white"/><rect x={193} y={22+i*29} width={13} height={13} fill={colors[i%colors.length]}/><text x={215} y={33+i*29} fill={ink} fontSize={12}>{k} · {v}°</text></g>})}</>
+  }else{
+   const left=38,right=328,bottom=118,top=10*Math.ceil(Math.max(...pairs.map(p=>p.v))/10),step=(right-left)/pairs.length;const y=(v:number)=>bottom-88*v/top,x=(i:number)=>left+(i+.5)*step
+   body=<>{[0,top/2,top].map(v=><g key={v}><line x1={left} y1={y(v)} x2={right} y2={y(v)} stroke="#d3cce2"/><text x={left-5} y={y(v)+4} textAnchor="end" fontSize={10} fill={ink}>{v}</text></g>)}<text x={left} y={13} fontSize={11} fill={ink}>{unit}</text>{pairs.map(({k,v},i)=><g key={k}>{chart==='line'?<>{i>0&&line(x(i-1),y(pairs[i-1].v),x(i),y(v))}{dot(x(i),y(v))}</>:<rect x={x(i)-(chart==='hist'?step:step*.52)/2} y={y(v)} width={chart==='hist'?step:step*.52} height={bottom-y(v)} fill={lav} stroke={blue} strokeWidth={chart==='hist'?1:0}/>} {label(x(i),y(v)-7,String(v))}{label(x(i),bottom+16,k)}</g>)}{line(left,bottom,right,bottom)}</>
+  }
  }else if(kind==='FLOW'){
   const w=300/a.length;h=55;body=a.map((v,i)=><g key={i}><rect x={20+i*w} y={8} width={w-5} height={35} rx={4} fill={lav}/>{label(20+i*w+(w-5)/2,29,v)}{i<a.length-1&&line(20+(i+1)*w-5,25,20+(i+1)*w,25)}</g>)
  }else if(kind==='RECT'){
@@ -85,5 +95,5 @@ export function Visual({code}:{code?:string|null}){
   const nodes=parts[0]==='TREE'?[[170,16,vals[0]],[100,64,vals[1]],[240,64,vals[2]]]:[[170,13,'?'],[100,43,'?'],[240,43,'?'],...vals.map((v,i)=>[40+i*85,84,v])]
   body=<>{line(170,20,100,45)}{line(170,20,240,45)}{parts[0]!=='TREE'&&[40,125,210,295].map((x,i)=>line(i<2?100:240,47,x,84,i))}{nodes.map(([x,y,v],i)=><g key={i}><rect x={Number(x)-18} y={Number(y)-12} width="36" height="23" rx="4" fill={lav}/>{label(Number(x),Number(y)+4,String(v))}</g>)}</>
  }else return <p role="alert">Görsel biçimi desteklenmiyor.</p>
- return <svg role="img" aria-label="Sorudaki matematiksel şekil" className="du-visual" viewBox={'0 0 340 '+h}>{body}</svg>
+ return <svg role="img" aria-label={kind==='STAT'?a[0]+' grafiği: '+a[2]:'Sorudaki matematiksel şekil'} className="du-visual" viewBox={'0 0 340 '+h}>{body}</svg>
 }

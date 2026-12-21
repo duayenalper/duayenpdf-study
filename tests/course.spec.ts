@@ -2,10 +2,10 @@ import {test,expect} from '@playwright/test'
 import {readFileSync,readdirSync} from 'node:fs'
 import {enterStudent} from './helpers'
 
-test('dokuz fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
+test('on fasikülün kimlikleri, kaynak sırası ve cevapları eksiksiz',()=>{
  const root=new URL('../src/course/books/',import.meta.url)
  const ids=readdirSync(root).filter(n=>/^F\d\d$/.test(n))
- expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09']))
+ expect(ids).toEqual(expect.arrayContaining(['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10']))
  const read=(book:string,file:string)=>JSON.parse(readFileSync(new URL(book+'/'+file,root),'utf8'))
  for(const id of ids){
   const meta=read(id,'meta.json'),files=readdirSync(new URL(id+'/',root))
@@ -24,13 +24,13 @@ const open=async(page:any)=>{
  await page.getByRole('button',{name:'TYT Matematik',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Matematik fasikülleri'})).toBeVisible()
 }
-test('F01–F09, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
+test('F01–F10, formüller, kalem ve test sonucu çevrimdışı çalışır',async({page,context})=>{
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
  await enterStudent(page)
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
  await context.setOffline(true)
  await open(page)
- for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar','Denklemler ve Eşitsizlikler','Mutlak Değer','Üslü ve Köklü İfadeler','Özdeşlikler ve Çarpanlara Ayırma','Oran ve Orantı','Problemler']){
+ for(const title of ['Sayılar ve Temel Kavramlar','Bölme ve Bölünebilme','Rasyonel Sayılar','Denklemler ve Eşitsizlikler','Mutlak Değer','Üslü ve Köklü İfadeler','Özdeşlikler ve Çarpanlara Ayırma','Oran ve Orantı','Problemler','Veri ve İstatistik']){
   await page.getByRole('button',{name:new RegExp(title)}).click()
   await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible()
   await page.getByRole('button',{name:/0\. Formüller/}).click()
@@ -76,4 +76,13 @@ test('dar YKS ekranında kitap ve örnek ilk ekranda kalır',async({page})=>{
   expect(box.y).toBeGreaterThanOrEqual(0)
   expect(box.y+box.height).toBeLessThanOrEqual(navTop)
  }
+})
+
+test('F10 gerçek grafik veri sözleşmesi',()=>{
+ const root=new URL('../src/course/books/F10/',import.meta.url)
+ const data=readdirSync(root).filter(f=>f.startsWith('chapter-')||f.startsWith('test-')).map(f=>JSON.parse(readFileSync(new URL(f,root),'utf8')))
+ const visuals=data.flatMap(c=>[c.summary?.visual,...(c.lessons??[]).flatMap(l=>l.qs.map(q=>q.visual)),...(c.qs??[]).map(q=>q.visual)]).filter(v=>v?.startsWith('VIS:STAT:'))
+ expect(visuals).toHaveLength(26)
+ expect(new Set(visuals.map(v=>v.split(':')[2]))).toEqual(new Set(['bar','hist','line','pie']))
+ for(const v of visuals){const [,,kind,,raw]=v.split(':');const values=raw.split(',').map(p=>Number(p.split('=')[1]));expect(values.every(n=>n>0)).toBeTruthy();if(kind==='pie')expect(values.reduce((a,b)=>a+b,0)).toBe(360)}
 })

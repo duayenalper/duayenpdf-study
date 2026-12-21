@@ -27,7 +27,15 @@ def validate(meta,data):
         if v.startswith('VIS:PLANE:'):
             parts=v.split(':');assert len(parts) in (6,7) and (len(parts)==6 or parts[6]=='hide'),v
             _,_,a,b,c,mode=parts[:6];assert int(a)>0 and int(b)>0 and int(c)>0 and mode in {'eq','le','lt','quad'},v
-        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE','V','BOUND','RAY','PAIR'},v
+        if v.startswith('VIS:STAT:'):
+            _,_,kind,unit,raw=v.split(':')
+            pairs=[(key,int(value)) for key,value in (z.split('=') for z in raw.split(','))]
+            assert kind in ('hist','bar','line','pie') and unit and len(pairs)>=2 and len(set(k for k,_ in pairs))==len(pairs) and all(n>0 for _,n in pairs),v
+            if kind=='pie': assert sum(n for _,n in pairs)==360,v
+            if kind=='hist':
+                bins=[tuple(map(int,k.split('–'))) for k,_ in pairs]
+                assert len({b-a for a,b in bins})==1 and all(b>a for a,b in bins) and all(b==c for (_,b),(c,_) in zip(bins,bins[1:])),v
+        if v.startswith('VIS:'):assert v.split(':')[1] in {'INT','LINE','FLOW','RECT','TREE','CYCLE','X','COL','WHOLE','XX','GFR','NFR','N2FR','ABFR','MFR','PLANE','V','BOUND','RAY','PAIR','STAT'},v
         elif not v.startswith(('AX:','TREE:')):
             rows=v.removeprefix('T:').split('~')
             assert len(set(len(r.split('/')) for r in rows))==1, v
