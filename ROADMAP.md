@@ -256,3 +256,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F08
 - [x] Oran ve Orantı: 15 konu, 30 ders, 30 formül/yöntem, 192 soru. Mevcut kitap kimlikleri korunur.
+
+### TYT Matematik · F09
+- [x] Problemler: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; yapıya özgü ipuçları ve 267 model kontrolü. Mevcut kitap kimlikleri korunur.
