@@ -271,3 +271,6 @@ Soru ekranı güncellendi. Kalem varsayılan araç oldu ve çizim alanı kullan�
 
 ### TYT Matematik · F13
 - [x] Fonksiyonlar: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; ölçekli fonksiyon grafikleri, bileşke ve ters fonksiyon.
+
+### TYT Matematik · F14
+- [x] Polinomlar: 15 konu, 30 ders, 30 formül/yöntem, 192 soru; katsayı, değer, çarpım, bölüm, kalan ve köklerin sembolik doğrulaması.

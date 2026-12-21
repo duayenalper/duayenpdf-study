@@ -9,6 +9,14 @@ const model=(await walk('node_modules/@tesseract.js-data/tur')).find(f=>f.endsWi
 await writeFile(dest+'/tur.traineddata',gunzipSync(await readFile(model)));
 const manifest=[];for(const file of await readdir(dest)){const b=await readFile(dest+'/'+file);manifest.push({file,size:b.length,sha256:createHash('sha256').update(b).digest('hex')})}await writeFile(dest+'/manifest.json',JSON.stringify(manifest));
 await mkdir('dist/pdf',{recursive:true});await cp('node_modules/pdfjs-dist/cmaps','dist/pdf/cmaps',{recursive:true});await cp('node_modules/pdfjs-dist/standard_fonts','dist/pdf/fonts',{recursive:true});
+// Stable release evidence generated from the exact source catalog included in this build.
+const courseBooks=[];
+for(const id of (await readdir('src/course/books')).filter(s=>/^F\d{2}$/.test(s)).sort()){
+ const m=JSON.parse(await readFile('src/course/books/'+id+'/meta.json','utf8'));
+ courseBooks.push({id:m.id,title:m.title,lessons:m.expected.lessons,questions:m.expected.practice+m.expected.test_items});
+}
+const assetsHash=createHash('sha256').update(await readFile('dist/index.html')).digest('hex');
+await writeFile('dist/course-release.json',JSON.stringify({revision:assetsHash,books:courseBooks},null,2)+'\n');
 const files=(await walk('dist')).filter(f=>f!=='dist/sw.js'&&f!=='dist/404.html'&&(!f.startsWith('dist/ocr/')||f.endsWith('/manifest.json'))).map(f=>f.slice(5));
 const worker=`const APP='duayenpdf-study-app-__REV__', OCR='duayenpdf-study-ocr-v1';
 const paths=${JSON.stringify(files)};
@@ -27,9 +35,16 @@ self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   if(e.request.method!=='GET'||url.origin!==location.origin)return;
   const libraryPage=url.origin+url.pathname===library;
+  const entry=url.origin+url.pathname===new URL('./',scope).href;
+  const release=url.origin+url.pathname===new URL('course-release.json',scope).href;
   e.respondWith((async()=>{
     const o=await caches.open(OCR);
     const a=await caches.open(APP);
+    // Refresh the entry/release online, but retain the complete precache offline.
+    // Do not clear IndexedDB/localStorage (student writing and progress).
+    if((entry&&e.request.mode==='navigate')||release){
+      try{const fresh=await fetch(e.request,{cache:'no-cache'});if(fresh.ok)return fresh}catch{}
+    }
     // Precached build files have one representation. Preview may add Vary: Origin
     // while a same-origin module request carries a different Origin than precache.
     const hit=await o.match(e.request)||await a.match(e.request,{
