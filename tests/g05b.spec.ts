@@ -160,7 +160,7 @@ test('G05-B • tamamı doğru, şüpheli, yanlış, boş, atlama ve hiç işlem
  await start(p)
  const keys=exercises.map(e=>e.key).join('')
  for(const [sequence,score,count] of [
-  [keys,'500',0],['guess','500',5],['AAAAE','050',5],['_____','005',5],['-----','0005',0],['','0005',0]
+  [keys,'500',0],['guess','500',5],['AAAAE','050',5],['_____','005',5],['-----','005',0],['','005',0]
  ] as const){
   if(!sequence)await click(p,'Denemeyi bitir')
   else for(const [i,x] of [...sequence].entries()){

@@ -53,8 +53,8 @@ test('F01–F25, formüller, kalem ve test sonucu çevrimdışı çalışır',as
  await page.getByRole('radio',{name:'B',exact:true}).click()
  for(let i=0;i<12;i++)await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
  await page.getByRole('button',{name:'Sonuçları gör',exact:true}).click()
- await expect(page.getByRole('heading',{name:'Test sonucu'})).toBeVisible()
- await expect(page.locator('.du-review')).toContainText('11 boş')
+ await expect(page.getByRole('heading',{name:'Deneme özeti'})).toBeVisible()
+ await expect(page.locator('.paper-report .scores [data-grade="Boş"]')).toHaveText('11Boş')
 })
 test('YKS dışındaki hedeflerde TYT dersi gösterilmez',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','lgs'))

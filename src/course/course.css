@@ -180,7 +180,7 @@
 #root .du-course .tk-primary{background:#67509a;color:white}
 #root .du-course .tk-tag{background:var(--du-soft);color:#48356a}
 #root .du-course .tk-top button{color:var(--du-accent)}
-#root .du-course .tk-block p,#root .du-course .tk-block table,#root .du-course .du-reading p,#root .du-course .du-reading aside,#root .du-course .du-review p,#root .du-course .tk-choices button{font:400 19px/1.55 DuayenSerif,DuayenSTIX,serif;overflow-wrap:anywhere}
+#root .du-course .tk-block p,#root .du-course .tk-block table,#root .du-course .du-reading p,#root .du-course .du-reading aside,#root .du-course .tk-choices button{font:400 19px/1.55 DuayenSerif,DuayenSTIX,serif;overflow-wrap:anywhere}
 #root .du-course h2{font-size:18px;margin:18px 0 8px;color:var(--du-accent)}
 #root .du-course .du-lede{font-weight:700}
 .du-books,.du-map-list{display:grid;gap:10px}
@@ -188,8 +188,8 @@
 .du-books button>span:nth-child(2){flex:1}
 .du-book-code{display:grid;place-items:center;width:52px;height:58px;background:#ede6f8;color:#49326d;border-radius:9px;flex:none;font-size:15px}
 #root .du-map-list>button{display:block;text-align:left;padding:14px}
-.du-map-list>details,.du-review>details{border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:12px}
-.du-map-list>details summary,.du-review>details summary{cursor:pointer;min-height:30px}
+.du-map-list>details{border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:12px}
+.du-map-list>details summary{cursor:pointer;min-height:30px}
 #root .du-map-list details button{width:100%;justify-content:flex-start;margin-top:8px;text-align:left}
 .du-map-list details button small{margin-left:auto}
 .du-formula{border-bottom:1px solid var(--edge);padding:14px 0}
@@ -213,7 +213,6 @@
 .du-course .tk-pad{min-height:180px}
 .du-course .tk-lesson.tk-work{min-height:100%}
 .du-course .tk-choices.long button{justify-content:flex-start}
-.du-review details{margin:8px 0}
 @media(max-width:420px){#root .du-course .tk-block p,#root .du-course .du-reading p,#root .du-course .tk-choices button{font-size:18px}.du-rule{font-size:19px}}
 
 /* Preserve brand action contrast through high-specificity hover styles. */

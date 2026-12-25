@@ -1,3 +1,4 @@
+import {createAttempt} from './attemptLifecycle';
 import type {Archive} from './backup';
 import {trackQuestion} from './activity';
 import {dailyReviewOptions,sameDailySelection} from './dailyReview';
@@ -20,11 +21,10 @@ export function openDailyReview(options:{day:string;shown:Entry[];size:'normal'|
   if(!selected.length||!sameDailySelection(options.shown,selected))return {values:{},result:current};
 
   const bank={id:uid(),title:options.title,questions:selected.map(({q})=>q)};
-  const attempt=trackQuestion({
-   id:uid(),bank,index:0,start:now,end:null,feedback:'end',prompt:options.prompt,
-   answers:{},flags:{},times:{},ink:{},checked:{},dailyDay:day,
+  const attempt=trackQuestion(createAttempt(bank,{
+   id:uid(),start:now,prompt:options.prompt,dailyDay:day,
    previousWrong:selected.filter(({a,q})=>outcome(a,q)==='Yanlış').map(({q})=>q.id)
-  },bank.questions[0].id,now);
+  }),bank.questions[0].id,now);
   const next=[attempt,...attempts];
   return {values:{attempts:next},result:{attempts:next,archive,attempt}};
  });

@@ -26,10 +26,6 @@ function makeSteps(b:Book):Step[]{
  })
  return result
 }
-function TestReview({test,p}:{test:Test;p:Progress}){
- const correct=test.qs.filter(q=>p.marks[q.id]===q.letter).length,blank=test.qs.filter(q=>!p.marks[q.id]).length
- return <div className="du-review"><h1>Test sonucu</h1><p>{correct} doğru · {test.qs.length-correct-blank} yanlış · {blank} boş</p>{test.qs.map((q,i)=><details key={q.id}><summary>{i+1}. soru · {p.marks[q.id]===q.letter?'Doğru':p.marks[q.id]?'Yanlış':'Boş'} · Cevap {q.letter}</summary><p><MathText text={q.stem}/></p><Visual code={q.visual}/><p>İşaretin: {p.marks[q.id]||'Boş'}</p><p><b>Doğru cevap: {q.letter} · </b><MathText text={q.answer}/></p><p><MathText text={q.solution}/></p></details>)}</div>
-}
 export default function Course({close,solve}:{close:()=>void;solve:(request:CourseSolveRequest)=>void}){
  const [book,setBook]=useState<Book|null>(null)
  return book?<BookCourse key={book.id} book={book} close={close} solve={solve} back={()=>setBook(null)}/>:<div className="tk-screen du-course"><div className="tk-top"><button onClick={close}><ChevronLeft size={18}/>Bugün</button><strong>TYT Matematik</strong><button aria-label="Çalışmadan çık" onClick={close}><X size={19}/></button></div><div className="tk-scroll"><div className="tk-map"><h1>Matematik fasikülleri</h1><div className="du-books">{books.map(b=><button key={b.id} onClick={()=>setBook(b)}><span className="du-book-code">{b.id}</span><span><b>{b.title}</b><small>{b.expected.lessons} ders · {b.expected.practice+b.expected.test_items} soru</small></span><ArrowRight size={19}/></button>)}</div></div></div></div>
@@ -37,10 +33,9 @@ export default function Course({close,solve}:{close:()=>void;solve:(request:Cour
 function BookCourse({book:b,close,back,solve}:{book:Book;close:()=>void;back:()=>void;solve:(request:CourseSolveRequest)=>void}){
  const steps=React.useMemo(()=>makeSteps(b),[b])
  const [p,setP]=useState<Progress>(initial),[ready,setReady]=useState(false),[error,setError]=useState(false)
- const [view,setView]=useState<'map'|'study'|'formulas'|'review'>('map'),[testId,setTestId]=useState('')
+ const [view,setView]=useState<'map'|'study'|'formulas'>('map')
  const scroll=useRef<HTMLDivElement>(null)
  const fail=()=>setError(true)
- const test=b.tests.find(t=>t.id===testId)
  const index=Math.max(0,steps.findIndex(s=>s.id===p.step)),step=steps[index]
  useEffect(()=>{let alive=true;read<Progress>(key(b)).then(s=>{if(alive&&s&&Array.isArray(s.seen)&&s.marks&&Array.isArray(s.submitted)&&steps.some(x=>x.id===s.step))setP(s)}).catch(fail).finally(()=>{if(alive)setReady(true)});return()=>{alive=false}},[b,steps])
  useLayoutEffect(()=>{if(scroll.current){scroll.current.scrollTop=0;scroll.current.focus({preventScroll:true})}},[view,p.step])
@@ -74,11 +69,8 @@ function BookCourse({book:b,close,back,solve}:{book:Book;close:()=>void;back:()=
   else{update({...p,seen});setView('map')}
  }
  function startTest(t:Test){
-  setTestId(t.id)
-  if(p.submitted.includes(t.id)){setView('review');return}
-  solve({key:key(b),title:b.title+' · Test '+(b.tests.indexOf(t)+1),items:t.qs,testId:t.id,complete:(progress,finished)=>{
-   setP(progress);setView(finished?'review':'map')
-  }})
+  solve({key:key(b),title:b.title+' · Test '+(b.tests.indexOf(t)+1),items:t.qs,testId:t.id,review:p.submitted.includes(t.id),
+   complete:progress=>{setP(progress);setView('map')}})
  }
  const done=p.seen.filter(s=>steps.some(x=>x.id===s)).length
  return <div className="tk-screen du-course">
@@ -91,7 +83,7 @@ function BookCourse({book:b,close,back,solve}:{book:Book;close:()=>void;back:()=
  <div className="du-map-list"><button onClick={()=>go('formulas')}><b>0. Formüller ve yöntemler</b><small>{b.formulas.length} kayıt · Her zaman geri dönebilirsin</small></button><button onClick={()=>go('intro-0')}><b>Başlamadan önce</b><small>{b.intro.length} kısa hazırlık sorusu</small></button>
  {b.chapters.map((c,i)=><details key={c.id}><summary><b>{i+1}. {c.title}</b><small>{c.lessons.length} ders · s. {c.page}</small></summary><button onClick={()=>go(c.id+'-summary')}><BookOpen size={16}/>Konu özeti ve kendini dene</button>{c.lessons.map(l=><button key={l.id} onClick={()=>go(l.id)}><BookOpen size={16}/>{l.title}<small>s. {l.page}</small></button>)}</details>)}
  <h2>Karma testler</h2>{b.tests.map((t,i)=><button key={t.id} onClick={()=>startTest(t)}><b>Test {i+1} · {t.level}</b><small>{t.qs.length} soru{p.submitted.includes(t.id)?' · Sonucu gör':''}</small></button>)}</div>
- </div>:view==='formulas'?<div className="tk-lesson du-reading"><h1>0. Formüller ve yöntemler</h1><FormulaList formulas={b.formulas}/><button onClick={()=>setView('study')}>Derse dön</button></div>:view==='review'&&test?<div className="tk-lesson"><TestReview test={test} p={p}/><button onClick={()=>setView('map')}>Konu yoluna dön</button></div>:<>
+ </div>:view==='formulas'?<div className="tk-lesson du-reading"><h1>0. Formüller ve yöntemler</h1><FormulaList formulas={b.formulas}/><button onClick={()=>setView('study')}>Derse dön</button></div> :<>
  <article className="tk-lesson du-reading">
  <div className="tk-meta"><span>{step.label}{step.page?' · s. '+step.page:''}</span><span>{index+1} / {steps.length}</span></div>
  <h1>{step.title}</h1>

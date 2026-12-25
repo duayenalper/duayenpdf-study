@@ -7,9 +7,9 @@
 
 ### Ortak soru çözümü ve yanlış listesi
 
-- Aynı çözüm ekranı, saat, kalem ve soru gezinmesi. Doğrudan PDF, Kitaplık sayfa seçimi ve TYT fasikülleri.
-- Taranmış PDF ve Kitaplık testlerinde cevap sonrası kaydırma ortak geçişi kullanır. Anlık kontrol, açıkça seçilen serbest pratikte isteğe bağlıdır.
-- Tamamlanan anahtarlı fasikül testleri, mevcut Defterim ve kişisel yedek akışını kullanır. Fiziksel cihaz kabulü açık.
+- Doğrudan PDF, Kitaplık, fasikül, plan ve tekrar girişleri ortak çözüm modülünü kullanır. Fasikül testleri ortak deneme özetinde açılır.
+- Deneme kontrolünde ve sonuçta işaretsiz sorular boş görünür. Defterim, tamamlanan girişimlerden mevcut yanlış, açık boş ve şüpheli doğru kurallarıyla türetilir.
+- Eski fasikül sonuçları ortak özette açılır. Karma kaynak ve yedek regresyonları Playwright ile sınanır. Fiziksel cihaz kabulü açık.
 
 ### Normal PDF hazırlığında motor karşılaştırması
 

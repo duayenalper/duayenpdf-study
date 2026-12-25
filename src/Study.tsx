@@ -6,7 +6,7 @@ import {History,RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,Slide
 import type {Attempt,Question} from './storage'
 import {historyIndex,describeAttempt,historySummary} from "./questionHistory"
 import {sessionSummary} from './sessionFeedback'
-import {type Entry,localDay,codeOf,outcome,explicitBlank,reviewGroup,type Row} from './learning'
+import {displayGrade,type Entry,localDay,codeOf,outcome,explicitBlank,reviewGroup,type Row} from './learning'
 
 export function Sheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
@@ -30,7 +30,6 @@ export function Today({title,info,action,go,example,alternate}:{title:string;inf
 export const categories=['Yanlışlarım','Boşlarım','Emin olmadığım doğrular']
 export {records,type Row} from './learning'
 export {explicitBlank}
-export const unanswered=outcome
 export const printable=(r:Row)=>r.a.reflections?.[r.q.id]?.understanding!=='understood'
 export const reasons={concept:'Bilgi',attention:'Dikkat',calculation:'İşlem',interpretation:'Yorum',time:'Süre',other:'Diğer'}
 function meta({a,q}:Row){
@@ -79,60 +78,55 @@ const timeLabel=(ms:number)=>{
  const n=Math.max(0,Math.floor(ms/1000))
  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 }
-function grade(a:Attempt,q:Question){
- const result=outcome(a,q)
- return result==='Anahtar yok'?'Anahtarsız':result
-}
 function TableHead(){
  return <div className="exam-line labels"><span>No</span><span>Cevabım</span><span>Anahtar</span><span>Eminlik</span><span>Süre</span><span/></div>
 }
 function QuestionLine({a,q,num,open,selected,concealed}:{concealed?:boolean;a:Attempt;q:Question;num:number;open:()=>void;selected?:boolean}){
- const status=grade(a,q),answer=a.answers[q.id],flag=codeOf(a,q)
+ const status=displayGrade(a,q),answer=a.answers[q.id],flag=codeOf(a,q)
  const mood=flag?.id==='time'?'Süre yetmedi':flag?.id==='guess'?'Tahmin':flag?.id==='unsure'?'Kararsız':flag?.label
  const alert=status==='Yanlış'&&flag?.id==='sure'
  const reflection=a.reflections?.[q.id]
  const tag=reflection?.understanding==='understood'?'Anladım':reflection?.pdfArchived?'PDF’ye alındı':''
  const clock=a.times[q.id]==null?'—':timeLabel(a.times[q.id])
  return <button type="button" className="exam-line record" aria-pressed={selected} onClick={open} data-grade={status}>
- <span>{num}</span><span className="marked">{status==='Doğru'?<Check/>:status==='Yanlış'?<X/>:null}{concealed?'—':answer|| (status==='Boş'?'Boş':status==='Atlandı'?'Atla':'—')}</span>
+ <span>{num}</span><span className="marked">{status==='Doğru'?<Check/>:status==='Yanlış'?<X/>:null}{concealed?'—':answer||'Boş'}</span>
  <span>{concealed?'—':q.answer||'—'}</span><span className={alert?'warn':''}>{mood||'—'}</span><span>{clock}</span>
  {tag&&<small className="record-state">{status} · {tag}{reflection?.reason?' · '+reasons[reflection.reason]:''}</small>}
  {selected===undefined?<ChevronRight/>:selected?<CheckSquare/>:<Square/>}
  <span className="spoken">{status} {alert?'Emin olup yanıldın':flag?.label}</span></button>
 }
-export function ResultSheet({a,open,retry,actions,sample,example=false,history=[],archive={},next}:{sample?:React.ReactNode;example?:boolean;a:Attempt;open:(i:number)=>void;retry:(qs:Question[])=>void;actions:React.ReactNode;history?:Attempt[];archive?:Record<string,string>;next?:React.ReactNode}){
+export function ResultSheet({a,open,retry,actions,sample,example=false,history=[],archive={},next}:{sample?:React.ReactNode;example?:boolean;a:Attempt;open:(i:number)=>void;retry?:(qs:Question[])=>void;actions:React.ReactNode;history?:Attempt[];archive?:Record<string,string>;next?:React.ReactNode}){
  const [filter,set]=useState('')
- const entries=a.bank.questions.map((q,i)=>({q,i,status:grade(a,q)}))
- const options=['Doğru','Yanlış','Boş','Yanıtsız','Anahtarsız']
- const group=(status:string)=>options.includes(status)?status:'Yanıtsız'
- const list=entries.filter(x=>!filter||group(x.status)===filter)
+ const entries=a.bank.questions.map((q,i)=>({q,i,status:displayGrade(a,q)}))
+ const options=['Doğru','Yanlış','Boş','Anahtarsız']
+ const list=entries.filter(x=>!filter||x.status===filter)
  const demo=example||!!sample;
  const {practice,requested,recovered,answered}=sessionSummary(a,demo?[]:history,demo?{}:archive)
  const duration=entries.reduce((sum,{q})=>sum+(a.times[q.id]||0),0)
  return <section className="paper-report">
  <div className="report-head"><h1>{demo?'Örnek çalışma sonucu':a.dailyDay?'Bugünün tekrar özeti':'Deneme özeti'}</h1><span><Clock3/> {timeLabel(duration)} aktif</span></div>
  <div className="scores">{options.map((name,i)=>{
-  const n=entries.filter(x=>group(x.status)===name).length
+  const n=entries.filter(x=>x.status===name).length
   return i>2&&!n?null:<button key={name} disabled={!n} data-grade={name} aria-pressed={filter===name} onClick={()=>set(filter===name?'':name)}><b>{n}</b>{name}</button>
  })}</div>
  <p className="session-summary">Çalışma tamamlandı · {answered} soru cevaplandı{!demo&&practice.length?` · ${practice.length} soru tekrar gerektiriyor`:''}.</p>
  {!demo&&recovered>0&&<p>{recovered} önceki yanlışını bu kez ilk işarette doğru cevapladın.</p>}
  {!demo&&requested>0&&<p>{requested} soru için tekrar çalışmayı seçtin.</p>}
- {sample??(example?<p>Örnek sonuçlar kişisel geçmişine eklenmez.</p>:practice.length>0?<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>:next)}
+ {sample??(example?<p>Örnek sonuçlar kişisel geçmişine eklenmez.</p>:retry&&practice.length>0?<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>:next)}
  <div className="report-actions">{filter?<button onClick={()=>set('')}>Tümünü göster</button>:<span>Cevaplar</span>}{actions}</div>
  <div className="answer-sheet"><TableHead/>{list.map(({q,i})=><QuestionLine key={q.id} a={a} q={q} num={i+1} open={()=>open(i)}/>)}</div>
  </section>
 }
 
 export function ReviewActions({solution,toggleSolution,showing,next,last,coach,understood,saving,asked,coachDisabled,done,label='Anladım'}:{
- solution?:string;toggleSolution?:()=>void;showing?:boolean;next:()=>void;last:boolean;coach:()=>void;understood:()=>void;saving?:boolean;asked?:boolean;coachDisabled?:boolean;done?:boolean;label?:string
+ solution?:string;toggleSolution?:()=>void;showing?:boolean;next:()=>void;last:boolean;coach:()=>void;understood?:()=>void;saving?:boolean;asked?:boolean;coachDisabled?:boolean;done?:boolean;label?:string
 }){
  const [show,set]=useState(false)
  return <div className="inspect-actions" role="group" aria-label="Soru işlemleri">
  {solution&&<><button onClick={toggleSolution??(()=>set(true))}>{showing?'Soruya dön':'Çözümü gör'}</button>
   {show&&<Sheet title="Çözüm" close={()=>set(false)}><p>{solution}</p></Sheet>}</>}
  {(!solution||!coachDisabled)&&<button disabled={saving||asked||coachDisabled} title={coachDisabled?'Örnek çalışma koç listesine eklenmez':undefined} onClick={coach}>{asked?<Check aria-hidden/>:<MessageCircle aria-hidden/>}{asked?'Eklendi':'Koçuma sor'}</button>}
-  <button disabled={saving||done} onClick={understood}>{label==='Geri al'?<RotateCcw aria-hidden/>:<CheckCircle2 aria-hidden/>}{label}</button>
+  {understood&&<button disabled={saving||done} onClick={understood}>{label==='Geri al'?<RotateCcw aria-hidden/>:<CheckCircle2 aria-hidden/>}{label}</button>}
   <button disabled={saving} onClick={next}>{last?<Check aria-hidden/>:<ArrowRight aria-hidden/>}{last?'Bitir':'Sonraki soru'}</button>
  </div>
 }
@@ -191,7 +185,7 @@ function Inspection({sample,entries,entry,close,change,saving,err,coach,asked,ad
  const dialog=useRef<HTMLDialogElement>(null)
  const [mode,setMode]=useState<'question'|'zoom'|'solution'>('question')
  const {q,a}=entry,choice=a.answers[q.id],flag=codeOf(a,q)
- const status=grade(a,q),reason=a.reflections?.[q.id]?.reason
+ const status=displayGrade(a,q),reason=a.reflections?.[q.id]?.reason
  const understood=a.reflections?.[q.id]?.understanding==='understood'
  const restore=!entry.current&&!entry.older
  const swipe=useReviewSwipe(!saving&&mode==='question',step=>{

@@ -4,7 +4,10 @@
 
 Doğrudan PDF, Kitaplık sayfa seçimi ve fasikül soruları aynı çözüm ekranında açılır. Süreli denemede kalan süre, süresiz çalışmada geçen süre gösterilir. Sayfada gezinmek için **Kaydır** kullanılır. Cevap ve eminlik optikten işaretlenir. Cevabı seçtikten sonra soruyu veya optiği kaydırarak ilerleyebilirsin. Kitaplık’tan başlatılan Test ve Deneme oturumları cevapları sonuçta gösterir. Hazırlık ekranında Serbest pratik seçilirse Kontrol et kullanılabilir. Kontrolü atlayıp kaydırarak ilerlemek de mümkündür.
 
-Bitmiş, anahtarlı PDF ve fasikül testlerindeki yanlışlar aynı Defterim listesine girer. Açık uçlu alıştırmalar aynı kalem ve gezinmeyi kullanır, ilerlemesi fasikülde kaydedilir. Bu alıştırmalarda otomatik puanlama yoktur. Uzun bir Kitaplık PDF’sinden sayfa seçildiğinde diğer sayfaların metni anahtarı eşleştirmek için okunur, yalnız seçilen sayfalar görsele dönüştürülür.
+Bitmiş, anahtarlı PDF ve fasikül testlerindeki yanlışlar aynı Defterim listesine girer. Deneme kontrolünde, sonuçta ve soru incelemede cevabı işaretlenmemiş sorular **Boş** görünür. Defterim’de boş çalışma kaydı oluşması için öğrencinin soruyu açıkça boş bırakması gerekir. Açık uçlu alıştırmalar aynı kalem ve gezinmeyi kullanır, ilerlemesi fasikülde kaydedilir. Uzun bir Kitaplık PDF’sinden sayfa seçildiğinde diğer sayfaların metni anahtarı eşleştirmek için okunur, yalnız seçilen sayfalar görsele dönüştürülür.
+
+- `src/Solver.tsx` ve `src/useSolver.ts` ortak çözüm ekranını ve oturumu yönetir. PDF, ZIP, Kitaplık, fasikül, plan ve tekrar girişleri hazır soru bankasını veya kayıtlı oturumu bu modüle verir.
+- `src/attemptLifecycle.ts` ortak oturum oluşturma ve tamamlama kurallarını taşır. Fasikül testinde ilerleme ile bitmiş girişim aynı işlemde kaydedilir. `src/Study.tsx` ortak sonuç özetini, `src/learning.ts` kişisel girişimlerden Defterim havuzunu üretir. Yalnız eski fasikül ilerlemesinde bulunan sonuçlar aynı özette salt okunur açılır.
 
 ## Fasikül ve odak yedeği
 

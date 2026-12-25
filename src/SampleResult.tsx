@@ -43,7 +43,7 @@ export function SampleResult({active,previous,day,open,retry,edit,restart,book,b
  sample={<div className="stack">
  {!!uncertain&&<p>{uncertain} doğru cevabından emin değildin. Bu soruları da tekrar çalışabilirsin.</p>}
  {!!sure&&<p>{sure} soruyu emin olarak yanlış cevapladın.</p>}
- {missed?<p>Zorlandığın sorular Defterim’de bir araya gelir.</p>:!uncertain&&<p>{complete?'Bu çalışmada tekrar gerektiren bir sorun bulunmuyor.':'Yanıtsız sorular boş veya yanlış sayılmaz.'}</p>}
+ {missed?<p>Zorlandığın sorular Defterim’de bir araya gelir.</p>:!uncertain&&<p>{complete?'Bu çalışmada tekrar gerektiren bir sorun bulunmuyor.':'Yanıt vermediğin sorular sonuçta boş görünür.'}</p>}
  {!!rows.length&&<button className="solid" onClick={()=>setNotes(true)}>Defterimi gör</button>}
  </div>}/>}
  {next}

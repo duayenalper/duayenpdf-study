@@ -22,6 +22,12 @@ export function outcome(a:Attempt,q:Question){
  if(answer===''||code==='time'||code==='unknown')return 'Boş';
  return a.activity?.[q.id]||a.times[q.id]?'Yanıtlanmadı':'Kayıt yok';
 }
+// Result screens group unmarked answers as blanks. The review pool uses the original outcome.
+export function displayGrade(a:Attempt,q:Question){
+ if(!a.answers[q.id])return 'Boş';
+ const result=outcome(a,q);
+ return result==='Anahtar yok'?'Anahtarsız':result;
+}
 export const explicitBlank=(a:Attempt,q:Question)=>outcome(a,q)==='Boş';
 export const submitted=(a:Attempt,q:Question)=>!!a.answers[q.id]||explicitBlank(a,q);
 export function reviewGroup(a:Attempt,q:Question){

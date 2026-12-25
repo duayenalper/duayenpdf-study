@@ -1,7 +1,8 @@
 import type {ReactNode} from 'react'
 import {mutateMany,readMany,type Attempt,type Bank} from '../storage'
 import {MathText,Visual} from './MathContent'
-import {localDay} from '../learning'
+import {completeAttempt,createAttempt} from '../attemptLifecycle'
+import {patchAttempt} from '../dataMerge'
 
 import {courseInkKey,initialCourseProgress,type CourseProgress} from './progress'
 
@@ -10,9 +11,18 @@ export type CourseItem={
  letter?:string;options?:{letter:string;value:string}[]
 }
 export type CourseSolveRequest={
- key:string;title:string;items:CourseItem[];testId?:string;before?:string[];after?:string;
+ key:string;title:string;items:CourseItem[];testId?:string;review?:boolean;before?:string[];after?:string;
  complete:(progress:CourseProgress,finished:boolean)=>void;
 }
+export function findCourseResult(request:CourseSolveRequest,attempts:readonly Attempt[]){
+ const {testId,items}=request
+ if(!testId)return undefined
+ // The first submission is the source result even if its full set was retried later.
+ return attempts.filter(a=>a.finished&&a.bank.questions.length===items.length&&
+  items.every((item,i)=>a.bank.questions[i].id===item.id&&a.bank.questions[i].sourceTest===testId))
+  .sort((a,b)=>a.finished!-b.finished!||a.id.localeCompare(b.id))[0]
+}
+
 export async function loadCourseAttempt(request:CourseSolveRequest,id:string,prompt:boolean):Promise<Attempt>{
  const {key,items,title,testId}=request
  const data=await readMany([key,...items.map(item=>courseInkKey(key,item.id))])
@@ -38,7 +48,7 @@ export async function loadCourseAttempt(request:CourseSolveRequest,id:string,pro
   if(Array.isArray(drawings))ink[item.id]=drawings as Attempt['ink'][string]
  }
  const index=testId?Math.max(0,items.findIndex(item=>item.id===progress?.testPositions?.[testId])):0
- return {id,bank,index,answers,ink,flags:{},times:{},start:Date.now(),end:null,prompt,feedback:'end'}
+ return createAttempt(bank,{id,index,answers,ink,start:Date.now(),prompt})
 }
 
 export type CourseEdits={marks:Set<string>;ink:Set<string>}
@@ -52,6 +62,10 @@ export async function saveCourseAttempt(request:CourseSolveRequest,before:Attemp
  const finished=testId&&complete?.submit?Date.now():undefined
  return mutateMany(finished?[key,'attempts']:[key],values=>{
   let progress=(values[key] as CourseProgress|undefined)??initialCourseProgress
+  const latest=(values.attempts??[]) as Attempt[]
+  if(testId&&progress.submitted.includes(testId)){
+   return {values:{},result:{progress,attempts:finished?latest:undefined,attempt:findCourseResult(request,latest)}}
+  }
   const next:Record<string,unknown>={}
   if(changedMarks.length||moved||complete){
    const marks={...progress.marks},blanked=new Set(progress.blanked??[])
@@ -69,14 +83,10 @@ export async function saveCourseAttempt(request:CourseSolveRequest,before:Attemp
    next[key]=progress
   }
   for(const q of changedInk)next[courseInkKey(key,q.id)]=after.ink[q.id]??[]
-  let attempts:Attempt[]|undefined
-  if(finished){
-   const latest=(values.attempts??[]) as Attempt[]
-   const attempt:Attempt={...after,finished,reviewedDay:localDay(new Date(finished))}
-   attempts=latest.some(row=>row.id===attempt.id)?latest:[attempt,...latest]
-   next.attempts=attempts
-  }
-  return {values:next,result:{progress,attempts}}
+  const attempt=finished?completeAttempt(after,finished):undefined
+  const attempts=attempt?patchAttempt(undefined,attempt,latest):undefined
+  if(attempts)next.attempts=attempts
+  return {values:next,result:{progress,attempts,attempt}}
  })
 }
 

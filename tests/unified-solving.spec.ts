@@ -58,16 +58,20 @@ async function finishExam(page:Page){
  await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
  await page.getByRole('radio',{name:'C',exact:true}).click()
  await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
+ await expect(page.getByRole('dialog',{name:'Deneme kontrolü'})).toContainText('2 yanıt · 1 boş')
  await page.getByRole('button',{name:'Sonuçları gör',exact:true}).click()
+ const result=page.locator('.paper-report')
+ await expect(result.locator('.scores [data-grade="Boş"]')).toHaveText('1Boş')
+ await expect(result.locator('.answer-sheet [data-grade="Boş"]')).toHaveCount(1)
+ await expect(result.getByText(/Yanıtsız|Yanıtlanmadı/)).toHaveCount(0)
 }
+
 async function openWrong(page:Page){
  await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()
  await page.getByRole('button',{name:'Defterim sekmesi'}).click()
  await expect(page.locator('.groups [data-grade="Yanlış"]')).toHaveText('Yanlış 1')
 }
-test('kitabın içinden seçilen PDF sayfaları dar ekranda ortak çözücüde kalır',async({page})=>{
- await page.setViewportSize({width:320,height:640})
- await enterStudent(page)
+async function startLibraryTest(page:Page){
  await page.getByLabel('Kitaplık sekmesi').click()
  const shelf=page.frameLocator('.study-library')
  const source=await PDFDocument.load(await readFile(pdf))
@@ -85,6 +89,12 @@ test('kitabın içinden seçilen PDF sayfaları dar ekranda ortak çözücüde k
  // This fixture's first page is the set of three questions. Select it explicitly.
  await shelf.getByLabel('Sayfa 1',{exact:true}).click()
  await shelf.locator('.launch-actions .primary').click()
+}
+
+test('kitabın içinden seçilen PDF sayfaları dar ekranda ortak çözücüde kalır',async({page})=>{
+ await page.setViewportSize({width:320,height:640})
+ await enterStudent(page)
+ await startLibraryTest(page)
  const toolbar=await shell(page,'Geçen çalışma süresi')
  await expect(toolbar.locator('.question-counter')).toHaveText('1 / 3')
  const first=page.locator('.question-sheet.is-front')
@@ -122,9 +132,27 @@ test('doğrudan PDF denemesi aynı araçlarla ve geri sayımla açılır',async(
  await openWrong(page)
 })
 
-test('fasikül açık uçlu sorusu ve karma testi aynı çözüm ekranını kullanır',async({page})=>{
+test('PDF, Kitaplık ve fasikül aynı çözücü ve yanlış havuzunu kullanır',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
  await enterStudent(page)
+ await singlePdf(page)
+ await page.getByText('İsteğe bağlı cevap anahtarı').click()
+ await page.getByLabel(/Doğrulanmış cevap anahtarı/).fill('1-A')
+ await page.getByRole('button',{name:'Deneme başlat',exact:true}).click()
+ await page.getByRole('radio',{name:'B',exact:true}).click()
+ const next=page.getByRole('button',{name:'Sonraki →',exact:true})
+ for(let question=0;question<4;question++)await next.click()
+ await expect(page.getByRole('dialog',{name:'Deneme kontrolü'})).toContainText('1 yanıt · 3 boş')
+ await page.getByRole('button',{name:'Sonuçları gör',exact:true}).click()
+ await expect(page.locator('.paper-report .scores [data-grade="Boş"]')).toHaveText('3Boş')
+ await openWrong(page)
+
+ await startLibraryTest(page)
+ await page.getByRole('radio',{name:'B',exact:true}).click()
+ await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
+ await finishExam(page)
+ await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()
+ await page.getByRole('button',{name:'Bugün sekmesi'}).click()
  await openCourse(page)
  await page.getByRole('button',{name:/Başlamadan önce/}).click()
  const toolbar=await shell(page,'Geçen çalışma süresi')
@@ -156,23 +184,36 @@ test('fasikül açık uçlu sorusu ve karma testi aynı çözüm ekranını kull
    r.onerror=()=>reject(r.error)
   })
  })
- expect(rows).toBe(0)
+ expect(rows).toBe(2)
  for(let i=0;i<12;i++)await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
  await page.getByRole('button',{name:'Sonuçları gör',exact:true}).click()
- await expect(page.getByRole('heading',{name:'Test sonucu'})).toBeVisible()
+ const result=page.locator('.paper-report')
+ await expect(result.getByRole('heading',{name:'Deneme özeti'})).toBeVisible()
+ await expect(result.locator('.scores [data-grade="Boş"]')).toHaveText('11Boş')
+ await result.locator('.answer-sheet [data-grade="Boş"]').first().click()
+ await expect(page.locator('.review-answer')).toContainText('Boş')
+ await page.getByRole('button',{name:'Özete dön'}).click()
+ await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()
+ await page.getByRole('button',{name:/Test 1 ·/}).click()
+ await expect(result.locator('.scores [data-grade="Yanlış"]')).toHaveText('1Yanlış')
+ await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()
  await page.getByRole('button',{name:'Çalışmadan çık'}).click()
  await page.getByRole('button',{name:'Defterim sekmesi'}).click()
- await expect(page.locator('.groups [data-grade="Yanlış"]')).toHaveText('Yanlış 1')
+ await expect(page.locator('.groups [data-grade="Yanlış"]')).toHaveText('Yanlış 3')
+ await expect(page.locator('.groups [data-grade="Boş"]')).toHaveText('Boş 0')
  await page.getByRole('button',{name:'Ayarlar',exact:true}).click()
  await page.locator('summary').filter({hasText:/^Verilerim$/}).click()
  const downloaded=page.waitForEvent('download')
  await page.getByRole('button',{name:'Tek tıkla yedekle'}).click()
  const backup=parseBackup(await readFile((await (await downloaded).path())!,'utf8'))
- expect(backup.attempts).toHaveLength(1)
- const question=backup.attempts[0].bank.questions[0]
+ expect(backup.attempts).toHaveLength(3)
+ const course=backup.attempts.find(a=>a.bank.questions[0]?.sourceTest==='T1')!
+ const question=course.bank.questions[0]
  expect(question.answer).toBe('B')
  expect(question.images[0]).toMatch(/^data:image\/png;base64,/)
- expect(backup.attempts[0].answers[question.id]).toBe('A')
+ expect(course.answers[question.id]).toBe('A')
+ expect(Object.keys(course.answers)).toEqual([question.id])
+ expect(course.flags[course.bank.questions[1].id]).toEqual(['skip'])
 })
 
 test('geometri fasikülündeki kaynak şekil ortak soru yüzeyinde açılır',async({page})=>{
@@ -185,4 +226,42 @@ test('geometri fasikülündeki kaynak şekil ortak soru yüzeyinde açılır',as
  const toolbar=await shell(page,'Geçen çalışma süresi')
  await expect(toolbar.locator('.question-counter')).toHaveText('1 / 12')
  await expect(page.locator('.question-sheet.is-front img')).toHaveAttribute('src',/^data:image\/png;base64,/)
+})
+
+test('eski fasikül sonucu ortak özette açılır ve kişisel havuza yeni kayıt yazmaz',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'))
+ await enterStudent(page)
+ // Older backups can contain submitted course progress without a Study attempt.
+ await page.evaluate(async()=>new Promise<void>((resolve,reject)=>{
+  const request=indexedDB.open('duayenpdf-study')
+  request.onerror=()=>reject(request.error)
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('data','readwrite')
+   tx.objectStore('data').put({
+    step:'formulas',seen:[],marks:{'F01-Q121':'A'},submitted:['T1'],
+   },'course:yks:tyt:math:F01:v2')
+   tx.oncomplete=()=>{db.close();resolve()}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ }))
+ await openCourse(page)
+ await page.getByRole('button',{name:/Test 1 ·.*Sonucu gör/}).click()
+ const report=page.locator('.paper-report')
+ await expect(report.getByRole('heading',{name:'Deneme özeti'})).toBeVisible()
+ await expect(report.locator('.scores [data-grade="Yanlış"]')).toHaveText('1Yanlış')
+ await expect(report.locator('.scores [data-grade="Boş"]')).toHaveText('11Boş')
+ await expect(report.getByRole('button',{name:/Tekrar çöz|PDF oluştur/})).toHaveCount(0)
+ await report.locator('.answer-sheet [data-grade="Yanlış"]').click()
+ await expect(page.locator('.review-answer')).toContainText('Yanlış · Doğru cevap: B')
+ await expect(page.getByRole('button',{name:'Anladım',exact:true})).toHaveCount(0)
+ await page.getByRole('button',{name:'Özete dön'}).click()
+ await page.getByRole('button',{name:'Denemeden çık, ilerlemeyi kaydet'}).click()
+ await page.getByRole('button',{name:'Çalışmadan çık'}).click()
+ await page.getByRole('button',{name:'Ayarlar',exact:true}).click()
+ await page.locator('summary').filter({hasText:/^Verilerim$/}).click()
+ const downloaded=page.waitForEvent('download')
+ await page.getByRole('button',{name:'Tek tıkla yedekle'}).click()
+ const backup=parseBackup(await readFile((await (await downloaded).path())!,'utf8'))
+ expect(backup.attempts).toHaveLength(0)
+ expect(backup.course?.['course:yks:tyt:math:F01:v2']).toMatchObject({marks:{'F01-Q121':'A'},submitted:['T1']})
 })
