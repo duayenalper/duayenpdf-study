@@ -1,5 +1,9 @@
 # Duayen Study
 
+## Flutter + Rust iOS hedefi
+
+`ios-flutter/`, Study’nin güncel ekranlarını ve Türkçe OCR’ı iOS uygulamasına paketler. Flutter, iPhone ve iPad’de uygulama kabuğunu yönetir. Ortak cevap puanlaması paket içindeki Rust modülünü kullanır. iOS paketi bağımsız derlenir. [Kurulum ve iOS kabulü](ios-flutter/README.md)
+
 ## Ortak soru çözümü
 
 Doğrudan PDF, Kitaplık sayfa seçimi ve fasikül soruları aynı çözüm ekranında açılır. Süreli denemede kalan süre, süresiz çalışmada geçen süre gösterilir. Sayfada gezinmek için **Kaydır** kullanılır. Cevap ve eminlik optikten işaretlenir. Eminlik açıkken cevabı seçince standart üç seçenek görünür. Yukarı kaydırma Kararsızım olarak işaretler ve ilerletir. Doğrudan PDF ve Kitaplık aynı eminlik ayarını kullanır. Eminlik kapalıyken optiğin üstünde bu seçenekler için yer ayrılmaz. Kitaplık’tan başlatılan Test ve Deneme oturumları cevapları sonuçta gösterir. Hazırlık ekranında Serbest pratik seçilirse Kontrol et kullanılabilir. Kontrolü atlayıp kaydırarak ilerlemek de mümkündür.

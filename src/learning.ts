@@ -10,8 +10,11 @@ export const codes=[
 export type Code=typeof codes[number]['id'];
 export const legacy:Record<string,Code>={'Hallettim':'sure','Favori':'unsure','Direkt geç':'skip','Fikrim yok':'unknown','Zaman alır':'time'};
 export const codeOf=(a:Attempt,q:Question)=>codes.find(c=>c.id===(legacy[a.flags[q.id]?.[0]]||a.flags[q.id]?.[0]));
+type AnswerGrade='Anahtar yok'|'Doğru'|'Yanlış';
+let gradeAnswer:(answer:string,key?:string)=>AnswerGrade=(answer,key)=>!key?'Anahtar yok':answer===key?'Doğru':'Yanlış';
+export function setAnswerGrader(grader:typeof gradeAnswer){gradeAnswer=grader}
 export function answerResult(answer:string,key?:string){
- return !key?'Anahtar yok':answer===key?'Doğru':'Yanlış';
+ return gradeAnswer(answer,key);
 }
 // Absence of an answer alone is not evidence of an intentional blank.
 export function outcome(a:Attempt,q:Question){

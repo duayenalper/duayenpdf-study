@@ -7,5 +7,5 @@ const deps=fileURLToPath(new URL('./node_modules',import.meta.url));
 export default defineConfig({
  server:{allowedHosts:previewHost?[previewHost]:[],fs:{allow:[root,...(existsSync(deps)?[realpathSync(deps)]:[])]}},
  base:process.env.VITE_DEPLOY_ROOT==='1'?'/':'/duayenpdf-study/',
- build:{rollupOptions:{input:{study:'index.html',library:'kitaplik/index.html'}}}
+ build:{outDir:process.env.STUDY_BUILD_DIR||'dist',rollupOptions:{input:{study:'index.html',library:'kitaplik/index.html'}}}
 });

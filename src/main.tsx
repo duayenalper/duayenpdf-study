@@ -66,6 +66,7 @@ import {FOCUS_STORAGE_KEY,focusMsForDay,validFocusSessions,type FocusSession} fr
 const systemDark=matchMedia('(prefers-color-scheme: dark)');
 function followSystem(){try{return localStorage.getItem('study-theme')==='system'}catch{return false}}
 const initialVisual=followSystem()?(systemDark.matches?'night':'light'):readVisualIdentity();
+const bundledIos=import.meta.env.VITE_STUDY_IOS==='1';
 if(followSystem())writeVisualIdentity(initialVisual);
 applyDocumentBrand(brandFor(initialVisual));
 
@@ -100,7 +101,7 @@ function App(){
  const [feedback,setFeedback]=useState<'instant'|'end'>('end'),[prompt,setPrompt]=useState(true),[archive,setArchive]=useState<Record<string,'archived'|'hidden'>>({}),[historyTab,setHistoryTab]=useState('Öğrenme listesi'),[filter,setFilter]=useState('Tümü');
  const [keyMatches,setKeyMatches]=useState<Record<string,KeyMatch>>({}),[keyReviewed,setKeyReviewed]=useState(false);
  const [teacher,setTeacher]=useState(false);
- const [ocrReady,setOcrReady]=useState(false),[offline,setOffline]=useState(false),[size,setSize]=useState(0),[progress,setProgress]=useState(''),[progressPct,setProgressPct]=useState<number|null>(null);
+ const [ocrReady,setOcrReady]=useState(false),[offline,setOffline]=useState(bundledIos),[size,setSize]=useState(0),[progress,setProgress]=useState(''),[progressPct,setProgressPct]=useState<number|null>(null);
  const [lastBackupAt,setLastBackupAt]=useState<number|null>(()=>{try{const v=localStorage.getItem('duayen-last-backup-at');return v&&Number.isFinite(+v)?+v:null}catch{return null}});
  const [programs,setPrograms]=useState<ProgramData>(emptyPrograms),[materialPlan,setMaterialPlan]=useState<string|null>(null),[selectedPlan,setSelectedPlan]=useState('');
  const [coachQuestions,setCoachQuestions]=useState<CoachQuestion[]>([]);
@@ -146,7 +147,7 @@ function App(){
  useEffect(()=>{
   const recovery=pendingAttempts(),coachRecovery=pendingCoachChanges();
   mutateMany(personalKeys,values=>{const data=fromSnapshot(values);const recovered=recoverAttempts(data.attempts,recovery);const attempts=normalizeAttempts(recovered.attempts).map(x=>!x.finished&&x.end&&x.end<=Date.now()?completeAttempt(x,x.end):x);const coach=recoverCoachChanges(data.coachQuestions??[],coachRecovery,row=>attempts.some(a=>a.id===row.attemptId&&a.bank.questions.some(q=>q.id===row.questionId)));const coachQuestions=coachRecovery.length?coach.items:data.coachQuestions;return {values:{attempts,...(coachRecovery.length?{coachQuestions}:{})},result:{data:{...data,attempts,coachQuestions},conflicts:recovered.conflicts+coach.conflicts}}}).then(({data,conflicts})=>{clearRecovered(recovery);if(coachRecovery.length)forgetCoachChanges(coachRecovery.map(e=>e.token));applySnapshot(data);setLoaded(true);if(conflicts)setError('Başka sekmede değişen veya artık bulunmayan kayıt korundu; bekleyen düzenleme uygulanmadı.')}).catch(e=>setError('Yerel veriler açılamadı: '+errorText(e)));
-  ocr.ready().then(setOcrReady);ocr.size().then(setSize).catch(()=>{});navigator.serviceWorker?.ready.then(()=>setOffline(true))
+  ocr.ready().then(setOcrReady);ocr.size().then(setSize).catch(()=>{});if(!bundledIos)navigator.serviceWorker?.ready.then(()=>setOffline(true))
  },[]);
  async function saveFocusSession(session:FocusSession){
   const next=await trackWrite(mutate<FocusSession[]>(FOCUS_STORAGE_KEY,stored=>{
@@ -417,9 +418,9 @@ function App(){
  const ocrSettings=<><p>{offline?'Çevrimdışı kullanıma hazır':'Çevrimdışı kullanım hazırlanıyor'}</p> <section className={'card ocr-setup-card'+(ocrReady?' is-ready':'')} aria-label="Türkçe OCR paketi">
   <span className="eyebrow">Türkçe OCR</span>
   <h2>{ocrReady?'OCR paketi hazır':'Taranmış PDF’ler için OCR'}</h2>
-  <p>{ocrReady?('Cihazında '+(size/1048576).toFixed(1)+' MB Türkçe OCR paketi var. İstediğin zaman kaldırabilirsin.'):'PDF’lerdeki metinleri ve konuları otomatik tanımak için bir kez indir (46.7 MB).'}</p>
+  <p>{bundledIos?'Türkçe OCR uygulamayla birlikte gelir ve internet olmadan çalışır.':ocrReady?('Cihazında '+(size/1048576).toFixed(1)+' MB Türkçe OCR paketi var. İstediğin zaman kaldırabilirsin.'):'PDF’lerdeki metinleri ve konuları otomatik tanımak için bir kez indir (46.7 MB).'}</p>
   {progressPct!==null&&<><progress className="ocr-progress" max={100} value={progressPct} aria-label="OCR indirme yüzdesi"/><p role="status">{progress||(progressPct+'%')}</p></>}
-  {progressPct!==null?<button type="button" onClick={()=>abort.current?.abort()}>İptal</button>:ocrReady?<button type="button" onClick={()=>ocr.remove().then(()=>{setOcrReady(false);setSize(0)})}>OCR paketini kaldır</button>:<button type="button" className="primary" onClick={install}>Türkçe OCR paketini indir</button>}
+  {!bundledIos&&(progressPct!==null?<button type="button" onClick={()=>abort.current?.abort()}>İptal</button>:ocrReady?<button type="button" onClick={()=>ocr.remove().then(()=>{setOcrReady(false);setSize(0)})}>OCR paketini kaldır</button>:<button type="button" className="primary" onClick={install}>Türkçe OCR paketini indir</button>)}
  </section></>
  const trackSettings=<> <section className="card"><h2>Alan / hedef</h2><p>Odak etiketleri buna göre şekillenir.</p>
  <div className="track-chips" role="group" aria-label="Alan seçimi">
@@ -794,7 +795,11 @@ void Promise.all([
  import('@fontsource/plus-jakarta-sans/700.css'),
  import('@fontsource/jetbrains-mono/500.css'),
  loadVisualStyles(initialVisual),
+ ...(bundledIos?[import('./iosGrading').then(module=>module.loadIosGrading())]:[]),
 ]).then(()=>{
  createRoot(document.getElementById('root')!).render(<App/>);
+}).catch(error=>{
+ console.error(error);
+ createRoot(document.getElementById('root')!).render(<main><p role="alert">Study başlatılamadı.</p><button onClick={()=>location.reload()}>Yeniden dene</button></main>);
 });
-if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js').catch(console.error);
+if(import.meta.env.PROD&&!bundledIos&&'serviceWorker' in navigator)navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js').catch(console.error);

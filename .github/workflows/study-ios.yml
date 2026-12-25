@@ -1,0 +1,35 @@
+name: Duayen Study iOS build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare Flutter and Rust
+        run: |
+          git clone --depth 1 --branch 3.38.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
+      - run: flutter config --no-analytics
+      - run: npm ci
+      - run: node ios-flutter/scripts/prepare_bundle.mjs
+      - name: Rust checks
+        working-directory: ios-flutter/rust
+        run: cargo test --locked
+      - name: Flutter checks and unsigned iOS build
+        working-directory: ios-flutter
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+          flutter build ios --release --no-codesign

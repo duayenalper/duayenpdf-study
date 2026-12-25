@@ -1,23 +1,24 @@
 import {cp,mkdir,readdir,readFile,writeFile,stat} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-const dest='dist/ocr/v1';await mkdir(dest,{recursive:true});
+const output=process.env.STUDY_BUILD_DIR||'dist';
+const dest=output+'/ocr/v1';await mkdir(dest,{recursive:true});
 await cp('node_modules/tesseract.js/dist/worker.min.js',dest+'/worker.min.js');
 for(const f of await readdir('node_modules/tesseract.js-core'))if(/\.wasm(\.js)?$/.test(f))await cp('node_modules/tesseract.js-core/'+f,dest+'/'+f);
 async function walk(dir){const out=[];for(const f of await readdir(dir)){const p=dir+'/'+f;if((await stat(p)).isDirectory())out.push(...await walk(p));else out.push(p)}return out}
 const model=(await walk('node_modules/@tesseract.js-data/tur')).find(f=>f.endsWith('tur.traineddata.gz'));if(!model)throw Error('Türkçe model bulunamadı');
 await writeFile(dest+'/tur.traineddata',gunzipSync(await readFile(model)));
 const manifest=[];for(const file of await readdir(dest)){const b=await readFile(dest+'/'+file);manifest.push({file,size:b.length,sha256:createHash('sha256').update(b).digest('hex')})}await writeFile(dest+'/manifest.json',JSON.stringify(manifest));
-await mkdir('dist/pdf',{recursive:true});await cp('node_modules/pdfjs-dist/cmaps','dist/pdf/cmaps',{recursive:true});await cp('node_modules/pdfjs-dist/standard_fonts','dist/pdf/fonts',{recursive:true});
+await mkdir(output+'/pdf',{recursive:true});await cp('node_modules/pdfjs-dist/cmaps',output+'/pdf/cmaps',{recursive:true});await cp('node_modules/pdfjs-dist/standard_fonts',output+'/pdf/fonts',{recursive:true});
 // Stable release evidence generated from the exact source catalog included in this build.
 const courseBooks=[];
 for(const id of (await readdir('src/course/books')).filter(s=>/^F\d{2}$/.test(s)).sort()){
  const m=JSON.parse(await readFile('src/course/books/'+id+'/meta.json','utf8'));
  courseBooks.push({id:m.id,title:m.title,lessons:m.expected.lessons,questions:m.expected.practice+m.expected.test_items,...(m.pdfs?{pdfs:m.pdfs}:{})});
 }
-const assetsHash=createHash('sha256').update(await readFile('dist/index.html')).digest('hex');
-await writeFile('dist/course-release.json',JSON.stringify({revision:assetsHash,books:courseBooks},null,2)+'\n');
-const files=(await walk('dist')).filter(f=>f!=='dist/sw.js'&&f!=='dist/404.html'&&!f.startsWith('dist/fasikuller/')&&(!f.startsWith('dist/ocr/')||f.endsWith('/manifest.json'))).map(f=>f.slice(5));
+const assetsHash=createHash('sha256').update(await readFile(output+'/index.html')).digest('hex');
+await writeFile(output+'/course-release.json',JSON.stringify({revision:assetsHash,books:courseBooks},null,2)+'\n');
+const files=(await walk(output)).map(f=>f.slice(output.length+1)).filter(f=>f!=='sw.js'&&f!=='404.html'&&!f.startsWith('fasikuller/')&&(!f.startsWith('ocr/')||f.endsWith('/manifest.json')));
 const worker=`const APP='duayenpdf-study-app-__REV__', OCR='duayenpdf-study-ocr-v1';
 const paths=${JSON.stringify(files)};
 const scope=self.registration.scope;
@@ -56,6 +57,6 @@ self.addEventListener('fetch',e=>{
   })());
 });
 `;
-const rev=createHash('sha256').update(await readFile('dist/index.html')).update(worker).digest('hex').slice(0,12);
-await writeFile('dist/sw.js',worker.replace('__REV__',rev));
-await cp('dist/index.html','dist/404.html');
+const rev=createHash('sha256').update(await readFile(output+'/index.html')).update(worker).digest('hex').slice(0,12);
+await writeFile(output+'/sw.js',worker.replace('__REV__',rev));
+await cp(output+'/index.html',output+'/404.html');
