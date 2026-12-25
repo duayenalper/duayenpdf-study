@@ -15,6 +15,7 @@
 
 - Doğrudan PDF, Kitaplık, fasikül, plan ve tekrar girişleri ortak çözüm modülünü kullanır. Fasikül testleri ortak deneme özetinde açılır. Kitaplık ve doğrudan PDF, eminlik seçeneklerini ve üç yönlü kaydırmayı aynı çözüm ayarından alır.
 - Deneme kontrolünde ve sonuçta işaretsiz sorular boş görünür. Defterim, tamamlanan girişimlerden mevcut yanlış, açık boş ve şüpheli doğru kurallarıyla türetilir.
+- Deneme kontrolü ve sonuç özeti kompakt optiği paylaşır. Her satır kaydedilen şıkkı ve eminlik emojisini gösterir, dokununca ilgili soru açılır.
 - Eski fasikül sonuçları ortak özette açılır. Karma kaynak ve yedek regresyonları Playwright ile sınanır. Fiziksel cihaz kabulü açık.
 
 ### Normal PDF hazırlığında motor karşılaştırması

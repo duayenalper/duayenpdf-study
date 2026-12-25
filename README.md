@@ -8,6 +8,7 @@ Bitmiş, anahtarlı PDF ve fasikül testlerindeki yanlışlar aynı Defterim lis
 
 - `src/Solver.tsx` ve `src/useSolver.ts` ortak çözüm ekranını ve oturumu yönetir. PDF, ZIP, Kitaplık, fasikül, plan ve tekrar girişleri hazır soru bankasını veya kayıtlı oturumu bu modüle verir.
 - `src/attemptLifecycle.ts` ortak oturum oluşturma ve tamamlama kurallarını taşır. Fasikül testinde ilerleme ile bitmiş girişim aynı işlemde kaydedilir. `src/Study.tsx` ortak sonuç özetini, `src/learning.ts` kişisel girişimlerden Defterim havuzunu üretir. Yalnız eski fasikül ilerlemesinde bulunan sonuçlar aynı özette salt okunur açılır.
+- `src/AnswerSheet.tsx` bitirmeden önceki kontrolde ve deneme özetinde öğrencinin tüm optiğini soru sırasıyla gösterir. Dolu şık ve eminlik emojisi kaydedilen işaretten gelir. Bir satırdan soruya dönülür. Cevap anahtarı, sonuç ve soru süresi teslimden sonra görünür.
 
 ## Fasikül ve odak yedeği
 

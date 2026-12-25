@@ -315,6 +315,38 @@ html[data-visual=night] #root [data-grade="Şüpheli doğru"]{--outcome:#ffca72}
 #root .exam-line.record span.warn{color:var(--outcome)}
 #root .exam-line .spoken{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 #root .answer-sheet button:is(:hover,[aria-pressed=true]){background:var(--tint)}
+#root .mini-optic-legend{margin:0 0 6px;color:var(--soft);font-size:12px}
+#root .mini-optic{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+ gap:1px;padding:1px;background:var(--edge);border:0;border-radius:14px;
+}
+#root .mini-optic .mini-optic-row{
+ display:grid;grid-template-columns:3ch minmax(0,1fr) 26px minmax(14px,auto);align-items:center;gap:5px;
+ width:100%;min-width:0;min-height:44px;margin:0;padding:5px 8px;border:0;border-radius:0;
+ background:var(--card);color:var(--ink);font:inherit;font-size:12px;text-align:start;box-shadow:none;
+ font-variant-numeric:tabular-nums;
+}
+#root .mini-optic .mini-optic-row:hover{background:var(--tint)}
+#root .mini-optic .mini-optic-row:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#root .mini-optic-no{font-weight:750;text-align:center;color:var(--soft)}
+#root .mini-optic-marks{display:flex;align-items:center;flex-wrap:wrap;gap:3px;min-width:0}
+#root .mini-optic-bubble{
+ display:grid;place-items:center;min-width:21px;height:21px;padding:0 2px;max-width:100%;overflow-wrap:anywhere;
+ border:1px solid var(--edge);border-radius:999px;color:var(--soft);font-weight:700;font-size:11px;
+}
+#root .mini-optic-bubble[data-marked=true]{background:#2050bc;border-color:var(--accent);color:#fff}
+#root .mini-optic-blank{color:var(--soft);font-size:11px}
+#root .mini-optic-mood{display:grid;place-items:center;width:26px;height:26px;font-size:16px;line-height:1;color:var(--soft)}
+#root .mini-optic-row:is([data-confidence=unsure],[data-confidence=guess]) .mini-optic-mood{background:var(--tint);border-radius:8px}
+#root .mini-optic-result{display:grid;justify-items:end;line-height:1.1;min-width:27px}
+#root .mini-optic-result small,#root .mini-optic-note{color:var(--soft);font-size:10px}
+#root .mini-optic-key{display:flex;align-items:center;gap:2px;font-weight:750;color:var(--outcome,var(--soft))}
+#root .mini-optic-key svg,#root .mini-optic-arrow{width:14px;height:14px}
+#root .mini-optic-arrow{color:var(--soft)}
+#root .mini-optic-note{grid-column:2/-1}
+#root .exam-finish-sheet .mini-optic{max-height:44dvh;overflow-y:auto;overscroll-behavior:contain}
+#root .exam-finish-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:12px}
+#root .exam-finish-actions button{min-height:44px;margin:0}
 #root .student-agenda{display:flex;flex-direction:column;gap:12px}
 #root .student-agenda:has(.agenda-book)>.extra{order:1;margin:0}
 #root .student-agenda>.extra>summary{padding:10px 15px;font-size:14px}

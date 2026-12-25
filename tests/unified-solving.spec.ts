@@ -67,11 +67,12 @@ async function shell(page:Page,clock:'Geçen çalışma süresi'|'Kalan sınav s
  return toolbar
 }
 
-async function finishExam(page:Page){
+async function finishExam(page:Page,beforeFinish?:()=>Promise<void>){
  await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
  await page.getByRole('radio',{name:'C',exact:true}).click()
  await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
  await expect(page.getByRole('dialog',{name:'Deneme kontrolü'})).toContainText('2 yanıt · 1 boş')
+ await beforeFinish?.()
  await page.getByRole('button',{name:'Sonuçları gör',exact:true}).click()
  const result=page.locator('.paper-report')
  await expect(result.locator('.scores [data-grade="Boş"]')).toHaveText('1Boş')
@@ -133,7 +134,36 @@ test('kitabın içinden seçilen PDF sayfaları dar ekranda ortak çözücüde k
  await page.getByRole('button',{name:'← Önceki'}).click()
  await expect(page.getByRole('button',{name:'Kararsızım: yukarı kaydır'})).toHaveAttribute('aria-pressed','true')
  await page.getByRole('button',{name:'Sonraki →'}).click()
- await finishExam(page)
+ await finishExam(page,async()=>{
+  const optic=page.getByRole('dialog',{name:'Deneme kontrolü'}).getByRole('group',{name:'Optiğim'})
+  const first=optic.getByRole('button',{name:'1. soru · Cevabım B · Kararsızım',exact:true})
+  await expect(optic.getByRole('button')).toHaveCount(3)
+  await expect(optic.getByRole('button',{name:/^2\. soru · Boş/})).toBeVisible()
+  await expect(first.locator('[data-marked=true]')).toHaveText('B')
+  await expect(first.locator('.mini-optic-mood')).toHaveText('🤔')
+  await expect(optic.locator('[data-grade],.mini-optic-key')).toHaveCount(0)
+  for(const element of [optic,first]){
+   const box=(await element.boundingBox())!
+   expect(box.x).toBeGreaterThanOrEqual(0)
+   expect(box.x+box.width).toBeLessThanOrEqual(320)
+  }
+  await first.focus()
+  await first.press('Enter')
+  await expect(toolbar.locator('.question-counter')).toBeFocused()
+  await expect(toolbar.locator('.question-counter')).toHaveText('1 / 3')
+  await expect(page.getByRole('radio',{name:'B',exact:true})).toBeChecked()
+  for(let i=0;i<3;i++)await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
+ })
+ const result=page.locator('.paper-report')
+ const optic=result.getByRole('group',{name:'Optiğim'})
+ const row=optic.getByRole('button',{name:/^1\. soru · Cevabım B · Kararsızım · Yanlış · Anahtar A/})
+ await expect(row.locator('.mini-optic-mood')).toHaveText('🤔')
+ await expect(row.locator('.mini-optic-key')).toHaveText('A')
+ await result.locator('.scores [data-grade="Yanlış"]').click()
+ await expect(optic.getByRole('button')).toHaveCount(1)
+ await row.click()
+ await expect(toolbar.locator('.question-counter')).toHaveText('1 / 3')
+ await page.getByRole('button',{name:'Özete dön'}).click()
  await openWrong(page)
 })
 

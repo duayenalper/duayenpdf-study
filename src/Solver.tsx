@@ -1,8 +1,9 @@
 import {useRef,useState,type PointerEvent,type ReactNode} from 'react';
 import type {Attempt,Question,Stroke} from './storage';
 import {QuestionFeedback} from './QuestionFeedback';
+import {AnswerSheet} from './AnswerSheet';
 import {ReviewActions} from './Study';
-import {codeOf,displayGrade,priority} from './learning';
+import {codeOf,displayGrade} from './learning';
 import {reflect} from './learningChecks';
 import {verifiedKey} from './sessionFeedback';
 import type {useSolver} from './useSolver';
@@ -183,16 +184,18 @@ export function Solver({solver,close,setPromptPreference,renderQuestion,question
     })}/>}
   </footer>}
   {transition?.phase==='finish'&&!active.finished&&<div className="transition-overlay">
-   <section className="transition-sheet" role="dialog" aria-modal="true" aria-label="Deneme kontrolü">
+   <section className="transition-sheet exam-finish-sheet" role="dialog" aria-modal="true" aria-label="Deneme kontrolü">
     <h2 tabIndex={-1}>Denemeyi bitirmeden önce</h2>
     <p>{active.bank.questions.filter(x=>active.answers[x.id]).length} yanıt · {active.bank.questions.filter(x=>!active.answers[x.id]).length} boş</p>
-    <div className="return-list">{active.bank.questions.map((x,i)=>({x,i}))
-     .filter(({x})=>!active.answers[x.id]||['unsure','guess'].includes(codeOf(active,x)?.id||''))
-     .sort((a,b)=>priority(active,a.x)-priority(active,b.x))
-     .map(({x,i})=><button key={x.id} onClick={()=>proceed(i)}>{codeOf(active,x)?.emoji||'○'} {x.number}. soru · {active.answers[x.id]?(codeOf(active,x)?.label||active.answers[x.id]):'Boş'}</button>)}
+    <AnswerSheet attempt={active} rows={active.bank.questions.map((q,i)=>({q,i}))} disabled={closing}
+     open={i=>{
+      proceed(i);
+      requestAnimationFrame(()=>document.querySelector<HTMLElement>('.exam-chrome .question-counter')?.focus());
+     }}/>
+    <div className="exam-finish-actions">
+     <button disabled={closing} onClick={()=>setTransition(null)}>Soruda kal</button>
+     <button className="primary" disabled={closing} onClick={finish}>Sonuçları gör</button>
     </div>
-    <button className="primary" disabled={closing} onClick={finish}>Sonuçları gör</button>
-    <button disabled={closing} onClick={()=>setTransition(null)}>Soruda kal</button>
    </section>
   </div>}
  </>;

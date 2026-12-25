@@ -6,6 +6,7 @@ import {History,RotateCcw,MessageCircle,CheckCircle2,ChevronLeft,Maximize2,Slide
 import type {Attempt,Question} from './storage'
 import {historyIndex,describeAttempt,historySummary} from "./questionHistory"
 import {sessionSummary} from './sessionFeedback'
+import {AnswerSheet} from './AnswerSheet'
 import {displayGrade,type Entry,localDay,codeOf,outcome,explicitBlank,reviewGroup,type Row} from './learning'
 
 export function Sheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
@@ -81,17 +82,21 @@ const timeLabel=(ms:number)=>{
 function TableHead(){
  return <div className="exam-line labels"><span>No</span><span>Cevabım</span><span>Anahtar</span><span>Eminlik</span><span>Süre</span><span/></div>
 }
+function reflectionLabel(a:Attempt,q:Question){
+ const reflection=a.reflections?.[q.id]
+ const tag=reflection?.understanding==='understood'?'Anladım':reflection?.pdfArchived?'PDF’ye alındı':''
+ return tag&&reflection?.reason?tag+' · '+reasons[reflection.reason]:tag
+}
 function QuestionLine({a,q,num,open,selected,concealed}:{concealed?:boolean;a:Attempt;q:Question;num:number;open:()=>void;selected?:boolean}){
  const status=displayGrade(a,q),answer=a.answers[q.id],flag=codeOf(a,q)
  const mood=flag?.id==='time'?'Süre yetmedi':flag?.id==='guess'?'Tahmin':flag?.id==='unsure'?'Kararsız':flag?.label
  const alert=status==='Yanlış'&&flag?.id==='sure'
- const reflection=a.reflections?.[q.id]
- const tag=reflection?.understanding==='understood'?'Anladım':reflection?.pdfArchived?'PDF’ye alındı':''
+ const tag=reflectionLabel(a,q)
  const clock=a.times[q.id]==null?'—':timeLabel(a.times[q.id])
  return <button type="button" className="exam-line record" aria-pressed={selected} onClick={open} data-grade={status}>
  <span>{num}</span><span className="marked">{status==='Doğru'?<Check/>:status==='Yanlış'?<X/>:null}{concealed?'—':answer||'Boş'}</span>
  <span>{concealed?'—':q.answer||'—'}</span><span className={alert?'warn':''}>{mood||'—'}</span><span>{clock}</span>
- {tag&&<small className="record-state">{status} · {tag}{reflection?.reason?' · '+reasons[reflection.reason]:''}</small>}
+ {tag&&<small className="record-state">{status} · {tag}</small>}
  {selected===undefined?<ChevronRight/>:selected?<CheckSquare/>:<Square/>}
  <span className="spoken">{status} {alert?'Emin olup yanıldın':flag?.label}</span></button>
 }
@@ -113,8 +118,9 @@ export function ResultSheet({a,open,retry,actions,sample,example=false,history=[
  {!demo&&recovered>0&&<p>{recovered} önceki yanlışını bu kez ilk işarette doğru cevapladın.</p>}
  {!demo&&requested>0&&<p>{requested} soru için tekrar çalışmayı seçtin.</p>}
  {sample??(example?<p>Örnek sonuçlar kişisel geçmişine eklenmez.</p>:retry&&practice.length>0?<button className="solid retry-set" onClick={()=>retry(practice)}>Tekrar çöz · {practice.length} soru</button>:next)}
- <div className="report-actions">{filter?<button onClick={()=>set('')}>Tümünü göster</button>:<span>Cevaplar</span>}{actions}</div>
- <div className="answer-sheet"><TableHead/>{list.map(({q,i})=><QuestionLine key={q.id} a={a} q={q} num={i+1} open={()=>open(i)}/>)}</div>
+ <div className="report-actions"><span>Optiğim</span>{filter&&<button onClick={()=>set('')}>Tümünü göster</button>}{actions}</div>
+ <p className="mini-optic-legend">Dolu şık senin cevabın. Sağda cevap anahtarı ve süre.</p>
+ <AnswerSheet attempt={a} rows={list} open={open} note={q=>reflectionLabel(a,q)}/>
  </section>
 }
 
