@@ -181,7 +181,7 @@ test('eski yedek uyumu, kimlikle birleştirme ve bozuk ek alanları reddetme',()
  expect(()=>parseBackup(JSON.stringify({...b,course:{programs:source}}))).toThrow();
 });
 
-test('Kitaplık arşivi özgün PDF’yi aynı baytlarla taşır ve tekrar yükleme kitabı çoğaltmaz',async({page,browser})=>{
+test('Kitaplık arşivi özgün PDF’yi, okuma konumunu, yer imini ve çizimi bir kez taşır',async({page,browser})=>{
  const fixture='public/examples/metin.pdf';
  const original=await readFile(fixture);
  await enterStudent(page);
@@ -192,6 +192,24 @@ test('Kitaplık arşivi özgün PDF’yi aynı baytlarla taşır ve tekrar yükl
  await add.locator('[name=subject]').fill('Matematik');
  await add.getByRole('button',{name:'Kitaplığa ekle'}).click();
  await expect(library.getByRole('button',{name:'metin · Seç'})).toHaveCount(1);
+ await library.getByRole('button',{name:'metin · Seç'}).click();
+ await library.getByText('PDF’yi aç',{exact:true}).click();
+ const reader=library.getByRole('dialog',{name:'metin',exact:true});
+ await expect(reader.locator('.rd-paper')).toHaveAttribute('data-page','1');
+ await reader.getByLabel('Sonraki sayfa').click();
+ await expect(reader.locator('.rd-paper')).toHaveAttribute('data-page','2');
+ await reader.getByLabel('Yer imi',{exact:true}).click();
+ await expect(reader.getByLabel('Yer imi',{exact:true})).toHaveAttribute('aria-pressed','true');
+ await reader.getByRole('button',{name:'Kalem',exact:true}).click();
+ const ink=reader.getByLabel('Sayfa çizimleri');
+ const area=(await ink.boundingBox())!;
+ await page.mouse.move(area.x+40,area.y+60);
+ await page.mouse.down();
+ await page.mouse.move(area.x+110,area.y+85,{steps:6});
+ await page.mouse.up();
+ await expect(ink.locator('polyline')).toHaveCount(1);
+ await expect(reader.getByRole('button',{name:'Geri al',exact:true})).toBeEnabled();
+ await reader.getByRole('button',{name:'‹ Dersler',exact:true}).click();
  await settings(page);
  await button(page,'Kitaplığı taşı').click();
  const download=page.waitForEvent('download');
@@ -211,6 +229,7 @@ test('Kitaplık arşivi özgün PDF’yi aynı baytlarla taşır ve tekrar yükl
   const input=transfer.locator('input[type=file]');
   await input.setInputFiles(path);
   await expect(transfer.getByRole('status')).toContainText('Doğrulandı');
+  await expect(transfer.getByText('1 kitap · 1 işaretleme · 0 kart')).toBeVisible();
   await transfer.getByRole('button',{name:'Geri yükle',exact:true}).click();
   await expect(shelf.getByRole('button',{name:'metin · Seç'})).toHaveCount(1);
   await settings(target);
@@ -224,5 +243,11 @@ test('Kitaplık arşivi özgün PDF’yi aynı baytlarla taşır ve tekrar yükl
   const restoredDownload=target.waitForEvent('download');
   await shelf.getByRole('button',{name:'Özgün PDF’yi indir'}).click();
   expect(await readFile((await (await restoredDownload).path())!)).toEqual(original);
+  await shelf.getByText('PDF’yi aç',{exact:true}).click();
+  const restoredReader=shelf.getByRole('dialog',{name:'metin',exact:true});
+  await expect(restoredReader.locator('.rd-paper')).toHaveAttribute('data-page','2');
+  await expect(restoredReader.getByLabel('Yer imi',{exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(restoredReader.getByLabel('Yer imlerine git').locator('option').filter({hasText:'s. 2'})).toHaveCount(1);
+  await expect(restoredReader.getByLabel('Sayfa çizimleri').locator('polyline')).toHaveCount(1);
  }finally{await targetContext.close();}
 });

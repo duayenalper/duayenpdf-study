@@ -8,7 +8,7 @@ Sentetik kayıtları önce mevcut web sürümünden üret. Aynı dosyaları yeni
 | Boşlar ve puanlama | İşaretlenmemiş soru sonuç ekranında boş görünür. Açık boş, atlanan soru, anahtarsız işaret ve şüpheli doğru ayrı anlamlarını korur. Yarım oturum başarıya eklenmez. | `tests/study-web-acceptance.spec.ts`, `tests/unified-solving.spec.ts` |
 | Tekrar ve yerel takvim | Bir güne tek otomatik oturum kaydedilir. Kaynak sırası, oturum kimliği ve bitiş günü korunur. Arşivli soru kendiliğinden açılmaz. | `tests/daily-return.spec.ts`, `tests/study-web-acceptance.spec.ts` |
 | Fasikül ve odak | Yarım fasikül konumu, işaretler, çizimler ve odak oturumları aynı kimliklerle döner. Farklı saat diliminde kayıtlı yerel gün korunur. | `tests/course-focus-backup.spec.ts` |
-| Kitaplık | Orijinal PDF baytları, kaynak kimlikleri, kitap yer imleri ve kitap üzerindeki çizimler ayrı Kitaplık arşiviyle taşınır. Kişisel JSON ile birlikte doğrulanır. | `tests/course-focus-backup.spec.ts` PDF baytlarını ve tekrar yüklemeyi sınar. Yer imi ve kitap çizimi için [cihaz kabulü](../../DEVICE-ACCEPTANCE.md). |
+| Kitaplık | Orijinal PDF baytları, kaynak kimlikleri, okuma konumu, kitap yer imleri ve kitap üzerindeki çizimler ayrı Kitaplık arşiviyle taşınır. Kişisel JSON ile birlikte doğrulanır. | `tests/course-focus-backup.spec.ts` PDF baytlarını, ikinci sayfadaki okuma konumunu, yer imini ve çizimin tek kopyasını iki yüklemeden sonra sınar. Dosyalar üzerinden aktarım için [cihaz kabulü](../../DEVICE-ACCEPTANCE.md). |
 
 ## Tekrar üretme
 

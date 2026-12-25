@@ -28,6 +28,21 @@ iPhone 13 / Safari, ayrıca ana ekrana eklenmiş PWA; başka cihaz (Android/masa
 
 Cihaz/iOS sürümü, uygulama URL'si, dosya adı/boyutu, süreler, sonuç, ekran görüntüsü ve hata açıklamasını kaydet. Fiziksel test yapılmadan Paket 14 tamamen kapatılmaz, Paket 15'e geçilmez.
 
+### Kayıt koruma ve geri yükleme senaryosu
+
+1. Sentetik `public/examples/metin.pdf` dosyasını Kitaplık’a ekle. PDF’nin ikinci sayfasında yer imi ve çizim bırak. Kitaplıktan deneme hazırlarken ilk soruya test için A anahtarını gir. Denemede B’yi işaretle, bir çözüm çizgisi kaydet ve oturumu yarım bırak. Bir fasikülde de yarım ilerleme ve bir odak oturumu oluştur.
+2. Safari’de ve ana ekrana eklenen uygulamada ilk çevrimiçi açılışı ayrı tamamla. Her test profilinde uçak modunu aç, Wi‑Fi’ın kapalı olduğunu doğrula ve uygulamayı kapatıp yeniden aç. Kitap, okuma konumu, yer imi, yarım deneme, cevap ve çizimlerin korunduğunu kontrol et. Türkçe OCR önceden hazırsa Dosyalar’daki `public/examples/tarama.pdf` ile tekrar dene.
+3. Kaynak profilde **Profil → Verilerim → Tek tıkla yedekle** ile JSON’u, **Kitaplığı taşı → Arşivi indir** ile `.duayenlib` dosyasını Dosyalar’a kaydet. Hedefte boş bir Kitaplık ve temiz kişisel profil kullan. Safari ile ana ekran uygulaması aynı veriyi gösteriyorsa ikinci bir cihaz kullan. Her dosyayı iki kez yükle.
+4. Hedefi kapatıp aç. İkinci sayfadaki yer imini ve çizimi, yarım denemedeki soru, cevap ve çizimi, fasikül konumunu ve odak kaydını karşılaştır. Kitap ve oturum sayıları kaynakla aynı olmalı. Yarım denemeyi tamamlayıp sonucu yeniden aç ve Defterim’de yanlışın tek kayda girdiğini kontrol et.
+
+Sentetik dosyalarla çalış. Sonucu Safari, ana ekran uygulaması ve dosya aktarımı için ayrı kaydet.
+
+### `7ad448d` üretim derlemesiyle hazırlık kontrolü
+
+- Mobil ve masaüstü Chromium’da Kitaplık arşivi özgün PDF’yi, ikinci sayfadaki konumu, yer imini ve çizimi iki aktarım sonrasında eksiksiz döndürdü. Bağımsız profillerle plan, rapor, ZIP ve kişisel yedek aktarımı da geçti.
+- Chromium regresyonunda 415 geçti, 10 kaldı ve mevcut bir vaka atlandı. Kalan vakaların tamamı `271f218` CI sonucuyla proje, dosya ve test adı düzeyinde eşleşti. Başarısız dosyalar `consistency`, `learning-filters`, `revision`, `tonal-surfaces` ve `ui-unify-step05`.
+- Linux Playwright WebKit, Kitaplık’a PDF eklerken IndexedDB’den `UnknownError: Error preparing Blob/File data to be stored in object store` döndürdü. Aynı koşucuda, uygulamanın kayıt kodunu çağırmadan ayrı bir IndexedDB deposuna dosya dilimini ve bellekten oluşturulan Blob’u doğrudan yazmak da aynı hatayı verdi. Fiziksel Safari arşiv kabulü açık.
+
 ## Mac M1 son kabul turu (30.11.2026)
 
 - Xcode 26.3 (17C529), kullanılabilir iOS simulator çalışma zamanları 18.3.1 / 18.4 / 18.6 / 26.2. Ayrı iPhone 13 / iOS 26.2 test simülatörü kullanıldı. `devicectl` fiziksel cihaz listelemedi. Safari yerel üretim derlemesi açıldı; özgün PDF sistem paylaşımı üzerinden Dosyalar’a kaydedilip Safari’de uygulamaya aktarıldı. Dört soru, görsel önizleme, açılıp kapanan yazılım klavyesi, optik cevap ve Safari’nin dikey alt menüsü görüldü. Ana ekrana eklenen bağımsız PWA açıldı; yatay/dikey ana arayüz, çentik ve alt menü, Türkçe OCR paketi kurulumu ve yerel HTTP kaynağı kesilip PWA süreci kapatıldıktan sonra soğuk açılış doğrulandı. Bu test uçak modu değildir. PWA yerel kaynak kesintisinde Dosyalar’dan metin ve tarama PDF’leri aldı; Türkçe OCR iki soru buldu. PWA optik C seçimi arka plan dönüşünde ve süreç sonlandırılıp yeniden açıldığında, Safari’nin ayrı oturumundaki B seçimi Safari yeniden başlatıldığında ve yerel bağlantı geri geldiğinde korundu. Yatay Safari’de tarayıcı çubukları açıkken soru görüntüsü optiğin altında kalıyordu; kısa ekranda başlık ve deneme araçları birleştirildi. Düzeltilmiş soru ve optik aynı ekranda görüldü. XCUITest, Safari’de özgün örneğin işlem alanına dokunup sürükleyerek görünür kırmızı kalem çizgisi üretti. Kalem çizgisinin yeniden yüklemeyle korunması ayrıca macOS Playwright WebKit ve Chromium’da doğrulandı. Fiziksel cihaz ve fiziksel ekran kilidi kabulü açık.
