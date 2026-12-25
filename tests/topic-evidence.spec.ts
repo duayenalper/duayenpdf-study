@@ -114,7 +114,7 @@ test('konu bileşeni gerçekleşen aşamaları ve belirsizlik nedenini gösterir
   server:{middlewareMode:true,hmr:false,watch:null}
  });
  try{
-  const {TopicEvidence}=await vite.ssrLoadModule('/src/TopicEvidence.tsx');
+  const {TopicEvidence}=await vite.ssrLoadModule('/src/TopicEvidenceView.tsx');
   const panel=page.getByRole('region',{name:'Konu değerlendirmesi'});
   await page.setContent(renderToStaticMarkup(createElement(TopicEvidence)));
   await expect(panel).toContainText('0 doğrulanmış soru ailesi');

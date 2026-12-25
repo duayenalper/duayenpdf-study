@@ -23,25 +23,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Prepare Flutter and Rust
-        run: |
-          xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version
-          git clone --depth 1 --branch 3.38.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-          rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown,aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
-      - run: flutter config --no-analytics
-      - run: npm ci
-      - run: node --test mobile/scripts/apple/app_store.test.mjs
-      - run: node mobile/scripts/prepare_bundle.mjs
-      - run: mobile/scripts/build_native.sh ios
-      - working-directory: mobile/rust
-        run: cargo test --locked
-      - working-directory: mobile
-        run: |
-          flutter pub get --enforce-lockfile
-          flutter analyze
-          flutter test
       - name: Check for TestFlight credentials
         id: signing
         env:
@@ -62,10 +43,38 @@ jobs:
             echo 'ready=false' >> "$GITHUB_OUTPUT"
             printf 'TestFlight yüklemesi için ayar bekleniyor: %s\n' "${missing[*]}" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Prepare Flutter and Rust
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          git clone --depth 1 --branch 3.38.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown,aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+      - run: flutter config --no-analytics
+      - run: npm ci
+      - run: node --test mobile/scripts/apple/app_store.test.mjs
+      - run: node mobile/scripts/prepare_bundle.mjs
+      - run: mobile/scripts/build_native.sh ios
+      - working-directory: mobile/rust
+        run: cargo test --locked
+      - working-directory: mobile
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
       - name: Validate iOS compilation without signing
         if: steps.signing.outputs.ready == 'false'
         working-directory: mobile
         run: flutter build ios --release --no-codesign --no-pub
+      - name: Package unsigned iOS result
+        if: steps.signing.outputs.ready == 'false'
+        run: tar -czf "$RUNNER_TEMP/duayen-study-ios-unsigned.tgz" -C mobile/build/ios/iphoneos Runner.app
+      - uses: actions/upload-artifact@v4
+        if: steps.signing.outputs.ready == 'false'
+        with:
+          name: duayen-study-ios-unsigned
+          path: ${{ runner.temp }}/duayen-study-ios-unsigned.tgz
+          if-no-files-found: error
       - name: Archive and upload the existing app to TestFlight
         if: steps.signing.outputs.ready == 'true'
         env:

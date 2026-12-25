@@ -10,7 +10,7 @@ import {Books,usePersonalBook,type BookRequest} from './LibraryShelf';
 import {formatClock} from './focusSessions';
 import {Timer,ChevronRight,ShieldCheck} from 'lucide-react';
 import {Growth,defaultGrowth} from './Growth';
-import {WeeklyGoalControl} from './StudyCalendar';
+import {WeeklyGoalControl} from './StudyCalendarView';
 import {TodayActions,StudyIntentControl,todayText} from './TodayActions';
 import {selectToday,validStudyIntent,type StudyIntent,type StudyIntentPreference,type TodayChoice} from './todayRecommendation';
 import {setWeeklyGoal as scheduleWeeklyGoal,studyCalendar,validWeeklyGoal,weeklyProgressText,type WeeklyGoal} from './studyCalendar';
