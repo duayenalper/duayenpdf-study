@@ -1,3 +1,4 @@
+import {COURSE_PREFIX,courseRecords} from './course/progress';
 import {CourseShelf} from "./course/CourseShelf";
 import {CourseQuestion,CourseQuestionHelp,loadCourseAttempt,saveCourseAttempt,type CourseEdits,type CourseSolveRequest} from "./course/solve";
 import {ExamRequest} from './ExamRequestPanel';
@@ -166,19 +167,22 @@ function App(){
  const [focusSessions,setFocusSessions]=useState<FocusSession[]>([]);
  const goalChips=[20,40,60,100] as const;
  const abort=useRef<AbortController|null>(null), current=useRef<Attempt|null>(null), all=useRef<Attempt[]>([]), tick=useRef(Date.now());
- const personalKeys=['attempts','archive','emojiPrompt','dailyGoal','weeklyGoal','studyIntent','programs','coachQuestions'];
- function fromSnapshot(values:Record<string,unknown>):PersonalData{return {attempts:(values.attempts as Attempt[]|undefined)??[],archive:(values.archive as Archive|undefined)??{},emojiPrompt:(values.emojiPrompt as boolean|undefined)??true,dailyGoal:(values.dailyGoal as number|null|undefined)??null,weeklyGoal:validWeeklyGoal(values.weeklyGoal)?values.weeklyGoal:undefined,studyIntent:validStudyIntent(values.studyIntent)?values.studyIntent:undefined,programs:(values.programs as ProgramData|undefined)??emptyPrograms(),coachQuestions:(values.coachQuestions as CoachQuestion[]|undefined)??[]}}
- function applySnapshot(data:PersonalData){all.current=data.attempts;setAttempts(data.attempts);updateArchive(data.archive);updateCoach(data.coachQuestions??[]);updatePrograms(data.programs??emptyPrograms());setPrompt(data.emojiPrompt);setDailyGoal(data.dailyGoal);setWeeklyGoal(data.weeklyGoal);setStudyIntent(data.studyIntent);setGoalDraft(data.dailyGoal?String(data.dailyGoal):'');setGoalCustom(data.dailyGoal!==null&&!(goalChips as readonly number[]).includes(data.dailyGoal))}
+ const personalKeys=['attempts','archive','emojiPrompt','dailyGoal','weeklyGoal','studyIntent','programs','coachQuestions',FOCUS_STORAGE_KEY];
+ function fromSnapshot(values:Record<string,unknown>):PersonalData{return {attempts:(values.attempts as Attempt[]|undefined)??[],archive:(values.archive as Archive|undefined)??{},emojiPrompt:(values.emojiPrompt as boolean|undefined)??true,dailyGoal:(values.dailyGoal as number|null|undefined)??null,weeklyGoal:validWeeklyGoal(values.weeklyGoal)?values.weeklyGoal:undefined,studyIntent:validStudyIntent(values.studyIntent)?values.studyIntent:undefined,programs:(values.programs as ProgramData|undefined)??emptyPrograms(),coachQuestions:(values.coachQuestions as CoachQuestion[]|undefined)??[],focusSessions:validFocusSessions(values[FOCUS_STORAGE_KEY])?values[FOCUS_STORAGE_KEY]:undefined}}
+ function fromBackupSnapshot(values:Record<string,unknown>):PersonalData{
+  if(values[FOCUS_STORAGE_KEY]!==undefined&&!validFocusSessions(values[FOCUS_STORAGE_KEY]))throw Error('Yerel odak kayıtları okunamadı.');
+  return {...fromSnapshot(values),course:courseRecords(values)};
+ }
+ function applySnapshot(data:PersonalData){all.current=data.attempts;setAttempts(data.attempts);updateArchive(data.archive);updateCoach(data.coachQuestions??[]);updatePrograms(data.programs??emptyPrograms());setPrompt(data.emojiPrompt);setDailyGoal(data.dailyGoal);setWeeklyGoal(data.weeklyGoal);setStudyIntent(data.studyIntent);setFocusSessions(data.focusSessions??[]);setGoalDraft(data.dailyGoal?String(data.dailyGoal):'');setGoalCustom(data.dailyGoal!==null&&!(goalChips as readonly number[]).includes(data.dailyGoal))}
  useEffect(()=>{
   const recovery=pendingAttempts(),coachRecovery=pendingCoachChanges();
   mutateMany(personalKeys,values=>{const data=fromSnapshot(values);const recovered=recoverAttempts(data.attempts,recovery);const attempts=normalizeAttempts(recovered.attempts).map(x=>!x.finished&&x.end&&x.end<=Date.now()?{...x,finished:x.end,reviewedDay:localDay(new Date(x.end))}:x);const coach=recoverCoachChanges(data.coachQuestions??[],coachRecovery,row=>attempts.some(a=>a.id===row.attemptId&&a.bank.questions.some(q=>q.id===row.questionId)));const coachQuestions=coachRecovery.length?coach.items:data.coachQuestions;return {values:{attempts,...(coachRecovery.length?{coachQuestions}:{})},result:{data:{...data,attempts,coachQuestions},conflicts:recovered.conflicts+coach.conflicts}}}).then(({data,conflicts})=>{clearRecovered(recovery);if(coachRecovery.length)forgetCoachChanges(coachRecovery.map(e=>e.token));applySnapshot(data);setLoaded(true);if(conflicts)setError('Başka sekmede değişen veya artık bulunmayan kayıt korundu; bekleyen düzenleme uygulanmadı.')}).catch(e=>setError('Yerel veriler açılamadı: '+errorText(e)));
-  read<FocusSession[]>(FOCUS_STORAGE_KEY).then(rows=>{if(validFocusSessions(rows))setFocusSessions(rows)}).catch(()=>{});
   ocr.ready().then(setOcrReady);ocr.size().then(setSize).catch(()=>{});navigator.serviceWorker?.ready.then(()=>setOffline(true))
  },[]);
  async function saveFocusSession(session:FocusSession){
   const next=await trackWrite(mutate<FocusSession[]>(FOCUS_STORAGE_KEY,stored=>{
    const base=validFocusSessions(stored)?stored:[];
-   return [session,...base].slice(0,500);
+   return [session,...base.filter(row=>row.id!==session.id)];
   }));
   setFocusSessions(next);
  }
@@ -204,12 +208,15 @@ function App(){
    current.current=a;setActive(a);
    if(!previous)return;
    session.furthest=Math.max(session.furthest,a.index);
-   if(previous.answers!==a.answers||previous.ink!==a.ink){
+   if(previous.index!==a.index||previous.answers!==a.answers||previous.ink!==a.ink){
     for(const {id} of session.request.items){
      if(previous.answers[id]!==a.answers[id])session.edits.marks.add(id);
      if(previous.ink[id]!==a.ink[id])session.edits.ink.add(id);
     }
-    void trackWrite(saveCourseAttempt(session.request,previous,a)).catch(()=>setError('Fasikül ilerlemesi kaydedilemedi. Çıkarken yeniden denenecek.'));
+    const position=!session.request.testId&&previous.index!==a.index?{
+     step:session.request.items[a.index].id,seen:session.request.items.slice(0,session.furthest).map(item=>item.id)
+    }:undefined;
+    void trackWrite(saveCourseAttempt(session.request,previous,a,position)).catch(()=>setError('Fasikül ilerlemesi kaydedilemedi. Çıkarken yeniden denenecek.'));
    }
    return;
   }
@@ -350,7 +357,8 @@ function App(){
  async function exportPersonal(){
   try{
    await waitWrites();
-   const data=fromSnapshot(await readMany(personalKeys));
+   const values=await readMany(personalKeys,COURSE_PREFIX);
+   const data=fromBackupSnapshot(values);
    const text=JSON.stringify(makeBackup(data));
    parseBackup(text); // Never offer a backup that its own importer cannot read.
    download(new Blob([text],{type:'application/json'}),'kisisel-yedek.json');
@@ -371,10 +379,17 @@ function App(){
   setRestoreBusy(true);
   try{
    await waitWrites();
-   const merged=await mutateMany(personalKeys,values=>{const merged=mergeBackup(fromSnapshot(values),backup);return {values:merged.data,result:merged}});
+   const merged=await mutateMany(personalKeys,values=>{
+    const local=fromBackupSnapshot(values),merged=mergeBackup(local,backup);
+    const {course,...personal}=merged.data;
+    const courseChanges=Object.fromEntries(Object.entries(course??{}).filter(([key,value])=>!equal(value,values[key])));
+    const focusAdded=(personal.focusSessions?.length??0)-(local.focusSessions?.length??0);
+    return {values:{...personal,...courseChanges},result:{...merged,focusAdded,courseChanged:Object.keys(courseChanges).length}};
+   },COURSE_PREFIX);
    applySnapshot(merged.data);
 
-   setDataNotice(merged.added+' deneme eklendi, '+merged.skipped+' mevcut deneme korundu.');setBackup(null);
+   const extras=backup.focusSessions||backup.course?' '+merged.focusAdded+' odak oturumu eklendi. '+merged.courseChanged+' fasikül kaydı aktarıldı.':'';
+   setDataNotice(merged.added+' deneme eklendi, '+merged.skipped+' mevcut deneme korundu.'+extras);setBackup(null);
   }catch(e){setError(errorText(e))}finally{setRestoreBusy(false)}
  }
  async function applyGoal(value:number|null=goalDraft.trim()===''?null:Number(goalDraft)){
@@ -446,7 +461,7 @@ function App(){
  <p className="backup-reminder" role="status">{backupAgeLabel(lastBackupAt)}</p>
  <button type="button" className="primary" onClick={exportPersonal}>Tek tıkla yedekle</button>
  <FileDrop accept=".json,application/json" label="Yedek dosyası" hint="Dosya seç veya buraya sürükle" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} aria-label="Yedek dosyası seç" onFile={async file=>{setBackup(null);setDataNotice('');try{setBackup(parseBackup(await readFileText(file)))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}}}/>
- {backup&&<div className="backup-preview"><h3>Yedek önizleme</h3><p>{backup.attempts.length} deneme · {new Set(backup.attempts.flatMap(a=>a.bank.questions.map(q=>q.id))).size} farklı soru · {backup.attempts.reduce((n,a)=>n+Object.keys(a.activity||{}).length,0)} çalışma kaydı</p><p>Mevcut denemeler korunur; aynı kimlikli kayıtlar atlanır.</p><button className="primary" disabled={restoreBusy} onClick={restorePersonal}>Geri yükle</button><button disabled={restoreBusy} onClick={()=>setBackup(null)}>İptal</button></div>}
+ {backup&&<div className="backup-preview"><h3>Yedek önizleme</h3><p>{backup.attempts.length} deneme · {new Set(backup.attempts.flatMap(a=>a.bank.questions.map(q=>q.id))).size} farklı soru · {backup.attempts.reduce((n,a)=>n+Object.keys(a.activity||{}).length,0)} çalışma kaydı</p>{(backup.focusSessions||backup.course)&&<p>{backup.focusSessions?.length??0} odak oturumu · {Object.keys(backup.course??{}).filter(key=>!key.includes(':ink:')).length} fasikül ilerlemesi · {Object.keys(backup.course??{}).filter(key=>key.includes(':ink:')).length} çizim kaydı</p>}<p>Mevcut kayıtlar korunur; aynı kimlikli kayıtlar çoğalmaz.</p><button className="primary" disabled={restoreBusy} onClick={restorePersonal}>Geri yükle</button><button disabled={restoreBusy} onClick={()=>setBackup(null)}>İptal</button></div>}
  {dataNotice&&<p role="status">{dataNotice}</p>}</section></>;
  const settingsPanel=<>{preferences}{ocrSettings}</>
   async function beginCourse(request:CourseSolveRequest,signal:AbortSignal){

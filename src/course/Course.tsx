@@ -1,11 +1,12 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowRight,CheckCircle2,ChevronLeft,BookOpen,X} from 'lucide-react'
-import {read,save} from '../storage'
-import {initialCourseProgress as initial,type CourseProgress as Progress,type CourseSolveRequest} from './solve'
+import {mutate,read} from '../storage'
+import type {CourseSolveRequest} from './solve'
+import {courseProgressKey,initialCourseProgress as initial,type CourseProgress as Progress} from './progress'
 import {books,type Book,type Formula,type Question,type Test} from './books'
 import {MathText,Visual} from './MathContent'
 type Step={id:string;title:string;label:string;page?:number;body?:React.ReactNode;question?:{stem:string;visual?:string|null;answer:string;solution?:string;hint?:string}}
-const key=(b:Book)=>'course:yks:tyt:math:'+b.id+':v2'
+const key=(b:Book)=>courseProgressKey(b.id)
 function FormulaCard({f}:{f:Formula}){return <div className="du-formula"><strong>{f.purpose}</strong><div className="du-rule"><MathText text={f.expression}/></div><p><MathText text={f.condition}/></p><p><b>Örnek: </b><MathText text={f.example}/></p>{f.warning&&<p className="du-note"><MathText text={f.warning}/></p>}</div>}
 function FormulaList({formulas}:{formulas:Formula[]}){
  return <>{Array.from(new Set(formulas.map(f=>f.group))).map(g=><section key={g} className="du-formula-group"><h2>{g}</h2>{formulas.filter(f=>f.group===g).map(f=><FormulaCard key={f.id} f={f}/>)}</section>)}</>
@@ -43,7 +44,13 @@ function BookCourse({book:b,close,back,solve}:{book:Book;close:()=>void;back:()=
  const index=Math.max(0,steps.findIndex(s=>s.id===p.step)),step=steps[index]
  useEffect(()=>{let alive=true;read<Progress>(key(b)).then(s=>{if(alive&&s&&Array.isArray(s.seen)&&s.marks&&Array.isArray(s.submitted)&&steps.some(x=>x.id===s.step))setP(s)}).catch(fail).finally(()=>{if(alive)setReady(true)});return()=>{alive=false}},[b,steps])
  useLayoutEffect(()=>{if(scroll.current){scroll.current.scrollTop=0;scroll.current.focus({preventScroll:true})}},[view,p.step])
- function update(next:Progress){setP(next);void save(key(b),next).catch(fail)}
+ function update(next:Progress){
+  setP(next)
+  void mutate<Progress>(key(b),stored=>{
+   const current=stored??initial
+   return {...current,step:next.step,seen:[...new Set([...current.seen,...next.seen])]}
+  }).catch(fail)
+ }
  function go(id:string,next=p){
   const at=steps.findIndex(s=>s.id===id)
   if(at<0)return

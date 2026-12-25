@@ -1,5 +1,10 @@
 # Duayen PDF Study — Yol haritası
 
+### Kişisel yedek kapsamı
+
+- Kaydedilmiş odak oturumları ve fasikül ilerlemesi, yarım test cevapları, son soru ve çizimler kişisel JSON’a eklenir.
+- Eski dosya uyumu ve temiz profile tekrar aktarım `tests/course-focus-backup.spec.ts` ile sınanır.
+
 ### Ortak soru çözümü ve yanlış listesi
 
 - Aynı çözüm ekranı, saat, kalem ve soru gezinmesi. Doğrudan PDF, Kitaplık sayfa seçimi ve TYT fasikülleri.

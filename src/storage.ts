@@ -148,6 +148,11 @@ class Context{
   const previous=await this.get<StoredPrograms>('data',PROGRAMS);
   if(!equal(previous,next))this.put('data',PROGRAMS,next);
  }
+ async readDataPrefix(prefix:string):Promise<Record<string,unknown>>{
+  const store=this.tx.objectStore('data'),range=IDBKeyRange.bound(prefix,prefix+'\uffff');
+  const [keys,values]=await Promise.all([request(store.getAllKeys(range)),request(store.getAll(range))]);
+  return Object.fromEntries(keys.map((key,index)=>[key,values[index]]));
+ }
  async logical(key:string):Promise<unknown>{return key==='attempts'?this.loadAttempts():key==='programs'?this.loadPrograms():this.get('data',key)}
  async saveLogical(key:string,value:unknown){
   if(key==='attempts')await this.saveAttempts(value as Attempt[]);
@@ -166,12 +171,18 @@ async function run<R>(work:(ctx:Context)=>Promise<R>):Promise<R>{
   void work(ctx).then(value=>{result=value},e=>{failure=e;try{tx.abort()}catch{reject(e)}});
  });
 }
-export function readMany(keys:string[]):Promise<Record<string,unknown>>{
- return run(async ctx=>{const values:Record<string,unknown>={};for(const key of keys)values[key]=await ctx.logical(key);return values});
+async function logicalSnapshot(ctx:Context,keys:string[],dataPrefix?:string){
+ const values:Record<string,unknown>={};
+ for(const key of keys)values[key]=await ctx.logical(key);
+ if(dataPrefix)Object.assign(values,await ctx.readDataPrefix(dataPrefix));
+ return values;
+}
+export function readMany(keys:string[],dataPrefix?:string):Promise<Record<string,unknown>>{
+ return run(ctx=>logicalSnapshot(ctx,keys,dataPrefix));
 }
 export async function read<T>(key:string):Promise<T|undefined>{return (await readMany([key]))[key] as T|undefined}
-export function mutateMany<R>(keys:string[],update:(current:Record<string,unknown>)=>{values:Record<string,unknown>;result:R}):Promise<R>{
- return run(async ctx=>{const current:Record<string,unknown>={};for(const key of keys)current[key]=await ctx.logical(key);const changed=update(current);for(const [key,value] of Object.entries(changed.values))await ctx.saveLogical(key,value);return changed.result});
+export function mutateMany<R>(keys:string[],update:(current:Record<string,unknown>)=>{values:Record<string,unknown>;result:R},dataPrefix?:string):Promise<R>{
+ return run(async ctx=>{const current=await logicalSnapshot(ctx,keys,dataPrefix);const changed=update(current);for(const [key,value] of Object.entries(changed.values))await ctx.saveLogical(key,value);return changed.result});
 }
 export function mutate<T>(key:string,update:(current:T|undefined)=>T):Promise<T>{
  return mutateMany([key],current=>{const next=update(current[key] as T|undefined);return {values:{[key]:next},result:next}});

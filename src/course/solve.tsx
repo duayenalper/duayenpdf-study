@@ -1,9 +1,10 @@
 import type {ReactNode} from 'react'
-import {mutateMany,readMany,type Attempt,type Bank,type Stroke} from '../storage'
+import {mutateMany,readMany,type Attempt,type Bank} from '../storage'
 import {MathText,Visual} from './MathContent'
 import {localDay} from '../learning'
 
-export type CourseProgress={step:string;seen:string[];marks:Record<string,string>;submitted:string[]}
+import {courseInkKey,initialCourseProgress,type CourseProgress} from './progress'
+
 export type CourseItem={
  id:string;num?:number;stem:string;visual?:string|null;answer:string;solution?:string;hint?:string;
  letter?:string;options?:{letter:string;value:string}[]
@@ -12,12 +13,9 @@ export type CourseSolveRequest={
  key:string;title:string;items:CourseItem[];testId?:string;before?:string[];after?:string;
  complete:(progress:CourseProgress,finished:boolean)=>void;
 }
-export const initialCourseProgress:CourseProgress={step:'formulas',seen:[],marks:{},submitted:[]}
-const inkKey=(key:string,id:string)=>key+':ink:'+id
-
 export async function loadCourseAttempt(request:CourseSolveRequest,id:string,prompt:boolean):Promise<Attempt>{
  const {key,items,title,testId}=request
- const data=await readMany([key,...items.map(item=>inkKey(key,item.id))])
+ const data=await readMany([key,...items.map(item=>courseInkKey(key,item.id))])
  const progress=data[key] as CourseProgress|undefined
  const questions:Bank['questions']=[]
  const raster=testId?await import('./questionImage'):undefined
@@ -34,11 +32,13 @@ export async function loadCourseAttempt(request:CourseSolveRequest,id:string,pro
  const bank:Bank={id,title,questions}
  const answers:Attempt['answers']={},ink:Attempt['ink']={}
  for(const item of items){
-  const saved=progress?.marks?.[item.id],drawings=data[inkKey(key,item.id)]
+  const saved=progress?.marks?.[item.id],drawings=data[courseInkKey(key,item.id)]
   if(testId&&saved&&item.options?.some(o=>o.letter===saved))answers[item.id]=saved
-  if(Array.isArray(drawings))ink[item.id]=drawings as Stroke[]
+  else if(testId&&progress?.blanked?.includes(item.id))answers[item.id]=''
+  if(Array.isArray(drawings))ink[item.id]=drawings as Attempt['ink'][string]
  }
- return {id,bank,index:0,answers,ink,flags:{},times:{},start:Date.now(),end:null,prompt,feedback:'end'}
+ const index=testId?Math.max(0,items.findIndex(item=>item.id===progress?.testPositions?.[testId])):0
+ return {id,bank,index,answers,ink,flags:{},times:{},start:Date.now(),end:null,prompt,feedback:'end'}
 }
 
 export type CourseEdits={marks:Set<string>;ink:Set<string>}
@@ -47,23 +47,28 @@ export async function saveCourseAttempt(request:CourseSolveRequest,before:Attemp
  const {key,items,testId}=request
  const changedMarks=testId?items.filter(q=>(complete?.edits?.marks.has(q.id)??(before.answers[q.id]!==after.answers[q.id]))):[]
  const changedInk=items.filter(q=>complete?.edits?.ink.has(q.id)??(before.ink[q.id]!==after.ink[q.id]))
- if(!complete&&!changedMarks.length&&!changedInk.length)return
+ const moved=before.index!==after.index
+ if(!complete&&!moved&&!changedMarks.length&&!changedInk.length)return
  const finished=testId&&complete?.submit?Date.now():undefined
  return mutateMany(finished?[key,'attempts']:[key],values=>{
   let progress=(values[key] as CourseProgress|undefined)??initialCourseProgress
   const next:Record<string,unknown>={}
-  if(changedMarks.length||complete){
-   const marks={...progress.marks}
+  if(changedMarks.length||moved||complete){
+   const marks={...progress.marks},blanked=new Set(progress.blanked??[])
    for(const q of changedMarks){
-    if(after.answers[q.id])marks[q.id]=after.answers[q.id]
-    else delete marks[q.id]
+    marks[q.id]=after.answers[q.id]??''
+    if(after.answers[q.id]==='')blanked.add(q.id)
+    else blanked.delete(q.id)
    }
    progress={...progress,marks,
     step:complete?.step??progress.step,seen:[...new Set([...progress.seen,...(complete?.seen??[])])],
     submitted:testId&&complete?.submit?[...new Set([...progress.submitted,testId])]:progress.submitted}
+   if(blanked.size)progress.blanked=[...blanked]
+   else delete progress.blanked
+   if(testId&&(moved||complete))progress.testPositions={...progress.testPositions,[testId]:items[after.index].id}
    next[key]=progress
   }
-  for(const q of changedInk)next[inkKey(key,q.id)]=after.ink[q.id]??[]
+  for(const q of changedInk)next[courseInkKey(key,q.id)]=after.ink[q.id]??[]
   let attempts:Attempt[]|undefined
   if(finished){
    const latest=(values.attempts??[]) as Attempt[]
