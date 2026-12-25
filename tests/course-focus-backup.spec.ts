@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {makeBackup,mergeBackup,parseBackup} from '../src/backup';
 import {courseProgressKey,courseInkKey,type CourseProgress} from '../src/course/progress';
-import {enterStudent} from './helpers';
+import {enterStudent,singlePdf} from './helpers';
 
 const book=courseProgressKey('F01');
 const introInk=courseInkKey(book,'intro-0');
@@ -62,7 +62,7 @@ async function restore(p:Page,path:string){
  await expect(p.getByRole('heading',{name:'Yedek önizleme'})).toHaveCount(0);
 }
 
-test('yarım fasikül, işaretler, iki çizim ve odak geçmişi temiz profilde kayıpsız ve tekil döner',async({page,browser})=>{
+test('yarım PDF, fasikül, çizimler ve odak geçmişi temiz profilde kayıpsız ve tekil döner',async({page,browser})=>{
  await page.addInitScript(()=>localStorage.setItem('duayen-study-track','yks'));
  await enterStudent(page);
  await focus(page);
@@ -81,9 +81,24 @@ test('yarım fasikül, işaretler, iki çizim ve odak geçmişi temiz profilde k
  await button(page,'← Önceki').click();
  await button(page,'Denemeden çık, ilerlemeyi kaydet').click();
  await button(page,'Çalışmadan çık').click();
+
+ await singlePdf(page);
+ await page.getByText('İsteğe bağlı cevap anahtarı').click();
+ await page.getByLabel(/Doğrulanmış cevap anahtarı/).fill('1-A');
+ await button(page,'Deneme başlat').click();
+ await page.getByRole('radio',{name:'B',exact:true}).click();
+ const pdfLine=await draw(page);
+ await button(page,'Sonraki →').click();
+ await button(page,'Denemeden çık, ilerlemeyi kaydet').click();
  const {path,backup}=await exportBackup(page);
  expect(backup.focusSessions).toHaveLength(1);
- expect(backup.attempts).toHaveLength(0);
+ expect(backup.attempts).toHaveLength(1);
+ const [pdf]=backup.attempts;
+ const first=pdf.bank.questions[0];
+ expect(pdf).toMatchObject({index:1,answers:{[first.id]:'B'}});
+ expect(pdf.finished).toBeUndefined();
+ expect(first.answer).toBe('A');
+ expect(pdf.ink[first.id]).toHaveLength(1);
  expect(backup.course?.[book]).toMatchObject({step:'intro-1',seen:['intro-0'],marks:{'F01-Q121':'B','F01-Q122':'C','F01-Q123':''},blanked:['F01-Q123'],testPositions:{T1:'F01-Q122'}});
  expect(backup.course?.[introInk]).toHaveLength(1);
  expect(backup.course?.[testInk]).toHaveLength(1);
@@ -100,6 +115,30 @@ test('yarım fasikül, işaretler, iki çizim ve odak geçmişi temiz profilde k
   await expect(target.getByText(/0 odak oturumu eklendi.*0 fasikül kaydı/)).toBeVisible();
   await target.reload();
   expect((await exportBackup(target)).backup).toEqual(backup);
+  await target.getByLabel('Yedek dosyası seç').setInputFiles({
+   name:'bozuk.json',mimeType:'application/json',
+   buffer:Buffer.from(JSON.stringify({...backup,attempts:[{...pdf,index:999}]})),
+  });
+  await expect(target.getByRole('alert')).toContainText('Geçersiz veya desteklenmeyen kişisel yedek');
+  await expect(button(target,'Geri yükle')).toHaveCount(0);
+  expect((await exportBackup(target)).backup).toEqual(backup);
+
+  await target.getByLabel('Bugün sekmesi').click();
+  await target.locator('.hero').getByRole('button',{name:/Devam et/}).click();
+  await expect(target.locator('.question-counter')).toHaveText('2 / 4');
+  await button(target,'← Önceki').click();
+  await expect(target.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');
+  await expect(target.getByLabel('Çizim alanı').locator('polyline')).toHaveAttribute('points',pdfLine!);
+  await button(target,'Sonraki →').click();
+  await button(target,'Sonraki →').click();
+  await button(target,'Sonraki →').click();
+  await button(target,'Denemeyi bitir').click();
+  await button(target,'Sonuçları gör').click();
+  await expect(target.locator('.scores [data-grade="Yanlış"]')).toHaveText('1Yanlış');
+  await expect(target.locator('.scores [data-grade="Boş"]')).toHaveText('3Boş');
+  await button(target,'Denemeden çık, ilerlemeyi kaydet').click();
+  await target.getByLabel('Defterim sekmesi').click();
+  await expect(target.locator('.groups [data-grade="Yanlış"]')).toHaveText('Yanlış 1');
 
   await target.getByLabel('Bugün sekmesi').click();
   await button(target,'Odak').click();
@@ -140,4 +179,50 @@ test('eski yedek uyumu, kimlikle birleştirme ve bozuk ek alanları reddetme',()
  expect(()=>parseBackup(JSON.stringify({...b,focusSessions:[focus,focus]}))).toThrow();
  expect(()=>parseBackup(JSON.stringify({...b,course:{[introInk]:[{part:-1,points:[[1,null]]}]}}))).toThrow();
  expect(()=>parseBackup(JSON.stringify({...b,course:{programs:source}}))).toThrow();
+});
+
+test('Kitaplık arşivi özgün PDF’yi aynı baytlarla taşır ve tekrar yükleme kitabı çoğaltmaz',async({page,browser})=>{
+ const fixture='public/examples/metin.pdf';
+ const original=await readFile(fixture);
+ await enterStudent(page);
+ await page.getByRole('button',{name:'Kitaplık sekmesi'}).click();
+ const library=page.frameLocator('.study-library');
+ await library.locator('.heading input[type=file]').setInputFiles(fixture);
+ const add=library.getByRole('dialog',{name:'PDF ekle'});
+ await add.locator('[name=subject]').fill('Matematik');
+ await add.getByRole('button',{name:'Kitaplığa ekle'}).click();
+ await expect(library.getByRole('button',{name:'metin · Seç'})).toHaveCount(1);
+ await settings(page);
+ await button(page,'Kitaplığı taşı').click();
+ const download=page.waitForEvent('download');
+ await library.getByRole('button',{name:'Arşivi indir',exact:true}).click();
+ const archive=await download;
+ expect(archive.suggestedFilename()).toMatch(/\.duayenlib$/);
+ const path=(await archive.path())!;
+
+ const targetContext=await browser.newContext({viewport:page.viewportSize()!});
+ try{
+  const target=await targetContext.newPage();
+  await enterStudent(target);
+  await settings(target);
+  await button(target,'Kitaplığı taşı').click();
+  const shelf=target.frameLocator('.study-library');
+  const transfer=shelf.getByRole('dialog',{name:'Kitaplığı taşı',exact:true});
+  const input=transfer.locator('input[type=file]');
+  await input.setInputFiles(path);
+  await expect(transfer.getByRole('status')).toContainText('Doğrulandı');
+  await transfer.getByRole('button',{name:'Geri yükle',exact:true}).click();
+  await expect(shelf.getByRole('button',{name:'metin · Seç'})).toHaveCount(1);
+  await settings(target);
+  await button(target,'Kitaplığı taşı').click();
+  await input.setInputFiles(path);
+  await expect(transfer.getByRole('status')).toContainText('Bu arşiv daha önce yüklendi');
+  await expect(transfer.getByRole('button',{name:'Geri yükle',exact:true})).toHaveCount(0);
+  await transfer.getByRole('button',{name:'İptal',exact:true}).click();
+  await expect(shelf.getByRole('button',{name:'metin · Seç'})).toHaveCount(1);
+  await shelf.getByRole('button',{name:'metin · Seç'}).click();
+  const restoredDownload=target.waitForEvent('download');
+  await shelf.getByRole('button',{name:'Özgün PDF’yi indir'}).click();
+  expect(await readFile((await (await restoredDownload).path())!)).toEqual(original);
+ }finally{await targetContext.close();}
 });

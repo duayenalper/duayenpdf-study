@@ -23,11 +23,51 @@ export function patchRecords<T>(base:T[],next:T[],stored:T[],key:(v:T)=>string):
  }
  return [...merged.values()];
 }
+function withoutTiming(attempt:Attempt):Attempt{
+ const activity:Attempt['activity']={};
+ for(const [id,record] of Object.entries(attempt.activity??{})){
+  const {days,answerDay,blankDay}=record;
+  if(answerDay||blankDay||Object.keys(days??{}).length){
+   activity[id]={firstSeen:0,lastSeen:0,milliseconds:{},days,answerDay,blankDay};
+  }
+ }
+ return {...attempt,times:{},activity};
+}
+
+function maxByKey(left:Record<string,number>,right:Record<string,number>){
+ const merged={...left};
+ for(const [key,value] of Object.entries(right))merged[key]=Math.max(merged[key]??0,value);
+ return merged;
+}
+
+function mergeDailyTiming(next:Attempt,existing:Attempt):Attempt{
+ // Simultaneous tab clocks can cover the same interval. Keep the larger
+ // recorded total per question and day instead of adding overlapping time.
+ const activity={...next.activity};
+ for(const [id,stored] of Object.entries(existing.activity??{})){
+  const proposed=activity[id];
+  activity[id]=proposed?{
+   ...proposed,
+   firstSeen:Math.min(proposed.firstSeen,stored.firstSeen),
+   lastSeen:Math.max(proposed.lastSeen,stored.lastSeen),
+   milliseconds:maxByKey(proposed.milliseconds,stored.milliseconds),
+  }:stored;
+ }
+ return {...next,times:maxByKey(next.times,existing.times),activity};
+}
+
 export function patchAttempt(base:Attempt|undefined,next:Attempt,stored:Attempt[]){
  const existing=stored.find(a=>a.id===next.id);
  if(!existing&&next.dailyDay&&stored.some(a=>a.dailyDay===next.dailyDay))throw new ConcurrentEditError();
- if(!sameAttempt(base,next)&&!sameAttempt(existing,next)&&!sameAttempt(base,existing))throw new ConcurrentEditError();
  if(sameAttempt(base,next)&&existing)return stored;
+ if(!sameAttempt(existing,next)&&!sameAttempt(base,existing)){
+  if(!base?.dailyDay||base.dailyDay!==next.dailyDay||existing?.dailyDay!==base.dailyDay)throw new ConcurrentEditError();
+  const baseline=withoutTiming(base);
+  // A background clock cannot overwrite another tab's answer or finish.
+  if(sameAttempt(baseline,withoutTiming(existing)))next=mergeDailyTiming(next,existing);
+  else if(sameAttempt(baseline,withoutTiming(next)))next=existing;
+  else throw new ConcurrentEditError();
+ }
  return [next,...stored.filter(a=>a.id!==next.id)];
 }
 export function patchPrograms(base:ProgramData,next:ProgramData,stored:ProgramData,undo?:Completion):ProgramData{

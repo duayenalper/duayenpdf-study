@@ -5,6 +5,8 @@ import {dailyReviewOptions,sameDailySelection} from '../src/dailyReview';
 import {latestQuestions} from '../src/learning';
 import {buildReviewSchedule} from '../src/spacedRepetition';
 import type {Attempt} from '../src/storage';
+import {trackQuestion} from '../src/activity';
+import {patchAttempt,ConcurrentEditError} from '../src/dataMerge';
 import {shiftCalendarDay,studyCalendar} from '../src/studyCalendar';
 import {enterStudent} from './helpers';
 
@@ -158,6 +160,24 @@ test('kısa dönüş sabit kalır, sonraki gün ikinci hak açılmaz, bekleyenle
  expect(next.attempts.find(a=>a.dailyDay==='2026-12-18')?.bank.questions.map(q=>q.id)).toEqual(ids.slice(3,8));
 });
 
+test('eşzamanlı günlük süre kaydı cevapları değiştirmez veya süreyi ikiye katlamaz',()=>{
+ const base:Attempt={...history[0],dailyDay:'2026-12-16',finished:undefined,answers:{},flags:{},start:now};
+ const id=base.bank.questions[0].id;
+ const day=base.dailyDay!;
+ const timed=(ms:number)=>trackQuestion({...base,times:{[id]:ms}},id,now+ms,[now,now+ms]);
+ const marked=trackQuestion({...timed(1000),answers:{[id]:'B'}},id,now+1000,undefined,'answer');
+ const stored=timed(2000);
+ const [merged]=patchAttempt(base,marked,[stored]);
+ expect(merged.answers).toEqual({[id]:'B'});
+ expect(merged.activity?.[id].days?.[day].answer).toBe('B');
+ expect(merged.times[id]).toBe(2000);
+ expect(merged.activity?.[id].milliseconds[day]).toBe(2000);
+ expect(patchAttempt(base,timed(3000),[merged])[0]).toEqual(merged);
+ expect(patchAttempt(base,timed(3000),[stored])[0].times[id]).toBe(3000);
+ const otherAnswer=trackQuestion({...base,answers:{[id]:'A'}},id,now+1000,undefined,'answer');
+ expect(()=>patchAttempt(base,marked,[otherAnswer])).toThrow(ConcurrentEditError);
+});
+
 test('eski öneri güncellenir, normal set seçilebilir ve iki sekme tek günlük oturum açar',async({page,context})=>{
  await page.clock.install({time:now});
  await enterStudent(page);
@@ -175,7 +195,9 @@ test('eski öneri güncellenir, normal set seçilebilir ve iki sekme tek günlü
    element.click();element.click();
   })));
   for(const view of [page,other])await expect(view.locator('.question-counter')).toContainText('1 / 5');
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.clock.runFor(1100);
+  await other.clock.runFor(1100);
+  for(const view of [page,other])await expect(view.getByRole('alert')).toHaveCount(0);
   await button(page,'Denemeden çık, ilerlemeyi kaydet').click();
   const sessions=(await exportBackup(page)).attempts.filter(a=>a.dailyDay);
   expect(sessions).toHaveLength(1);

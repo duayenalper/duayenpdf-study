@@ -11,9 +11,12 @@ const plan:Program={id:'p',version:1,title:'Hafta',coach:'Koç',student:'',start
 test('report counts dated linked activity, preserves distinct questions and validates archive',()=>{
  const a:Attempt={id:'a',bank,programId:'p',taskId:'t',index:0,answers:{q:'A'},flags:{},ink:{},times:{},start:1,end:null,activity:{q:{firstSeen:1,lastSeen:2,answerDay:day,milliseconds:{[day]:1000,'2026-12-07':9000}}}};
  const focus=[{id:'f',label:'Matematik' as const,mode:'pomodoro' as const,startedAt:1,endedAt:2,milliseconds:25*60000,day}];
- const r=buildReport(plan,[a,{...a,id:'a2'},{...a,id:'a3',programId:'other'}],[{programId:'p',taskId:'v',at:new Date(2026,10,30,12).getTime(),source:'student'}],'Öğrenci','r',Date.now(),focus);
+ const complete={...a,finished:new Date(2026,10,30,12).getTime(),reviewedDay:day};
+ const draft={...a,id:'draft',activity:{q:{...a.activity!.q,answerDay:'2026-12-01',milliseconds:{'2026-12-01':3000}}}};
+ const r=buildReport(plan,[complete,{...complete,id:'a2'},{...complete,id:'a3',programId:'other'},draft],[{programId:'p',taskId:'v',at:new Date(2026,10,30,12).getTime(),source:'student'}],'Öğrenci','r',Date.now(),focus);
  expect(r.metrics).toEqual({unique:1,answered:2,correct:2,wrong:0,unknown:0,blank:0,milliseconds:2000});
  expect(r.tasks.every(t=>t.done)).toBeTruthy();
+ expect(r.days.map(d=>d.day)).toEqual([day]);
  expect(r.analysis?.focusMilliseconds).toBe(25*60000);
  expect(r.analysis?.questionsSolved).toBe(1);
  expect(reportAnalysis(r).topTopics[0]).toMatchObject({subject:'Mat',topic:'Fonksiyon'});
@@ -41,14 +44,18 @@ test('offline student report transfer and duplicate coach import',async({page,co
  await chooseRole(page,'student');
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await context.setOffline(true);
- await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
+ await page.getByRole('button',{name:'Plan sekmesi',exact:true}).click();
+ await page.getByText('Program ekle',{exact:true}).click();
+ await page.getByLabel('Koçumun programını yükle').setInputFiles(planPath!);
  await page.getByRole('button',{name:'Programı yükle',exact:true}).click();
- await page.getByRole('button',{name:/tamamladım/i}).click();
+ await page.getByRole('button',{name:'Tekrar · Tamamla',exact:true}).click();
+ await page.getByRole('button',{name:'Gelişim sekmesi',exact:true}).click();
+ await page.getByText('Koç programı raporu',{exact:true}).click();
  await page.getByLabel('Öğrenci adı veya rumuzu').fill('Ada');
  await page.getByRole('button',{name:'Rapor oluştur'}).click();
  await expect(page.locator('.report')).toContainText('1/1 görev tamamlandı');
  const reportDownload=page.waitForEvent('download');
- await page.getByRole('button',{name:'Raporu paylaş'}).click();
+ await page.getByRole('button',{name:'Raporu indir'}).click();
  const reportPath=await (await reportDownload).path();
  await chooseRole(page,'coach');
  await page.getByRole('button',{name:'Raporlar sekmesi',exact:true}).click();

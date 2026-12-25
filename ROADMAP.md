@@ -1,5 +1,11 @@
 # Duayen PDF Study — Yol haritası
 
+### Müşteri açılışı ve mimari geçiş
+
+- Günün Beşi iki sekmede aynı kayıtlı oturumu açar. Oturumu açmak ikinci bir kayıt yazmaz.
+- Kritik Playwright kabulü GitHub Pages dağıtımından önce çalışır. Tam regresyon ayrı işte raporlanır.
+- [Flutter + Rust veri taşıma kabulü](docs/study-web/MIGRATION-ACCEPTANCE.md) mevcut web testlerini ve fiziksel cihazda tamamlanacak kontrolleri tanımlar.
+
 ### Kişisel yedek kapsamı
 
 - Kaydedilmiş odak oturumları ve fasikül ilerlemesi, yarım test cevapları, son soru ve çizimler kişisel JSON’a eklenir.

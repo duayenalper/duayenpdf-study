@@ -62,9 +62,10 @@ export function reportAnalysis(r:StudentReport):ReportAnalysis{
 }
 export function buildReport(p:Program,attempts:Attempt[],completions:Completion[],student:string,reportId:string,at:number,focusSessions:FocusSession[]=[]):StudentReport{
  const linked=attempts.filter(a=>a.programId===p.id);
+ const finished=linked.filter(a=>a.finished);
  const dates=new Set<string>();
- for(const a of linked)for(const d of activityDays(a))if(d>=p.start&&d<=p.end)dates.add(d);
- const days=[...dates].sort().map(day=>({day,rows:dailyRecords(linked.filter(a=>a.finished),day)}));
+ for(const a of finished)for(const d of activityDays(a))if(d>=p.start&&d<=p.end)dates.add(d);
+ const days=[...dates].sort().map(day=>({day,rows:dailyRecords(finished,day)}));
  const rows=days.flatMap(d=>d.rows);
  const tasks=p.tasks.map(t=>{
   const allowed=new Set(t.questionIds??[]);

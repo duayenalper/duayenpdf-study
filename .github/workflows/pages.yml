@@ -8,8 +8,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
-# Pages yayınını Playwright/OCR’dan ayır: main push’ta site build biter bitmez
-# güncellenir; regresyonlar paralel koşar ve yayını kilitlemez.
+# Pages, kritik kabul testlerini geçen derlemeyi yayınlar. Tam regresyon paralel çalışır.
 jobs:
   pages:
     if: github.event_name != 'pull_request'
@@ -25,6 +24,16 @@ jobs:
         with:
           enablement: true
       - run: npm run build
+      - name: Install browsers for release acceptance
+        run: npx playwright install --with-deps chromium webkit
+      - name: Critical release acceptance
+        run: >-
+          npm test --
+          tests/daily-return.spec.ts tests/course-focus-backup.spec.ts
+          tests/study-web-acceptance.spec.ts tests/unified-solving.spec.ts
+          tests/acceptance.spec.ts tests/g05.spec.ts
+          tests/reliability.spec.ts tests/storage.spec.ts tests/report.spec.ts tests/webkitOrigin.spec.ts
+          --project=mobile --project=desktop --project=webkit-origin --workers=2
       - name: Build custom-domain root
         if: steps.pages.outputs.base_path == ''
         env:

@@ -83,7 +83,7 @@ export function useSolver({persist,waitWrites,sourceFor}:Options){
   tick.current=Date.now();
   setReview(false);
  }
- function openAttempt(attempt:Attempt){
+ function openAttempt(attempt:Attempt,{alreadyStored=false}={}){
   resetAttemptView();
   if(attempt.finished){setAttempt(attempt);return}
   if(attempt.end&&attempt.end<=tick.current){
@@ -92,7 +92,8 @@ export function useSolver({persist,waitWrites,sourceFor}:Options){
   }
   const question=attempt.bank.questions[attempt.index];
   if(question.id in attempt.answers)setMode('swipe');
-  persist(trackQuestion(attempt,question.id,tick.current));
+  if(alreadyStored)setAttempt(attempt);
+  else persist(trackQuestion(attempt,question.id,tick.current));
  }
  const q=active?.bank.questions[active.index];
  const source=active?sourceFor(active):undefined;

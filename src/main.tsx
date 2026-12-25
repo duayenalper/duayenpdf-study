@@ -433,7 +433,8 @@ function App(){
   <button type="button" onClick={()=>{const v=labelDraft.trim();if(!v)return;updateStudyLabels([...studyLabels,v]);setLabelDraft('')}}>+ Etiket ekle</button>
  </div>
  </section></>
- const dataSettings=<> <section className="card data-card"><h2>Verilerim</h2><p>Yedeğini başka cihazda açabilir veya mevcut kayıtlarına ekleyebilirsin.</p>
+ const dataSettings=<> <section className="card data-card"><h2>Verilerim</h2><p>Kişisel yedek denemelerini, cevaplarını, çizimlerini, fasikül ilerlemeni ve odak kayıtlarını taşır.</p>
+ {programs.role==='student'&&<p>Orijinal PDF’ler, kitap yer imleri ve kitap üzerindeki çizimler için ayrıca <strong>Kitaplığı taşı</strong> bölümünden arşiv indir. Yeni cihazda her iki dosyayı da geri yükle.</p>}
  <p className="backup-reminder" role="status">{backupAgeLabel(lastBackupAt)}</p>
  <button type="button" className="primary" onClick={exportPersonal}>Tek tıkla yedekle</button>
  <FileDrop accept=".json,application/json" label="Yedek dosyası" hint="Dosya seç veya buraya sürükle" disabled={restoreBusy||!loaded||!!active||!!pages.length||!!bank} aria-label="Yedek dosyası seç" onFile={async file=>{setBackup(null);setDataNotice('');try{setBackup(parseBackup(await readFileText(file)))}catch{setError('Geçersiz veya desteklenmeyen kişisel yedek.')}}}/>
@@ -535,7 +536,8 @@ function App(){
    const saved=await trackWrite(openDailyReview({day,size,shown:reviewOptions[size],title:brand.dailyTitle,prompt}));
    all.current=saved.attempts;setAttempts(saved.attempts);updateArchive(saved.archive);setNow(Date.now());
    if(!saved.attempt){setError('Tekrar listesi güncellendi. Bugün’den yeniden seçebilirsin.');return}
-   resume(saved.attempt);
+   // The daily transaction already created or loaded the durable attempt.
+   resume(saved.attempt,{alreadyStored:true});
   }catch(e){setError('Tekrar açılamadı: '+errorText(e))}
   finally{dailyLaunching.current=false;setBusy('')}
  }

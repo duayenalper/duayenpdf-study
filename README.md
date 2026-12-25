@@ -11,7 +11,7 @@ Bitmiş, anahtarlı PDF ve fasikül testlerindeki yanlışlar aynı Defterim lis
 
 ## Fasikül ve odak yedeği
 
-**Profil → Verilerim → Tek tıkla yedekle**, kişisel JSON’a fasiküldeki okuma konumunu, yarım testte son açık soruyu, işaretleri, açıkça boş bırakılan soruları, çizimleri ve kaydedilmiş odak oturumlarını ekler. Eski kişisel yedekler açılmaya devam eder. Aynı dosyayı yeniden yüklemek kayıtları çoğaltmaz. Çakışan cevap veya çizimde mevcut cihazdaki düzenleme korunur. Kaynak PDF arşivi **Kitaplığı taşı** üzerinden aktarılır.
+**Profil → Verilerim → Tek tıkla yedekle**, kişisel JSON’a fasiküldeki okuma konumunu, yarım testte son açık soruyu, işaretleri, açıkça boş bırakılan soruları, çizimleri ve kaydedilmiş odak oturumlarını ekler. Eski kişisel yedekler açılmaya devam eder. Aynı dosyayı yeniden yüklemek kayıtları çoğaltmaz. Çakışan cevap veya çizimde mevcut cihazdaki düzenleme korunur. Kaynak PDF arşivi **Kitaplığı taşı** üzerinden aktarılır. [Geçişte korunacak veriler ve kabul testleri](docs/study-web/MIGRATION-ACCEPTANCE.md).
 
 ## Normal PDF yüklemesinde motor karşılaştırması
 

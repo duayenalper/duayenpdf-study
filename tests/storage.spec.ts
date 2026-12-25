@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {chooseRole,enterStudent} from './helpers';
+import {chooseRole,enterStudent,openPersonalData,singlePdf} from './helpers';
 import {fingerprint,equal,sameAttempt} from '../src/storageCodec';
 import type {Attempt,Bank} from '../src/storage';
 import {emptyPrograms,type Program} from '../src/program';
@@ -18,16 +18,16 @@ test('content locator deterministic, equality ignores order and optional undefin
 test('real v1 migration deduplicates shared material and preserves portable backups',async({page,browser})=>{
  await page.goto('icon.svg');
  await page.evaluate(async({attempts,programs})=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>{const d=r.result,tx=d.transaction('data','readwrite'),s=tx.objectStore('data');s.put(attempts,'attempts');s.put(programs,'programs');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)})},{attempts:[a,{...a,id:'a2'}],programs:{...emptyPrograms(),drafts:[p],received:[p],activeId:p.id}});
- await page.goto('./');await expect(page.getByRole('button',{name:/Eski materyal · .*Devam et/})).toHaveCount(2);
+ await page.goto('./');await expect(page.locator('.hero').getByRole('button',{name:/Devam et/})).toBeVisible();
  const counts=await page.evaluate(()=>new Promise<any>((resolve,reject)=>{const r=indexedDB.open('duayenpdf-study');r.onsuccess=()=>{const d=r.result,tx=d.transaction(['data','attempts','banks','media']);const requests=[tx.objectStore('data').get('attempts'),tx.objectStore('data').get('programs'),tx.objectStore('attempts').getAll(),tx.objectStore('banks').count(),tx.objectStore('media').count()];tx.oncomplete=()=>{d.close();resolve({legacy:requests[0].result,legacyPrograms:requests[1].result,rows:requests[2].result,banks:requests[3].result,media:requests[4].result,version:d.version})};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)}));
  expect(counts.version).toBe(2);expect(counts.legacy).toBeUndefined();expect(counts.legacyPrograms).toBeUndefined();expect(counts.rows).toHaveLength(2);expect(counts.banks).toBe(1);expect(counts.media).toBe(1);expect(counts.rows.every((r:any)=>typeof r.bankRef==='string'&&!r.bank)).toBeTruthy();
- const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const data=parseBackup(await readFile(path!,'utf8'));
+ const dl=page.waitForEvent('download');await openPersonalData(page);await page.getByRole('button',{name:'Tek tıkla yedekle'}).click();const path=await(await dl).path();const data=parseBackup(await readFile(path!,'utf8'));
  expect(data.attempts).toHaveLength(2);expect(data.attempts[0].bank.questions[0].images).toEqual([image]);expect(data.programs?.drafts[0].materials[0].questions[0].images).toEqual([image]);
- const fresh=await browser.newContext();try{const other=await fresh.newPage();await other.goto(page.url());await chooseRole(other,'student');await other.getByRole('button',{name:'Ayarlar',exact:true}).click();await other.getByLabel('Yedek dosyası seç').setInputFiles(path!);await other.getByRole('button',{name:'Geri yükle'}).click();await other.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await expect(other.getByRole('button',{name:/Eski materyal · .*Devam et/})).toHaveCount(2)}finally{await fresh.close()}
+ const fresh=await browser.newContext();try{const other=await fresh.newPage();await other.goto(page.url());await chooseRole(other,'student');await openPersonalData(other);await other.getByLabel('Yedek dosyası seç').setInputFiles(path!);await other.getByRole('button',{name:'Geri yükle'}).click();await other.getByRole('button',{name:'Bugün sekmesi',exact:true}).click();await expect(other.locator('.hero').getByRole('button',{name:/Devam et/})).toBeVisible()}finally{await fresh.close()}
 });
 test('answer writes touch one attempt and index, not shared images or other attempts',async({page})=>{
  await page.addInitScript(()=>{const put=IDBObjectStore.prototype.put;(window as any).__writes=[];IDBObjectStore.prototype.put=function(value:any,key?:any){(window as any).__writes.push({store:this.name,key,bytes:JSON.stringify(value).length});return put.call(this,value,key)}});
- await enterStudent(page);await page.locator('input[accept="application/pdf"]').setInputFiles('public/examples/metin.pdf');await page.getByRole('button',{name:'Deneme başlat'}).click();
+ await enterStudent(page);await singlePdf(page);await page.getByRole('button',{name:'Deneme başlat'}).click();
  await page.getByRole('radio',{name:'B',exact:true}).waitFor();await page.evaluate(()=>{(window as any).__writes=[]});
  await page.getByRole('radio',{name:'B',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__writes.filter((w:any)=>w.store==='attempts').length)).toBeGreaterThan(0);

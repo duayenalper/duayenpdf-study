@@ -90,7 +90,7 @@ async function layout(page:Page){
  for(const theme of ['light','night'])for(const width of [320,375,390,430,768,1280]){
   await page.setViewportSize({width,height:800})
   await page.evaluate(v=>document.documentElement.dataset.visual=v,theme)
-  expect(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1),theme+width).toBe(true)
+  expect(await page.getByRole('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1),theme+width).toBe(true)
  }
 }
 test('G05 • çevrimdışı PDF, metin, seçim ve akademik kayıtların korunması',async({page,context})=>{

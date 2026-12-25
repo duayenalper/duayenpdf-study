@@ -20,3 +20,8 @@ export async function singlePdf(page:Page,path='public/examples/metin.pdf'){
  await f.getByRole('button',{name:'Kaynak ekle'}).click()
  await f.locator('#single').setInputFiles(path)
 }
+
+export async function openPersonalData(page:Page){
+ await page.getByRole('button',{name:'Ayarlar',exact:true}).click()
+ await page.locator('summary').filter({hasText:/^Verilerim$/}).click()
+}
