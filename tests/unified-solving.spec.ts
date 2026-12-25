@@ -12,23 +12,36 @@ async function openCourse(page:Page){
  await page.getByRole('button',{name:/Sayılar ve Temel Kavramlar/}).click()
 }
 
-async function drag(page:Page,area:ReturnType<Page['locator']>,mode:'write'|'swipe'){
+async function drag(page:Page,area:ReturnType<Page['locator']>,mode:'write'|'swipe'|'up'){
  const box=await area.boundingBox()
  if(!box)throw Error('Çizim alanı bulunamadı.')
- const centerY=box.y+box.height*.6
- if(mode==='swipe'&&page.viewportSize()!.width<=390){
+ const x=box.x+box.width*(mode==='write'?.2:.75)
+ const y=box.y+box.height*.6
+ const dx=mode==='up'?0:box.width*(mode==='write'?.2:-.5)
+ const dy=mode==='up'?-90:mode==='write'?22:0
+ if(mode!=='write'&&page.viewportSize()!.width<=390){
   const cdp=await page.context().newCDPSession(page)
   try{
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width*.75,y:centerY}]})
-   for(let i=1;i<=9;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width*(.75-i/18),y:centerY}]})
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
+   for(let step=1;step<=9;step++){
+    await cdp.send('Input.dispatchTouchEvent',{
+     type:'touchMove',touchPoints:[{x:x+dx*step/9,y:y+dy*step/9}],
+    })
+   }
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   }finally{await cdp.detach()}
   return
  }
- await page.mouse.move(box.x+box.width*(mode==='write'?.2:.75),centerY)
+ await page.mouse.move(x,y)
  await page.mouse.down()
- await page.mouse.move(box.x+box.width*(mode==='write'?.4:.25),centerY+(mode==='write'?22:0),{steps:9})
+ await page.mouse.move(x+dx,y+dy,{steps:9})
  await page.mouse.up()
+}
+
+async function expectConfidence(page:Page){
+ const strip=page.getByRole('group',{name:/Cevabından ne kadar eminsin/})
+ await expect(strip.locator('.swipe-option span')).toHaveText(['🎲','🤔','✅'])
+ await expect(strip.getByRole('button',{name:'Kararsızım: yukarı kaydır'})).toBeInViewport()
 }
 
 async function shell(page:Page,clock:'Geçen çalışma süresi'|'Kalan sınav süresi'){
@@ -86,6 +99,7 @@ async function startLibraryTest(page:Page){
  await dialog.getByRole('button',{name:'Kitaplığa ekle'}).click()
  await shelf.getByLabel('demo · Seç').click()
  await shelf.locator('.mode-grid button').filter({hasText:'Test'}).click()
+ await expect(shelf.getByRole('checkbox',{name:'Eminliğimi sor',exact:true})).toHaveCount(0)
  // This fixture's first page is the set of three questions. Select it explicitly.
  await shelf.getByLabel('Sayfa 1',{exact:true}).click()
  await shelf.locator('.launch-actions .primary').click()
@@ -93,6 +107,10 @@ async function startLibraryTest(page:Page){
 
 test('kitabın içinden seçilen PDF sayfaları dar ekranda ortak çözücüde kalır',async({page})=>{
  await page.setViewportSize({width:320,height:640})
+ // An iframe still open on the previous release can send its old launch preference.
+ await page.addInitScript(()=>window.addEventListener('message',event=>{
+  if(event.origin===location.origin&&event.data?.type==='library.start')event.data.request.confidence=false
+ },true))
  await enterStudent(page)
  await startLibraryTest(page)
  const toolbar=await shell(page,'Geçen çalışma süresi')
@@ -107,10 +125,14 @@ test('kitabın içinden seçilen PDF sayfaları dar ekranda ortak çözücüde k
  await expect(first.locator('polyline')).toHaveCount(1)
  await page.getByRole('radio',{name:'B',exact:true}).click()
  await expect(page.getByRole('button',{name:'Kontrol et',exact:true})).toHaveCount(0)
- await drag(page,page.locator('.questionScroll'),'swipe')
+ await expectConfidence(page)
+ await drag(page,page.locator('.questionScroll'),'up')
  await expect(page.getByLabel('Cevap geri bildirimi')).toHaveCount(0)
  await expect(page.getByLabel('Geçen çalışma süresi')).toBeVisible()
  await expect(toolbar.locator('.question-counter')).toHaveText('2 / 3')
+ await page.getByRole('button',{name:'← Önceki'}).click()
+ await expect(page.getByRole('button',{name:'Kararsızım: yukarı kaydır'})).toHaveAttribute('aria-pressed','true')
+ await page.getByRole('button',{name:'Sonraki →'}).click()
  await finishExam(page)
  await openWrong(page)
 })
@@ -127,7 +149,13 @@ test('doğrudan PDF denemesi aynı araçlarla ve geri sayımla açılır',async(
  await expect(toolbar.locator('.question-counter')).toHaveText('2 / 3')
  await page.getByRole('button',{name:'← Önceki'}).click()
  await page.getByRole('radio',{name:'B',exact:true}).click()
- await page.getByRole('button',{name:'Sonraki →',exact:true}).click()
+ await expectConfidence(page)
+ await toolbar.getByRole('button',{name:'Deneme ayarları'}).click()
+ await page.locator('.exam-preferences input').uncheck()
+ await page.locator('.exam-preferences').getByRole('button',{name:'Kapat'}).click()
+ await expect(page.locator('.optical .swipe-slot')).toHaveCount(0)
+ await drag(page,page.locator('.questionScroll'),'swipe')
+ await expect(toolbar.locator('.question-counter')).toHaveText('2 / 3')
  await finishExam(page)
  await openWrong(page)
 })

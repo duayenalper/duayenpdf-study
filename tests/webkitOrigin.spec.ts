@@ -65,7 +65,7 @@ test('short landscape WebKit keeps the question visible above the optical contro
  }finally{await browser.close()}
 });
 
-test('WebKit mobil serbest pratikte cevap sonrası kaydırma kontrolü atlar',async({baseURL})=>{
+test('WebKit mobil serbest pratikte yukarı kaydırma Kararsızım olarak ilerler',async({baseURL})=>{
  const {webkit,devices}=await import('playwright');
  const browser=await webkit.launch();
  try{
@@ -78,13 +78,16 @@ test('WebKit mobil serbest pratikte cevap sonrası kaydırma kontrolü atlar',as
   await page.getByRole('radio',{name:'B',exact:true}).tap();
   await expect(page.getByRole('button',{name:'Kontrol et',exact:true})).toBeVisible();
   const box=(await page.locator('.questionScroll').boundingBox())!;
-  const y=box.y+box.height/2;
-  await page.mouse.move(box.x+box.width*.75,y);
+  const x=box.x+box.width*.75,y=box.y+box.height/2;
+  await expect(page.getByRole('button',{name:'Kararsızım: yukarı kaydır'})).toBeInViewport();
+  await page.mouse.move(x,y);
   await page.mouse.down();
-  await page.mouse.move(box.x+box.width*.25,y,{steps:8});
+  await page.mouse.move(x,y-90,{steps:8});
   await page.mouse.up();
   await expect(page.locator('.question-counter')).toHaveText('2 / 4');
   await expect(page.getByRole('region',{name:'Cevap geri bildirimi'})).toHaveCount(0);
   await expect(page.getByLabel('Geçen çalışma süresi')).toBeVisible();
+  await page.getByRole('button',{name:'← Önceki',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Kararsızım: yukarı kaydır'})).toHaveAttribute('aria-pressed','true');
  }finally{await browser.close();}
 });

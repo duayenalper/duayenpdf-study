@@ -2,7 +2,7 @@
 
 ## Ortak soru çözümü
 
-Doğrudan PDF, Kitaplık sayfa seçimi ve fasikül soruları aynı çözüm ekranında açılır. Süreli denemede kalan süre, süresiz çalışmada geçen süre gösterilir. Sayfada gezinmek için **Kaydır** kullanılır. Cevap ve eminlik optikten işaretlenir. Cevabı seçtikten sonra soruyu veya optiği kaydırarak ilerleyebilirsin. Kitaplık’tan başlatılan Test ve Deneme oturumları cevapları sonuçta gösterir. Hazırlık ekranında Serbest pratik seçilirse Kontrol et kullanılabilir. Kontrolü atlayıp kaydırarak ilerlemek de mümkündür.
+Doğrudan PDF, Kitaplık sayfa seçimi ve fasikül soruları aynı çözüm ekranında açılır. Süreli denemede kalan süre, süresiz çalışmada geçen süre gösterilir. Sayfada gezinmek için **Kaydır** kullanılır. Cevap ve eminlik optikten işaretlenir. Eminlik açıkken cevabı seçince standart üç seçenek görünür. Yukarı kaydırma Kararsızım olarak işaretler ve ilerletir. Doğrudan PDF ve Kitaplık aynı eminlik ayarını kullanır. Eminlik kapalıyken optiğin üstünde bu seçenekler için yer ayrılmaz. Kitaplık’tan başlatılan Test ve Deneme oturumları cevapları sonuçta gösterir. Hazırlık ekranında Serbest pratik seçilirse Kontrol et kullanılabilir. Kontrolü atlayıp kaydırarak ilerlemek de mümkündür.
 
 Bitmiş, anahtarlı PDF ve fasikül testlerindeki yanlışlar aynı Defterim listesine girer. Deneme kontrolünde, sonuçta ve soru incelemede cevabı işaretlenmemiş sorular **Boş** görünür. Defterim’de boş çalışma kaydı oluşması için öğrencinin soruyu açıkça boş bırakması gerekir. Açık uçlu alıştırmalar aynı kalem ve gezinmeyi kullanır, ilerlemesi fasikülde kaydedilir. Uzun bir Kitaplık PDF’sinden sayfa seçildiğinde diğer sayfaların metni anahtarı eşleştirmek için okunur, yalnız seçilen sayfalar görsele dönüştürülür.
 

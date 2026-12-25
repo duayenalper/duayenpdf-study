@@ -46,6 +46,7 @@ export function Solver({solver,close,setPromptPreference,renderQuestion,question
  const pinch=useRef({distance:0,zoom:1});
  if(!active||!q)return null;
  const showFinish=!!example||!nextQuestion;
+ const reserveConfidenceSpace=active.prompt!==false&&!showCheck;
  const blocked=!!slideOut||!!transition||!!closing;
  const answer=active.answers[q.id];
  const key=review?verifiedKey(q):undefined;
@@ -135,7 +136,7 @@ export function Solver({solver,close,setPromptPreference,renderQuestion,question
     {firstMark&&firstMark.answer!==answer&&<small>İlk işaretin {firstMark.answer} · Son cevabın {answer||'Boş'}</small>}
    </div>}
    {showCheck&&<button type="button" className="check-answer" disabled={blocked} onClick={checkAnswer}>{checkedQuestion?'Kontrolü aç':'Kontrol et'}</button>}
-   {!active.finished&&!review&&!openResponse&&(swipeReady||showFinish||!showCheck)&&<div className="swipe-slot">
+   {!active.finished&&!review&&!openResponse&&(swipeReady||showFinish||reserveConfidenceSpace)&&<div className="swipe-slot">
     {swipeReady?<div className="swipe-hint" role="group" aria-label={hasAnswer?'Cevabından ne kadar eminsin? Kaydırarak seç':'Bu soruyu neden boş bıraktın? Kaydırarak seç'}>
      <p className="swipe-hint-title">{hasAnswer?'Ne kadar eminsin?':'Neden boş?'} {active.index<2&&<span>{example?'Dokun veya kaydır':'Optiği tutup kaydır'}</span>}</p>
      <div className="swipe-options">{swipeOptions.map(o=><button type="button" key={o.dir} className={`swipe-option swipe-${o.dir}`}

@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 
 export type BookRequest = {
- file: File; mode:'instant'|'end'; from:number; to:number; subject:string; key:string; seconds?:number; confidence?:boolean; inspect?:boolean
+ file: File; mode:'instant'|'end'; from:number; to:number; subject:string; key:string; seconds?:number; inspect?:boolean
 };
 
 function valid(r:BookRequest){
@@ -9,7 +9,7 @@ function valid(r:BookRequest){
   (r.mode==='instant'||r.mode==='end') && typeof r.subject==='string' &&
   typeof r.key==='string' && Number.isSafeInteger(r.from) && Number.isSafeInteger(r.to) &&
   (r.seconds===undefined||Number.isInteger(r.seconds)&&r.seconds>=0&&r.seconds<=3600) &&
-  (r.confidence===undefined||typeof r.confidence==="boolean") && r.from>=1 && r.to>=r.from;
+  r.from>=1 && r.to>=r.from;
 }
 
 // The existing Library schema stores metadata in books, PDF bytes in documents.
@@ -54,7 +54,7 @@ export function usePersonalBook(enabled:boolean){
  return found;
 }
 
-export function Books({adding,personal,begin,target,upload,duration,confidence}:{target:string;upload:(file:File)=>void;duration:number;confidence:boolean;adding:boolean;personal:boolean;begin:(r:BookRequest)=>void}){
+export function Books({adding,personal,begin,target,upload,duration}:{target:string;upload:(file:File)=>void;duration:number;adding:boolean;personal:boolean;begin:(r:BookRequest)=>void}){
  const frame=useRef<HTMLIFrameElement>(null);
  const [expanded,expand]=useState(false);
  const [state,setState]=useState<'loading'|'ready'|'error'>('loading');
@@ -80,6 +80,6 @@ export function Books({adding,personal,begin,target,upload,duration,confidence}:
  return <>
   {state==='error'&&<p role="alert">Kitaplık yüklenemedi. <button onClick={()=>{setState('loading');retry(version+1)}}>Yeniden dene</button></p>}
   <iframe key={version} ref={frame} className={'study-library'+(expanded?' expanded':'')} title="Duayen Kitaplık"
-   src={import.meta.env.BASE_URL+'kitaplik/index.html?seconds='+duration+'&confidence='+Number(confidence)+(target?'#'+target:adding?'#add':personal?'':'#demo')}/>
+   src={import.meta.env.BASE_URL+'kitaplik/index.html?seconds='+duration+(target?'#'+target:adding?'#add':personal?'':'#demo')}/>
  </>;
 }

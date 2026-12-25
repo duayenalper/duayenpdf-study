@@ -7,7 +7,7 @@
 
 ### Ortak soru çözümü ve yanlış listesi
 
-- Doğrudan PDF, Kitaplık, fasikül, plan ve tekrar girişleri ortak çözüm modülünü kullanır. Fasikül testleri ortak deneme özetinde açılır.
+- Doğrudan PDF, Kitaplık, fasikül, plan ve tekrar girişleri ortak çözüm modülünü kullanır. Fasikül testleri ortak deneme özetinde açılır. Kitaplık ve doğrudan PDF, eminlik seçeneklerini ve üç yönlü kaydırmayı aynı çözüm ayarından alır.
 - Deneme kontrolünde ve sonuçta işaretsiz sorular boş görünür. Defterim, tamamlanan girişimlerden mevcut yanlış, açık boş ve şüpheli doğru kurallarıyla türetilir.
 - Eski fasikül sonuçları ortak özette açılır. Karma kaynak ve yedek regresyonları Playwright ile sınanır. Fiziksel cihaz kabulü açık.
 
