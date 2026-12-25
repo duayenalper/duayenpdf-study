@@ -217,7 +217,23 @@
 @media(max-width:420px){#root .du-course .tk-block p,#root .du-course .du-reading p,#root .du-course .tk-choices button{font-size:18px}.du-rule{font-size:19px}}
 
 /* Preserve brand action contrast through high-specificity hover styles. */
-#root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled){background:#67509a;color:#fff;border-color:#67509a}
-#root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):hover,#root .tk-shelf dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):focus-visible{background:#49326d;color:#fff;border-color:#49326d}
+#root dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled){background:#67509a;color:#fff;border-color:#67509a}
+#root dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):hover,#root dialog.tk .du-course .tk-bottom button.tk-primary:not(:disabled):focus-visible{background:#49326d;color:#fff;border-color:#49326d}
 
 .du-pdf-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.du-pdf-links a{border:1px solid var(--edge);border-radius:10px;padding:9px 12px;text-decoration:none;color:inherit;background:var(--card);font-weight:600;font-size:13px}.du-pdf-links a:hover,.du-pdf-links a:focus-visible{text-decoration:underline}
+
+#root .exam-main .course-exam-question {
+ width:100%;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+ background:#fff;color:#121826;line-height:1.45;font-size:clamp(15px,2.8vw,19px);
+ padding:clamp(10px,3vw,24px);overflow-wrap:anywhere;
+}
+#root .course-exam-question p {margin:0 0 .55rem;color:inherit}
+#root .course-exam-choices {display:grid;gap:.35rem;list-style:none;padding:0;margin:0}
+#root .course-exam-choices li {display:flex;gap:.6rem;align-items:baseline}
+#root .exam-main .questionScroll.swipe-mode:has(.course-exam-question) {touch-action:pan-y}
+#root .exam-main .questionScroll.swipe-mode:has(.course-exam-question) .continuous-stage>svg {pointer-events:none}
+#root .exam-main .course-exam-help {min-width:0;grid-column:1/-1}
+#root .course-exam-help .course-exam-explanation {max-height:min(24dvh,150px);overflow:auto;padding:.45rem .65rem}
+#root .course-exam-help button {min-height:44px}
+
+#root dialog.tk .course-launch-status {position:absolute;inset:auto 1rem 1rem;max-width:48rem;margin-inline:auto;padding:.75rem;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:10px;pointer-events:none}

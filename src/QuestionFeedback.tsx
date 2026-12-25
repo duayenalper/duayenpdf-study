@@ -7,7 +7,7 @@ const reasons: {id:ReflectionReason;label:string}[]=[
  {id:'calculation',label:'İşlem hatası'}, {id:'interpretation',label:'Yanlış yorumladım'},
  {id:'time',label:'Zaman yetmedi'}, {id:'other',label:'Diğer'}
 ];
-export function QuestionFeedback({question,answer,reflection,onReflection,onContinue}:{question:Question;answer?:string;reflection:QuestionReflection;onReflection:(value:QuestionReflection)=>void;onContinue:()=>void}){
+export function QuestionFeedback({question,answer,reflection,onReflection,onContinue,clock}:{question:Question;answer?:string;reflection:QuestionReflection;onReflection:(value:QuestionReflection)=>void;onContinue:()=>void;clock?:React.ReactNode}){
  const [collapsed,setCollapsed]=useState(false);
  const [details,setDetails]=useState(false);
  const [solutionOpen,setSolutionOpen]=useState(false);
@@ -19,7 +19,7 @@ export function QuestionFeedback({question,answer,reflection,onReflection,onCont
  const title=status==='correct'?'Doğru cevap':status==='wrong'?'Yanlış cevap':status==='blank'?'Bu soru boş kaldı':'Kontrol edilemiyor';
  const needReflection=status==='wrong'||status==='blank';
  return <section className={'question-feedback is-'+status+(collapsed?' is-collapsed':'')} aria-label="Cevap geri bildirimi">
-  <div className="feedback-card-heading"><span className="feedback-symbol" aria-hidden="true">{status==='correct'?'✓':status==='wrong'?'↺':status==='blank'?'—':'?'}</span><div><h2 ref={heading} tabIndex={-1}>{title}</h2></div><button className="feedback-collapse" type="button" aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?'Değerlendirmeyi aç':'Soruyu incele'}</button></div>
+  <div className="feedback-card-heading"><span className="feedback-symbol" aria-hidden="true">{status==='correct'?'✓':status==='wrong'?'↺':status==='blank'?'—':'?'}</span><div><h2 ref={heading} tabIndex={-1}>{title}</h2>{clock}</div><button className="feedback-collapse" type="button" aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?'Değerlendirmeyi aç':'Soruyu incele'}</button></div>
   {!collapsed&&<div className="feedback-body">
    {key?<div className="feedback-answers"><span>Senin cevabın: <b>{answer||'Boş'}</b></span><span className="feedback-correct-answer">Doğru cevap: {key}</span></div>:<p>Bu soru için doğrulanmış cevap anahtarı yok.</p>}
    {needReflection&&<><div className="feedback-reflection"><span>Hatanı anladın mı?</span><div className="feedback-chips"><button type="button" aria-pressed={reflection.understanding==='understood'} onClick={()=>onReflection({...reflection,understanding:reflection.understanding==='understood'?undefined:'understood'})}>Anladım</button><button type="button" aria-pressed={reflection.understanding==='review'} onClick={()=>onReflection({...reflection,understanding:reflection.understanding==='review'?undefined:'review'})}>Tekrar çalışmalıyım</button></div></div>

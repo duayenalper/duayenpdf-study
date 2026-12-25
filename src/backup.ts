@@ -21,10 +21,10 @@ const goal=(v:unknown)=>v===null||(num(v)&&Number.isInteger(v)&&v>=1&&v<=10000);
 function validAttempt(v:unknown):v is Attempt{
  if(!object(v)||!str(v.id)||!object(v.bank)||!str(v.bank.id)||!str(v.bank.title)||!Array.isArray(v.bank.questions)||!v.bank.questions.length)return false;
  const questions=v.bank.questions;
- if(!questions.every(q=>object(q)&&str(q.id)&&str(q.section)&&num(q.number)&&Array.isArray(q.labels)&&q.labels.length>0&&q.labels.every(str)&&Array.isArray(q.images)&&q.images.length>0&&q.images.every((i:unknown)=>str(i)&&i.startsWith('data:image/'))&&(q.answer===undefined||q.answer===''||str(q.answer)&&q.labels.includes(q.answer))))return false;
+ if(!questions.every(q=>object(q)&&str(q.id)&&str(q.section)&&num(q.number)&&Array.isArray(q.labels)&&q.labels.length>0&&q.labels.every(str)&&Array.isArray(q.images)&&q.images.length>0&&(q.accessibleText===undefined||str(q.accessibleText))&&q.images.every((i:unknown)=>str(i)&&i.startsWith('data:image/'))&&(q.answer===undefined||q.answer===''||str(q.answer)&&q.labels.includes(q.answer))))return false;
  const ids=new Set(questions.map(q=>q.id));
  if(ids.size!==questions.length||!num(v.index)||!Number.isInteger(v.index)||v.index>=questions.length||!num(v.start)||!(v.end===null||num(v.end))||!(v.finished===undefined||num(v.finished)))return false;
- if(!map(v.answers,str)||!map(v.flags,strings)||!map(v.times,num)||!map(v.ink,s=>Array.isArray(s)&&s.every(x=>object(x)&&num(x.part)&&Array.isArray(x.points)&&x.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n))))))return false;
+ if(!map(v.answers,str)||!map(v.flags,strings)||!map(v.times,num)||!map(v.ink,s=>Array.isArray(s)&&s.every(x=>object(x)&&(num(x.part)||x.part===-1)&&Array.isArray(x.points)&&x.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n))))))return false;
  if(v.firstMarks!==undefined&&!map(v.firstMarks,m=>object(m)&&str(m.answer)&&num(m.at)&&m.at<=8640000000000000))return false;
  if(v.checkOf!==undefined&&!map(v.checkOf,str))return false;
  if(v.checked!==undefined&&!map(v.checked,x=>typeof x==='boolean'))return false;

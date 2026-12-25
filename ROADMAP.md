@@ -1,5 +1,10 @@
 # Duayen PDF Study — Yol haritası
 
+### Ortak soru çözümü ve yanlış listesi
+
+- Aynı çözüm ekranı, saat, kalem ve soru gezinmesi. Doğrudan PDF, Kitaplık sayfa seçimi ve TYT fasikülleri.
+- Tamamlanan anahtarlı fasikül testleri, mevcut Defterim ve kişisel yedek akışını kullanır. Fiziksel cihaz kabulü açık.
+
 ### Normal PDF hazırlığında motor karşılaştırması
 
 - [x] Aynı sayfa aralığında PDF.js, Go ve Rust soru, kırpım, anahtar ve süre karşılaştırması.

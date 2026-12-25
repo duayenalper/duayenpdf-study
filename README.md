@@ -1,5 +1,11 @@
 # Duayen Study
 
+## Ortak soru çözümü
+
+Doğrudan PDF, Kitaplık sayfa seçimi ve fasikül soruları aynı çözüm ekranında açılır. Süreli denemede kalan süre, süresiz çalışmada geçen süre gösterilir. Sayfada gezinmek için **Kaydır** kullanılır. Cevap ve eminlik optikten işaretlenir.
+
+Bitmiş, anahtarlı PDF ve fasikül testlerindeki yanlışlar aynı Defterim listesine girer. Açık uçlu alıştırmalar aynı kalem ve gezinmeyi kullanır, ilerlemesi fasikülde kaydedilir. Bu alıştırmalarda otomatik puanlama yoktur. Uzun bir Kitaplık PDF’sinden sayfa seçildiğinde diğer sayfaların metni anahtarı eşleştirmek için okunur, yalnız seçilen sayfalar görsele dönüştürülür.
+
 ## Normal PDF yüklemesinde motor karşılaştırması
 
 PDF’yi normal yükleme yoluyla açıp sayfa aralığını seçin. **Motorları karşılaştır**, aynı aralıktaki PDF.js, Go ve Rust soru sonuçlarını, kırpımları, cevap anahtarı eşleşmelerini ve analiz sürelerini yan yana gösterir. Anahtar araması belgenin tamamını kapsar. Kırpımlar ortak PDF.js sayfa görüntülerinden üretilir. Süreler motor açılışı, sayfa çizimi ve OCR’ı içermez. Go ve Rust cevabı doğrudan PDF’den ararken PDF.js hazırlanmış metni kullanır.

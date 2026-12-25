@@ -40,14 +40,15 @@ function trimPrintedNumber(canvas:HTMLCanvasElement,region:Region,items:Position
  region.w=region.x+region.w-left;region.x=left;
 }
 
-export async function openPdf(file:File,progress?:(done:number,total:number)=>void,selection?:{from:number;to:number}):Promise<Page[]>{
+export async function openPdf(file:File,progress?:(done:number,total:number)=>void,selection?:{from:number;to:number;readOtherText?:boolean}):Promise<Page[]>{
  const doc=await pdfjs.getDocument({data:await readFileBytes(file),cMapUrl:import.meta.env.BASE_URL+'pdf/cmaps/',cMapPacked:true,standardFontDataUrl:import.meta.env.BASE_URL+'pdf/fonts/'}).promise;
  const pages:Page[]=[];
  let test:string|undefined;
  try{
   for(let i=1;i<=doc.numPages;i++){
    // Preserve original page indices without rasterising an entire large book.
-   if(selection&&doc.numPages>30&&(i<selection.from||i>selection.to)){
+   const skipped=!!selection&&doc.numPages>30&&(i<selection.from||i>selection.to);
+   if(skipped&&!selection?.readOtherText){
     pages.push({image:'',text:'',regions:[],skipped:true});
     continue;
    }
@@ -55,9 +56,11 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    const base=p.getViewport({scale:1});
    const scale=Math.min(2,Math.sqrt(4_000_000/(base.width*base.height)),4096/Math.max(base.width,base.height));
    const v=p.getViewport({scale});
-   const c=document.createElement('canvas');
-   c.width=v.width;c.height=v.height;
-   await p.render({canvasContext:c.getContext('2d')!,viewport:v}).promise;
+   const c=skipped?undefined:document.createElement('canvas');
+   if(c){
+    c.width=v.width;c.height=v.height;
+    await p.render({canvasContext:c.getContext('2d')!,viewport:v}).promise;
+   }
    const analysisStarted=performance.now();
    const items=(await p.getTextContent()).items.filter(x=>'str' in x);
    const rows:{y:number,items:{x:number,text:string}[]}[]=[];
@@ -93,19 +96,20 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    const questionItems=answerKeyStartY===undefined?positioned:positioned.filter(x=>x.y<answerKeyStartY);
    const regions=questionRegions(questionItems,starts,columns,i-1,test,'pdf');
    const shared=sharedStems(questionItems,starts,regions);
-   for(const region of regions)trimPrintedNumber(c,region,questionItems);
+   if(c)for(const region of regions)trimPrintedNumber(c,region,questionItems);
    const analysisMs=performance.now()-analysisStarted;
    pages.push({
     analysisMs,
-    image:c.toDataURL('image/png'),
+    ...(skipped?{skipped:true}:{}),
+    image:c?.toDataURL('image/png')??'',
     text,
     regions:isAnswerKey?[]:regions,
     keyCandidates:keyCandidates.length?keyCandidates:undefined,
-    shared:shared.length?shared:undefined,
+    shared:!skipped&&shared.length?shared:undefined,
     isAnswerKey,
     answerKeyStartY,
    });
-   c.width=0;c.height=0;p.cleanup();
+   if(c){c.width=0;c.height=0}p.cleanup();
    progress?.(i,doc.numPages);
    await new Promise<void>(resolve=>setTimeout(resolve,0));
   }

@@ -73,7 +73,7 @@ export function Output({pack,close,edit}:{pack:Pack;close:()=>void;edit:Edit}){
  <button onClick={close}>Değişiklik yapmadan kapat</button></>}
  {error&&<p role="alert">{error}</p>}</Sheet>
 }
-export function Images({q}: {q:Question}){return <>{q.images.map((src,i)=><img key={i} src={src} loading="lazy" alt={'Soru bölümü '+(i+1)}/>)}</>}
+export function Images({q}: {q:Question}){return <>{q.images.map((src,i)=><img key={i} src={src} loading="lazy" alt={(i===0&&q.accessibleText)||'Soru bölümü '+(i+1)}/>)}</>}
 export type Scope={from:string;to:string;source:string;subject:string}
 const timeLabel=(ms:number)=>{
  const n=Math.max(0,Math.floor(ms/1000))

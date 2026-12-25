@@ -1,4 +1,5 @@
 import {CourseShelf} from "./course/CourseShelf";
+import {CourseQuestion,CourseQuestionHelp,loadCourseAttempt,saveCourseAttempt,type CourseEdits,type CourseSolveRequest} from "./course/solve";
 import {ExamRequest} from './ExamRequestPanel';
 import {reflect,firstMark} from './learningChecks'
 import {Books,usePersonalBook,type BookRequest} from './LibraryShelf';
@@ -83,12 +84,12 @@ function mapStrokeToSurface(s:Stroke,parts:number):Stroke{
  return {...s,points:s.points.map(([x,y])=>[x,s.part*band+y*band] as [number,number])};
 }
 /** One continuous drawable surface for question image(s) + scratch pad — no dead zone between them. */
-function ContinuousInk({images,strokes,change,mode,preview=false}:{images:(string|undefined)[],strokes:Stroke[],change:(s:Stroke[])=>void,mode:string,preview?:boolean}){
+function ContinuousInk({content,alt,images,strokes,change,mode,preview=false}:{content?:React.ReactNode,alt?:string,images:(string|undefined)[],strokes:Stroke[],change:(s:Stroke[])=>void,mode:string,preview?:boolean}){
  const draft=useRef<Stroke|null>(null);const [live,setLive]=useState<Stroke|null>(null);
  const point=(e:React.PointerEvent<SVGSVGElement>):[number,number]=>{const r=e.currentTarget.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
  const parts=Math.max(images.length,1,...strokes.filter(s=>s.part>=0).map(s=>s.part+1));
  const visible=[...strokes,...(live?[live]:[])].map(s=>mapStrokeToSurface(s,parts));
- return <div className="paper paper-continuous"><div className="paper-stage continuous-stage">{images.map((img,i)=>img?<img key={i} src={img} alt="Özgün soru bölgesi" draggable={false}/>:<div key={i} className="work" aria-hidden="true"/>)}{!preview&&<svg aria-label="Çizim alanı" viewBox="0 0 1000 1000" preserveAspectRatio="none" onPointerDown={e=>{if(!e.isPrimary){draft.current=null;setLive(null);return}if(mode==='swipe')return;e.currentTarget.setPointerCapture(e.pointerId);const p=point(e);if(mode==='erase'){change(strokes.filter(s=>!mapStrokeToSurface(s,parts).points.some(x=>Math.hypot(x[0]-p[0],x[1]-p[1])<.045)));return}draft.current={part:-1,points:[p]};setLive(draft.current)}} onPointerMove={e=>{if(draft.current){draft.current={...draft.current,points:[...draft.current.points,point(e)]};setLive(draft.current)}}} onPointerUp={()=>{if(draft.current)change([...strokes,draft.current]);draft.current=null;setLive(null)}} onPointerCancel={()=>{draft.current=null;setLive(null)}}>{visible.map((s,i)=><polyline key={i} points={s.points.map(pt=>pt.map(x=>x*1000).join(',')).join(' ')} fill="none" stroke={INK_COLOR} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/>)}</svg>}</div></div>
+ return <div className="paper paper-continuous"><div className="paper-stage continuous-stage">{content}{images.map((img,i)=>img?<img key={i} src={img} alt={(i===0&&alt)||"Özgün soru bölgesi"} draggable={false}/>:<div key={i} className="work" aria-hidden="true"/>)}{!preview&&<svg aria-label="Çizim alanı" viewBox="0 0 1000 1000" preserveAspectRatio="none" onPointerDown={e=>{if(!e.isPrimary){draft.current=null;setLive(null);return}if(mode==='swipe')return;e.currentTarget.setPointerCapture(e.pointerId);const p=point(e);if(mode==='erase'){change(strokes.filter(s=>!mapStrokeToSurface(s,parts).points.some(x=>Math.hypot(x[0]-p[0],x[1]-p[1])<.045)));return}draft.current={part:-1,points:[p]};setLive(draft.current)}} onPointerMove={e=>{if(draft.current){draft.current={...draft.current,points:[...draft.current.points,point(e)]};setLive(draft.current)}}} onPointerUp={()=>{if(draft.current)change([...strokes,draft.current]);draft.current=null;setLive(null)}} onPointerCancel={()=>{draft.current=null;setLive(null)}}>{visible.map((s,i)=><polyline key={i} points={s.points.map(pt=>pt.map(x=>x*1000).join(',')).join(' ')} fill="none" stroke={INK_COLOR} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/>)}</svg>}</div></div>
 }
 function App(){
  const [visual]=useState<VisualIdentity>(initialVisual);
@@ -114,7 +115,7 @@ function App(){
  const [feedback,setFeedback]=useState<'instant'|'end'>('end'),[prompt,setPrompt]=useState(true),[transition,setTransition]=useState<{target:number,phase:'feedback'|'finish'}|null>(null),[archive,setArchive]=useState<Record<string,'archived'|'hidden'>>({}),[historyTab,setHistoryTab]=useState('Öğrenme listesi'),[filter,setFilter]=useState('Tümü');
  const [keyMatches,setKeyMatches]=useState<Record<string,KeyMatch>>({}),[keyReviewed,setKeyReviewed]=useState(false);
  const [teacher,setTeacher]=useState(false);
- const [ocrReady,setOcrReady]=useState(false),[offline,setOffline]=useState(false),[size,setSize]=useState(0),[progress,setProgress]=useState(''),[progressPct,setProgressPct]=useState<number|null>(null),[settings,setSettings]=useState(false),[mode,setMode]=useState<'pen'|'erase'|'swipe'>('pen'),[zoom,setZoom]=useState(1),[now,setNow]=useState(Date.now()),[review,setReview]=useState(false);
+ const [ocrReady,setOcrReady]=useState(false),[offline,setOffline]=useState(false),[size,setSize]=useState(0),[progress,setProgress]=useState(''),[progressPct,setProgressPct]=useState<number|null>(null),[settings,setSettings]=useState(false),[mode,setMode]=useState<'pen'|'erase'|'swipe'|'browse'>('pen'),[zoom,setZoom]=useState(1),[now,setNow]=useState(Date.now()),[review,setReview]=useState(false);
  const [lastBackupAt,setLastBackupAt]=useState<number|null>(()=>{try{const v=localStorage.getItem('duayen-last-backup-at');return v&&Number.isFinite(+v)?+v:null}catch{return null}});
  const [slideOut,setSlideOut]=useState<{dir:SwipeDir;dx:number;dy:number}|null>(null);
  const slideTimer=useRef<number|null>(null);
@@ -191,7 +192,27 @@ function App(){
   const saved=writeStudyLabels(next);setStudyLabels(saved);
   if(!saved.includes(focusClock.label)&&saved[0])focusClock.setLabel(saved[0]);
  }
+ const [courseAnchor,setCourseAnchor]=useState<HTMLDivElement|null>(null);
+ const courseSession=useRef<{request:CourseSolveRequest;original:Attempt;furthest:number;closing:boolean;edits:CourseEdits}|undefined>(undefined);
+ const courseBanks=useRef(new WeakSet<Bank>());
+ const [courseLaunchError,setCourseLaunchError]=useState('');
+ const [courseHelp,setCourseHelp]=useState<{id:string;level:number}>();
  function persist(a:Attempt){
+  if(courseBanks.current.has(a.bank)){
+   const session=courseSession.current,previous=current.current;
+   if(!session||session.original.id!==a.id||(previous&&previous.id!==a.id))return;
+   current.current=a;setActive(a);
+   if(!previous)return;
+   session.furthest=Math.max(session.furthest,a.index);
+   if(previous.answers!==a.answers||previous.ink!==a.ink){
+    for(const {id} of session.request.items){
+     if(previous.answers[id]!==a.answers[id])session.edits.marks.add(id);
+     if(previous.ink[id]!==a.ink[id])session.edits.ink.add(id);
+    }
+    void trackWrite(saveCourseAttempt(session.request,previous,a)).catch(()=>setError('Fasikül ilerlemesi kaydedilemedi. Çıkarken yeniden denenecek.'));
+   }
+   return;
+  }
   if(a.id===sampleAttempt.current){current.current=a;setActive(a);return}
   // A delayed callback from a discarded example must never reach recovery or storage.
   if(exampleBanks.current.has(a.bank))return
@@ -250,7 +271,7 @@ function App(){
  }
  const [comparisonFile,setComparisonFile]=useState<File>();
  const [comparing,setComparing]=useState(false);
- async function open(file:File,request?:BookRequest){setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'),request);setComparisonFile(request?undefined:file);setComparing(false);setBook(request&&{confidence:request.confidence,key:request.key,subject:request.subject,from:request.from,to:request.to,mode:request.mode});setPages(p);setAdding(false);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(groupPdfRegions(p));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange(request?request.from+'-'+request.to:'1-'+p.length);if(p.some(x=>!x.text.trim()&&!x.skipped)&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
+ async function open(file:File,request?:BookRequest){setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'),request&&{from:request.from,to:request.to,readOtherText:true});setComparisonFile(request?undefined:file);setComparing(false);setBook(request&&{confidence:request.confidence,key:request.key,subject:request.subject,from:request.from,to:request.to,mode:request.mode});setPages(p);setAdding(false);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(groupPdfRegions(p));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange(request?request.from+'-'+request.to:'1-'+p.length);if(p.some(x=>!x.text.trim()&&!x.skipped)&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
  async function prepare(autoStart=false,selection?:PdfSelection){
  setBusy('Soru görselleri hazırlanıyor…');try{
  const bounds=range.split('-').map(Number);
@@ -428,12 +449,55 @@ function App(){
  {backup&&<div className="backup-preview"><h3>Yedek önizleme</h3><p>{backup.attempts.length} deneme · {new Set(backup.attempts.flatMap(a=>a.bank.questions.map(q=>q.id))).size} farklı soru · {backup.attempts.reduce((n,a)=>n+Object.keys(a.activity||{}).length,0)} çalışma kaydı</p><p>Mevcut denemeler korunur; aynı kimlikli kayıtlar atlanır.</p><button className="primary" disabled={restoreBusy} onClick={restorePersonal}>Geri yükle</button><button disabled={restoreBusy} onClick={()=>setBackup(null)}>İptal</button></div>}
  {dataNotice&&<p role="status">{dataNotice}</p>}</section></>;
  const settingsPanel=<>{preferences}{ocrSettings}</>
-  const q=active?.bank.questions[active.index];
+  async function beginCourse(request:CourseSolveRequest,signal:AbortSignal){
+  if(!request.items.length||current.current||busy)return;
+  setError('');setCourseLaunchError('');setBusy('Fasikül soruları hazırlanıyor…');
+  try{
+   await waitWrites();
+   const attempt=await loadCourseAttempt(request,uid(),prompt);
+   if(signal.aborted)return;
+   if(!request.testId)await trackWrite(saveCourseAttempt(request,attempt,attempt,{step:request.items[0].id,seen:request.before}));
+   if(signal.aborted)return;
+   courseBanks.current.add(attempt.bank);
+   courseSession.current={request,original:attempt,furthest:0,closing:false,edits:{marks:new Set(),ink:new Set()}};
+   setCourseHelp(undefined);
+   focus(false);resume(attempt);window.scrollTo(0,0);
+  }catch(e){if(!signal.aborted)setCourseLaunchError(errorText(e))}
+  finally{setBusy('')}
+ }
+ async function endCourse(finished:boolean){
+  const session=courseSession.current,a=current.current;
+  if(!session||!a||session.closing)return;
+  flushSwipe();accrue();
+  session.closing=true;
+  try{
+   await waitWrites();
+   const latest=current.current;
+   if(!latest||latest.id!==a.id)return;
+   const request=session.request;
+   const position=latest.index;
+   const seen=request.testId?undefined:request.items.slice(0,finished?request.items.length:session.furthest).map(item=>item.id);
+   const step=request.testId?undefined:finished&&request.after?request.after:request.items[position].id;
+   const result=await trackWrite(saveCourseAttempt(request,session.original,latest,{seen,step,submit:finished,edits:session.edits}));
+   if(!result)return;
+   if(result.attempts){all.current=result.attempts;setAttempts(result.attempts)}
+   back();courseSession.current=undefined;setCourseHelp(undefined);setError('');
+   request.complete(result.progress,finished);
+  }catch(e){setError('Fasikül ilerlemesi kaydedilemedi. '+errorText(e))}
+  finally{session.closing=false}
+ }
+ const q=active?.bank.questions[active.index];
+ const course=active&&courseBanks.current.has(active.bank)?courseSession.current?.request:undefined;
+ const courseItem=course&&active?course.items[active.index]:undefined;
+ const examClock=active&&!active.finished&&<span className="exam-clock" aria-label={active.end?'Kalan sınav süresi':'Geçen çalışma süresi'}>
+  {fmt(active.end?(active.end-now)/1000:Object.values(active.times).reduce((sum,time)=>sum+time,0)/1000)}
+ </span>;
+ const openCourse=!!course&&!course.testId;
  const practice=!!active&&feedbackMode(active)==='instant';
  const checkedQuestion=!!(practice&&active&&q&&active.checked?.[q.id]);
  const feedbackOpen=!!(practice&&active&&!active.finished&&transition?.phase==='feedback');
  const nextQuestion=active?.bank.questions[active.index+1];const solving=!!(active&&q&&(!active.finished||review));const update=(patch:Partial<Attempt>)=>{
-  const a=current.current;if(!a)return;
+  const a=current.current;if(!a||courseSession.current?.closing)return;
   let next={...a,...patch};
   if(!a.finished&&(patch.answers||patch.flags||patch.index!==undefined||patch.finished)){
    if(patch.index!==undefined&&patch.index!==a.index)next=trackQuestion(next,a.bank.questions[patch.index].id,Date.now());
@@ -441,15 +505,15 @@ function App(){
   }
   persist(next);
  };
- function go(i:number,patch?:Partial<Attempt>){
+ function go(i:number,patch?:Partial<Attempt>,keepSwipe=false){
   const a=current.current;
   if(a?.finished&&!patch){current.current={...a,index:i};setActive(current.current)}
-  else{accrue();update({...patch,index:i})}setZoom(1);setSlideOut(null);setMode(m=>review?'swipe':m==='swipe'?'pen':m);document.querySelector('.questionScroll')?.scrollTo(0,0);window.scrollTo(0,0)}
+  else{accrue();update({...patch,index:i})}setZoom(1);setSlideOut(null);setMode(m=>review?'swipe':keepSwipe?'browse':m==='swipe'||m==='browse'?'pen':m);document.querySelector('.questionScroll')?.scrollTo(0,0);window.scrollTo(0,0)}
  function back(){flushSwipe();setTransition(null);setSlideOut(null);accrue();current.current=null;setActive(null);setReview(false)}
- function setPromptPreference(v:boolean){if(current.current&&current.current.id===sampleAttempt.current){update({prompt:v});return}setPrompt(v);void trackWrite(save('emojiPrompt',v)).catch(e=>setError(errorText(e)));if(current.current&&!current.current.finished)update({prompt:v})}
+ function setPromptPreference(v:boolean){if(current.current&&(current.current.id===sampleAttempt.current||courseBanks.current.has(current.current.bank))){update({prompt:v});return}setPrompt(v);void trackWrite(save('emojiPrompt',v)).catch(e=>setError(errorText(e)));if(current.current&&!current.current.finished)update({prompt:v})}
  function markArchive(id:string,state:'archived'|'hidden'|null){const next={...archiveRef.current};if(state)next[id]=state;else delete next[id];changeArchive(next)}
- function finish(){accrue();if(current.current&&!current.current.finished)update({finished:Date.now()});setTransition(null);setReview(false)}
- function proceed(target:number){if(target<0){if(current.current?.finished){setTransition(null);setReview(false);return}setTransition({target,phase:'finish'});return}setTransition(null);go(target)}
+ function finish(){if(course){void endCourse(true);return}accrue();if(current.current&&!current.current.finished)update({finished:Date.now()});setTransition(null);setReview(false)}
+ function proceed(target:number){if(target<0){if(openCourse){void endCourse(true);return}if(current.current?.finished){setTransition(null);setReview(false);return}setTransition({target,phase:'finish'});return}setTransition(null);go(target)}
  async function checkAnswer(){
   const a=current.current,item=a?.bank.questions[a.index];
   if(!a||!item||a.finished||feedbackMode(a)!=='instant'||!(item.id in a.answers)||transition||slideOut)return;
@@ -477,7 +541,7 @@ function App(){
  function requestMove(target:number){
   if(!active||!q||transition||slideOut)return;
   if(active.finished||review){if(target<0)setReview(false);else go(target);return}
-  if(target<active.index){go(target);return}
+  if(target>=0&&target<active.index){go(target);return}
   // Confidence is asked on A–E / Boş mark only — not on bare next/finish.
   afterCode(target);
  }
@@ -495,7 +559,7 @@ function App(){
  }
  const marked=!!(active&&q&&q.id in active.answers),hasAnswer=!!(active&&q&&active.answers[q.id]);
  const swipeOptions=hasAnswer?ANSWERED_SWIPES:BLANK_SWIPES;
- const swipeReady=!!(active&&active.prompt!==false&&q&&!active.finished&&!review&&!transition&&!checkedQuestion&&(!practice||!codeOf(active,q))&&(marked||(active.times[q.id]||0)>=BLANK_HINT_MS));
+ const swipeReady=!!(!openCourse&&active&&active.prompt!==false&&q&&!active.finished&&!review&&!transition&&!checkedQuestion&&(!practice||!codeOf(active,q))&&(marked||(active.times[q.id]||0)>=BLANK_HINT_MS));
  function applySwipe(dir:SwipeDir,offset:{dx:number;dy:number}={dx:0,dy:0}){
   const attempt=current.current;
   if(!attempt||!q)return;
@@ -519,13 +583,13 @@ function App(){
   };
   slideTimer.current=window.setTimeout(flushSwipe,260);
  }
- const reviewSwipe=useReviewSwipe(review&&mode==='swipe'&&zoom===1,step=>{
+ const questionSwipe=useReviewSwipe((review&&mode==='swipe'||mode==='browse')&&zoom===1&&!transition,step=>{
   if(!active)return
   const target=active.index+step
-  if(target>=0&&target<active.bank.questions.length)go(target)
+  if(target>=0&&target<active.bank.questions.length)go(target,undefined,true)
  })
  const swipeBody=useSwipe(mode==='swipe'&&(swipeReady||!!(active&&(active.finished||review))),applySwipe,answer=>{if(answer)markAnswer(answer)});
- const swipeOptic=useSwipe(!!active&&!active.finished&&!review&&!transition||!!(active&&(active.finished||review)),applySwipe,answer=>{if(answer)markAnswer(answer)});
+ const swipeOptic=useSwipe(!openCourse&&!!active&&!active.finished&&!review&&!transition||!!(active&&(active.finished||review)),applySwipe,answer=>{if(answer)markAnswer(answer)});
  const swipeOffset=swipeOptic.offset||swipeBody.offset;
  const dragProgress=swipeOffset?Math.min(1,Math.hypot(swipeOffset.dx,swipeOffset.dy)/160):0;
  const revealNext=!!(slideOut||swipeOffset);
@@ -763,7 +827,7 @@ function App(){
 
  // Hide over exam optical controls — the pill sat on answer bubbles after auto-start.
 
- return <>{pack&&<Output edit={editRows} pack={pack} close={()=>output(undefined)}/>}{!solving&&!sample&&<header className="top-app-bar"><div className="brand-lockup"><img src={import.meta.env.BASE_URL+'icon.svg'} alt="" className="brand-icon"/><div><span className="brand">{brand.markPrimary}<span>{brand.markAccent}</span></span></div></div><div className="header-actions"><button type="button" className="header-settings" aria-current={tab==="profile"?"page":undefined} aria-label="Ayarlar" title="Ayarlar ve profil" onClick={()=>homeScreen?navigate(tab==='profile'?previousTab.current[programs.role]:'profile'):setSettings(!settings)}><UserRound size={21}/></button></div></header>}{focusOpen&&homeScreen&&programs.role==='student'&&<aside className="focus-pop dashboard" aria-label="Odak araçları"><button className="fold" onClick={()=>focus(false)}>Küçült</button><FocusHero day={day} headline="Odak" emphasis="" support="" studiedMs={studiedMs} clock={focusClock}/><FocusHistory sessions={focusSessions} day={day}/></aside>}<main className={solving?'exam-main':!active&&!pages.length&&!bank?'home-main':'content-main'}>{error&&<div role="alert" className="notice">{error}<button onClick={()=>setError('')}>Kapat</button></div>}{busy&&<p role="status" className="notice">{busy}</p>}{settings&&!solving&&!homeScreen&&settingsPanel}
+ return <><CourseShelf track={studyTrack} anchor={courseAnchor} paused={!!course} loading={busy==='Fasikül soruları hazırlanıyor…'} error={courseLaunchError} solve={beginCourse}/>{pack&&<Output edit={editRows} pack={pack} close={()=>output(undefined)}/>}{!solving&&!sample&&<header className="top-app-bar"><div className="brand-lockup"><img src={import.meta.env.BASE_URL+'icon.svg'} alt="" className="brand-icon"/><div><span className="brand">{brand.markPrimary}<span>{brand.markAccent}</span></span></div></div><div className="header-actions"><button type="button" className="header-settings" aria-current={tab==="profile"?"page":undefined} aria-label="Ayarlar" title="Ayarlar ve profil" onClick={()=>homeScreen?navigate(tab==='profile'?previousTab.current[programs.role]:'profile'):setSettings(!settings)}><UserRound size={21}/></button></div></header>}{focusOpen&&homeScreen&&programs.role==='student'&&<aside className="focus-pop dashboard" aria-label="Odak araçları"><button className="fold" onClick={()=>focus(false)}>Küçült</button><FocusHero day={day} headline="Odak" emphasis="" support="" studiedMs={studiedMs} clock={focusClock}/><FocusHistory sessions={focusSessions} day={day}/></aside>}<main className={solving?'exam-main':!active&&!pages.length&&!bank?'home-main':'content-main'}>{error&&<div role="alert" className="notice">{error}<button onClick={()=>setError('')}>Kapat</button></div>}{busy&&<p role="status" className="notice">{busy}</p>}{settings&&!solving&&!homeScreen&&settingsPanel}
 {!loaded?<p>Yükleniyor…</p>:active&&q?<>{active.finished&&!review?sample?<sample.ui.SampleResult key={active.id} active={active} previous={sample.previous} day={day}
  open={i=>{go(i);setMode('swipe');setReview(true)}}
  restart={()=>{setSample({...sample,previous:[]});beginExample(sample.bank)}}
@@ -781,18 +845,21 @@ function App(){
  bookLabel={resumable?'Çalışmama dön':hasBook?'Kitaplığıma dön':'Kitabımı ekle'}/>:<><div className="topline"><button aria-label="Denemeden çık, ilerlemeyi kaydet" onClick={back}>‹</button><strong>{active.bank.title}</strong><span className="question-counter">{active.bank.questions.length} soru</span></div><ResultSheet key={active.id} a={active} history={attempts} archive={archive} example={active.id===sampleAttempt.current}
  open={i=>{go(i);setMode('swipe');setReview(true)}} retry={questions=>start({...active.bank,questions},{end:null,feedback:'end'})}
  actions={!!resultRows.length&&<button onClick={()=>output({scope:'Bu oturum',rows:resultRows,temporary:sampleAttempt.current===active.id})}><FileText/>PDF oluştur</button>}
- next={!dailyGoal&&finishedAttempts.length===1&&<button onClick={()=>{back();navigate('profile');requestAnimationFrame(()=>{const el=document.querySelector<HTMLDetailsElement>('.profile-list details');if(el)el.open=true})}}>Hedef belirle</button>}/></>:<>{settings&&!active.finished&&<div className="exam-preferences"><label><input type="checkbox" checked={active.prompt??true} onChange={e=>setPromptPreference(e.target.checked)}/> Cevap işaretlenince eminliğini sor</label><button aria-label="Yakınlaştır" onClick={()=>setZoom(Math.min(2,+(zoom+.25).toFixed(2)))}>＋</button><button aria-label="Uzaklaştır" onClick={()=>setZoom(Math.max(1,+(zoom-.25).toFixed(2)))}>−</button><button onClick={()=>setSettings(false)}>Kapat</button></div>}{sample&&<div className="sample-bar"><div><strong>Örnek çalışma</strong> · {active.bank.questions.length} soru · TYT Matematik<small>Bu çalışma kişisel sonuçlarına eklenmez. Sayfayı yenilersen örnek sona erer.</small></div><button onClick={exampleBook}>Kitabımı ekle</button></div>}<div className="exam-chrome" role="toolbar" aria-label="Deneme araçları"><button aria-label={review?"Özete dön":sample?"Örnekten çık":"Denemeden çık, ilerlemeyi kaydet"} onClick={review?()=>requestMove(-1):sample?exitExample:back}>‹</button>{review&&<button aria-pressed={mode==='swipe'&&zoom===1} onClick={()=>{setZoom(1);setMode('swipe')}}>Kaydır</button>}{(['pen','erase'] as const).map((x,i)=><button key={x} aria-pressed={mode===x} onClick={()=>setMode(x)}>{['Kalem','Silgi'][i]}</button>)}<button onClick={()=>update({ink:{...active.ink,[q.id]:(active.ink[q.id]||[]).slice(0,-1)}})}>Geri al</button><span className="question-counter" tabIndex={-1} aria-label={`Soru ${active.index+1} / ${active.bank.questions.length}`}>{active.index+1} / {active.bank.questions.length}</span>{!active.finished&&<button className="exam-settings" aria-label="Deneme ayarları" onClick={()=>setSettings(!settings)}><BrandIcon name="settings"/></button>}</div><div className={`questionScroll${mode==='swipe'?' swipe-mode':''}`}  {...(review?reviewSwipe:swipeBody.handlers)} onTouchStartCapture={e=>{if(e.touches.length===2){const [a,b]=Array.from(e.touches);pinch.current={zoom,distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}}}} onTouchMoveCapture={e=>{if(e.touches.length===2&&pinch.current.distance){const [a,b]=Array.from(e.touches);setZoom(Math.min(2,Math.max(1,pinch.current.zoom*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.current.distance)))}}}>
+ next={!dailyGoal&&finishedAttempts.length===1&&<button onClick={()=>{back();navigate('profile');requestAnimationFrame(()=>{const el=document.querySelector<HTMLDetailsElement>('.profile-list details');if(el)el.open=true})}}>Hedef belirle</button>}/></>:<>{settings&&!active.finished&&<div className="exam-preferences"><label><input type="checkbox" checked={active.prompt??true} onChange={e=>setPromptPreference(e.target.checked)}/> Cevap işaretlenince eminliğini sor</label><button aria-label="Yakınlaştır" onClick={()=>setZoom(Math.min(2,+(zoom+.25).toFixed(2)))}>＋</button><button aria-label="Uzaklaştır" onClick={()=>setZoom(Math.max(1,+(zoom-.25).toFixed(2)))}>−</button><button onClick={()=>setSettings(false)}>Kapat</button></div>}{sample&&<div className="sample-bar"><div><strong>Örnek çalışma</strong> · {active.bank.questions.length} soru · TYT Matematik<small>Bu çalışma kişisel sonuçlarına eklenmez. Sayfayı yenilersen örnek sona erer.</small></div><button onClick={exampleBook}>Kitabımı ekle</button></div>}<div className="exam-chrome" role="toolbar" aria-label="Deneme araçları"><button aria-label={review?"Özete dön":sample?"Örnekten çık":"Denemeden çık, ilerlemeyi kaydet"} onClick={review?()=>requestMove(-1):sample?exitExample:course?()=>void endCourse(false):back}>‹</button><button aria-pressed={(mode==='browse'||review&&mode==='swipe')&&zoom===1} onClick={()=>{setZoom(1);setMode('browse')}}>Kaydır</button>{(['pen','erase'] as const).map((x,i)=><button key={x} aria-pressed={mode===x} onClick={()=>setMode(x)}>{['Kalem','Silgi'][i]}</button>)}<button onClick={()=>update({ink:{...active.ink,[q.id]:(active.ink[q.id]||[]).slice(0,-1)}})}>Geri al</button><span className="question-counter" tabIndex={-1} aria-label={`Soru ${active.index+1} / ${active.bank.questions.length}`}>{active.index+1} / {active.bank.questions.length}</span>{!active.finished&&<button className="exam-settings" aria-label="Deneme ayarları" onClick={()=>setSettings(!settings)}><BrandIcon name="settings"/></button>}</div><div className={`questionScroll${mode==='swipe'||mode==='browse'?' swipe-mode':''}`}  {...(review||mode==='browse'?questionSwipe:swipeBody.handlers)} onTouchStartCapture={e=>{if(e.touches.length===2){const [a,b]=Array.from(e.touches);pinch.current={zoom,distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}}}} onTouchMoveCapture={e=>{if(e.touches.length===2&&pinch.current.distance){const [a,b]=Array.from(e.touches);setZoom(Math.min(2,Math.max(1,pinch.current.zoom*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.current.distance)))}}}>
 {[q,...(!review&&!active.finished&&nextQuestion?[nextQuestion]:[])].map((card,index)=>{
  const front=index===0;
  return <div key={card.id} data-card-id={card.id} data-card-role={front?"current":"next"} aria-hidden={front?undefined:true}
  className={`question-sheet${front?" is-front":" is-under"}${swipeOffset?" is-dragging":""}${front&&slideOut?" is-exiting":""}${!front&&revealNext?" is-revealed":""}`}
  style={{transform:front?frontTransform:backTransform,opacity:front?1:slideOut?1:.91+.09*dragProgress}}>
  {sample&&front&&<span className="sample-text">{sample.ui.accessibleQuestion(card.number-1)}</span>}
- <ContinuousInk images={[...card.images,undefined]} strokes={active.ink[card.id]||[]} mode={front?mode:"swipe"} preview={!front} change={s=>{if(front&&current.current?.bank.questions[current.current.index]?.id===card.id)update({ink:{...current.current.ink,[card.id]:s}})}}/>
+ <ContinuousInk content={openCourse&&course&&<CourseQuestion item={course.items[active.index+index]}/>} alt={card.accessibleText} images={[...card.images,undefined]} strokes={active.ink[card.id]||[]} mode={front&&mode!=='browse'?mode:"swipe"} preview={!front} change={s=>{if(front&&current.current?.bank.questions[current.current.index]?.id===card.id)update({ink:{...current.current.ink,[card.id]:s}})}}/>
  </div>;
-})}</div>{feedbackOpen?<QuestionFeedback key={q.id} question={q} answer={active.answers[q.id]} reflection={active.reflections?.[q.id]||{}} onReflection={rememberReflection} onContinue={()=>continueFeedback(transition!.target)}/>:<footer className="optical">
-{review&&active.finished&&!slideOut&&<div className="review-answer">{verifiedKey(q)?(active.answers[q.id]?outcome(active,q):unanswered(active,q))+" · Doğru cevap: "+verifiedKey(q):"Kontrol edilemiyor"}{active.firstMarks?.[q.id]&&active.firstMarks[q.id].answer!==active.answers[q.id]&&<small>İlk işaretin {active.firstMarks[q.id].answer} · Son cevabın {active.answers[q.id]||"—"}</small>}</div>}{practice&&marked&&!active.finished&&<button type="button" className="check-answer" disabled={!!slideOut||!!transition} onClick={checkAnswer}>{checkedQuestion?"Kontrolü aç":"Kontrol et"}</button>}{!active.finished&&!review&&<div className="swipe-slot">{swipeReady?<div className="swipe-hint" role="group" aria-label={hasAnswer?'Cevabından ne kadar eminsin? Kaydırarak seç':'Bu soruyu neden boş bıraktın? Kaydırarak seç'}><p className="swipe-hint-title">{hasAnswer?'Ne kadar eminsin?':'Neden boş?'} {active.index<2&&<span>{sample?'Dokun veya kaydır':'Optiği tutup kaydır'}</span>}</p><div className="swipe-options">{swipeOptions.map(o=><button type="button" key={o.dir} className={`swipe-option swipe-${o.dir}`} data-active={swipeOptic.live===o.dir||swipeBody.live===o.dir} aria-pressed={codeOf(active,q)?.id===o.code} aria-label={`${o.label}: ${o.dir==='left'?'sola':o.dir==='right'?'sağa':'yukarı'} kaydır`} onClick={()=>applySwipe(o.dir)}><i aria-hidden="true">{o.arrow}</i><span aria-hidden="true">{o.emoji}</span><b>{o.label}</b></button>)}</div></div>:<span className="swipe-idle" aria-hidden="true">{active.index<2&&active.prompt!==false?'Cevabını seç, ardından kaydır.':''}</span>}{(sample||active.index===active.bank.questions.length-1)&&<button className="finish finish-inline" disabled={!!slideOut||!!transition} aria-label="Denemeyi bitir" title="Denemeyi bitir" onClick={()=>{setTransition({target:-1,phase:'finish'})}}>Bitir</button>}</div>}{!review&&<div className="optical-heading">{active.end&&!active.finished&&<span className="exam-clock" aria-label="Kalan sınav süresi">{fmt((active.end-now)/1000)}</span>}{!(q.id in active.answers)&&!active.finished&&!review?<button type="button" className="answer-status blank-answer" aria-label="Boş bırak" title="Boş bırak; ardından yön seç" onClick={markBlankAdvance}>Boş bırak</button>:<span className="answer-status" aria-live="polite">{active.answers[q.id]?'İşaretlendi: '+active.answers[q.id]:active.finished?unanswered(active,q):'Boş işaretlendi'}</span>}<button className="clear-answer" aria-label="Cevabı temizle" disabled={!!active.finished||!!checkedQuestion||!active.answers[q.id]} onClick={()=>{const answers={...active.answers};delete answers[q.id];update({answers,flags:{...active.flags,[q.id]:[]}});setMode(m=>m==='swipe'?'pen':m)}}>Sil</button></div>}
-<div className={`optical-row${swipeReady?' swipe-ready':''}`} data-swipe={swipeOptic.live||undefined} {...swipeOptic.handlers}><button className="arrow" aria-label="← Önceki" disabled={active.index===0||!!slideOut||!!transition} onClick={()=>requestMove(active.index-1)}>‹</button><div role="radiogroup" aria-label="Optik cevap" className="bubbles">{q.labels.map(l=><button role="radio" data-answer={review?undefined:l} aria-checked={active.answers[q.id]===l} key={l} disabled={!!active.finished||checkedQuestion||!!slideOut} onClick={()=>!active.finished&&(review?update({answers:{...active.answers,[q.id]:l}}):markAnswer(l))}>{l}</button>)}</div><button className="arrow" aria-label="Sonraki →" disabled={!!slideOut||!!transition} onClick={()=>{if(review||active.finished){if(active.index<active.bank.questions.length-1)requestMove(active.index+1);return}if(!(q.id in active.answers)){update({flags:{...active.flags,[q.id]:['skip']}});proceed(active.index>=active.bank.questions.length-1?-1:active.index+1);return}requestMove(active.index>=active.bank.questions.length-1?-1:active.index+1)}}>›</button></div>
+})}</div>{feedbackOpen?<QuestionFeedback key={q.id} question={q} answer={active.answers[q.id]} reflection={active.reflections?.[q.id]||{}} onReflection={rememberReflection} onContinue={()=>continueFeedback(transition!.target)} clock={examClock}/>:<footer className="optical">
+{openCourse&&courseItem&&<CourseQuestionHelp item={courseItem} reveal={courseHelp?.id===q.id?courseHelp.level:0} show={()=>setCourseHelp({
+ id:q.id,level:courseItem.hint&&courseHelp?.id!==q.id?1:2
+})}/>}
+{review&&active.finished&&!slideOut&&<div className="review-answer">{verifiedKey(q)?(active.answers[q.id]?outcome(active,q):unanswered(active,q))+" · Doğru cevap: "+verifiedKey(q):"Kontrol edilemiyor"}{active.firstMarks?.[q.id]&&active.firstMarks[q.id].answer!==active.answers[q.id]&&<small>İlk işaretin {active.firstMarks[q.id].answer} · Son cevabın {active.answers[q.id]||"—"}</small>}</div>}{practice&&marked&&!active.finished&&<button type="button" className="check-answer" disabled={!!slideOut||!!transition} onClick={checkAnswer}>{checkedQuestion?"Kontrolü aç":"Kontrol et"}</button>}{!active.finished&&!review&&!openCourse&&<div className="swipe-slot">{swipeReady?<div className="swipe-hint" role="group" aria-label={hasAnswer?'Cevabından ne kadar eminsin? Kaydırarak seç':'Bu soruyu neden boş bıraktın? Kaydırarak seç'}><p className="swipe-hint-title">{hasAnswer?'Ne kadar eminsin?':'Neden boş?'} {active.index<2&&<span>{sample?'Dokun veya kaydır':'Optiği tutup kaydır'}</span>}</p><div className="swipe-options">{swipeOptions.map(o=><button type="button" key={o.dir} className={`swipe-option swipe-${o.dir}`} data-active={swipeOptic.live===o.dir||swipeBody.live===o.dir} aria-pressed={codeOf(active,q)?.id===o.code} aria-label={`${o.label}: ${o.dir==='left'?'sola':o.dir==='right'?'sağa':'yukarı'} kaydır`} onClick={()=>applySwipe(o.dir)}><i aria-hidden="true">{o.arrow}</i><span aria-hidden="true">{o.emoji}</span><b>{o.label}</b></button>)}</div></div>:<span className="swipe-idle" aria-hidden="true">{active.index<2&&active.prompt!==false?'Cevabını seç, ardından kaydır.':''}</span>}{(sample||active.index===active.bank.questions.length-1)&&<button className="finish finish-inline" disabled={!!slideOut||!!transition} aria-label="Denemeyi bitir" title="Denemeyi bitir" onClick={()=>{setTransition({target:-1,phase:'finish'})}}>Bitir</button>}</div>}{!review&&<div className="optical-heading">{examClock}{!openCourse&&(!(q.id in active.answers)&&!active.finished&&!review?<button type="button" className="answer-status blank-answer" aria-label="Boş bırak" title="Boş bırak; ardından yön seç" onClick={markBlankAdvance}>Boş bırak</button>:<span className="answer-status" aria-live="polite">{active.answers[q.id]?'İşaretlendi: '+active.answers[q.id]:active.finished?unanswered(active,q):'Boş işaretlendi'}</span>)}{!openCourse&&<button className="clear-answer" aria-label="Cevabı temizle" disabled={!!active.finished||!!checkedQuestion||!active.answers[q.id]} onClick={()=>{const answers={...active.answers};delete answers[q.id];update({answers,flags:{...active.flags,[q.id]:[]}});setMode(m=>m==='swipe'?'pen':m)}}>Sil</button>}</div>}
+<div className={`optical-row${swipeReady?' swipe-ready':''}`} data-swipe={swipeOptic.live||undefined} {...swipeOptic.handlers}><button className="arrow" aria-label="← Önceki" disabled={active.index===0||!!slideOut||!!transition} onClick={()=>requestMove(active.index-1)}>‹</button>{!openCourse&&<div role="radiogroup" aria-label="Optik cevap" className="bubbles">{q.labels.map(l=><button role="radio" data-answer={review?undefined:l} aria-checked={active.answers[q.id]===l} key={l} disabled={!!active.finished||checkedQuestion||!!slideOut} onClick={()=>!active.finished&&(review?update({answers:{...active.answers,[q.id]:l}}):markAnswer(l))}>{l}</button>)}</div>}<button className="arrow" aria-label="Sonraki →" disabled={!!slideOut||!!transition||!!courseSession.current?.closing} onClick={()=>{if(review||active.finished){if(active.index<active.bank.questions.length-1)requestMove(active.index+1);return}if(openCourse){requestMove(active.index>=active.bank.questions.length-1?-1:active.index+1);return}if(!(q.id in active.answers)){update({flags:{...active.flags,[q.id]:['skip']}});proceed(active.index>=active.bank.questions.length-1?-1:active.index+1);return}requestMove(active.index>=active.bank.questions.length-1?-1:active.index+1)}}>›</button></div>
 {review&&<ReviewActions key={q.id} solution={verifiedKey(q)&&q.solution?.trim()?q.solution:undefined} last={!nextQuestion} next={()=>nextQuestion?go(active.index+1):requestMove(-1)}
  coach={async()=>{
   const saved=await askCoach(active,q)
@@ -812,7 +879,7 @@ function App(){
  <TodayActions {...{decision,reviewDetails,reviewSchedule}} dailyTitle={brand.dailyTitle}
   intent={studyIntent?.value} act={openToday} showPlan={plan}
   intro={<details className="extra today-preferences"><summary>Hedefin ve çalışma niyetin</summary>{weeklyControl}{intentControl}</details>}/>
- <CourseShelf track={studyTrack}/>
+ <div ref={setCourseAnchor}/>
  {!!dueSessions.length&&<div className="ds"><button className="item" onClick={()=>{
   if(dueSessions.length===1)resume(dueSessions[0])
   else{setGrowthState({...defaultGrowth,tab:2,period:3});navigate('progress')}
