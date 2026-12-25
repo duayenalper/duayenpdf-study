@@ -140,3 +140,29 @@ test('kontrol kaydedilemezse cevap anahtarı açılmaz',async({page})=>{
  await expect(status(page)).toHaveCount(0);
  await expect(page.getByText(/Doğru cevap:/)).toHaveCount(0);
 });
+
+test('yedekten dönen eski serbest pratikte eminlik kapalıyken kaydırma ilerler',async({page})=>{
+ await page.clock.install({time:now});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await enterStudent(page);
+ await restore(page,[{...attempt,answers:{keyed:'B'},flags:{keyed:['sure']}}]);
+ await resume(page);
+ await expect(button(page,'Kontrol et')).toBeVisible();
+ const area=(await page.locator('.questionScroll').boundingBox())!;
+ const y=area.y+area.height/2;
+ await page.mouse.move(area.x+area.width*.75,y);
+ await page.mouse.down();
+ await page.mouse.move(area.x+area.width*.25,y,{steps:8});
+ await page.mouse.up();
+ await expect(page.locator('.question-counter')).toHaveText('2 / 2');
+ await expect(status(page)).toHaveCount(0);
+ await button(page,'Denemeden çık, ilerlemeyi kaydet').click();
+ await page.reload();await resume(page);
+ await expect(page.locator('.question-counter')).toHaveText('2 / 2');
+ await button(page,'← Önceki').click();
+ await expect(page.getByRole('radio',{name:'B',exact:true})).toHaveAttribute('aria-checked','true');
+ await button(page,'Denemeden çık, ilerlemeyi kaydet').click();
+ const restored=(await exportBackup(page)).attempts.find(a=>a.id===attempt.id);
+ expect(restored).toMatchObject({answers:{keyed:'B'},flags:{keyed:['sure']}});
+ expect(restored?.checked?.keyed).toBeUndefined();
+});

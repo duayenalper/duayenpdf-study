@@ -255,7 +255,11 @@ function App(){
  function resetAttemptView(){setMode('pen');setZoom(1);setSettings(false);setTransition(null);setSlideOut(null);tick.current=Date.now();setReview(false)}
  function resume(a:Attempt){resetAttemptView();if(a.end&&a.end<=Date.now()&&!a.finished)persist({...a,finished:a.end})
  else if(a.finished){current.current=a;setActive(a)}
- else persist(trackQuestion(a,a.bank.questions[a.index].id,tick.current))}
+ else{
+  const question=a.bank.questions[a.index];
+  if(question.id in a.answers)setMode('swipe');
+  persist(trackQuestion(a,question.id,tick.current));
+ }}
  function start(b:Bank,extra:Partial<Attempt>={}){setPages([]);setBank(null);setError('');
  const id=uid();
  if(book?.key.startsWith('sample-')&&pages.length||active&&sampleAttempt.current===active.id)sampleAttempt.current=id;
@@ -269,7 +273,7 @@ function App(){
  function beginBook(request:BookRequest){
   if(busy||active)return;
   setPersonal(!request.key.startsWith('sample-'));
-  setFeedback(request.seconds&&request.seconds>0?'end':request.mode);
+  setFeedback('end');
   setSection(request.subject);
   pendingLaunch.current=!request.inspect
   setSecondsPerQuestion(request.seconds??(request.mode==='instant'?0:duration));
@@ -278,7 +282,7 @@ function App(){
  }
  const [comparisonFile,setComparisonFile]=useState<File>();
  const [comparing,setComparing]=useState(false);
- async function open(file:File,request?:BookRequest){setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'),request&&{from:request.from,to:request.to,readOtherText:true});setComparisonFile(request?undefined:file);setComparing(false);setBook(request&&{confidence:request.confidence,key:request.key,subject:request.subject,from:request.from,to:request.to,mode:request.mode});setPages(p);setAdding(false);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(groupPdfRegions(p));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange(request?request.from+'-'+request.to:'1-'+p.length);if(p.some(x=>!x.text.trim()&&!x.skipped)&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
+ async function open(file:File,request?:BookRequest){if(!request){setFeedback('end');setSecondsPerQuestion(duration)}setError('');setBusy('PDF hazırlanıyor…');try{const p=await openPdf(file,(done,total)=>setBusy('PDF hazırlanıyor… '+done+'/'+total+' sayfa'),request&&{from:request.from,to:request.to,readOtherText:true});setComparisonFile(request?undefined:file);setComparing(false);setBook(request&&{confidence:request.confidence,key:request.key,subject:request.subject,from:request.from,to:request.to,mode:request.mode});setPages(p);setAdding(false);setTeacher(false);setKey('');setKeyMatches({});setKeyReviewed(false);setRegions(groupPdfRegions(p));setPage(0);setSelected(0);setTitle(file.name.replace(/\.pdf$/i,''));setRange(request?request.from+'-'+request.to:'1-'+p.length);if(p.some(x=>!x.text.trim()&&!x.skipped)&&await ocr.ready())await runOCR(p)}catch(e){setError(String(e))}finally{setBusy('')}}
  async function prepare(autoStart=false,selection?:PdfSelection){
  setBusy('Soru görselleri hazırlanıyor…');try{
  const bounds=range.split('-').map(Number);
@@ -548,9 +552,8 @@ function App(){
  function afterCode(target:number,code?:Code){
   const a=current.current;
   if(!a||a.finished){setTransition(null);return}
-  const item=a.bank.questions[a.index],instant=feedbackMode(a)==='instant';
-  if(code&&!(instant&&a.checked?.[item.id]))update({flags:{...a.flags,[item.id]:[code]}});
-  if(instant&&code){setMode('pen');return}
+  const item=a.bank.questions[a.index];
+  if(code&&!(feedbackMode(a)==='instant'&&a.checked?.[item.id]))update({flags:{...a.flags,[item.id]:[code]}});
   proceed(target);
  }
  function requestMove(target:number){
@@ -563,38 +566,40 @@ function App(){
  function markAnswer(letter:string){
   if(!active||!q||active.finished||transition||slideOut||checkedQuestion)return;
   update({firstMarks:firstMark(active,q.id,letter,Date.now()),answers:{...active.answers,[q.id]:letter},flags:{...active.flags,[q.id]:[]}});
-  if(active.prompt!==false)setMode('swipe');
+  setMode('swipe');
  }
  function markBlankAdvance(){
   if(!active||!q||active.finished||transition||slideOut)return;
   const target=active.index>=active.bank.questions.length-1?-1:active.index+1;
   update({answers:{...active.answers,[q.id]:''},flags:{...active.flags,[q.id]:[]}});
-  if(active.prompt??true)setMode('swipe');
-  else if(!practice)afterCode(target);
+  if(active.prompt!==false||practice)setMode('swipe');
+  else afterCode(target);
  }
  const marked=!!(active&&q&&q.id in active.answers),hasAnswer=!!(active&&q&&active.answers[q.id]);
  const swipeOptions=hasAnswer?ANSWERED_SWIPES:BLANK_SWIPES;
- const swipeReady=!!(!openCourse&&active&&active.prompt!==false&&q&&!active.finished&&!review&&!transition&&!checkedQuestion&&(!practice||!codeOf(active,q))&&(marked||(active.times[q.id]||0)>=BLANK_HINT_MS));
+ const showCheck=practice&&marked&&!active?.finished&&!review;
+ const swipeReady=!!(!openCourse&&active&&active.prompt!==false&&q&&!active.finished&&!review&&!transition&&!checkedQuestion&&(marked||(active.times[q.id]||0)>=BLANK_HINT_MS));
  function applySwipe(dir:SwipeDir,offset:{dx:number;dy:number}={dx:0,dy:0}){
   const attempt=current.current;
   if(!attempt||!q)return;
   if(attempt.finished||review){if(dir==='left'&&attempt.index<attempt.bank.questions.length-1)go(attempt.index+1);else if(dir==='right'&&attempt.index>0)go(attempt.index-1);return}
-  if(slideOut||transition||checkedQuestion)return;
+  if(slideOut||transition)return;
   const item=attempt.bank.questions[attempt.index],isMarked=item.id in attempt.answers;
-  if(!isMarked&&(attempt.times[item.id]||0)<BLANK_HINT_MS)return;
+  const classify=attempt.prompt!==false&&!(feedbackMode(attempt)==='instant'&&attempt.checked?.[item.id]);
+  if(!isMarked&&(!classify||(attempt.times[item.id]||0)<BLANK_HINT_MS))return;
+  if(!classify&&dir==='up')return;
   const options=attempt.answers[item.id]?ANSWERED_SWIPES:BLANK_SWIPES;
-  const option=options.find(o=>o.dir===dir);
-  if(!option)return;
+  const code=classify?options.find(o=>o.dir===dir)?.code:undefined;
   const target=attempt.index>=attempt.bank.questions.length-1?-1:attempt.index+1;
   if(!isMarked)update({answers:{...attempt.answers,[item.id]:''}});
-  if(target<0||practice||window.matchMedia('(prefers-reduced-motion: reduce)').matches){afterCode(target,option.code);return}
+  if(target<0||window.matchMedia('(prefers-reduced-motion: reduce)').matches){afterCode(target,code);return}
   setSlideOut({dir,...offset});
   if(slideTimer.current!==null)window.clearTimeout(slideTimer.current);
   pendingSwipe.current=()=>{
    const live=current.current;
    if(!live||live.id!==attempt.id||live.index!==attempt.index||live.finished){setSlideOut(null);return}
    setSlideOut(null);
-   afterCode(target,option.code);
+   afterCode(target,code);
   };
   slideTimer.current=window.setTimeout(flushSwipe,260);
  }
@@ -603,7 +608,7 @@ function App(){
   const target=active.index+step
   if(target>=0&&target<active.bank.questions.length)go(target,undefined,true)
  })
- const swipeBody=useSwipe(mode==='swipe'&&(swipeReady||!!(active&&(active.finished||review))),applySwipe,answer=>{if(answer)markAnswer(answer)});
+ const swipeBody=useSwipe(mode==='swipe'&&(marked||swipeReady||!!(active&&(active.finished||review))),applySwipe,answer=>{if(answer)markAnswer(answer)});
  const swipeOptic=useSwipe(!openCourse&&!!active&&!active.finished&&!review&&!transition||!!(active&&(active.finished||review)),applySwipe,answer=>{if(answer)markAnswer(answer)});
  const swipeOffset=swipeOptic.offset||swipeBody.offset;
  const dragProgress=swipeOffset?Math.min(1,Math.hypot(swipeOffset.dx,swipeOffset.dy)/160):0;
@@ -706,6 +711,7 @@ function App(){
  const [personal,setPersonal]=useState(false);
  type Sample={bank:Bank;previous:Attempt[];ui:typeof import('./SampleResult')}
  const [sample,setSample]=useState<Sample>();
+ const showFinish=!!(active&&(sample||active.index===active.bank.questions.length-1));
  const [pack,output]=useState<React.ComponentProps<typeof Output>['pack']>();
  const reviewCount=rows.filter(r=>r.current).length;
  // Successful daily reviews can be inspected on their due date without
@@ -873,7 +879,7 @@ function App(){
 {openCourse&&courseItem&&<CourseQuestionHelp item={courseItem} reveal={courseHelp?.id===q.id?courseHelp.level:0} show={()=>setCourseHelp({
  id:q.id,level:courseItem.hint&&courseHelp?.id!==q.id?1:2
 })}/>}
-{review&&active.finished&&!slideOut&&<div className="review-answer">{verifiedKey(q)?(active.answers[q.id]?outcome(active,q):unanswered(active,q))+" · Doğru cevap: "+verifiedKey(q):"Kontrol edilemiyor"}{active.firstMarks?.[q.id]&&active.firstMarks[q.id].answer!==active.answers[q.id]&&<small>İlk işaretin {active.firstMarks[q.id].answer} · Son cevabın {active.answers[q.id]||"—"}</small>}</div>}{practice&&marked&&!active.finished&&<button type="button" className="check-answer" disabled={!!slideOut||!!transition} onClick={checkAnswer}>{checkedQuestion?"Kontrolü aç":"Kontrol et"}</button>}{!active.finished&&!review&&!openCourse&&<div className="swipe-slot">{swipeReady?<div className="swipe-hint" role="group" aria-label={hasAnswer?'Cevabından ne kadar eminsin? Kaydırarak seç':'Bu soruyu neden boş bıraktın? Kaydırarak seç'}><p className="swipe-hint-title">{hasAnswer?'Ne kadar eminsin?':'Neden boş?'} {active.index<2&&<span>{sample?'Dokun veya kaydır':'Optiği tutup kaydır'}</span>}</p><div className="swipe-options">{swipeOptions.map(o=><button type="button" key={o.dir} className={`swipe-option swipe-${o.dir}`} data-active={swipeOptic.live===o.dir||swipeBody.live===o.dir} aria-pressed={codeOf(active,q)?.id===o.code} aria-label={`${o.label}: ${o.dir==='left'?'sola':o.dir==='right'?'sağa':'yukarı'} kaydır`} onClick={()=>applySwipe(o.dir)}><i aria-hidden="true">{o.arrow}</i><span aria-hidden="true">{o.emoji}</span><b>{o.label}</b></button>)}</div></div>:<span className="swipe-idle" aria-hidden="true">{active.index<2&&active.prompt!==false?'Cevabını seç, ardından kaydır.':''}</span>}{(sample||active.index===active.bank.questions.length-1)&&<button className="finish finish-inline" disabled={!!slideOut||!!transition} aria-label="Denemeyi bitir" title="Denemeyi bitir" onClick={()=>{setTransition({target:-1,phase:'finish'})}}>Bitir</button>}</div>}{!review&&<div className="optical-heading">{examClock}{!openCourse&&(!(q.id in active.answers)&&!active.finished&&!review?<button type="button" className="answer-status blank-answer" aria-label="Boş bırak" title="Boş bırak; ardından yön seç" onClick={markBlankAdvance}>Boş bırak</button>:<span className="answer-status" aria-live="polite">{active.answers[q.id]?'İşaretlendi: '+active.answers[q.id]:active.finished?unanswered(active,q):'Boş işaretlendi'}</span>)}{!openCourse&&<button className="clear-answer" aria-label="Cevabı temizle" disabled={!!active.finished||!!checkedQuestion||!active.answers[q.id]} onClick={()=>{const answers={...active.answers};delete answers[q.id];update({answers,flags:{...active.flags,[q.id]:[]}});setMode(m=>m==='swipe'?'pen':m)}}>Sil</button>}</div>}
+{review&&active.finished&&!slideOut&&<div className="review-answer">{verifiedKey(q)?(active.answers[q.id]?outcome(active,q):unanswered(active,q))+" · Doğru cevap: "+verifiedKey(q):"Kontrol edilemiyor"}{active.firstMarks?.[q.id]&&active.firstMarks[q.id].answer!==active.answers[q.id]&&<small>İlk işaretin {active.firstMarks[q.id].answer} · Son cevabın {active.answers[q.id]||"—"}</small>}</div>}{showCheck&&<button type="button" className="check-answer" disabled={!!slideOut||!!transition} onClick={checkAnswer}>{checkedQuestion?"Kontrolü aç":"Kontrol et"}</button>}{!active.finished&&!review&&!openCourse&&(swipeReady||showFinish||!showCheck)&&<div className="swipe-slot">{swipeReady?<div className="swipe-hint" role="group" aria-label={hasAnswer?'Cevabından ne kadar eminsin? Kaydırarak seç':'Bu soruyu neden boş bıraktın? Kaydırarak seç'}><p className="swipe-hint-title">{hasAnswer?'Ne kadar eminsin?':'Neden boş?'} {active.index<2&&<span>{sample?'Dokun veya kaydır':'Optiği tutup kaydır'}</span>}</p><div className="swipe-options">{swipeOptions.map(o=><button type="button" key={o.dir} className={`swipe-option swipe-${o.dir}`} data-active={swipeOptic.live===o.dir||swipeBody.live===o.dir} aria-pressed={codeOf(active,q)?.id===o.code} aria-label={`${o.label}: ${o.dir==='left'?'sola':o.dir==='right'?'sağa':'yukarı'} kaydır`} onClick={()=>applySwipe(o.dir)}><i aria-hidden="true">{o.arrow}</i><span aria-hidden="true">{o.emoji}</span><b>{o.label}</b></button>)}</div></div>:<span className="swipe-idle" aria-hidden="true">{active.index<2&&active.prompt!==false?'Cevabını seç, ardından kaydır.':''}</span>}{showFinish&&<button className="finish finish-inline" disabled={!!slideOut||!!transition} aria-label="Denemeyi bitir" title="Denemeyi bitir" onClick={()=>{setTransition({target:-1,phase:'finish'})}}>Bitir</button>}</div>}{!review&&<div className="optical-heading">{examClock}{!openCourse&&(!(q.id in active.answers)&&!active.finished&&!review?<button type="button" className="answer-status blank-answer" aria-label="Boş bırak" title="Boş bırak; ardından yön seç" onClick={markBlankAdvance}>Boş bırak</button>:<span className="answer-status" aria-live="polite">{active.answers[q.id]?'İşaretlendi: '+active.answers[q.id]:active.finished?unanswered(active,q):'Boş işaretlendi'}</span>)}{!openCourse&&<button className="clear-answer" aria-label="Cevabı temizle" disabled={!!active.finished||!!checkedQuestion||!active.answers[q.id]} onClick={()=>{const answers={...active.answers};delete answers[q.id];update({answers,flags:{...active.flags,[q.id]:[]}});setMode(m=>m==='swipe'?'pen':m)}}>Sil</button>}</div>}
 <div className={`optical-row${swipeReady?' swipe-ready':''}`} data-swipe={swipeOptic.live||undefined} {...swipeOptic.handlers}><button className="arrow" aria-label="← Önceki" disabled={active.index===0||!!slideOut||!!transition} onClick={()=>requestMove(active.index-1)}>‹</button>{!openCourse&&<div role="radiogroup" aria-label="Optik cevap" className="bubbles">{q.labels.map(l=><button role="radio" data-answer={review?undefined:l} aria-checked={active.answers[q.id]===l} key={l} disabled={!!active.finished||checkedQuestion||!!slideOut} onClick={()=>!active.finished&&(review?update({answers:{...active.answers,[q.id]:l}}):markAnswer(l))}>{l}</button>)}</div>}<button className="arrow" aria-label="Sonraki →" disabled={!!slideOut||!!transition||!!courseSession.current?.closing} onClick={()=>{if(review||active.finished){if(active.index<active.bank.questions.length-1)requestMove(active.index+1);return}if(openCourse){requestMove(active.index>=active.bank.questions.length-1?-1:active.index+1);return}if(!(q.id in active.answers)){update({flags:{...active.flags,[q.id]:['skip']}});proceed(active.index>=active.bank.questions.length-1?-1:active.index+1);return}requestMove(active.index>=active.bank.questions.length-1?-1:active.index+1)}}>›</button></div>
 {review&&<ReviewActions key={q.id} solution={verifiedKey(q)&&q.solution?.trim()?q.solution:undefined} last={!nextQuestion} next={()=>nextQuestion?go(active.index+1):requestMove(-1)}
  coach={async()=>{

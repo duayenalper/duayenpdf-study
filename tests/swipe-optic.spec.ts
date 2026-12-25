@@ -76,7 +76,6 @@ test('explicit feedback keeps the same question visible and does not animate',as
  const sheet=page.locator('.question-sheet.is-front');
  const original=await sheet.getAttribute('data-card-id');
  await page.getByRole('radio',{name:'B',exact:true}).click();
- await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
  const feedback=page.getByRole('region',{name:'Cevap geri bildirimi'});
  await expect(feedback).toHaveCount(0);
  await page.getByRole('button',{name:'Kontrol et',exact:true}).click();
@@ -195,7 +194,6 @@ test('wrong answer notification offers optional reflection and truthful solution
  await page.getByLabel(/Doğrulanmış cevap anahtarı/).fill('1-B');
  await page.getByRole('button',{name:'Deneme başlat'}).click();
  await page.getByRole('radio',{name:'C',exact:true}).click();
- await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
  const card=page.getByRole('region',{name:'Cevap geri bildirimi'});
  await expect(card).toHaveCount(0);
  await page.getByRole('button',{name:'Kontrol et',exact:true}).click();
@@ -235,7 +233,6 @@ test('available solution is indicated upfront and long content never hides conti
  await page.getByLabel('Serbest pratik').check();
  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
  await page.getByRole('radio',{name:'C',exact:true}).click();
- await page.getByRole('button',{name:/Eminim: sağa kaydır/}).click();
  const card=page.getByRole('region',{name:'Cevap geri bildirimi'});
  await expect(card).toHaveCount(0);
  await page.getByRole('button',{name:'Kontrol et',exact:true}).click();

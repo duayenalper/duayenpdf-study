@@ -64,3 +64,27 @@ test('short landscape WebKit keeps the question visible above the optical contro
   await expect(page.getByRole('radio',{name:'A',exact:true})).toHaveAttribute('aria-checked','true');
  }finally{await browser.close()}
 });
+
+test('WebKit mobil serbest pratikte cevap sonrası kaydırma kontrolü atlar',async({baseURL})=>{
+ const {webkit,devices}=await import('playwright');
+ const browser=await webkit.launch();
+ try{
+  const page=await browser.newPage(devices['iPhone 13']);
+  await page.goto(baseURL!);
+  await chooseRole(page,'student');
+  await singlePdf(page);
+  await page.getByLabel('Serbest pratik').check();
+  await page.getByRole('button',{name:'Deneme başlat',exact:true}).click();
+  await page.getByRole('radio',{name:'B',exact:true}).tap();
+  await expect(page.getByRole('button',{name:'Kontrol et',exact:true})).toBeVisible();
+  const box=(await page.locator('.questionScroll').boundingBox())!;
+  const y=box.y+box.height/2;
+  await page.mouse.move(box.x+box.width*.75,y);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width*.25,y,{steps:8});
+  await page.mouse.up();
+  await expect(page.locator('.question-counter')).toHaveText('2 / 4');
+  await expect(page.getByRole('region',{name:'Cevap geri bildirimi'})).toHaveCount(0);
+  await expect(page.getByLabel('Geçen çalışma süresi')).toBeVisible();
+ }finally{await browser.close();}
+});
