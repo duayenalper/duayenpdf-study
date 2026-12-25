@@ -1,0 +1,9 @@
+.pdf-comparison { min-width: 0; }
+.pdf-comparison-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pdf-comparison-scroll { overflow-x: auto; margin-block: .75rem; }
+.pdf-comparison-grid { display: grid; grid-template-columns: repeat(3,minmax(9rem,1fr)); gap: .5rem; }
+.pdf-comparison-column { min-width: 0; padding: .5rem; border: 1px solid var(--line, currentColor); border-radius: .75rem; overflow-wrap: anywhere; }
+.pdf-comparison-column button { width: 100%; }
+.pdf-comparison-column button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; font-weight: 700; }
+.pdf-comparison :is(button,select) { min-height: 44px; }
+.pdf-comparison-column img { display: block; width: 100%; height: auto; background: white; margin-block: .25rem; }

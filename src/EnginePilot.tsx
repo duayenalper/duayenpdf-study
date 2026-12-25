@@ -1,52 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {cropBatch, openPdf} from './pdf';
 import {uid, type Bank, type Region} from './storage';
+import {engineRoot as root, ENGINE_WINDOW, MAX_ENGINE_BYTES, validBox, validNumber, withPdfEngine, type Box, type Engine} from './pdfEngineWorker';
 
-type Engine = 'rust' | 'go';
-type Box = [number, number, number, number];
 type Question = {id:string; page:number; number:number; box:Box; labels:string; test?:number; suggested?:string};
-type NativePage = {page:number; status:string; key_heading?:boolean;
-    questions?:{number:number; lane:number; box:Box; labels:string; review:boolean}[]};
-type Cell = {status:string; test:number; number:number; choice:string; question_page:number; question_box:Box};
-type Reply = {id:number; status:string; detail?:string; pageCount?:number; exactPrefix?:number;
-    pages?:NativePage[]; scan?:{engine:Engine; failed_pages:number; key_pages:number}; rows?:Cell[]};
-const root=import.meta.env.BASE_URL+'engine-pilot/';
-const workerName={rust:'rust-question-worker.js',go:'question-worker.js'};
-
-function validBox(box:unknown):box is Box {
-    return Array.isArray(box)&&box.length===4&&box.every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1)
-        &&box[0]<box[2]&&box[1]<box[3];
-}
 function region(q:Question):Region {
     const [x,y,right,bottom]=q.box;
     return {page:q.page,x,y,w:right-x,h:bottom-y,number:q.number,choiceCount:q.labels.length===4?4:5};
-}
-function validNumber(n:number) {return Number.isSafeInteger(n)&&n>0&&n<=999;}
-
-function request(worker:Worker, id:number, body:object, transfer:Transferable[], signal:AbortSignal) {
-    return new Promise<Reply>((resolve,reject)=>{
-        const clean=()=>{
-            clearTimeout(timer);
-            worker.removeEventListener('message',message);
-            worker.removeEventListener('error',error);
-            signal.removeEventListener('abort',cancel);
-        };
-        const fail=(message:string)=>{clean();reject(new Error(message));};
-        const cancel=()=>fail('Analiz iptal edildi');
-        const error=()=>fail('Motor çalıştırılamadı');
-        const message=({data}:MessageEvent<Reply>)=>{
-            if(data.id!==id)return;
-            clean();
-            if(data.status!=='OK')reject(new Error(data.detail||data.status));
-            else resolve(data);
-        };
-        const timer=setTimeout(()=>fail('Analiz süresi doldu'),300_000);
-        if(signal.aborted){cancel();return;}
-        worker.addEventListener('message',message);
-        worker.addEventListener('error',error);
-        signal.addEventListener('abort',cancel,{once:true});
-        try{worker.postMessage({...body,id},transfer);}catch(e){fail(String(e));}
-    });
 }
 function say(e:unknown){return e instanceof Error?e.message:String(e);}
 
@@ -70,49 +30,43 @@ export default function EnginePilot({prepare}:{prepare:(bank:Bank)=>void}) {
 
     async function analyze(){
         if(!file||busy)return;
-        if(file.size===0||file.size>128*1024*1024){setNote('PDF en fazla 128 MiB olabilir.');return;}
-        if(mode==='window'&&(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<1||to<from||to-from>=32)){
+        if(file.size===0||file.size>MAX_ENGINE_BYTES){setNote('PDF en fazla 128 MiB olabilir.');return;}
+        if(mode==='window'&&(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<1||to<from||to-from>=ENGINE_WINDOW)){
             setNote('En fazla 32 sayfalık geçerli bir aralık seç.');return;
         }
         reset();setBusy(true);setNote('PDF cihazında açılıyor…');
         const controller=new AbortController();
         control.current=controller;
-        let worker:Worker|undefined;
         try{
-            const bytes=await file.arrayBuffer();
-            if(controller.signal.aborted)throw new Error('Analiz iptal edildi');
-            const url=new URL(root+workerName[engine],location.href);
-            if(url.origin!==location.origin)throw new Error('Motor adresi geçersiz');
-            worker=new Worker(url);
-            const send=(id:number,body:object,transfer:Transferable[]=[])=>request(worker!,id,body,transfer,controller.signal);
-            const opened=await send(1,{kind:'open',bytes},[bytes]);
-            const end=Math.min(to,opened.exactPrefix??0);
-            if(mode==='window'&&end<from)throw new Error('Seçilen sayfalar okunamadı');
-            setNote(mode==='reverse'?'Cevap anahtarları ve sorular sondan başa taranıyor…':'Sorular aranıyor…');
-            const result=await send(2,mode==='reverse'?{kind:'reverse-answers'}:{kind:'analyze',first:from-1,end});
-            let found:Question[], summary:string;
-            if(mode==='reverse'){
-                if(!Array.isArray(result.rows)||result.scan?.engine!==engine)throw new Error('Motor kayıtları eksik');
-                found=result.rows.flatMap(r=>r.status==='MATCH_CANDIDATE'&&validNumber(r.test)&&validNumber(r.number)
-                    &&Number.isSafeInteger(r.question_page)&&r.question_page>=0&&r.question_page<(opened.pageCount??0)
-                    &&validBox(r.question_box)&&/^[A-E]$/.test(r.choice)?[{
-                        id:`t${r.test}-n${r.number}`,page:r.question_page,number:r.number,labels:'ABCDE',
-                        box:r.question_box,test:r.test,suggested:r.choice}]:[]);
-                summary=`${result.scan.key_pages} anahtar sayfası · ${result.rows.length} cevap hücresi · ${result.rows.length-found.length} bağlantı bekliyor`;
-                if(result.scan.failed_pages)summary+=` · ${result.scan.failed_pages} sayfa okunamadı`;
-            }else{
-                if(!Array.isArray(result.pages))throw new Error('Motor sayfa kayıtları eksik');
-                found=result.pages.flatMap(p=>p.status==='OK'&&!p.key_heading&&p.page>=from-1&&p.page<end
-                    ?(p.questions??[]).flatMap((q,i)=>!q.review&&validNumber(q.number)&&validBox(q.box)&&/^(ABCD|ABCDE)$/.test(q.labels)
-                        ?[{id:`p${p.page}-q${i}`,page:p.page,number:q.number,box:q.box,labels:q.labels}]:[]):[]);
-                summary=`Sayfa ${from}–${end} · aralıktaki okunamayan sayfa ${result.pages.filter(p=>p.status!=='OK').length}`;
-                if(end<to)summary+=' · aralık erişilebilir sayfalara kısaltıldı';
-            }
-            found.sort((a,b)=>a.page-b.page||a.number-b.number);
-            setQuestions(found);setSelected(found[0]?.id??'');
-            setNote(`${found.length} soru adayı · ${summary}`);
+            await withPdfEngine(file,engine,controller.signal,async(opened,send)=>{
+                const end=Math.min(to,opened.exactPrefix??0);
+                if(mode==='window'&&end<from)throw new Error('Seçilen sayfalar okunamadı');
+                setNote(mode==='reverse'?'Cevap anahtarları ve sorular sondan başa taranıyor…':'Sorular aranıyor…');
+                const result=await send(mode==='reverse'?{kind:'reverse-answers'}:{kind:'analyze',first:from-1,end});
+                let found:Question[], summary:string;
+                if(mode==='reverse'){
+                    if(!Array.isArray(result.rows)||result.scan?.engine!==engine)throw new Error('Motor kayıtları eksik');
+                    found=result.rows.flatMap(r=>r.status==='MATCH_CANDIDATE'&&validNumber(r.test)&&validNumber(r.number)
+                        &&Number.isSafeInteger(r.question_page)&&r.question_page>=0&&r.question_page<(opened.pageCount??0)
+                        &&validBox(r.question_box)&&/^[A-E]$/.test(r.choice)?[{
+                            id:`t${r.test}-n${r.number}`,page:r.question_page,number:r.number,labels:'ABCDE',
+                            box:r.question_box,test:r.test,suggested:r.choice}]:[]);
+                    summary=`${result.scan.key_pages} anahtar sayfası · ${result.rows.length} cevap hücresi · ${result.rows.length-found.length} bağlantı bekliyor`;
+                    if(result.scan.failed_pages)summary+=` · ${result.scan.failed_pages} sayfa okunamadı`;
+                }else{
+                    if(!Array.isArray(result.pages))throw new Error('Motor sayfa kayıtları eksik');
+                    found=result.pages.flatMap(p=>p.status==='OK'&&!p.key_heading&&p.page>=from-1&&p.page<end
+                        ?(p.questions??[]).flatMap((q,i)=>!q.review&&validNumber(q.number)&&validBox(q.box)&&/^(ABCD|ABCDE)$/.test(q.labels)
+                            ?[{id:`p${p.page}-q${i}`,page:p.page,number:q.number,box:q.box,labels:q.labels}]:[]):[]);
+                    summary=`Sayfa ${from}–${end} · aralıktaki okunamayan sayfa ${result.pages.filter(p=>p.status!=='OK').length}`;
+                    if(end<to)summary+=' · aralık erişilebilir sayfalara kısaltıldı';
+                }
+                found.sort((a,b)=>a.page-b.page||a.number-b.number);
+                setQuestions(found);setSelected(found[0]?.id??'');
+                setNote(`${found.length} soru adayı · ${summary}`);
+            });
         }catch(e){setNote(say(e));}
-        finally{worker?.terminate();control.current=null;setBusy(false);}
+        finally{control.current=null;setBusy(false);}
     }
     async function preview(){
         if(!file||!current||busy)return;

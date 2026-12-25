@@ -1,5 +1,13 @@
 # Duayen Study
 
+## Normal PDF yüklemesinde motor karşılaştırması
+
+PDF’yi normal yükleme yoluyla açıp sayfa aralığını seçin. **Motorları karşılaştır**, aynı aralıktaki PDF.js, Go ve Rust soru sonuçlarını, kırpımları, cevap anahtarı eşleşmelerini ve analiz sürelerini yan yana gösterir. Anahtar araması belgenin tamamını kapsar. Kırpımlar ortak PDF.js sayfa görüntülerinden üretilir. Süreler motor açılışı, sayfa çizimi ve OCR’ı içermez. Go ve Rust cevabı doğrudan PDF’den ararken PDF.js hazırlanmış metni kullanır.
+
+PDF.js varsayılan seçimdir. Go ve Rust önerileri tek tek doğrulanana kadar puanlamaya girmez. **Seçilen sonuçla başlat** yalnız seçili soruları normal çalışma kaydına alır. Karşılaştırmayı kapatmak veya aralığı değiştirmek geçici sonuçları siler. Karşılaştırma en fazla 128 MiB PDF’lerde kullanılabilir. Go ve Rust’ın taranmış PDF ve ortak soru kökü tespiti pilot kapsamıyla sınırlıdır. Normal PDF.js ve OCR akışı kullanılabilir.
+
+`src/PdfEngineComparison.tsx` arayüzü, `src/pdfComparison.ts` sonuç ve anahtar eşlemesini, `src/pdfEngineWorker.ts` iki WASM Worker’ının yaşam döngüsünü yönetir. Odaklı kabul için `npm run build` ve `npx playwright test tests/pdf-engine-comparison.spec.ts` çalıştırın.
+
 ## PDF motoru pilotu
 
 Bugün ekranından **Güncel PDF motorunu dene** panelini aç. Rust veya Go seç, kendi PDF'ni kullan ya da özgün örnek PDF'yi indir. Sayfa aralığı kipi bir seferde en fazla 32 sayfayı analiz eder. Sondan tarama, numaralı İngilizce YDT denemelerinde cevap bağlantılarını önerir. Cevabı doğrulamadığın sorular puanlama dışında kalır. Kırpımı önizleyebilir ve seçilen sorudan başlayarak 24 adede kadar soruyu Study'de açabilirsin. PDF cihazda işlenir.

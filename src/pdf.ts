@@ -14,7 +14,7 @@ import {
  type SharedStem,
 } from './pdfLayout';
 pdfjs.GlobalWorkerOptions.workerSrc=worker;
-export type Page={skipped?:boolean;image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number};
+export type Page={skipped?:boolean;image:string,text:string,regions:Region[];keyCandidates?:KeyCandidate[];shared?:SharedStem[];isAnswerKey?:boolean;answerKeyStartY?:number;analysisMs?:number};
 // Only remove an isolated printed number if the rendered strip contains no
 // other ink. That preserves diagrams and indented/wrapped content that text
 // geometry alone would otherwise cut off.
@@ -58,6 +58,7 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    const c=document.createElement('canvas');
    c.width=v.width;c.height=v.height;
    await p.render({canvasContext:c.getContext('2d')!,viewport:v}).promise;
+   const analysisStarted=performance.now();
    const items=(await p.getTextContent()).items.filter(x=>'str' in x);
    const rows:{y:number,items:{x:number,text:string}[]}[]=[];
    for(const item of items){
@@ -93,7 +94,9 @@ export async function openPdf(file:File,progress?:(done:number,total:number)=>vo
    const regions=questionRegions(questionItems,starts,columns,i-1,test,'pdf');
    const shared=sharedStems(questionItems,starts,regions);
    for(const region of regions)trimPrintedNumber(c,region,questionItems);
+   const analysisMs=performance.now()-analysisStarted;
    pages.push({
+    analysisMs,
     image:c.toDataURL('image/png'),
     text,
     regions:isAnswerKey?[]:regions,

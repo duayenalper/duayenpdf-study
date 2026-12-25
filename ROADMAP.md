@@ -1,5 +1,11 @@
 # Duayen PDF Study — Yol haritası
 
+### Normal PDF hazırlığında motor karşılaştırması
+
+- [x] Aynı sayfa aralığında PDF.js, Go ve Rust soru, kırpım, anahtar ve süre karşılaştırması.
+- [x] PDF.js varsayılanı, seçili sonucun aktarımı ve Go/Rust cevapları için açık doğrulama.
+- [ ] Gerçek kitapçık çeşitleri ve fiziksel iPhone üzerinde motor kapsamı ile performans ölçümü.
+
 ### Ayrı Study PDF motoru pilotu
 
 - Rust ve Go yerel Worker seçimi, sayfa aralığı ve sondan cevap anahtarı taraması.
