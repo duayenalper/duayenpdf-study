@@ -2,8 +2,8 @@
 
 ### Müşteri açılışı ve mimari geçiş
 
-- Flutter iOS hedefi, güncel Study ekranlarını ve çevrimdışı varlıkları uygulama paketine alır. Rust cevap puanlaması iOS derlemesinde kullanılır. iOS dağıtımı için ayrı bir imzasız derleme işi vardır. [Flutter + Rust iOS](ios-flutter/README.md)
-- Fiziksel iPhone’da paket açılışı, dosya aktarımı ve sürüm yükseltme kabulü sıradadır. Flutter widget’larına ve yerel Rust PDF motoruna taşıma aşamaları açıktır.
+- Flutter mobil hedefi iOS ve Android için ortak sekmeleri, yerel Rust puanlamasını ve çevrimdışı Study paketini derler. APK, AAB ve iOS için tek komutlu giriş vardır. [Flutter + Rust mobil](mobile/README.md)
+- Fiziksel iPhone ve Android’de çevrimdışı açılış, dosya aktarımı ve sürüm yükseltme kabulü bekliyor. Kalan Study ekranlarının Flutter widget’larına ve uygun PDF işlerinin yerel Rust motoruna taşınması açık.
 - Günün Beşi iki sekmede aynı kayıtlı oturumu açar. Oturumu açmak ikinci bir kayıt yazmaz.
 - Kritik Playwright kabulü GitHub Pages dağıtımından önce çalışır. Tam regresyon ayrı işte raporlanır.
 - [Flutter + Rust veri taşıma kabulü](docs/study-web/MIGRATION-ACCEPTANCE.md) mevcut web testlerini ve fiziksel cihazda tamamlanacak kontrolleri tanımlar.

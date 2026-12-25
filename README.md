@@ -1,8 +1,8 @@
 # Duayen Study
 
-## Flutter + Rust iOS hedefi
+## Flutter + Rust mobil hedefi
 
-`ios-flutter/`, Study’nin güncel ekranlarını ve Türkçe OCR’ı iOS uygulamasına paketler. Flutter, iPhone ve iPad’de uygulama kabuğunu yönetir. Ortak cevap puanlaması paket içindeki Rust modülünü kullanır. iOS paketi bağımsız derlenir. [Kurulum ve iOS kabulü](ios-flutter/README.md)
+`mobile/`, Study’nin Android ve iOS hedeflerini tek Flutter uygulamasında toplar. Ana sekmeler Flutter’da, standart optik puanlaması yerel Rust’ta çalışır. [Mobil derleme ve kabul](mobile/README.md)
 
 ## Ortak soru çözümü
 

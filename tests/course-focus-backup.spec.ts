@@ -202,6 +202,9 @@ test('Kitaplık arşivi özgün PDF’yi, okuma konumunu, yer imini ve çizimi b
  await expect(reader.getByLabel('Yer imi',{exact:true})).toHaveAttribute('aria-pressed','true');
  await reader.getByRole('button',{name:'Kalem',exact:true}).click();
  const ink=reader.getByLabel('Sayfa çizimleri');
+ await expect(page.locator('.study-library')).toHaveClass(/expanded/);
+ await expect(ink).toHaveAttribute('data-mode','pen');
+ await expect(ink).toHaveAttribute('data-loaded','true');
  const area=(await ink.boundingBox())!;
  await page.mouse.move(area.x+40,area.y+60);
  await page.mouse.down();

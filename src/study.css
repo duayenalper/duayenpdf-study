@@ -11,6 +11,7 @@ html[data-visual] body{background:var(--paper);color:var(--ink)}
 #root .header-settings{color:var(--accent);background:var(--tint);border-radius:50%}
 #root .workspace-nav button{color:var(--soft);box-shadow:none;border-radius:12px}
 #root .workspace-nav button.is-current{color:var(--accent);background:var(--tint);font-weight:750}
+html[data-study-host=flutter] #root .home-main:not(:has(.study-library)){padding-bottom:20px}
 #root main.home-main{padding-top:24px;width:100%;max-width:1100px}
 #root .home-main h1,#root .content-main h1,#root .role-modal h1{font-size:clamp(28px,3vw,34px);font-weight:800;color:var(--ink);letter-spacing:-1.25px;line-height:1.2;margin:0 0 20px}
 #root .home-main h2,#root .content-main h2,#root .sheet h2{font-size:20px;font-weight:750;color:var(--ink);letter-spacing:-.6px;line-height:1.35}

@@ -1,0 +1,75 @@
+name: Duayen Study mobile build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: ios
+          - runner: ubuntu-24.04
+            platform: android-debug
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android-debug'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Prepare Flutter and Rust
+        run: |
+          git clone --depth 1 --branch 3.38.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
+      - name: Prepare Android SDK and Rust targets
+        if: matrix.platform == 'android-debug'
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+          rustup target add --toolchain 1.85.1 aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - name: Prepare iOS Rust targets
+        if: matrix.platform == 'ios'
+        run: rustup target add --toolchain 1.85.1 aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+      - run: flutter config --no-analytics
+      - run: npm ci
+      - run: mobile/scripts/build_mobile.sh ${{ matrix.platform }}
+      - name: Build unsigned Android App Bundle
+        if: matrix.platform == 'android-debug'
+        working-directory: mobile
+        run: flutter build appbundle --release
+      - name: Rust checks
+        working-directory: mobile/rust
+        run: cargo test --locked
+      - name: Flutter checks
+        working-directory: mobile
+        run: |
+          flutter analyze
+          flutter test
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'android-debug'
+        with:
+          name: duayen-study-android
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-debug.apk
+            mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+      - name: Archive unsigned iOS build
+        if: matrix.platform == 'ios'
+        run: tar -czf "$RUNNER_TEMP/duayen-study-ios-unsigned.tgz" -C mobile/build/ios/iphoneos Runner.app
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'ios'
+        with:
+          name: duayen-study-ios-unsigned
+          path: ${{ runner.temp }}/duayen-study-ios-unsigned.tgz
+          if-no-files-found: error
