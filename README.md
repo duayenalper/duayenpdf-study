@@ -1,5 +1,14 @@
 # Duayen Study
 
+## PDF motoru pilotu
+
+Bugün ekranından **Güncel PDF motorunu dene** panelini aç. Rust veya Go seç, kendi PDF'ni kullan ya da özgün örnek PDF'yi indir. Sayfa aralığı kipi bir seferde en fazla 32 sayfayı analiz eder. Sondan tarama, numaralı İngilizce YDT denemelerinde cevap bağlantılarını önerir. Cevabı doğrulamadığın sorular puanlama dışında kalır. Kırpımı önizleyebilir ve seçilen sorudan başlayarak 24 adede kadar soruyu Study'de açabilirsin. PDF cihazda işlenir.
+
+Paneli kapatarak mevcut PDF girişine dönebilirsin. Eski kaynak ağacı `study-before-engine-pilot` yerel etiketiyle korunur. Pilot başlangıç commit'i `5028e9d`, iki Worker'ın kaynak commit'i `63b835a`. Binary parmak izleri `public/engine-pilot/manifest.sha256` dosyasındadır.
+
+Yerelde `npm ci` ve ardından `VITE_DEPLOY_ROOT=1 npm run dev -- --port 3000` ile aç. Chromium duman testi için çalışan uygulamaya karşı `node scripts/engine-pilot-smoke.mjs` çalıştır. Sistem Chromium kullanılıyorsa `CHROMIUM_PATH` ile yolunu ver.
+
+
 ## Defterim ve çıktı
 
 Koçuma sor, Anladım ve Sonraki soru tek satırdadır. Son soruda Bitir incelemeyi kapatır. Sonraki soru sonucu değiştirmez. Hata nedeni seçildiği anda kaydedilir. Anladım, ilgili denemenin sonucunu korur ve kaydı Geçmiş’e taşır. Bu satırlar yanlış PDF’sinden çıkarılır. Koç listesindeki Anladım aynı deneme kaydını ve koç listesini tek işlemde günceller.

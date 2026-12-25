@@ -1,5 +1,12 @@
 # Duayen PDF Study — Yol haritası
 
+### Ayrı Study PDF motoru pilotu
+
+- Rust ve Go yerel Worker seçimi, sayfa aralığı ve sondan cevap anahtarı taraması.
+- Study kırpım önizlemesi ve mevcut çözme akışı.
+- Doğrulanmamış cevaplar puanlama dışında. YDT dışındaki otomatik test bağlantısı ve ürün kabulü açık.
+
+
 ### İnceleme ve yanlış çıktısı · 14 Aralık 2026
 
 - [x] Sıradaki soruya geçiş, yanlış sonucunu koruyan Anladım etiketi ve ayrı çıktı geçmişi.
