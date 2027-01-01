@@ -1,5 +1,7 @@
 # Duayen Study
 
+**Geliştirmeye [STUDY.md](STUDY.md) ile başla.** Etkin iş, test komutları ve teslim ölçütleri burada.
+
 ## Ortak soru çözümü
 
 Doğrudan PDF, Kitaplık sayfa seçimi ve fasikül soruları aynı çözüm ekranında açılır. Süreli denemede kalan süre, süresiz çalışmada geçen süre gösterilir. Sayfada gezinmek için **Kaydır** kullanılır. Cevap ve eminlik optikten işaretlenir. Eminlik açıkken cevabı seçince standart üç seçenek görünür. Yukarı kaydırma Kararsızım olarak işaretler ve ilerletir. Doğrudan PDF ve Kitaplık aynı eminlik ayarını kullanır. Eminlik kapalıyken optiğin üstünde bu seçenekler için yer ayrılmaz. Kitaplık’tan başlatılan Test ve Deneme oturumları cevapları sonuçta gösterir. Hazırlık ekranında Serbest pratik seçilirse Kontrol et kullanılabilir. Kontrolü atlayıp kaydırarak ilerlemek de mümkündür.

@@ -1,5 +1,7 @@
 # Duayen PDF Study — Yol haritası
 
+Güncel web stabilizasyon işi [STUDY.md](STUDY.md) içinde. Paket 14 fiziksel kabulü açık. Paket 15 bekliyor.
+
 ### Kişisel yedek kapsamı
 
 - Kaydedilmiş odak oturumları ve fasikül ilerlemesi, yarım test cevapları, son soru ve çizimler kişisel JSON’a eklenir.

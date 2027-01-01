@@ -7,6 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build && node scripts/assets.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 3000",
+    "study:check": "npm run build && playwright test tests/unified-solving.spec.ts tests/course-focus-backup.spec.ts tests/study-v2.spec.ts --project=mobile --project=desktop",
+    "study:restore": "npm run build && playwright test tests/reliability.spec.ts tests/storage.spec.ts --project=mobile --project=desktop",
+    "study:report": "node scripts/study-report.mjs",
     "test": "playwright test",
     "test:smoke": "node scripts/smoke.mjs",
     "prebuild": "python3 scripts/import-course.py --inbox --verify"
