@@ -1,0 +1,32 @@
+name: Study mobile checks
+on:
+  push:
+    branches: ['study-check/**', 'study-ui/**', 'study-core/**']
+    paths: ['mobile/**', '.github/workflows/study-review.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone --depth 1 --branch 3.38.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: |
+          mkdir -p assets/study/files
+          echo '{}' > assets/study/manifest.json
+          echo 'test only' > assets/study/files/fixture.txt
+          flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - name: Independent lesson tests
+        run: flutter test test/session_test.dart
+      - name: Design tour and asset server
+        run: flutter test test/study_preview_test.dart test/study_asset_server_test.dart
+      - run: cargo test --locked --manifest-path rust/Cargo.toml
+      - name: Compile isolated design preview
+        run: STUDY_DESIGN_BUILD=1 bash design.sh partial

@@ -5,6 +5,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show MaterialApp, ThemeData, ColorScheme;
 import 'package:flutter/services.dart';
 
+import 'design/sample.dart';
+import 'lesson/session.dart';
 import 'study_preview.dart';
 
 import 'study_asset_server.dart';
@@ -18,7 +20,7 @@ void main() {
     theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: leaf)),
     home: StudyPreview(
       workspace: (_) => const StudyApp(),
-      grade: core.isCorrect,
+      session: PracticeSession(sampleQuestions, core.isCorrect),
     ),
   ));
 }
