@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'lesson/contract.dart';
+
 const ink = Color(0xff153c35);
 const quiet = Color(0xff536e67);
 const leaf = Color(0xff10705a);
@@ -11,12 +13,11 @@ const plum = Color(0xffebe6ff);
 const violet = Color(0xff6646a8);
 const orange = Color(0xffa54c24);
 
-typedef GradeChoice = bool Function(int answer, int key);
 
 class StudyPreview extends StatefulWidget {
-  const StudyPreview({super.key,required this.workspace,required this.grade});
+  const StudyPreview({super.key,required this.workspace,required this.session});
   final WidgetBuilder workspace;
-  final GradeChoice grade;
+  final LessonSession session;
 
   @override
   State<StudyPreview> createState()=>_StudyPreviewState();
@@ -62,8 +63,10 @@ class _StudyPreviewState extends State<StudyPreview> {
   static const topics=['İşlem önceliği','Tam sayılar','Bölünebilme','Sayı problemleri','Oran ve orantı','Karma test','Haftalık tekrar'];
   int tab=0;
   int day=DateTime.now().weekday-1;
-  final answers=<int,int>{};
-  final bookmarks=<int>{};
+  LessonSession get session=>widget.session;
+  List<Question> get questions=>session.questions;
+  Map<int,int> get answers=>session.answers;
+  Set<int> get bookmarks=>session.bookmarks;
   final scroll=ScrollController();
   @override
   void dispose(){scroll.dispose();super.dispose();}
@@ -92,7 +95,7 @@ class _StudyPreviewState extends State<StudyPreview> {
   ]);
 
   void lesson([int index=0]){
-    push(LessonView(initial:index,answers:answers,bookmarks:bookmarks,grade:widget.grade,
+    push(LessonView(initial:index,session:session,
       onUpdate:(){if(mounted)setState((){});}));
   }
   void coach()=>sheet('Çalışma koçun',[
@@ -101,13 +104,8 @@ class _StudyPreviewState extends State<StudyPreview> {
       'Şu ana kadar ${answers.length} soruya yanıt verdin. ${missed.isEmpty?'Sıradaki örnekle devam et.':'Önce yanlış yaptığın ilk sorunun çözümünü incele.'}',17),
     gap(),action(missed.isEmpty?'Dersi aç':'Yanlışımı incele',(){Navigator.pop(context);lesson(missed.isEmpty?resume:missed.first);})]);
 
-  int get resume {
-    for(int i=0;i<questions.length;i++){
-      if(!answers.containsKey(i)){return i;}
-    }
-    return 0;
-  }
-  List<int> get missed=>answers.keys.where((i)=>!widget.grade(answers[i]!,questions[i].$3)).toList();
+  int get resume=>session.resume;
+  List<int> get missed=>session.missed;
   void notebook(){
     final ids={...missed,...bookmarks};
     sheet('Defterim',[
@@ -126,8 +124,8 @@ class _StudyPreviewState extends State<StudyPreview> {
     Padding(padding:const EdgeInsets.fromLTRB(20,21,15,20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       label('MATEMATİK   /   K01',11,lime,FontWeight.w800),gap(12),
       label('İşlem önceliği',25,Colors.white,FontWeight.w800),gap(7),
-      label('Kısa anlatım  ·  5 soru',14,const Color(0xffddede3)),gap(22),
-      action(answers.isEmpty?'Derse başla':answers.length==5?'Sonucu incele':'Devam et',()=>lesson(resume),bright:true)
+      label('Kısa anlatım  ·  ${questions.length} soru',14,const Color(0xffddede3)),gap(22),
+      action(answers.isEmpty?'Derse başla':session.blankCount==0?'Sonucu incele':'Devam et',()=>lesson(resume),bright:true)
     ]))
   ]),color:ink,padding:0);
   List<Widget> today()=>[
@@ -197,7 +195,7 @@ class _StudyPreviewState extends State<StudyPreview> {
           gap(8),label(days[i],11,quiet)]))
       ])])),
     heading('Bu oturum'),
-    item(Icons.check_circle_outline,'${answers.length-missed.length} doğru · ${missed.length} yanlış','İşlem önceliği · ${5-answers.length} boş',()=>lesson(resume)),gap(10),
+    item(Icons.check_circle_outline,'${session.correctCount} doğru · ${missed.length} yanlış','İşlem önceliği · ${session.blankCount} boş',()=>lesson(resume)),gap(10),
     item(Icons.bookmark_outline,'Defterim','${bookmarks.length} işaretli soru',notebook,bg:peach,fg:orange),gap(10),
     item(Icons.auto_awesome,'Koçun ne öneriyor?','Yanıtlarına göre incele',coach,bg:plum,fg:violet)
   ];
@@ -220,25 +218,16 @@ class _StudyPreviewState extends State<StudyPreview> {
   }
 }
 
-const questions=[
-  ('7 + 3 × 5 − 2 = ?', ['16','20','25','48','50'],1,'Önce 3 × 5 = 15. Ardından 7 + 15 − 2 = 20.'),
-  ('36 ÷ 3 × 4 ile 36 ÷ (3 × 4) arasındaki fark kaçtır?', ['3','9','12','45','48'],3,'Soldan sağa 12 × 4 = 48. Parantezli ifade 36 ÷ 12 = 3. Fark 45.'),
-  ('Bir sayıyı 5 ile çarpıp 8 ekleyince 53 oluyor. Sayı kaçtır?', ['7','8','9','10','11'],2,'53’ten önce 8 çıkar. Kalan 45’i 5’e böl.'),
-  ('17 × 12 − 7 × 12 + 5 × 12 = 12 × t ise t kaçtır?', ['15','17','19','22','29'],0,'Ortak çarpan 12’yi ayır. t = 17 − 7 + 5 = 15.'),
-  ('4 × (n + 3) ile 4 × n + 3 arasındaki fark kaçtır?', ['0','3','4','7','9'],4,'Parantezi açınca 4n + 12 olur. İkinci ifadeyi çıkarınca 12 − 3 = 9 kalır.')
-];
-
 class LessonView extends StatefulWidget {
-  const LessonView({super.key,required this.initial,required this.answers,required this.bookmarks,required this.grade,required this.onUpdate});
+  const LessonView({super.key,required this.initial,required this.session,required this.onUpdate});
   final int initial;
-  final Map<int,int> answers;
-  final Set<int> bookmarks;
-  final GradeChoice grade;
+  final LessonSession session;
   final VoidCallback onUpdate;
   @override
   State<LessonView> createState()=>_LessonViewState();
 }
 class _LessonViewState extends State<LessonView>{
+  List<Question> get questions=>widget.session.questions;
   late int current=widget.initial;
   int step=0;
   bool summary=false;
@@ -251,12 +240,12 @@ class _LessonViewState extends State<LessonView>{
     setState((){summary=i==questions.length;if(!summary){current=i;}});
   }
   Widget result(){
-    final wrong=widget.answers.keys.where((i)=>!widget.grade(widget.answers[i]!,questions[i].$3)).toList();
-    final empty=List.generate(questions.length,(i)=>i).where((i)=>!widget.answers.containsKey(i));
+    final wrong=widget.session.missed;
+    final empty=List.generate(questions.length,(i)=>i).where((i)=>!widget.session.answers.containsKey(i));
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       tile(Column(children:[const Icon(Icons.task_alt_rounded,size:50,color:lime),gap(),
         label('Ders özeti',25,Colors.white),gap(),
-        label('${widget.answers.length-wrong.length} doğru · ${wrong.length} yanlış · ${empty.length} boş',16,lime)]),color:ink),
+        label('${widget.session.correctCount} doğru · ${wrong.length} yanlış · ${empty.length} boş',16,lime)]),color:ink),
       heading('İncele'),
       for(int i=0;i<questions.length;i++)...[
         item(Icons.edit_outlined,'Soru ${i+1}',empty.contains(i)?'Boş':wrong.contains(i)?'Yanlış':'Doğru',()=>move(i),bg:wrong.contains(i)?peach:mint),
@@ -266,12 +255,12 @@ class _LessonViewState extends State<LessonView>{
   @override
   Widget build(BuildContext context){
     final q=questions[current];
-    final answer=widget.answers[current];
-    final correct=answer!=null && widget.grade(answer,q.$3);
-    final marked=widget.bookmarks.contains(current);
+    final answer=widget.session.answers[current];
+    final correct=widget.session.isCorrect(current);
+    final marked=widget.session.bookmarks.contains(current);
     return Scaffold(backgroundColor:paper,appBar:AppBar(title:label('İşlem önceliği',18),backgroundColor:paper,
       actions:[if(!summary) IconButton(tooltip:'Defterime ekle',onPressed:(){
-        setState((){if(marked){widget.bookmarks.remove(current);}else{widget.bookmarks.add(current);}});
+        setState((){widget.session.toggleBookmark(current);});
         widget.onUpdate();
       },icon:Icon(marked?Icons.bookmark:Icons.bookmark_border,color:leaf))]),
       body:SafeArea(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:680),
@@ -283,17 +272,17 @@ class _LessonViewState extends State<LessonView>{
               label(['Çarpma ve bölme eşit önceliklidir.','Soldan sağa ilerle. İlk işlem 18 ÷ 3.','Son adımda 6 ile 2’yi çarp.'][step],14,Colors.white),
               gap(),action(step==2?'Yeniden göster':'Sonraki adım',()=>setState(()=>step=(step+1)%3),bright:true,icon:step==2?Icons.replay:Icons.play_arrow_rounded)
             ]),color:ink),
-            heading('Soru ${current+1} / 5',link:'Özet',tap:()=>move(questions.length)),
+            heading('Soru ${current+1} / ${questions.length}',link:'Özet',tap:()=>move(questions.length)),
             meter((current+1)/questions.length),gap(),
             tile(Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               label(q.$1,21,ink,FontWeight.w700),gap(20),
-              Wrap(spacing:8,runSpacing:9,children:[for(int i=0;i<5;i++)
+              Wrap(spacing:8,runSpacing:9,children:[for(int i=0;i<q.$2.length;i++)
                 Semantics(selected:answer==i,button:true,child:tile(SizedBox(width:46,child:Column(children:[
                   gap(8),label('ABCDE'[i],12,answer==i?Colors.white:quiet),gap(3),label(q.$2[i],17,answer==i?Colors.white:ink),gap(8)])),
                   padding:0,color:answer==i?(correct?leaf:orange):answer!=null&&i==q.$3?mint:paper,
-                  tap:answer!=null?null:(){setState(()=>widget.answers[current]=i);widget.onUpdate();}))]),
+                  tap:answer!=null?null:(){setState(()=>widget.session.answer(current,i));widget.onUpdate();}))]),
               if(answer!=null)...[gap(),label(correct?'Doğru!':'Doğru yanıt: ${q.$2[q.$3]}',16,correct?leaf:orange),gap(6),label(q.$4,15,quiet)],
-              gap(),action(current==4?'Sonucu gör':answer==null?'Boş bırak ve geç':'Sonraki soru',()=>move(current+1))
+              gap(),action(current==questions.length-1?'Sonucu gör':answer==null?'Boş bırak ve geç':'Sonraki soru',()=>move(current+1))
             ])),
             if(current>0)TextButton(onPressed:()=>move(current-1),child:const Text('Önceki soru')),
             gap(),label('Önizleme • Cevaplar bu oturumda saklanır.',12,quiet)

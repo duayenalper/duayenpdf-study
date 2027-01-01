@@ -1,3 +1,5 @@
+import 'package:duayen_study/design/sample.dart';
+import 'package:duayen_study/lesson/session.dart';
 import 'package:duayen_study/study_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +12,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(MaterialApp(home: StudyPreview(
-        grade: (a,b) => a==b,
+        session: PracticeSession(sampleQuestions, (a,b) => a==b),
         workspace: (_) => const Scaffold(body: Text('Workspace')),
       )));
       Future<void> tap(String title) async {
