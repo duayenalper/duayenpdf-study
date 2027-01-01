@@ -1,3 +1,4 @@
+function integerText(value){return String(value).trim().replace('−','-')}
 const root = document.querySelector('#app');
 const key = 'duayen:kpss-lis:k01:pilot:v1';
 const units = [
@@ -58,7 +59,7 @@ function question(){
   input.value=r.draft;
   input.oninput=()=>{input.setCustomValidity('');r.draft=input.value;save()};
   function grade(value){
-    const ok=value!==''&&Number(value)===Number(q.answer);
+    const ok=value!==''&&Number(value)===Number(integerText(q.answer));
     r.checked=value;save();
     input.disabled=true;
     work.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -70,7 +71,7 @@ function question(){
     };
   }
   work.querySelector('form').onsubmit=e=>{
-    e.preventDefault();const v=input.value.trim().replace('−','-');
+    e.preventDefault();const v=integerText(input.value);
     if(!/^[+-]?\d+$/.test(v)){input.setCustomValidity('Tam sayı gir veya boş bırak.');input.reportValidity();return}
     grade(v);
   };

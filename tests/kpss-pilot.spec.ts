@@ -33,7 +33,7 @@ test('KPSS pilotu · kaldığın yer, yanlış ve boş tekrarı, ikinci ders',as
  await answer('45')
  await answer('9')
  await click('start')
- for(const v of ['0','−2','5','4','3'])await answer(v)
+ for(const v of ['0',page.viewportSize()!.width<600?'−2':'-2','5','4','3'])await answer(v)
  await expect(page.locator('h1')).toContainText('İki dersi de tamamladın')
  await expect(page.getByText('5 doğru · 0 yanlış · 0 boş')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()

@@ -1,9 +1,8 @@
-import {createHash,randomBytes} from 'node:crypto'
+import {createHash} from 'node:crypto'
 
-export const nonce=()=>randomBytes(32).toString('base64url')
 export const model='openai/gpt-oss-120b:free'
 const api='https://openrouter.ai/api/v1/'
-export function authorization(origin,flow){
+function authorization(origin,flow){
   const url=new URL('https://openrouter.ai/auth')
   url.search=new URLSearchParams({
     callback_url:origin+'/callback/'+flow.state,
@@ -22,6 +21,11 @@ export function openRouter(send=fetch){
     return res.json()
   }
   return {
+    id:'openrouter',name:'OpenRouter',
+    policy:{audience:'adult',billing:'free-only',data:'question-stem',capability:'hint-v1'},
+    authOrigin:'https://openrouter.ai',manageUrl:'https://openrouter.ai/settings/keys',
+    notice:'GPT-OSS 120B’nin ücretsiz sürümünü kullanır. Yetki ekranındaki 1 saat ve 0,01 $ önerilerini kontrol et. Bu tutar harcama sınırıdır. Kayıtlı ipucu her zaman kullanılabilir.',
+    authorization,
     async exchange(code,flow){
       const {key}=await post('auth/keys',{code,code_verifier:flow.verifier,code_challenge_method:'S256'})
       if(typeof key!=='string'||!key.startsWith('sk-or-'))throw new Error('no key')
@@ -35,9 +39,7 @@ export function openRouter(send=fetch){
           {role:'user',content:stem}
         ]
       },key)
-      const text=data?.choices?.[0]?.message?.content
-      if(typeof text!=='string'||!text.trim())throw new Error('no hint')
-      return text.trim().slice(0,600)
+      return data?.choices?.[0]?.message?.content
     }
   }
 }

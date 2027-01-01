@@ -2,7 +2,9 @@
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {nonce,authorization,openRouter} from './openrouter.mjs'
+import {randomBytes} from 'node:crypto'
+import {configuredProvider,describe,authorizationUrl,requestHint} from './providers.mjs'
+const nonce=()=>randomBytes(32).toString('base64url')
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8')
 const questions=JSON.parse(read('questions.js').trim().replace(/^const bank = /,'').replace(/;$/,''))
@@ -10,7 +12,8 @@ const assets=new Map(['questions.js','study.js','connect.js'].map(p=>['/'+p,read
 const html=read('index.html').replace('</header>','</header>'+read('connect.html'))
   .replace('</html>','<script src="/connect.js"></script></html>')
 
-export function pilot(provider=openRouter(),now=Date.now){
+export function pilot(provider=configuredProvider(),now=Date.now){
+  const metadata=describe(provider)
   const sessions=new Map()
   function prune(){for(const [id,s] of sessions)if(s.until<=now())sessions.delete(id)}
   const timer=setInterval(prune,30000).unref()
@@ -43,7 +46,8 @@ export function pilot(provider=openRouter(),now=Date.now){
         return done(200,html,'text/html')
       }
       if(!s)return done(401)
-      if(get&&path==='/status')return done(200,{connected:!!s.key})
+      if(get&&path==='/status')return done(200,{connected:!!s.credential,provider:metadata})
+      if(!provider)return done(404)
       if(get&&path.startsWith('/callback/')){
         const flow=s.flow
         if(!flow||path!=='/callback/'+flow.state||now()>=flow.until)return done(403)
@@ -52,19 +56,20 @@ export function pilot(provider=openRouter(),now=Date.now){
         let ok=false
         if(code){
           try{
-            const key=await provider.exchange(code,flow)
-            if(sessions.get(id)===s&&s.until>now()&&s.version===flow.state){s.key=key;ok=true}
+            const credential=await provider.exchange(code,flow)
+            if(!credential)throw new Error("Empty credential")
+            if(sessions.get(id)===s&&s.until>now()&&s.version===flow.state){s.credential=credential;ok=true}
           }catch{}
         }
         res.setHeader('Location',ok?'/':'/?connection=failed')
         return done(303)
       }
       if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-study']!=='1')return done(403)
-      if(path==='/connect/adult-consent'){
-        if(s.key)return done(409)
+      if(path==='/connect/adult-consent/'+metadata.id){
+        if(s.credential)return done(409)
         s.flow={state:nonce(),verifier:nonce(),until:now()+300000}
         s.version=s.flow.state
-        return done(200,{url:authorization(origin,s.flow)})
+        return done(200,{url:authorizationUrl(provider,origin,s.flow)})
       }
       if(path==='/disconnect'){
         sessions.delete(id)
@@ -73,11 +78,11 @@ export function pilot(provider=openRouter(),now=Date.now){
       }
       const q=questions.find(item=>path==='/hint/'+item.id)
       if(!q)return done(404)
-      if(!s.key)return done(401)
+      if(!s.credential)return done(401)
       if(s.busy||s.count>=10)return done(429)
       s.busy=true;s.count++
       try{
-        const hint=await provider.hint(s.key,q.stem)
+        const hint=await requestHint(provider,s.credential,q.stem)
         if(sessions.get(id)!==s||s.until<=now())return done(401)
         return done(200,{hint})
       }finally{s.busy=false}
