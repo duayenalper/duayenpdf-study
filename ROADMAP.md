@@ -1,5 +1,9 @@
 # Duayen PDF Study — Yol haritası
 
+### TestFlight tasarım turu
+
+- Flutter öğrenci akışı ve Rust cevap kontrolü. İmzalı yükleme ve fiziksel iPhone kabulü ayrıca doğrulanır. [Kontrol sırası](mobile/README.md)
+
 ### Müşteri açılışı ve mimari geçiş
 
 - Flutter mobil hedefi iOS ve Android için ortak sekmeleri, yerel Rust puanlamasını ve çevrimdışı Study paketini derler. APK, AAB ve iOS için tek komutlu giriş vardır. [Flutter + Rust mobil](mobile/README.md)

@@ -2,13 +2,26 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show MaterialApp, ThemeData, ColorScheme;
 import 'package:flutter/services.dart';
+
+import 'study_preview.dart';
 
 import 'study_asset_server.dart';
 import 'native_study_core.dart';
 
-void main() =>
-    runApp(const CupertinoApp(title: 'Duayen Study', home: StudyApp()));
+void main() {
+  final core = NativeStudyCore.open();
+  runApp(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    title: 'Duayen Study',
+    theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: leaf)),
+    home: StudyPreview(
+      workspace: (_) => const StudyApp(),
+      grade: core.isCorrect,
+    ),
+  ));
+}
 
 class StudyApp extends StatefulWidget {
   const StudyApp({super.key});
@@ -149,6 +162,14 @@ class _StudyAppState extends State<StudyApp> {
         child: SafeArea(
           child: Column(
             children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('‹  Önizlemeye dön'),
+                ),
+              ),
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,

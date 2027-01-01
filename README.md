@@ -2,6 +2,8 @@
 
 ## Flutter + Rust mobil hedefi
 
+TestFlight dalı [Flutter tasarım turuyla](mobile/README.md) açılır. Gerçek Study alanı ayrı erişilebilir.
+
 `mobile/`, Study’nin Android ve iOS hedeflerini tek Flutter uygulamasında toplar. Ana sekmeler Flutter’da, standart optik puanlaması yerel Rust’ta çalışır. [Mobil derleme ve kabul](mobile/README.md)
 
 ## Ortak soru çözümü

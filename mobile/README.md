@@ -1,3 +1,16 @@
+# Study 1.1 · TestFlight tasarım turu
+
+Uygulama önce Flutter önizlemesini açar. Bugün → Derse başla → İşlem önceliği → beş soru → Özet → Gelişim yolunu dene. Standart yanıtlar mevcut Rust çekirdeğinde puanlanır. Ders cevapları ve işaretler bellekte kalır. Tekrar başlatınca sıfırlanır. Haftalık grafik, plan, koç, tarayıcı ve kaynak kartları tasarım örnekleridir. Gerçek hesap bağlantısı veya canlı video oynatma yoktur.
+
+Önizleme → Çalışma alanını aç veya Profil → Mevcut Study’yi aç ile aşağıda açıklanan kayıtlı Study’ye geç. Dönmeden önce aktif denemeyi kaydet. Gerçek saklama alanı ve yedek biçimi değişmedi.
+
+## İnceleme sırası
+
+1. iPhone'da yazılar, küçük ekran, gezinme ve tek elle çalışmayı doğrula. Önizleme ile kayıtların ayrımı anlaşılır mı?
+2. K01 dersini ortak girişim, yedek ve Defterim ile bağla. Tek dersin yarım kalıp geri dönmesini doğrula.
+3. Plan ve Gelişim'i gerçek girişimlere bağla. Ardından kaynak tarayıcısı, video ve isteğe bağlı AI ipucu için ayrı TestFlight kontrolleri yap.
+4. Öğrenci ve koç akışlarını ve gerçek cihaz kabulünü doğrulamadan genel yayına geçme.
+
 # Duayen Study · iOS ve Android
 
 `mobile/` ortak Flutter uygulamasıdır. Öğrenci ve koçun ana sekmelerini Flutter çizer. Kitaplık, çözüm, fasikül, plan, gelişim ve yedek ekranlarının mevcut sürümü uygulama paketindeki Study arayüzünden açılır. Dosya seçme ve dışa aktarma iOS ve Android’in sistem arayüzlerini kullanır. iOS WKWebView ve Android WebView, Study paketinin uygulama içi adresini kullanır. Dış kaynak PDF’leri Dosyalar üzerinden içeri alınabilir.

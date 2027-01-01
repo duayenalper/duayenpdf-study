@@ -26,6 +26,12 @@ class NativeStudyCore {
   final int Function(int, int) _grade;
   static const _choices = [0, 65, 66, 67, 68, 69];
 
+  bool isCorrect(int answer, int key) {
+    RangeError.checkValueInInterval(answer, 0, 4);
+    RangeError.checkValueInInterval(key, 0, 4);
+    return _grade(_choices[answer + 1], _choices[key + 1]) == 1;
+  }
+
   Map<String, Object> get standardGrades => {
     'abi': 1,
     'grades': [
