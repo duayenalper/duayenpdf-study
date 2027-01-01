@@ -4,6 +4,8 @@
 
 Durum **açık**. Web için aynı anda bir iş yürüt. Bu iş bitene kadar yeni ekran veya paket açma. Açık ürün taleplerini [yol haritasında](ROADMAP.md) tut. “Study’ye devam et” bu dosyadaki etkin işi ifade eder.
 
+Ürün hedefi ve ilk öğrenci denemesi [KPSS Lisans pilotunda](pilot/kpss/README.md). S01 bu akışın veri güvenilirliği adımıdır. Öğrenci gözlemi paralel yapılabilir.
+
 ## Eldeki kanıt
 
 [25 Aralık 2026 · 38e6411 · test günlüğü](https://github.com/duayenalper/duayenpdf-study/actions/runs/51799979459/job/160140708848) — Playwright regresyon adımında 398 geçti, 1 atlandı, 26 başarısız sonuç var. Aynı 13 senaryo hem mobile hem desktop projelerinde kaldı. [Pages yayını](https://github.com/duayenalper/duayenpdf-study/actions/runs/51799979459) başarılı. Sonraki test adımlarını geçmiş sayma. Bu sayılar başlangıç ölçümüdür. Çalışırken son main ve PR koşularını yeniden kontrol et.
@@ -32,4 +34,4 @@ Rapor komutu başarısız, kesilmiş veya kararsız testlerde 1, okunamayan öze
 
 Değişiklikleri veri uyumu ve çevrimdışı davranış açısından tekrar incele. PR'a değişen davranışı, çalıştırılan komutları, önceki ve yeni başarısız senaryoları, doğrulanmayanları ve yayın durumunu yaz. Özel PDF, öğrenci yedeği veya ham günlüğü commit etme.
 
-İş açıksa bu sayfadaki ilk adımı kalan en küçük işle değiştir. Kapanırsa kanıt bağlantısını ROADMAP'e taşı ve burada tek bir iş bırak. İlk aday, son koşuda hâlâ başarısızsa çevrimdışı öğrenci raporu aktarımı ve mükerrer koç içe aktarımıdır. Aynı işi yeniden başlatma.
+İş açıksa bu sayfadaki ilk adımı kalan en küçük işle değiştir. Kapanırsa kanıt bağlantısını ROADMAP'e taşı ve burada tek bir iş bırak. İlk aday öğrenci gözlemlerine göre K01’in ortak çözüm ve Defterim akışına bağlanmasıdır. Rapor aktarımı hatasını kaybetmeden ayrı takip et.
