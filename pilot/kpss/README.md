@@ -20,5 +20,23 @@ Repo kökünde `python3 -m http.server 8090 --bind 127.0.0.1 --directory pilot/k
 1. STUDY.md S01 ile yanıtın ve geri yüklemenin güvenilirliğini doğrula. Öğrenci denemesi bu sırada yapılabilir.
 2. İlk ürün işi yalnızca K01. Bugün ekranında KPSS hedefi için bir ders önerisi → konu özeti → Study ortak çözümü → Defterim → sıradaki çalışma. Tam sayı girişlerini mevcut açık uçlu akışta doğrula. Deneme kodundaki ikinci veri deposunu üretime taşıma. Kabul için yarıda kes, yeniden aç, yedekten dön ve yanlış kaydının tekil olduğunu doğrula.
 3. İlgili video ve izinli PDF eklemek için tek kaynak kaydı kullan. Kaynak kimliği, konu, bağlantı veya yerel dosya, başlangıç ve bitiş, soru kimlikleri, editör kontrol tarihi ve videosuz alternatif. Browser ilk etapta bu kaydı Study'ye iletsin. Genel tarayıcı geçmişi okuma. Öğrenci oynatma kısıtını değiştirmeden önce ürün kararı al.
-4. Çalışma günü ve süreyle sınırlı haftalık plan oluştur. Önce kuralı ve açıklamasını test et. Model önerileri yalnız doğrulanmış katalogdan gelsin. Geçersiz bağlantı, taşan süre ve bilinmeyen soru kimliği için güvenli varsayılan kullan. Canlı model çağrısı bu denemede yok.
+4. Çalışma günü ve süreyle sınırlı haftalık plan oluştur. Önce kuralı ve açıklamasını test et. Model önerileri yalnız doğrulanmış katalogdan gelsin. Geçersiz bağlantı, taşan süre ve bilinmeyen soru kimliği için güvenli varsayılan kullan. Statik sürüm model çağırmaz. İsteğe bağlı yetişkin pilotunda yalnız ikinci ipucu için bağlantı var.
 5. Aynı öğrenci yolunu study-mobile/testflight dalındaki Flutter kabuğunda iOS ve Android'de doğrula. Web ve mobil dal farkını incelemeden dal birleştirme. PDF motorunu değiştirmek bu işin bağımlılığı değil.
+
+
+## Kendi hesabını bağla · yalnız yetişkinlerle yerel deney
+
+Node 22+ ile repo kökünde `node --test pilot/kpss/ai.test.mjs` (sahte sağlayıcı, harici istek yok), ardından `node pilot/kpss/server.mjs`. Aynı bilgisayarda http://localhost:8091 aç. Bu adres 8090, dosya ve canlı Study ile ilerleme paylaşmaz. Statik dosyada bağlantı görünmez. Bu sunucuyu internete açma.
+
+1. “Kendi yapay zekânı bağla” bölümünü aç. Yetişkinsen ve soru metninin paylaşılmasını kabul ediyorsan kutuyu işaretle.
+2. OpenRouter ile bağlan. Kendi hesabınla yetki ver. Harcama ve süreyi sağlayıcının ekranında kontrol et. 0,01 USD ve bir saat yalnız ön ayarlardır, sağlayıcı ekranında değiştirilebilir. Kart yükleme veya ücretli modele geçiş gerektiren bir akışla karşılaşırsan iptal edip kayıtlı ipucunu kullan.
+3. Soruda “AI ipucu al” yalnız o soru metnini sabit talimatla gönderir. Öğrenci yanıtı, planı, dosyaları, Browser geçmişi ve notları istek gövdesine eklenmez. OpenRouter hesap ve bağlantı bilgilerini kendi koşullarına göre işler. Sağlayıcı kısıtı uygun uç nokta bırakmazsa kayıtlı ipucu gösterilir.
+4. “Bağlantıyı kes” yerel oturumu sonlandırır. Sağlayıcı anahtarını da iptal etmek için [OpenRouter anahtarları](https://openrouter.ai/settings/keys) ekranını kullan. Yerel hizmeti kapatmak da geçici belleği temizler.
+
+## Mimari sınırlar
+
+- Ürün varsayılanı hesapsız ders. Bir hesap veya canlı model dersin, puanlamanın ya da ilerlemenin koşulu olamaz. Canlı yanıt metin olarak gösterilir, cevap anahtarını ve programı değiştiremez.
+- İlk sağlayıcı [OpenRouter OAuth PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth). Sunucu tek kullanımlık dönüş yolunu oturumla eşler. Anahtar yalnız sunucu belleğindedir. Oturum bir saat, istek sınırı on deneme. Yalnız [gpt-oss-120b:free](https://openrouter.ai/openai/gpt-oss-120b:free). Ücretli alternatif ve otomatik tekrar yok. Ücretsiz erişim garantisi yok.
+- İkinci sağlayıcı geldiğinde bağlantı akışını, model izin listesini, veri gönderim politikasını ve hata davranışını ayrı tanımla. Öğrenciden genel amaçlı anahtar yapıştırmasını isteme. Web, mobil ve Browser aynı yetki durumunu tüketmeli. Gizli anahtarı WebView, PDF, yedek, URL, tarayıcı deposu veya istemci loglarına koyma.
+- [OpenRouter koşulları](https://openrouter.ai/terms) 18+ gerektirir. Onay kutusu yaş doğrulaması değildir. [Gemini API koşulları](https://ai.google.dev/terms) nedeniyle karma yaş Study uygulamasında Gemini bağlantısı ve ücretsiz anahtar rehberi kapalıdır.
+- Yayına geçmeden önce yetişkin kapsamı, kullanıcı yetkilendirmesi, sağlayıcı ve model koşulları, veri aktarımı, yetki iptali ve kullanıcı bazlı kotalar incelenmeli. Canlı OAuth dönüşü, model yanıtı, iptal ve mobil tarayıcıdan dönüş testi açık. Öğrenci hesabını paylaşmadan deneyin. S01 ve ana Study sürümünün durumu değişmedi.
