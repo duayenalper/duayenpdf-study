@@ -4,6 +4,8 @@ Uygulama önce Flutter önizlemesini açar. Bugün → Derse başla → İşlem 
 
 Önizleme → Çalışma alanını aç veya Profil → Mevcut Study’yi aç ile aşağıda açıklanan kayıtlı Study’ye geç. Dönmeden önce aktif denemeyi kaydet. Gerçek saklama alanı ve yedek biçimi değişmedi.
 
+[Bağımsız tasarım modu, ekran kapsamı ve geliştirme sırası](UI.md) · [Mobil çalışma kuralları](AGENTS.md)
+
 ## İnceleme sırası
 
 1. iPhone'da yazılar, küçük ekran, gezinme ve tek elle çalışmayı doğrula. Önizleme ile kayıtların ayrımı anlaşılır mı?

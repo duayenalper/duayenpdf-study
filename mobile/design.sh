@@ -13,4 +13,9 @@ cp lib/design/sample.dart "$dir/lib/design/"
 cp lib/lesson/*.dart "$dir/lib/lesson/"
 ln -s "$PWD"/lib/study_preview.dart "$dir/lib/"
 cp lib/design_main.dart "$dir/lib/main.dart"
-(cd "$dir" && flutter run -d web-server --dart-define="SCENE=$scene" "$@")
+cd "$dir"
+if [ "${STUDY_DESIGN_BUILD:-0}" = 1 ]; then
+  flutter build web --debug --dart-define="SCENE=$scene"
+else
+  flutter run -d web-server --dart-define="SCENE=$scene" "$@"
+fi

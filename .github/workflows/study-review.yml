@@ -28,3 +28,5 @@ jobs:
       - name: Design tour and asset server
         run: flutter test test/study_preview_test.dart test/study_asset_server_test.dart
       - run: cargo test --locked --manifest-path rust/Cargo.toml
+      - name: Compile isolated design preview
+        run: STUDY_DESIGN_BUILD=1 bash design.sh partial
